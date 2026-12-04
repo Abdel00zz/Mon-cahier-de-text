@@ -3,6 +3,7 @@ import { uniq } from 'es-toolkit';
 import { TYPE_MAP, contentBadgeClass } from '@/constants';
 import { ChevronUp, ChevronDown } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
+import { Segmented } from '@/components/ui/segmented';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 export type DescriptionMode = 'all' | 'none' | 'custom';
@@ -15,6 +16,8 @@ interface DescriptionVisibilityControlProps {
   onChange: (next: { mode: DescriptionMode; types: string[] }) => void;
   className?: string;
   hideTitle?: boolean;
+  /** rangée de réglages : libellé à gauche, segments à droite, sans cadre ni aide */
+  inline?: boolean;
 }
 
 /** types de contenu descriptibles (dédupliqués depuis TYPE_MAP) */
@@ -35,6 +38,7 @@ export const DescriptionVisibilityControl: React.FC<DescriptionVisibilityControl
   onChange,
   className,
   hideTitle = false,
+  inline = false,
 }) => {
   const { t } = useLocale();
   const [showTypes, setShowTypes] = useState(mode === 'custom');
@@ -62,26 +66,19 @@ export const DescriptionVisibilityControl: React.FC<DescriptionVisibilityControl
   };
 
   return (
-    <div className={cn("space-y-2 rounded-md border border-border bg-secondary/50 p-3", className)}>
-      {!hideTitle && (
-        <span className="text-xs font-semibold text-foreground/80">{t(`descriptionVisibility.${context}.title`)}</span>
-      )}
-
-      {/* Segmenté 3 états */}
-      <div className="flex gap-1 rounded-xl border border-border/60 bg-card p-1 shadow-2xs">
-        {(['all', 'none', 'custom'] as const).map(m => (
-          <button
-            key={m}
-            type="button"
-            onClick={() => handleModeChange(m)}
-            aria-pressed={mode === m}
-            className={`flex-1 rounded-lg py-1.5 text-[11px] font-bold transition-all active:scale-[0.98] ${
-              mode === m ? 'bg-primary text-primary-foreground shadow-xs' : 'text-muted-foreground hover:bg-secondary/60'
-            }`}
-          >
-            {t(`descriptionVisibility.mode.${m}`)}
-          </button>
-        ))}
+    <div className={cn(inline ? 'space-y-2' : 'space-y-2 rounded-md border border-border bg-secondary/50 p-3', className)}>
+      <div className={inline ? 'print-setting-row' : 'space-y-2'}>
+        {!hideTitle && (
+          <span className={inline ? 'print-setting-label' : 'block text-xs font-semibold text-foreground/80'}>{t(`descriptionVisibility.${context}.title`)}</span>
+        )}
+        {/* Même contrôle segmenté que tous les autres réglages */}
+        <Segmented<DescriptionMode>
+          value={mode}
+          onChange={handleModeChange}
+          ariaLabel={t(`descriptionVisibility.${context}.title`)}
+          className={inline ? undefined : 'grid w-full grid-cols-3'}
+          options={(['all', 'none', 'custom'] as const).map(m => ({ value: m, label: t(`descriptionVisibility.mode.${m}`) }))}
+        />
       </div>
 
       {/* Sélection par type (mode custom) */}
@@ -133,7 +130,7 @@ export const DescriptionVisibilityControl: React.FC<DescriptionVisibilityControl
         </div>
       )}
 
-      <p className="text-[10px] leading-snug text-muted-foreground/60">{t(`descriptionVisibility.${context}.hint`)}</p>
+      {!inline && <p className="text-[10px] leading-snug text-muted-foreground/60">{t(`descriptionVisibility.${context}.hint`)}</p>}
     </div>
   );
 };
