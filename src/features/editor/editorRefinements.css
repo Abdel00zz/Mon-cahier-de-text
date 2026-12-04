@@ -21,33 +21,30 @@
     hanging-punctuation: first;
   }
 
-  /* ── Pastilles de nature : « étiquette à tranche » ───────────────────────
-     La couleur de famille (classe utilitaire du sigle) devient une tranche de
-     2 px côté début de lecture et un lavis très léger ; le numéro est séparé
-     par un filet, en chiffres tabulaires. Lisible en un coup d'œil, sans
-     rectangle massif, identique en LTR et RTL. */
+  /* ── Pastilles de nature (EXO, DÉF, PROPR…) ─────────────────────────────
+     Un lavis léger et un filet fin tout autour, de la couleur de la famille :
+     aucune tranche épaisse d'un côté. Le numéro est séparé par un filet, en
+     chiffres tabulaires. Dessin symétrique, donc identique en LTR et RTL. */
   .editor-reading-table[data-editor-table] .editor-kind-badge {
     position: relative;
     gap: 0;
     align-items: baseline;
     border: 0 !important;
-    border-radius: 3px !important;
+    border-radius: 4px !important;
     background: color-mix(in srgb, currentColor 8%, transparent) !important;
-    box-shadow: inset 2px 0 0 color-mix(in srgb, currentColor 72%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
     font-family: var(--font-content);
     font-size: max(.625rem, var(--editor-fs-badge, 10.5px)) !important;
     font-weight: 600 !important;
     letter-spacing: .06em;
     line-height: 1.45 !important;
-    padding-inline: calc(var(--editor-badge-padding-inline) + 1px) !important;
+    padding-inline: var(--editor-badge-padding-inline) !important;
     transition: background-color var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);
   }
-  /* Le sigle reste LTR, mais dans une ligne arabe la tranche passe au bord
-     extérieur (droite) et l'espace vers le titre à gauche. */
+  /* Le sigle reste LTR ; dans une ligne arabe, l'espace vers le titre passe à gauche. */
   .editor-reading-table[data-editor-table] .editor-lesson-row[dir='rtl'] > .editor-kind-badge {
     margin-left: .5rem !important;
     margin-right: 0 !important;
-    box-shadow: inset -2px 0 0 color-mix(in srgb, currentColor 72%, transparent);
   }
   .editor-reading-table[data-editor-table] .editor-kind-badge > bdi {
     margin-inline-start: .36rem !important;
@@ -59,12 +56,8 @@
   }
   .editor-reading-table .editor-table-grid:hover .editor-kind-badge,
   .editor-reading-table [data-row-state~='selected'] .editor-kind-badge {
-    background: color-mix(in srgb, currentColor 13%, transparent) !important;
-    box-shadow: inset 3px 0 0 currentColor;
-  }
-  .editor-reading-table .editor-table-grid:hover .editor-lesson-row[dir='rtl'] > .editor-kind-badge,
-  .editor-reading-table [data-row-state~='selected'] .editor-lesson-row[dir='rtl'] > .editor-kind-badge {
-    box-shadow: inset -3px 0 0 currentColor;
+    background: color-mix(in srgb, currentColor 12%, transparent) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
   }
 
   /* ── Date : feuillet d'éphéméride ─────────────────────────────────────────
@@ -157,17 +150,15 @@
   [dir='rtl'] .editor-reading-table [data-row-state~='selected'] { box-shadow: inset -2px 0 0 hsl(var(--primary) / .55); }
 
   /* ── Pastilles d'épreuve : « callout » à la Notion ───────────────────────
-     Devoir surveillé, devoir maison, oral, olympiade… : la teinte et l'icône
-     sont celles de la carte de la page Évaluations (`--tone`, palette
-     partagée `.evaluation-tone[data-tone]`). Un lavis à 6 %, un filet à 22 %,
-     l'icône dans un carré teinté : la nature se lit avant le titre, sans
-     aplat criard. Rayons imbriqués : 9 px dehors, 5 px pour l'icône. */
+     Devoir surveillé, devoir maison, oral, olympiade… : la teinte est celle de
+     la carte de la page Évaluations (`--tone`, palette partagée
+     `.evaluation-tone[data-tone]`). Un lavis à 6 %, un filet à 22 %, le titre
+     seul : la nature se lit à sa couleur, sans aplat criard. */
   .editor-reading-table[data-editor-table] .editor-assessment-pill {
     --pill-tone: var(--tone, #2563eb);
-    gap: .55rem;
-    border-radius: 9px !important;
-    padding-block: .28rem !important;
-    padding-inline: .28rem .9rem !important;
+    border-radius: 8px !important;
+    padding-block: .3rem !important;
+    padding-inline: .95rem !important;
     border: 1px solid color-mix(in srgb, var(--pill-tone) 22%, hsl(var(--border))) !important;
     background: color-mix(in srgb, var(--pill-tone) 6%, hsl(var(--card)));
     color: color-mix(in srgb, var(--pill-tone) 72%, hsl(var(--foreground))) !important;
@@ -177,17 +168,6 @@
     transition: background-color var(--refine-fast) var(--ease-out-soft), border-color var(--refine-fast) var(--ease-out-soft),
       box-shadow var(--refine-fast) var(--ease-out-soft), transform var(--refine-fast) var(--ease-out-soft);
   }
-  .editor-reading-table[data-editor-table] .editor-assessment-pill__icon {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    inline-size: 1.55rem;
-    block-size: 1.55rem;
-    border-radius: 5px;
-    background: color-mix(in srgb, var(--pill-tone) 14%, transparent);
-    color: var(--pill-tone) !important;
-  }
-  .editor-reading-table[data-editor-table] .editor-assessment-pill__icon svg { inline-size: .95rem; block-size: .95rem; stroke-width: 2.1; }
   .editor-reading-table[data-editor-table] .editor-assessment-pill:hover {
     transform: translateY(-.5px);
     background: color-mix(in srgb, var(--pill-tone) 10%, hsl(var(--card)));
@@ -201,7 +181,16 @@
     color: color-mix(in srgb, var(--pill-tone) 82%, hsl(var(--foreground))) !important;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .04), 0 1px 3px rgb(0 0 0 / .3);
   }
-  .dark .editor-reading-table[data-editor-table] .editor-assessment-pill__icon { background: color-mix(in srgb, var(--pill-tone) 20%, transparent); }
+
+  /* Suite d'un chapitre repris (X début, Y, X suite) : simple mention discrète. */
+  .editor-chapter-continued {
+    margin-inline-start: .5em;
+    font-size: .72em;
+    font-weight: 500;
+    letter-spacing: .02em;
+    color: hsl(var(--muted-foreground));
+    white-space: nowrap;
+  }
 
   @media (prefers-reduced-motion: reduce) {
     .editor-reading-table :is(.editor-kind-badge, .editor-date-stamp, .editor-item-description, .editor-type-remark, .editor-session-note, .editor-table-grid, .editor-assessment-pill) {

@@ -50,11 +50,11 @@ export const messages: Record<string, string> = {
   'print.noHeader': 'بدون',
   'print.historyUnavailable': 'الطباعة من الإدارة: يبقى سجل الطباعة على جهاز الأستاذ. اختر الوثيقة كاملة أو الحصص المطلوب طبعها.',
   'print.noContent': 'لا يوجد محتوى للعرض',
-  'print.balanceHint': 'تتمة الدفتر: دون تكرار العناوين المطبوعة سابقاً، مع موازنة الصفحة الأخيرة.',
+  'print.balanceHint': 'تتمة الدفتر: دون تكرار عناوين الحصص السابقة، مع موازنة الصفحة الأخيرة.',
   'print.groupContent': 'المحتوى',
   'print.groupLayout': 'التنسيق',
   'print.engineFull': 'صفحات متوازنة، دون عنوان معزول أسفل الصفحة.',
-  'print.engineContinuous': 'تتمة الدفتر: ترقيم متواصل للصفحات، دون تكرار العناوين المطبوعة سابقاً.',
+  'print.engineContinuous': 'تتمة الدفتر: ترقيم متواصل للصفحات، دون تكرار عناوين الحصص السابقة.',
   'print.lastPrinted': 'آخر طباعة في {date}',
   'print.neverPrinted': 'لم يُطبع بعد',
 };

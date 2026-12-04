@@ -93,6 +93,11 @@ export interface TopLevelItem extends BaseTopLevelItem {
     sections?: Section[];
     /** items (types de contenu) directement sous le chapitre, sans section */
     items?: (LessonItem | EmbeddableTopLevelItem)[];
+    /**
+     * Chapitre repris après un autre : suite du dernier chapitre de même titre
+     * (même numéro, paragraphes et compteurs qui continuent). Voir `chapterParts`.
+     */
+    continues?: boolean;
 }
 
 export type LessonsData = TopLevelItem[];

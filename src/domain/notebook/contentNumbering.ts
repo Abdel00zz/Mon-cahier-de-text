@@ -2,6 +2,7 @@ import type { ContentNumbering, LessonsData } from '../../types.js';
 import { buildLessonRows, type LessonRow } from './lessonRows.js';
 import { isFreeContent } from './freeLineType.js';
 import { STRUCTURAL_TYPES } from './notebookSchema.js';
+import { chapterParts, isContinuedChapter, sectionLetter } from './chapterParts.js';
 
 /**
  * Numérotation des contenus pédagogiques : « Définition 1 », « Exemple 2 »,
@@ -60,22 +61,41 @@ export function romanNumber(value: number): string {
 export const buildContentNumbers = (lessons: LessonsData, options: boolean | ContentNumbering = true): Map<string, string> => {
     const settings = typeof options === 'boolean' ? { enabled: options } : options;
     const numbers = new Map<string, string>();
-    if (!settings.enabled) return numbers;
+    // Chapitre repris (X début, Y, X suite) : la suite garde le numéro de X,
+    // ses paragraphes et ses compteurs continuent (voir chapterParts).
+    const parts = chapterParts(lessons);
+    const hasContinuation = [...parts].some(([index, part]) => isContinuedChapter(part, index));
+    if (!settings.enabled && !hasContinuation) return numbers;
     const counters = new Map<string, number>();
     const chapterOrdinals = new Map<number, number>();
     let chapter = 0;
-    lessons.forEach((item, index) => { if (item.type === 'chapter') chapterOrdinals.set(index, ++chapter); });
+    lessons.forEach((item, index) => {
+        if (item.type !== 'chapter') return;
+        const root = parts.get(index)?.root ?? index;
+        chapterOrdinals.set(index, root === index ? ++chapter : chapterOrdinals.get(root) ?? ++chapter);
+    });
+    const legacyLetters = !settings.enabled || !settings.structureStyle || settings.structureStyle === 'legacy';
     for (const row of buildLessonRows(lessons)) {
         const indices = row.indices;
+        const part = parts.get(indices.chapterIndex);
+        const rootIndex = part?.root ?? indices.chapterIndex;
+        // Lettre de paragraphe d'une suite : A, B… continuent après la partie précédente.
+        // Un tirage filtré a déjà figé ses repères (`_printLabel`) : ils priment.
+        if (legacyLetters && row.elementType === 'section' && part && isContinuedChapter(part, indices.chapterIndex)
+            && !(row.data as { _printLabel?: unknown })._printLabel && !explicitNumber(row)) {
+            numbers.set(row.key, sectionLetter(indices.sectionIndex ?? 0, part));
+        }
+        if (!settings.enabled) continue;
         const chapterNumber = chapterOrdinals.get(indices.chapterIndex) ?? 1;
-        const path = [chapterNumber, indices.sectionIndex, indices.subsectionIndex, indices.subsubsectionIndex]
+        const sectionIndex = indices.sectionIndex === undefined ? undefined : indices.sectionIndex + (part?.sectionOffset ?? 0);
+        const path = [chapterNumber, sectionIndex, indices.subsectionIndex, indices.subsubsectionIndex]
             .filter((value): value is number => value !== undefined).map((value, index) => index === 0 ? value : value + 1);
         if (STRUCTURAL_TYPES.has(row.elementType) && settings.structureStyle && settings.structureStyle !== 'legacy') {
             numbers.set(row.key, explicitNumber(row) ?? path.map((value, index) => index === 0 && settings.structureStyle === 'roman' ? romanNumber(value) : String(value)).join('.'));
         }
         if (!isNumberableRow(row)) continue;
         const scope = settings.scope === 'document' ? 'document' : settings.scope === 'section'
-            ? `${indices.chapterIndex}:${indices.sectionIndex ?? 'root'}` : String(indices.chapterIndex);
+            ? `${rootIndex}:${sectionIndex ?? `root${indices.chapterIndex}`}` : String(rootIndex);
         const type = `${scope}:${typeKey(rowType(row))}`;
         let counter = counters.get(type) ?? 0;
         const declared = explicitNumber(row);

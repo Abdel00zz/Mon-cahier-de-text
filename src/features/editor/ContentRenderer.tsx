@@ -133,15 +133,15 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
               ) : (
                 renderChapterTitleStyled(chapterTitle)
               )}
+              {item.continues === true && <span className="editor-chapter-continued">{t('editor.chapterContinued')}</span>}
             </span>
           </div>
         </MaybeKaTeX>
       );
     }
 
-    // Pastille « callout » : la teinte et l'icône de la nature sont celles de
-    // la page Évaluations ; le titre reste le seul texte.
-    const KindIcon = config.icon;
+    // Pastille « callout » : la teinte de la nature est celle de la page
+    // Évaluations ; le titre reste le seul contenu.
 
     return (
       // MaybeKaTeX : les titres de chapitres/blocs acceptent aussi le LaTeX
@@ -149,7 +149,6 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
       <MaybeKaTeX key={highlight ?? ""} mathSource={item.title} cacheKey={`top-${item.type}-${item.title}`}>
         <div dir={textDirectionAttribute(item.title)} className={`editor-type-top w-full font-bold tracking-tight py-0.5 flex items-center ${titleColorClass} ${indentClass} ${justificationClass}`}>
             <span data-tone={config.tone ?? 'blue'} className="editor-assessment-pill evaluation-tone inline-flex min-w-0 max-w-[calc(100%-2.5rem)] items-center justify-center text-xs sm:text-sm font-semibold">
-              <span aria-hidden="true" className="editor-assessment-pill__icon"><KindIcon /></span>
               {documentPreview ? (
                 <button
                   type="button"

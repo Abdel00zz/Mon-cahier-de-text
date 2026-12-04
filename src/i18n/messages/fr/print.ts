@@ -50,11 +50,11 @@ export const messages: Record<string, string> = {
   'print.noHeader': 'Aucun',
   'print.historyUnavailable': 'Impression depuis la direction : l’historique des impressions reste sur l’appareil de l’enseignant. Choisissez le document complet ou les séances à tirer.',
   'print.noContent': 'Aucun contenu à afficher',
-  'print.balanceHint': 'Suite du classeur : titres déjà imprimés non répétés, dernière page équilibrée.',
+  'print.balanceHint': 'Suite du classeur : titres des séances précédentes non répétés, dernière page équilibrée.',
   'print.groupContent': 'Contenu',
   'print.groupLayout': 'Mise en page',
   'print.engineFull': 'Pages équilibrées, sans titre orphelin en bas de page.',
-  'print.engineContinuous': 'Suite du classeur : pages numérotées à la suite, titres déjà imprimés non répétés.',
+  'print.engineContinuous': 'Suite du classeur : pages numérotées à la suite, titres des séances précédentes non répétés.',
   'print.lastPrinted': 'Dernière impression le {date}',
   'print.neverPrinted': 'Jamais imprimé',
 };

@@ -7,6 +7,7 @@ import { contentFields, type ContentDraft } from './contentDraft';
 import { TOP_LEVEL_CONTENT_META } from '../../constants/top-level-types';
 import { formatPedagogicalDateCell } from '../evaluations/notebookSyncBridge';
 import { resolveClassSessionDatesInRange } from './classSessionDates';
+import { partsOfChapter } from './chapterParts';
 
 export type ContentEditTargets = ReadonlyMap<string, readonly Indices[]>;
 
@@ -78,6 +79,12 @@ export function applyContentEdit(
     return findItem(draft, indices).item;
   });
   if (items.length === 0 || keys.size !== items.length || items.some(item => !item)) return false;
+  // Renommer un chapitre repris renomme toutes ses parties (début et suites) :
+  // elles restent un seul chapitre (voir chapterParts).
+  const renamedParts = Object.hasOwn(patch, 'title')
+    ? targets.filter(indices => indices.sectionIndex === undefined && indices.itemIndex === undefined && draft[indices.chapterIndex]?.type === 'chapter')
+      .map(indices => ({ source: indices.chapterIndex, parts: partsOfChapter(draft as LessonsData, indices.chapterIndex) }))
+    : [];
   for (const item of items) {
     if (!item) continue;
     const type = 'type' in item ? String(item.type) : '';
@@ -105,6 +112,9 @@ export function applyContentEdit(
         }
       }
     }
+  }
+  for (const { source, parts } of renamedParts) {
+    for (const index of parts) if (index !== source) draft[index].title = draft[source].title;
   }
   return true;
 }

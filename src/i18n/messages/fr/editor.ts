@@ -24,4 +24,5 @@ export const messages: Record<string, string> = {
   'editor.removeRange': 'Retirer la date de fin',
   'editor.pagePlaceholder': 'page',
   'editor.unknownContent': 'Type de contenu inconnu',
+  'editor.chapterContinued': '(suite)',
 };

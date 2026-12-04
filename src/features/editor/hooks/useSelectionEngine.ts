@@ -2,7 +2,7 @@ import { useState, useMemo, useCallback } from 'react';
 import type { Draft } from 'immer';
 import type { Indices, LessonsData } from '@/types';
 import { indicesKey } from '@/domain/notebook/lessonRows';
-import { applyContentDrop, planContentDrop } from '@/domain/notebook/contentReorder';
+import { applyContentDrop, selectionAfterDrop, planContentDrop } from '@/domain/notebook/contentReorder';
 import type { ContentEditTargets } from '@/domain/notebook/contentEditing';
 
 export interface SelectionState {
@@ -46,7 +46,7 @@ export function useSelectionEngine({
     const plan = planContentDrop(lessonsData, moveTargets, sourceKey, targetKey, side);
     if (!plan) return false;
     setState(draft => { applyContentDrop(draft, plan); }, 'reorder');
-    setSelectionState(createSelectionState(plan.selection));
+    setSelectionState(createSelectionState(selectionAfterDrop(lessonsData, plan)));
     setEditorState(draft => { draft.saveStatus = 'unsaved'; });
     return true;
   }, [lessonsData, moveTargets, setState, setEditorState]);

@@ -6,6 +6,7 @@ import { addDaysIso } from '../../domain/notebook/dataUtils.js';
 import { sessionDateKey, visibleNotebookRows } from '../../domain/evaluations/homeworkPlacement.js';
 import { buildContentNumbers, romanNumber } from '../../domain/notebook/contentNumbering.js';
 import { buildLessonRows } from '../../domain/notebook/lessonRows.js';
+import { chapterParts, sectionLetter, type ChapterPart } from '../../domain/notebook/chapterParts.js';
 
 /**
  * Mémoire d'impression par classe : quelles dates de séances ont déjà été
@@ -256,8 +257,8 @@ export const filterLessonsByDates = (lessonsData: LessonsData, dates: string[]):
         .map(chapter => pruneNode(chapter, keep));
 };
 
-const structuralLabel = (elementType: string, indices: { sectionIndex?: number; subsectionIndex?: number; subsubsectionIndex?: number }): string => {
-    if (elementType === 'section' && indices.sectionIndex !== undefined) return String.fromCharCode(65 + indices.sectionIndex);
+const structuralLabel = (elementType: string, indices: { sectionIndex?: number; subsectionIndex?: number; subsubsectionIndex?: number }, part?: ChapterPart): string => {
+    if (elementType === 'section' && indices.sectionIndex !== undefined) return sectionLetter(indices.sectionIndex, part);
     if (elementType === 'subsection' && indices.subsectionIndex !== undefined) return String(indices.subsectionIndex + 1);
     if (elementType === 'subsubsection' && indices.subsubsectionIndex !== undefined) return romanNumber(indices.subsubsectionIndex + 1).toLowerCase();
     return '';
@@ -289,30 +290,26 @@ export const headingOwners = (lessons: LessonsData): Map<object, string> => {
     return owners;
 };
 
-export interface PrintSelectionOptions {
-    /** Séances déjà imprimées (historique connu) ; absent = historique inconnu. */
-    printedDates?: Iterable<string>;
-}
-
 /**
  * Freeze displayed numbers before filtering/reindexing, without modifying the notebook.
  *
  * Esprit « classeur continu » : un tirage partiel rejoint des feuilles déjà
- * imprimées. Un titre de chapitre ou de paragraphe n'y est réimprimé que s'il
- * ouvre une séance du tirage, ou si la séance qu'il ouvre n'a jamais été
- * imprimée (le classeur ne le contient pas encore). Sinon il est déjà dans le
- * classeur : il est tu, et ses sous-titres gardent leur numérotation d'origine.
+ * posées dans le classeur. Un titre de chapitre ou de paragraphe n'y est
+ * imprimé que s'il OUVRE une séance du tirage. S'il ouvre une séance
+ * antérieure, il est déjà dans le classeur (imprimé, ou écrit à la main) : il
+ * est tu, et ses sous-titres gardent leur numérotation d'origine. La suite d'un
+ * chapitre repris (voir chapterParts) ouvre sa propre séance : elle s'imprime
+ * avec elle, là où le cours revient au chapitre.
  */
 export const createPrintSelection = (
     lessons: LessonsData,
     dates: string[],
     numberingEnabled: boolean | import('../../types').ContentNumbering = true,
-    options: PrintSelectionOptions = {},
 ): LessonsData => {
     const keep = new Set(dates.map(printDateKey).filter(Boolean));
-    const printed = options.printedDates ? new Set([...options.printedDates].map(printDateKey)) : null;
     const owners = headingOwners(lessons);
-    const headingShown = (owner: string) => Boolean(owner) && (keep.has(owner) || (printed !== null && !printed.has(owner)));
+    const parts = chapterParts(lessons);
+    const headingShown = (owner: string) => Boolean(owner) && keep.has(owner);
     const numbers = buildContentNumbers(lessons, numberingEnabled);
     const byNode = new Map<object, string>();
     const labels = new Map<object, string>();
@@ -321,7 +318,7 @@ export const createPrintSelection = (
         if (number) byNode.set(row.data, number);
         // Repères de plan (A, B… / 1, 2… / i, ii…) : ils dérivent de la position
         // dans le cahier complet et ne doivent pas repartir de « A » une fois filtrés.
-        const label = structuralLabel(row.elementType, row.indices);
+        const label = structuralLabel(row.elementType, row.indices, parts.get(row.indices.chapterIndex));
         if (label) labels.set(row.data, label);
     }
     const clone = (node: any): any => {

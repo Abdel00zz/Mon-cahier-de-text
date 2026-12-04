@@ -102,8 +102,7 @@ export function useEditorPrint({
       const allDates = collectSessionDates(lessonsData, absenceSessions);
       const printMeta = readPrintMeta(classId, config.printHistory?.[classId]);
       const newDates = getNewDates(lessonsData, classId, printMeta, absenceSessions, sessionAnnotationTexts);
-      // Classeur continu : les titres déjà imprimés ne sont pas répétés.
-      const selectionOptions = { printedDates: Object.keys(printMeta.confirmedContent) };
+      // Classeur continu : un titre ouvert par une séance antérieure n'est pas répété.
 
       let selection: LessonsData | null = null;
       let datesToRecord: string[] = allDates;
@@ -112,7 +111,7 @@ export function useEditorPrint({
               showNotification(t('editorNotice.noNewSession'), 'info');
               return;
           }
-          selection = createPrintSelection(lessonsData, newDates, config.contentNumbering ?? true, selectionOptions);
+          selection = createPrintSelection(lessonsData, newDates, config.contentNumbering ?? true);
           datesToRecord = newDates;
       } else if (mode === 'custom') {
           if (!selectedDates || selectedDates.length === 0) {
@@ -125,7 +124,7 @@ export function useEditorPrint({
               showNotification(t('editorNotice.selectionUnavailable'), 'info');
               return;
           }
-          selection = createPrintSelection(lessonsData, validSelectedDates, config.contentNumbering ?? true, selectionOptions);
+          selection = createPrintSelection(lessonsData, validSelectedDates, config.contentNumbering ?? true);
           datesToRecord = validSelectedDates;
       }
 

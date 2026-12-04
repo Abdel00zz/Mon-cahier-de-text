@@ -10,8 +10,9 @@ import { resolveContainer } from './contentReorderContainers';
  *  - une section (paragraphe principal) rejoint un autre chapitre ;
  *  - une sous-section rejoint une autre section, une sous-sous-section une
  *    autre sous-section ;
- *  - un chapitre entier se pose dans un autre chapitre et devient l'une de ses
- *    sections, uniquement si la conversion ne perd rien (profondeur, texte).
+ *  - un chapitre reste TOUJOURS un chapitre : posé entre deux paragraphes d'un
+ *    autre chapitre, il le coupe en deux (X début, Y, X suite — voir
+ *    `chapterParts`), comme le professeur qui interrompt X pour traiter Y.
  *
  * Repères de dépôt, dans l'ordre de lecture du tableau :
  *  - avant/après un titre de même niveau : à cette place, dans son parent ;
@@ -27,8 +28,15 @@ export interface StructureTransferPlan {
   container: Indices;
   list: StructureList;
   index: number;
-  /** Chapitre converti en section avant insertion. */
-  demoteChapter?: boolean;
+  selection: Indices[];
+}
+
+/** Chapitre intercalé dans un autre : `host` est coupé avant son paragraphe `at`. */
+export interface ChapterSplitPlan {
+  chapterSplit: true;
+  source: { anchor: Indices; parent: unknown; start: number; count: number };
+  host: number;
+  at: number;
   selection: Indices[];
 }
 
@@ -55,36 +63,6 @@ const parentPath = (indices: Indices, level: Exclude<Level, 'chapter'>): Indices
 
 const isChapterNode = (data: LessonsData, chapterIndex: number) => data[chapterIndex]?.type === 'chapter';
 
-/** Champs d'un chapitre qu'une section sait porter ; tout autre contenu bloque la conversion. */
-const DEMOTABLE_CHAPTER_KEYS = new Set(['type', 'title', 'items', 'sections', 'date', 'remark', '_tempId', 'id', 'number', 'separatorAfter']);
-
-/** Conversion chapitre → section, ou `null` si elle perdrait de l'information. */
-export function demoteChapter(chapter: Node): Node | null {
-  for (const [key, value] of Object.entries(chapter)) {
-    if (DEMOTABLE_CHAPTER_KEYS.has(key)) continue;
-    if (value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)) continue;
-    return null;
-  }
-  const sections = chapter.sections ?? [];
-  // Les sous-sections deviendraient des sous-sous-sections : leurs propres
-  // subdivisions n'auraient plus de niveau pour les accueillir.
-  if (sections.some(section => (section.subsections ?? []).some(sub => (sub.subsubsections ?? []).length > 0))) return null;
-  const pick = (node: Node) => Object.fromEntries(['items', 'date', 'remark', '_tempId'].filter(key => node[key] !== undefined).map(key => [key, node[key]]));
-  return {
-    name: String(chapter.title ?? ''),
-    ...pick(chapter),
-    ...(sections.length > 0 ? {
-      subsections: sections.map(section => ({
-        name: section.name,
-        ...pick(section),
-        ...((section.subsections ?? []).length > 0 ? {
-          subsubsections: section.subsections!.map(sub => ({ name: sub.name, ...pick(sub) })),
-        } : {}),
-      })),
-    } : {}),
-  };
-}
-
 /** Parent précédent de même niveau que `path` dans l'ordre de lecture (pour un dépôt « avant » un titre). */
 function previousHolder(data: LessonsData, path: Indices, level: Level): Indices | null {
   if (level === 'chapter') {
@@ -106,18 +84,16 @@ export function planStructureDrop(
   source: { anchor: Indices; parent: readonly unknown[]; start: number; count: number },
   target: { anchor: Indices; parent: readonly unknown[]; start: number; count: number },
   side: 'before' | 'after',
-): StructureTransferPlan | null {
+): StructureTransferPlan | ChapterSplitPlan | null {
   const sourceLevel = levelOf(source.anchor);
   const targetLevel = levelOf(target.anchor);
   if (!sourceLevel || !targetLevel || target.count !== 1) return null;
   if (sourceLevel === 'chapter' && !isChapterNode(data, source.anchor.chapterIndex)) return null;
   if (targetLevel === 'chapter' && !isChapterNode(data, target.anchor.chapterIndex)) return null;
 
-  // Un chapitre se pose comme section ; les autres titres gardent leur niveau.
-  const demote = sourceLevel === 'chapter';
-  // Chapitre contre chapitre : simple réordonnancement, jamais une conversion.
-  if (demote && (source.count !== 1 || targetLevel !== 'section')) return null;
-  const movedLevel: Exclude<Level, 'chapter'> = demote ? 'section' : sourceLevel as Exclude<Level, 'chapter'>;
+  // Chapitre contre chapitre : simple réordonnancement (traité ailleurs).
+  if (sourceLevel === 'chapter') return planChapterSplit(data, source, target, side, targetLevel);
+  const movedLevel = sourceLevel as Exclude<Level, 'chapter'>;
   const holderLevel = PARENT_LEVEL[movedLevel];
 
   let container: Indices | null = null;
@@ -154,19 +130,36 @@ export function planStructureDrop(
   const destination = (holder[list] as unknown[] | undefined) ?? [];
   // Même liste : c'est une simple permutation, déjà traitée ailleurs.
   if (destination === source.parent) return null;
-  if (demote && !demoteChapter(data[source.anchor.chapterIndex] as unknown as Node)) return null;
   index = Math.min(index, destination.length);
-
-  // Coordonnées finales : retirer un chapitre décale les chapitres suivants.
-  const shifted = demote && container.chapterIndex > source.anchor.chapterIndex
-    ? { ...container, chapterIndex: container.chapterIndex - 1 }
-    : container;
   return {
     source,
     container,
     list,
     index,
-    ...(demote ? { demoteChapter: true } : {}),
-    selection: range(source.count).map(offset => ({ ...shifted, [FIELD_OF[movedLevel]]: index + offset })),
+    selection: range(source.count).map(offset => ({ ...container, [FIELD_OF[movedLevel]]: index + offset })),
   };
+}
+
+/**
+ * Chapitre déposé avant/après un paragraphe d'un autre chapitre. Le chapitre
+ * d'accueil est coupé à cet endroit ; aux bords (avant son premier paragraphe
+ * sans contenu propre, après son dernier), le chapitre se range simplement
+ * avant ou après lui, sans suite vide.
+ */
+function planChapterSplit(
+  data: LessonsData,
+  source: { anchor: Indices; parent: readonly unknown[]; start: number; count: number },
+  target: { anchor: Indices },
+  side: 'before' | 'after',
+  targetLevel: Level,
+): ChapterSplitPlan | null {
+  if (source.count !== 1 || targetLevel !== 'section') return null;
+  const host = target.anchor.chapterIndex;
+  if (host === source.anchor.chapterIndex || !isChapterNode(data, host)) return null;
+  const sections = (data[host] as unknown as Node).sections ?? [];
+  const at = Math.min(Number(target.anchor.sectionIndex) + (side === 'after' ? 1 : 0), sections.length);
+  const hostAfterRemoval = host - (source.anchor.chapterIndex < host ? 1 : 0);
+  const hasOwnItems = ((data[host] as unknown as Node).items ?? []).length > 0;
+  const chapterIndex = at === 0 && !hasOwnItems ? hostAfterRemoval : hostAfterRemoval + 1;
+  return { chapterSplit: true, source, host, at, selection: [{ chapterIndex }] };
 }

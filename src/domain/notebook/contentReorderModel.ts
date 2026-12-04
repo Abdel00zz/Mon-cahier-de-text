@@ -6,7 +6,7 @@ import { isFreeContent } from './freeLineType';
 import type { ContentEditTargets } from './contentEditing';
 import { collectItemContainers, resolveContainer } from './contentReorderContainers';
 import { getContiguousSiblingBlock, getIndexField, withoutDeepestIndex } from './contentReorderBlocks';
-import { planStructureDrop, type StructureTransferPlan } from './contentReorderStructure';
+import { planStructureDrop, type ChapterSplitPlan, type StructureTransferPlan } from './contentReorderStructure';
 
 
 export interface ContentMovePlan {
@@ -62,7 +62,7 @@ export function planContentDrop(
   sourceKey: string,
   targetKey: string,
   side: 'before' | 'after',
-): ContentMovePlan | ContentTransferPlan | StructureTransferPlan | null {
+): ContentMovePlan | ContentTransferPlan | StructureTransferPlan | ChapterSplitPlan | null {
   const sourceGroup = groups.get(sourceKey);
   const targetGroup = groups.get(targetKey);
   if (!sourceGroup || !targetGroup) return null;

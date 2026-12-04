@@ -1,14 +1,66 @@
-import { isDraft, original, type Draft } from 'immer';
-import type { LessonsData } from '../../types';
+import { isDraft, original, produce, type Draft } from 'immer';
+import type { Indices, LessonsData } from '../../types';
 import { findItem } from './dataUtils';
 import type { ContentMovePlan, ContentRelocationPlan, ContentTransferPlan } from './contentReorderModel';
-import { demoteChapter, type StructureTransferPlan } from './contentReorderStructure';
+import type { ChapterSplitPlan, StructureTransferPlan } from './contentReorderStructure';
 import { resolveContainer } from './contentReorderContainers';
+import { mergeAdjacentChapterParts } from './chapterParts';
 
-/** Both kinds of drop use one atomic undoable editor mutation. */
-export function applyContentDrop(draft: Draft<LessonsData>, plan: ContentMovePlan | ContentTransferPlan | StructureTransferPlan): boolean {
-  if ('list' in plan) return applyStructureTransfer(draft, plan);
-  return 'source' in plan ? applyContentTransfer(draft, plan) : applyContentMove(draft, plan);
+type DropPlan = ContentMovePlan | ContentTransferPlan | StructureTransferPlan | ChapterSplitPlan;
+
+const applyPlan = (draft: Draft<LessonsData>, plan: DropPlan): boolean =>
+  'chapterSplit' in plan ? applyChapterSplit(draft, plan)
+    : 'list' in plan ? applyStructureTransfer(draft, plan)
+      : 'source' in plan ? applyContentTransfer(draft, plan) : applyContentMove(draft, plan);
+
+/** Both kinds of drop use one atomic undoable editor mutation. Après tout
+ *  déplacement, les parties d'un chapitre redevenues voisines (le chapitre
+ *  intercalé est parti) se ressoudent dans la même transaction. */
+export function applyContentDrop(draft: Draft<LessonsData>, plan: DropPlan): boolean {
+  const applied = applyPlan(draft, plan);
+  if (applied) mergeAdjacentChapterParts(draft as LessonsData);
+  return applied;
+}
+
+/**
+ * Sélection finale d'un dépôt, recalée si des parties de chapitre se sont
+ * ressoudées. Fonction pure (le plan n'est jamais modifié : la mutation peut
+ * être rejouée par React) ; la simulation n'a lieu que si un chapitre repris
+ * est en jeu.
+ */
+export function selectionAfterDrop(data: LessonsData, plan: DropPlan): Indices[] {
+  if (!('chapterSplit' in plan) && !data.some(node => node?.continues === true)) return plan.selection;
+  let merges: ReturnType<typeof mergeAdjacentChapterParts> = [];
+  produce(data, draft => { if (applyPlan(draft, plan)) merges = mergeAdjacentChapterParts(draft as LessonsData); });
+  return plan.selection.map(indices => merges.reduce<Indices>((next, merge) => {
+    if (next.chapterIndex === merge.removed) {
+      return { ...next, chapterIndex: merge.into, ...(next.sectionIndex !== undefined ? { sectionIndex: next.sectionIndex + merge.sectionOffset } : {}) };
+    }
+    return next.chapterIndex > merge.removed ? { ...next, chapterIndex: next.chapterIndex - 1 } : next;
+  }, indices));
+}
+
+/** Chapitre intercalé : retiré de sa place, puis posé dans le chapitre
+ *  d'accueil coupé en deux (début, chapitre déposé, suite). */
+function applyChapterSplit(draft: Draft<LessonsData>, plan: ChapterSplitPlan): boolean {
+  const resolved = isDraft(draft) ? original(draft) : draft;
+  if (resolved !== plan.source.parent) return false;
+  const host = draft[plan.host] as Draft<LessonsData[number]> | undefined;
+  if (!host || host.type !== 'chapter' || plan.source.count !== 1) return false;
+  const sections = host.sections ?? [];
+  const at = Math.min(plan.at, sections.length);
+  const [moved] = draft.splice(plan.source.start, 1);
+  if (!moved) return false;
+  const hostIndex = plan.host - (plan.source.start < plan.host ? 1 : 0);
+  if (at >= sections.length) {
+    draft.splice(hostIndex + 1, 0, moved);
+  } else if (at === 0 && (host.items ?? []).length === 0) {
+    draft.splice(hostIndex, 0, moved);
+  } else {
+    const tail = sections.splice(at);
+    draft.splice(hostIndex + 1, 0, moved, { type: 'chapter', title: host.title, continues: true, sections: tail });
+  }
+  return true;
 }
 
 /** Titre de plan et tout son bloc vers un autre parent, en une transaction.
@@ -23,12 +75,8 @@ function applyStructureTransfer(draft: Draft<LessonsData>, plan: StructureTransf
   const restore = () => { sourceParent.splice(plan.source.start, 0, ...removed); return false; };
   if (removed.length !== plan.source.count) return restore();
   try {
-    const moved = plan.demoteChapter
-      ? removed.map(node => demoteChapter(JSON.parse(JSON.stringify(isDraft(node) ? original(node) : node))))
-      : removed;
-    if (moved.some(node => !node)) return restore();
     const list = (holder[plan.list] ??= []);
-    list.splice(Math.min(plan.index, list.length), 0, ...moved);
+    list.splice(Math.min(plan.index, list.length), 0, ...removed);
     return true;
   } catch {
     return restore();

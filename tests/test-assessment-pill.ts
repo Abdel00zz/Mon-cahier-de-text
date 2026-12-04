@@ -34,12 +34,18 @@ test('chaque épreuve du cahier reprend la teinte de sa carte Évaluations', () 
   }
 });
 
-test('la pastille porte la palette partagée et l’icône de sa nature, en rayons imbriqués', () => {
+test('la pastille porte la palette partagée, le titre seul, sans icône ajoutée', () => {
   assert.match(renderer, /data-tone=\{config\.tone \?\? 'blue'\} className="editor-assessment-pill evaluation-tone /);
-  assert.match(renderer, /<span aria-hidden="true" className="editor-assessment-pill__icon"><KindIcon \/><\/span>/);
+  assert.doesNotMatch(renderer, /editor-assessment-pill__icon|KindIcon/, 'aucune icône dans la pastille');
+  assert.doesNotMatch(css, /editor-assessment-pill__icon/);
   assert.doesNotMatch(renderer, /editor-assessment-pill[^"]*rounded-full/);
   assert.match(css, /\.editor-assessment-pill \{\n    --pill-tone: var\(--tone, #2563eb\);/);
-  assert.match(css, /border-radius: 9px !important;/);
-  assert.match(css, /\.editor-assessment-pill__icon \{[^}]*border-radius: 5px;/);
+  assert.match(css, /border-radius: 8px !important;/);
   assert.match(css, /\.editor-assessment-pill\) \{\n      transition: none !important;/, 'mouvement réduit respecté');
+});
+
+test('badges de nature (EXO, DÉF…) : filet fin symétrique, aucune tranche épaisse à gauche', () => {
+  const badge = css.slice(css.indexOf('.editor-reading-table[data-editor-table] .editor-kind-badge {'), css.indexOf('/* ── Date'));
+  assert.doesNotMatch(badge, /inset -?[23]px 0 0/, 'plus de trait gras d’un côté');
+  assert.match(badge, /box-shadow: inset 0 0 0 1px/);
 });

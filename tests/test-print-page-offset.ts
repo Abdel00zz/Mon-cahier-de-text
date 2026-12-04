@@ -104,8 +104,8 @@ test('classeur continu : la séance propriétaire d’un titre est la première 
   assert.equal(byTitle.get('Suites numériques'), '2026-11-09', 'un chapitre ouvert au milieu de la séance lui appartient');
 });
 
-test('classeur continu : les titres déjà imprimés avec une séance antérieure ne sont pas répétés', () => {
-  const selection = createPrintSelection(continuous, ['2026-11-09'], true, { printedDates: ['2026-11-02'] }) as any;
+test('classeur continu : les titres ouverts par une séance antérieure ne sont pas répétés', () => {
+  const selection = createPrintSelection(continuous, ['2026-11-09'], true) as any;
   assert.equal(selection[0]._printHidden, true, 'chapitre « Dérivation » déjà dans le classeur');
   assert.equal(selection[0].sections[0]._printHidden, true, 'paragraphe « Concavité » déjà dans le classeur');
   const position = selection[0].sections[0].subsections[0];
@@ -115,13 +115,25 @@ test('classeur continu : les titres déjà imprimés avec une séance antérieur
   assert.equal(selection[1]._printHidden, undefined, '« Suites numériques » s’ouvre dans la séance choisie');
 });
 
-test('classeur continu : un titre dont la séance n’a jamais été imprimée reste visible', () => {
-  const neverPrinted = createPrintSelection(continuous, ['2026-11-09'], true, { printedDates: [] }) as any;
-  assert.equal(neverPrinted[0]._printHidden, undefined, 'le classeur ne contient pas encore « Dérivation »');
-  assert.equal(neverPrinted[0]._printContext, true);
-  const unknownHistory = createPrintSelection(continuous, ['2026-11-09']) as any;
-  assert.equal(unknownHistory[0]._printHidden, true, 'historique inconnu : on suppose les feuilles précédentes imprimées');
-  const both = createPrintSelection(continuous, ['2026-11-02', '2026-11-09'], true, { printedDates: [] }) as any;
+test('classeur continu : la règle ne dépend pas de l’historique d’impression', () => {
+  // Séance précédente jamais imprimée par l'application (écrite à la main,
+  // imprimée ailleurs…) : son titre est quand même dans le classeur.
+  const alone = createPrintSelection(continuous, ['2026-11-09']) as any;
+  assert.equal(alone[0]._printHidden, true, '« Dérivation » appartient au 02/11, pas au tirage');
+  const both = createPrintSelection(continuous, ['2026-11-02', '2026-11-09']) as any;
   assert.equal(both[0]._printHidden, undefined, 'imprimé avec sa propre séance');
-  assert.equal(both[0]._printContext, true);
+  assert.equal(both[0]._printContext, true, 'titre de contexte, sans date propre');
+});
+
+test('classeur continu : un chapitre repris réimprime son titre avec la séance où le cours y revient', () => {
+  const resumed = [
+    { type: 'chapter', title: 'Suites', sections: [{ name: 'Arithmétiques', items: [{ type: 'cours', title: 'Définition', date: '2026-09-07' }] }] },
+    { type: 'chapter', title: 'Dérivation', sections: [{ name: 'Nombre dérivé', items: [{ type: 'cours', title: 'Définition', date: '2026-10-05' }] }] },
+    { type: 'chapter', title: 'Suites', continues: true, sections: [{ name: 'Géométriques', items: [{ type: 'cours', title: 'Définition', date: '2026-11-02' }] }] },
+  ] as any;
+  const selection = createPrintSelection(resumed, ['2026-11-02']) as any;
+  assert.equal(selection.length, 1);
+  assert.equal(selection[0].title, 'Suites');
+  assert.equal(selection[0]._printHidden, undefined, 'le retour au chapitre s’annonce sur la feuille');
+  assert.equal(selection[0].sections[0]._printLabel, 'B', 'le paragraphe garde sa lettre dans le chapitre entier');
 });
