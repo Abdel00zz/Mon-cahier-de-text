@@ -6,6 +6,7 @@ import { isFreeContent } from './freeLineType';
 import type { ContentEditTargets } from './contentEditing';
 import { collectItemContainers, resolveContainer } from './contentReorderContainers';
 import { getContiguousSiblingBlock, getIndexField, withoutDeepestIndex } from './contentReorderBlocks';
+import { planStructureDrop, type StructureTransferPlan } from './contentReorderStructure';
 
 
 export interface ContentMovePlan {
@@ -61,7 +62,7 @@ export function planContentDrop(
   sourceKey: string,
   targetKey: string,
   side: 'before' | 'after',
-): ContentMovePlan | ContentTransferPlan | null {
+): ContentMovePlan | ContentTransferPlan | StructureTransferPlan | null {
   const sourceGroup = groups.get(sourceKey);
   const targetGroup = groups.get(targetKey);
   if (!sourceGroup || !targetGroup) return null;
@@ -69,6 +70,12 @@ export function planContentDrop(
   const source = getContiguousSiblingBlock(data, sourceGroup);
   const target = getContiguousSiblingBlock(data, targetGroup);
   if (!source || !target) return null;
+
+  // Titre de plan déposé sous un autre parent : le bloc entier l'accompagne.
+  if (source.anchor.itemIndex === undefined && source.parent !== target.parent) {
+    const structure = planStructureDrop(data, source, target, side);
+    if (structure) return structure;
+  }
 
   const sourceItems = source.parent.slice(source.start, source.start + source.count);
   const sourceAtRoot = source.anchor.sectionIndex === undefined && source.anchor.itemIndex === undefined;

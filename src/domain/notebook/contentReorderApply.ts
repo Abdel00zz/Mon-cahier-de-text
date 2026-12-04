@@ -2,11 +2,37 @@ import { isDraft, original, type Draft } from 'immer';
 import type { LessonsData } from '../../types';
 import { findItem } from './dataUtils';
 import type { ContentMovePlan, ContentRelocationPlan, ContentTransferPlan } from './contentReorderModel';
+import { demoteChapter, type StructureTransferPlan } from './contentReorderStructure';
 import { resolveContainer } from './contentReorderContainers';
 
 /** Both kinds of drop use one atomic undoable editor mutation. */
-export function applyContentDrop(draft: Draft<LessonsData>, plan: ContentMovePlan | ContentTransferPlan): boolean {
+export function applyContentDrop(draft: Draft<LessonsData>, plan: ContentMovePlan | ContentTransferPlan | StructureTransferPlan): boolean {
+  if ('list' in plan) return applyStructureTransfer(draft, plan);
   return 'source' in plan ? applyContentTransfer(draft, plan) : applyContentMove(draft, plan);
+}
+
+/** Titre de plan et tout son bloc vers un autre parent, en une transaction.
+ *  Le parent d'arrivée est résolu avant le retrait (coordonnées d'origine). */
+export function applyStructureTransfer(draft: Draft<LessonsData>, plan: StructureTransferPlan): boolean {
+  const sourceParent = findItem(draft, plan.source.anchor).parent;
+  const resolvedSource = isDraft(sourceParent) ? original(sourceParent) : sourceParent;
+  if (!Array.isArray(sourceParent) || resolvedSource !== plan.source.parent) return false;
+  const holder = resolveContainer(draft, plan.container) as Record<string, unknown[] | undefined> | null;
+  if (!holder) return false;
+  const removed = sourceParent.splice(plan.source.start, plan.source.count);
+  const restore = () => { sourceParent.splice(plan.source.start, 0, ...removed); return false; };
+  if (removed.length !== plan.source.count) return restore();
+  try {
+    const moved = plan.demoteChapter
+      ? removed.map(node => demoteChapter(JSON.parse(JSON.stringify(isDraft(node) ? original(node) : node))))
+      : removed;
+    if (moved.some(node => !node)) return restore();
+    const list = (holder[plan.list] ??= []);
+    list.splice(Math.min(plan.index, list.length), 0, ...moved);
+    return true;
+  } catch {
+    return restore();
+  }
 }
 
 /** Exécute la relocalisation en une seule transaction, avec retour arrière si
