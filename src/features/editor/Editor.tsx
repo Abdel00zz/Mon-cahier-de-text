@@ -512,13 +512,19 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
       }
 
       const capturedLessons = lessonsDataRef.current;
-      const capturedConfig = evaluationContext.current;
+      // Délai borné : sous charge, requestIdleCallback sans échéance peut
+      // attendre plusieurs secondes et laisser la feuille d'évaluations en retard.
       const scheduleIdle = typeof window !== 'undefined' && 'requestIdleCallback' in window
-        ? window.requestIdleCallback
+        ? (cb: () => void) => window.requestIdleCallback(cb, { timeout: 800 })
         : (cb: () => void) => window.setTimeout(cb, 100);
 
       scheduleIdle(() => {
         if (lessonsDataRef.current !== capturedLessons || !workspaceIsActive()) return;
+        // Configuration lue À L'EXÉCUTION : le correctif remplace des tables
+        // entières (événements, dates) ; calculé sur une copie capturée avant une
+        // modification faite dans la feuille « Contrôle continu et activités »
+        // ou reçue par synchronisation, il effacerait cette modification.
+        const capturedConfig = evaluationContext.current;
         (capturedConfig.config.pedagogicalEvents?.[classInfo.id] ?? []).forEach(event => eventArchive.current.set(event.id, event));
         const { patch, updated } = syncNotebookToEvaluations(classInfo.id, capturedConfig.config, capturedLessons, {
           previousLessons: evaluationsBaseline.current,

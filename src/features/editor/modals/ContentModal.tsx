@@ -4,7 +4,10 @@ import { Button } from '@/components/ui/button';
 import { MathText } from '@/components/ui/math-text';
 import { ContentDirection, Cycle, Indices, LessonsData, TopLevelType } from '@/types';
 import { TOP_LEVEL_TYPE_CONFIG, TYPE_MAP } from '@/constants';
-import { countOccurrencesOfType, findItem } from '@/domain/notebook/dataUtils';
+import { findItem } from '@/domain/notebook/dataUtils';
+import { nextAssessmentNumber } from '@/domain/evaluations/assessmentNumbering';
+import { extractDateRange } from '@/domain/evaluations/dateRange';
+import { todayInMorocco } from '@/domain/calendar/calendarDates';
 import { ArrowLeft, MapPin } from '@/components/ui/icons';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { translateLocaleMessage } from '@/i18n/messages';
@@ -149,18 +152,35 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
     }
   }
 
+  // Titre numéroté automatiquement : il suit la date choisie (numérotation du
+  // plan par semestre) tant que l'enseignant ne l'a pas réécrit lui-même.
+  const autoTitle = useRef<string | null>(null);
+  const autoNumbered = (type: string | null): type is string =>
+    Boolean(type && TOP_LEVEL_TYPE_CONFIG[type as TopLevelType]?.autoNumber && type !== 'devoir_maison');
+  const numberedTitle = (type: string, referenceDate: string) =>
+    `${typeName(type)} ${nextAssessmentNumber(lessonsData, type, referenceDate)}`;
+
+  useEffect(() => {
+    if (isEditing || !autoNumbered(selectedType) || !formData.date) return;
+    if (formData.title !== autoTitle.current) return;
+    const next = numberedTitle(selectedType, extractDateRange(formData.date).startDate ?? formData.date);
+    if (next === formData.title) return;
+    autoTitle.current = next;
+    setFormData(draft => ({ ...draft, title: next }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.date]);
+
   const handleSelectType = (type: string) => {
     setSelectedType(type);
     const config = TOP_LEVEL_TYPE_CONFIG[type as TopLevelType];
     let initialData: ContentDraft = {};
+    autoTitle.current = null;
 
     if (config) {
-      const count = countOccurrencesOfType(lessonsData, type);
-      const nextNum = count + 1;
-      const localizedName = typeName(type);
-      initialData.title = config.autoNumber && type !== 'devoir_maison'
-        ? `${localizedName} ${nextNum}`
-        : localizedName;
+      // Référence : la séance après laquelle on insère, sinon aujourd'hui.
+      const anchorDate = extractDateRange((selectedItem as { date?: string } | null)?.date).startDate;
+      initialData.title = autoNumbered(type) ? numberedTitle(type, anchorDate ?? todayInMorocco()) : typeName(type);
+      if (autoNumbered(type)) autoTitle.current = initialData.title;
     } else if (type === 'item') {
       // Contexte : si l'on ajoute après un élément, on hérite de son type pour aller plus vite.
       const anchorType = selectedElementType === 'item' && selectedItem && (selectedItem as any).type;
@@ -261,8 +281,8 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
       description={edit
         ? (edit.affectedCount && edit.affectedCount > 1 ? t('editContent.sharedDescription', { count: edit.affectedCount }) : undefined)
         : t('addContent.subtitle')}
-      maxWidth={stage === 'select' ? "3xl" : "2xl"}
-      className={stage === 'select' ? "paper-form-modal sm:max-w-4xl" : "paper-form-modal content-form-modal sm:max-w-xl"}
+      maxWidth="2xl"
+      className={stage === 'select' ? "paper-form-modal sm:max-w-2xl" : "paper-form-modal content-form-modal sm:max-w-xl"}
       headerClassName="border-b border-[#e7e5df] dark:border-stone-800 bg-background/95 px-6 pt-5 pb-4"
       bodyClassName="px-6 py-5 sm:px-7 sm:py-6"
       footerClassName="border-t border-[#e7e5df] dark:border-stone-800 bg-background/95 px-6 py-4"

@@ -64,12 +64,14 @@ test('les choix en modale reprennent les tuiles et boîtes d’icônes de la ré
   const evaluationStyles = read('src/features/evaluations/evaluationsResponsive.css');
   assert.equal((content.match(/className="grid grid-cols-2 gap-2\.5"/g) ?? []).length, 4,
     'les choix du contenu restent sur deux colonnes quelle que soit la largeur');
-  assert.match(content, /className=\{`content-category[\s\S]*?data-layout="tile"/,
+  assert.match(content, /className="content-category group"[\s\S]*?data-layout="tile"/,
     'les choix de contenu sont balisés comme des tuiles');
-  assert.match(contentStyles, /\.paper-form-modal \.content-category \{[\s\S]*?min-height: 9\.5rem;[\s\S]*?flex-direction: column;/,
-    'les cartes à icône passent à la composition verticale');
-  assert.match(contentStyles, /\.paper-form-modal \.content-category__icon \{[\s\S]*?width: 3\.5rem;[\s\S]*?height: 3\.5rem;[\s\S]*?border-radius: 16px;/,
+  assert.match(contentStyles, /\.paper-form-modal \.content-category \{[\s\S]*?min-height: 3\.25rem;[\s\S]*?flex-direction: row;/,
+    'menu compact : une rangée par nature, lisible d’un coup d’œil');
+  assert.match(contentStyles, /\.paper-form-modal \.content-category__icon \{[\s\S]*?width: 2\.25rem;[\s\S]*?height: 2\.25rem;[\s\S]*?border-radius: 8px;/,
     'les icônes utilisent une boîte neutre arrondie');
+  assert.ok(!content.includes('text-rose-500'), 'une aide n’est pas une erreur : jamais de rouge');
+  assert.ok(!/colorClass=/.test(content), 'icônes neutres par défaut (charte §9.1)');
   assert.doesNotMatch(evaluationStyles, /\.evaluation-modal \.hub-card\[data-layout='tile'\]\s*\{/,
     'les modales d’évaluation ne rétrécissent plus les tuiles de référence');
 });

@@ -139,14 +139,17 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
       );
     }
 
-    const badgeColorClass = config.badgeColor || 'bg-[#f5f2fd] text-[#532985] border-[#ddd1fa] dark:bg-[#231a38] dark:text-[#d8c5fa] dark:border-[#4d3975]';
+    // Pastille « callout » : la teinte et l'icône de la nature sont celles de
+    // la page Évaluations ; le titre reste le seul texte.
+    const KindIcon = config.icon;
 
     return (
       // MaybeKaTeX : les titres de chapitres/blocs acceptent aussi le LaTeX
       // (ex. « Chapitre 3 : Étude de $f(x)=\frac{1}{x}$ »), comme les sections.
       <MaybeKaTeX key={highlight ?? ""} mathSource={item.title} cacheKey={`top-${item.type}-${item.title}`}>
         <div dir={textDirectionAttribute(item.title)} className={`editor-type-top w-full font-bold tracking-tight py-0.5 flex items-center ${titleColorClass} ${indentClass} ${justificationClass}`}>
-            <span className={`editor-assessment-pill inline-flex min-w-0 max-w-[calc(100%-2.5rem)] items-center justify-center rounded-full border px-4 py-1 text-xs sm:text-sm font-semibold shadow-xs transition-transform duration-150 ${badgeColorClass}`}>
+            <span data-tone={config.tone ?? 'blue'} className="editor-assessment-pill evaluation-tone inline-flex min-w-0 max-w-[calc(100%-2.5rem)] items-center justify-center text-xs sm:text-sm font-semibold">
+              <span aria-hidden="true" className="editor-assessment-pill__icon"><KindIcon /></span>
               {documentPreview ? (
                 <button
                   type="button"

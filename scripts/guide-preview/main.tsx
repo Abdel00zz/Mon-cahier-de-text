@@ -313,6 +313,19 @@ const lessons: LessonsData = isAr ? [{
   ],
 }];
 
+// Épreuves posées dans le cahier : l'atelier montre leurs pastilles « callout ».
+lessons.push(...(isAr ? [
+  { type: 'controle_continu', title: 'الفرض المحروس 1', date: '2026-10-24' },
+  { type: 'devoir_maison', title: 'الواجب المنزلي 1', date: '2026-10-02' },
+  { type: 'olympiade', title: 'أولمبياد الرياضيات', date: '2026-11-04' },
+  { type: 'correction_devoir_maison', title: 'تصحيح الواجب المنزلي 1', date: '2026-10-05' },
+] : [
+  { type: 'controle_continu', title: 'Devoir surveillé 1', date: '2026-10-24' },
+  { type: 'devoir_maison', title: 'Devoir maison 1', date: '2026-10-02' },
+  { type: 'olympiade', title: 'Olympiades de mathématiques', date: '2026-11-04' },
+  { type: 'correction_devoir_maison', title: 'Correction du devoir maison 1', date: '2026-10-05' },
+]) as LessonsData);
+
 const noop = () => {};
 
 function Preview() {

@@ -156,10 +156,57 @@
   }
   [dir='rtl'] .editor-reading-table [data-row-state~='selected'] { box-shadow: inset -2px 0 0 hsl(var(--primary) / .55); }
 
+  /* ── Pastilles d'épreuve : « callout » à la Notion ───────────────────────
+     Devoir surveillé, devoir maison, oral, olympiade… : la teinte et l'icône
+     sont celles de la carte de la page Évaluations (`--tone`, palette
+     partagée `.evaluation-tone[data-tone]`). Un lavis à 6 %, un filet à 22 %,
+     l'icône dans un carré teinté : la nature se lit avant le titre, sans
+     aplat criard. Rayons imbriqués : 9 px dehors, 5 px pour l'icône. */
+  .editor-reading-table[data-editor-table] .editor-assessment-pill {
+    --pill-tone: var(--tone, #2563eb);
+    gap: .55rem;
+    border-radius: 9px !important;
+    padding-block: .28rem !important;
+    padding-inline: .28rem .9rem !important;
+    border: 1px solid color-mix(in srgb, var(--pill-tone) 22%, hsl(var(--border))) !important;
+    background: color-mix(in srgb, var(--pill-tone) 6%, hsl(var(--card)));
+    color: color-mix(in srgb, var(--pill-tone) 72%, hsl(var(--foreground))) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 1px 2px color-mix(in srgb, var(--pill-tone) 12%, transparent);
+    font-weight: 620;
+    letter-spacing: -.005em;
+    transition: background-color var(--refine-fast) var(--ease-out-soft), border-color var(--refine-fast) var(--ease-out-soft),
+      box-shadow var(--refine-fast) var(--ease-out-soft), transform var(--refine-fast) var(--ease-out-soft);
+  }
+  .editor-reading-table[data-editor-table] .editor-assessment-pill__icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: 1.55rem;
+    block-size: 1.55rem;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--pill-tone) 14%, transparent);
+    color: var(--pill-tone) !important;
+  }
+  .editor-reading-table[data-editor-table] .editor-assessment-pill__icon svg { inline-size: .95rem; block-size: .95rem; stroke-width: 2.1; }
+  .editor-reading-table[data-editor-table] .editor-assessment-pill:hover {
+    transform: translateY(-.5px);
+    background: color-mix(in srgb, var(--pill-tone) 10%, hsl(var(--card)));
+    border-color: color-mix(in srgb, var(--pill-tone) 34%, hsl(var(--border))) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 4px 10px -4px color-mix(in srgb, var(--pill-tone) 30%, transparent);
+  }
+  .editor-reading-table[data-editor-table] .editor-assessment-pill:active { transform: scale(.985); filter: brightness(.96); }
+  .dark .editor-reading-table[data-editor-table] .editor-assessment-pill {
+    background: color-mix(in srgb, var(--pill-tone) 11%, hsl(var(--card)));
+    border-color: color-mix(in srgb, var(--pill-tone) 30%, hsl(var(--border))) !important;
+    color: color-mix(in srgb, var(--pill-tone) 82%, hsl(var(--foreground))) !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .04), 0 1px 3px rgb(0 0 0 / .3);
+  }
+  .dark .editor-reading-table[data-editor-table] .editor-assessment-pill__icon { background: color-mix(in srgb, var(--pill-tone) 20%, transparent); }
+
   @media (prefers-reduced-motion: reduce) {
-    .editor-reading-table :is(.editor-kind-badge, .editor-date-stamp, .editor-item-description, .editor-type-remark, .editor-session-note, .editor-table-grid) {
+    .editor-reading-table :is(.editor-kind-badge, .editor-date-stamp, .editor-item-description, .editor-type-remark, .editor-session-note, .editor-table-grid, .editor-assessment-pill) {
       transition: none !important;
     }
-    .editor-reading-table .editor-table-grid:hover .editor-date-stamp { transform: none; }
+    .editor-reading-table :is(.editor-table-grid:hover .editor-date-stamp, .editor-assessment-pill:hover) { transform: none; }
   }
 }
