@@ -48,6 +48,7 @@ import { computeClassSessionSchedule } from '../../domain/calendar/sessionSchedu
 import { PrintView } from '../../features/editor/PrintView';
 import { PrintModal, type PrintMode, type PrintOptions } from '../../features/editor/modals/PrintModal';
 import { collectSessionDates, createPrintSelection } from '../../infrastructure/printing/printMeta';
+import { resolveVirtualPageStart } from '../../infrastructure/printing/pageOffset';
 import { preparePrintContent, printDocument } from '../../infrastructure/printing/printUtils';
 import { ClassJsonImportModal } from './ClassJsonImportModal';
 import { ClassRosterModal } from './ClassRosterModal';
@@ -515,6 +516,33 @@ const AssessmentDateEditor: React.FC<{
 
 type TeacherDetailTab = 'classes' | 'assessments' | 'messages';
 
+
+interface AdminPrintSnapshot {
+    classInfo: ClassInfo;
+    lessonsData: LessonsData;
+    annotationLessons: LessonsData;
+    contentDirection: ContentDirection;
+    options: PrintOptions;
+    absenceSessions: AbsenceSession[];
+    config: AppConfig;
+    pageNumberStart?: number;
+}
+
+const AdminPrintDocument = ({ snapshot, measure = false }: { snapshot: AdminPrintSnapshot; measure?: boolean }) => (
+    <PrintView
+        lessonsData={snapshot.lessonsData}
+        annotationLessons={snapshot.annotationLessons}
+        classInfo={snapshot.classInfo}
+        config={snapshot.config}
+        absenceSessions={snapshot.absenceSessions}
+        contentDirection={snapshot.contentDirection}
+        newlyAddedIds={[]}
+        {...snapshot.options}
+        measure={measure}
+        pageNumberStart={snapshot.pageNumberStart}
+    />
+);
+
 export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onManageTimetable: () => void; onManageEvaluationPolicy: () => void }> = ({ phone, onBack, onManageTimetable, onManageEvaluationPolicy }) => {
     const [data, setData] = useState<TeacherDetailData | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -551,15 +579,9 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
      * A4 puis envoyé à l'imprimante. Une synchronisation reçue pendant l'aperçu
      * ne peut donc jamais modifier le papier.
      */
-    const [printSnapshot, setPrintSnapshot] = useState<{
-        classInfo: ClassInfo;
-        lessonsData: LessonsData;
-        annotationLessons: LessonsData;
-        contentDirection: ContentDirection;
-        options: PrintOptions;
-        absenceSessions: AbsenceSession[];
-        config: AppConfig;
-    } | null>(null);
+    const [printSnapshot, setPrintSnapshot] = useState<AdminPrintSnapshot | null>(null);
+    /** Cahier complet composé hors écran pour numéroter un tirage partiel. */
+    const [printMeasure, setPrintMeasure] = useState<AdminPrintSnapshot | null>(null);
     /** Mise en page choisie par la direction pour cet aperçu (jamais réécrite chez l'enseignant). */
     const [printPrefs, setPrintPrefs] = useState<Pick<AppConfig, 'printDescriptionMode' | 'printDescriptionTypes'>>({});
     const [printingClassId, setPrintingClassId] = useState<string | null>(null);
@@ -750,6 +772,7 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
 
         let lessonsData = target.lessonsData;
         let absenceSessions = target.absenceSessions;
+        let chosenDates: string[] | null = null;
         if (mode === 'custom') {
             const available = new Set(printDates);
             const chosen = uniq((selectedDates ?? []).filter(date => available.has(date))).sort();
@@ -761,7 +784,9 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
             // partiel garde la numérotation du cahier complet.
             lessonsData = createPrintSelection(target.lessonsData, chosen, target.config.contentNumbering ?? true);
             absenceSessions = absenceSessions.filter(session => chosen.includes(session.date));
+            chosenDates = chosen;
         }
+        const needsPageOffset = chosenDates !== null && options.pageNumbers;
 
         setIsPrinting(true);
         setActionMessage(null);
@@ -769,11 +794,21 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
         // pendant l'aperçu ne peut pas modifier ce qui part sur le papier.
         flushSync(() => {
             setPrintSnapshot({ classInfo: target.classInfo, lessonsData, annotationLessons: target.lessonsData, contentDirection: target.contentDirection, options, absenceSessions, config: { ...target.config, ...printPrefs } });
+            setPrintMeasure(needsPageOffset ? { classInfo: target.classInfo, lessonsData: target.lessonsData, annotationLessons: target.lessonsData, contentDirection: target.contentDirection, options, absenceSessions: target.absenceSessions, config: { ...target.config, ...printPrefs } } : null);
             setPrintTarget(null);
         });
 
         void (async () => {
             try {
+                if (needsPageOffset && chosenDates) {
+                    // Même numérotation que le classeur de l'enseignant : pages du
+                    // cahier complet qui précèdent la première séance choisie.
+                    const pageNumberStart = await resolveVirtualPageStart(chosenDates, preparePrintContent);
+                    flushSync(() => {
+                        setPrintMeasure(null);
+                        setPrintSnapshot(current => current && { ...current, pageNumberStart });
+                    });
+                }
                 const root = document.querySelector<HTMLElement>('.print-document.print-only');
                 if (!root) throw new Error('Print document missing');
                 await preparePrintContent(root);
@@ -794,6 +829,7 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
                 setActionMessage(err instanceof Error ? err.message : 'Composition du document impossible.');
             } finally {
                 setPrintSnapshot(null);
+                setPrintMeasure(null);
                 setIsPrinting(false);
             }
         })();
@@ -1280,19 +1316,8 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
                 </>
             )}
 
-            {printSnapshot && createPortal(
-                <PrintView
-                    lessonsData={printSnapshot.lessonsData}
-                    annotationLessons={printSnapshot.annotationLessons}
-                    classInfo={printSnapshot.classInfo}
-                    config={printSnapshot.config}
-                    absenceSessions={printSnapshot.absenceSessions}
-                    contentDirection={printSnapshot.contentDirection}
-                    newlyAddedIds={[]}
-                    {...printSnapshot.options}
-                />,
-                document.body
-            )}
+            {printSnapshot && createPortal(<AdminPrintDocument snapshot={printSnapshot} />, document.body)}
+            {printMeasure && createPortal(<AdminPrintDocument snapshot={printMeasure} measure />, document.body)}
 
             {printTarget && printModalConfig && (
                 <PrintModal

@@ -3,6 +3,8 @@ import type { AbsenceSession } from '@/domain/notebook/absenceSessions';
 import { formatDateDDMMYYYY } from '@/domain/notebook/dataUtils';
 import { schoolYearLabelFromDate } from '@/domain/calendar/calendar';
 import { normalizeActivityText } from '@/domain/evaluations/pedagogicalActivities';
+import { sessionDateKeys } from '@/domain/evaluations/homeworkPlacement';
+import { printDateKey } from '@/infrastructure/printing/printMeta';
 import type { PrintHeaderMode } from './modals/PrintModal';
 
 export interface PrintViewProps {
@@ -26,7 +28,39 @@ export interface PrintViewProps {
     textSize?: 's' | 'm' | 'l';
     /** aération des lignes (modale d'impression) */
     lineSpacing?: 'compact' | 'normal' | 'aere';
+    /** composition virtuelle hors écran, jamais imprimée (calcul des pages précédentes) */
+    measure?: boolean;
+    /** numéro de la première page : > 1 pour un tirage partiel qui rejoint le classeur */
+    pageNumberStart?: number;
 }
+
+/** Marqueur `data-print-dates` d'une ligne : toutes les clés de séance qu'elle porte. */
+export const printRowDates = (raw: unknown): string =>
+    [...new Set([printDateKey(raw), ...(typeof raw === 'string' ? sessionDateKeys(raw) : [])].filter(Boolean))].join(',');
+
+/** Titres de plan : ils ouvrent une séance et l'accompagnent dans un tirage partiel. */
+export const STRUCTURAL_TYPES: ReadonlySet<string> = new Set(['chapter', 'section', 'subsection', 'subsubsection']);
+
+/** Ligne gardée uniquement pour situer une séance choisie (voir createPrintSelection). */
+export const isPrintContext = (item: { data: object }): boolean =>
+    (item.data as { _printContext?: unknown })._printContext === true;
+
+/**
+ * Règle de page du document imprimé. Un tirage partiel reprend la numérotation
+ * du cahier complet : la première feuille porte le numéro calculé virtuellement
+ * et le total (qui serait celui du seul tirage) est alors omis.
+ */
+export const printPageRule = (pageNumbers: boolean, rtl: boolean, start = 1): string => {
+    const first = Math.max(1, Math.floor(start));
+    const label = rtl ? '"الصفحة "' : '"Page "';
+    const content = !pageNumbers ? 'none'
+        : first > 1 ? `${label} counter(page)`
+        : `${label} counter(page) " / " counter(pages)`;
+    // counter-increment remplace l'incrément implicite de la première page :
+    // la feuille 1 du tirage affiche donc exactement « first ».
+    const offset = pageNumbers && first > 1 ? ` @page cahier:first { counter-increment: page ${first}; }` : '';
+    return `@media print { @page cahier { @bottom-center { content: ${content}; font-family: 'Latin Modern Sans', 'SamsungOne Arabic', sans-serif; font-size: 8pt; color: #515a63; } }${offset} }`;
+};
 
 export const getSchoolYearLabel = (schoolYearStart: string | undefined, fallbackDate: string | undefined): string => {
     const source = schoolYearStart ?? fallbackDate ?? new Date().toISOString().slice(0, 10);

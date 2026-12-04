@@ -199,7 +199,7 @@ test('le document est figé, composé, puis imprimé par le circuit de l’édit
   );
   assert.match(execute, /\.print-document\.print-only/, 'même surface A4 que l’éditeur');
   assert.match(execute, /'confirmation-required'/, 'réponse honnête quand le navigateur ne confirme pas');
-  assert.match(teacherDetail, /\{\.\.\.printSnapshot\.options\}/, 'les réglages choisis s’appliquent au document');
+  assert.match(teacherDetail, /\{\.\.\.snapshot\.options\}/, 'les réglages choisis s’appliquent au document');
   assert.match(teacherDetail, /document\.body/, 'surface d’impression montée hors de l’échafaudage admin');
   assert.match(teacherDetail, /createPortal/, 'portail React');
 });
@@ -209,7 +209,7 @@ test('seul le document A4 part à l’imprimante depuis l’administration', () 
   .map(sourceOf).join('\n');
   assert.match(
     printCss,
-    /body:has\(> \.print-document\.print-only\) > \*:not\(\.print-document\) \{ display: none !important; \}/,
+    /body:has\(> \.print-document\.print-only\) > \*:not\(\.print-document\.print-only\) \{ display: none !important; \}/,
     'l’écran d’administration reste à l’écran',
   );
 });
@@ -274,8 +274,8 @@ test('admin print preserves independent absence dates and freezes the selected s
   assert.match(teacherDetail, /buildAbsenceSessions\(config, cls.id, lessonsData\)/);
   assert.match(teacherDetail, /collectSessionDates\(printTarget.lessonsData, printTarget.absenceSessions\)/);
   assert.match(teacherDetail, /absenceSessions.filter\(session => chosen.includes\(session.date\)\)/);
-  assert.match(teacherDetail, /config=\{printSnapshot.config\}/);
-  assert.match(teacherDetail, /absenceSessions=\{printSnapshot.absenceSessions\}/);
+  assert.match(teacherDetail, /config=\{snapshot.config\}/);
+  assert.match(teacherDetail, /absenceSessions=\{snapshot.absenceSessions\}/);
   const api = read('api/_admin/teachers.ts');
   for (const field of ['absences', 'timetable']) assert.ok(api.includes(`${field}: settings.${field}`));
 });

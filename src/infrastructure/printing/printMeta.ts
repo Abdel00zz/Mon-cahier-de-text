@@ -2,8 +2,8 @@ import { pickBy, uniq } from 'es-toolkit';
 import type { AbsenceSession } from '../../domain/notebook/absenceSessions';
 import { LessonsData } from '../../types.js';
 import { addDaysIso } from '../../domain/notebook/dataUtils.js';
-import { visibleNotebookRows } from '../../domain/evaluations/homeworkPlacement.js';
-import { buildContentNumbers } from '../../domain/notebook/contentNumbering.js';
+import { sessionDateKey, visibleNotebookRows } from '../../domain/evaluations/homeworkPlacement.js';
+import { buildContentNumbers, romanNumber } from '../../domain/notebook/contentNumbering.js';
 import { buildLessonRows } from '../../domain/notebook/lessonRows.js';
 
 /**
@@ -32,6 +32,16 @@ export interface PrintMeta {
 }
 
 const key = (classId: string) => `printMeta_v1_${classId}`;
+
+/**
+ * Clé de séance d'une cellule date : la première date reconnue (« 14/09/2026 »,
+ * « 2026-09-14 et 2026-09-21 », « Du … au … »), sinon le texte tel quel. Même
+ * clé pour la liste de la modale, les signatures et le filtrage du tirage.
+ */
+export const printDateKey = (raw: unknown): string => {
+    if (typeof raw !== 'string' || !raw.trim()) return '';
+    return sessionDateKey(raw) || addDaysIso(raw, 0) || raw.trim();
+};
 
 const normalizeDateKeys = (value: unknown): string[] => {
     if (!Array.isArray(value)) return [];
@@ -107,8 +117,8 @@ export const savePrintPrefs = (classId: string, prefs: PrintPrefs): void => {
 export const collectSessionDates = (lessonsData: LessonsData, absences: readonly AbsenceSession[] = []): string[] => {
     const dates = new Set<string>(absences.map(session => session.date));
     for (const entry of visibleNotebookRows(lessonsData)) {
-        const date = (entry.data as any)?.date;
-        if (typeof date === 'string' && date.trim()) dates.add(addDaysIso(date, 0));
+        const date = printDateKey(entry.data.date);
+        if (date) dates.add(date);
     }
     return Array.from(dates).sort();
 };
@@ -123,7 +133,7 @@ export const sessionPrintSignatures = (lessonsData: LessonsData, absences: reado
             .sort(([a], [b]) => a.localeCompare(b));
         const own = JSON.stringify(scalarFields);
         contextByKey.set(row.key, own);
-        const date = typeof row.data.date === 'string' ? addDaysIso(row.data.date, 0) : '';
+        const date = printDateKey(row.data.date);
         if (!date) continue;
         const content = JSON.stringify([...row.ancestorKeys.map(key => contextByKey.get(key)), own]);
         const pieces = contentByDate.get(date) ?? [];
@@ -153,31 +163,39 @@ export const sessionPrintSignatures = (lessonsData: LessonsData, absences: reado
 export const getNewDates = (lessonsData: LessonsData, classId: string, meta = readPrintMeta(classId), absences: readonly AbsenceSession[] = [], annotations?: ReadonlyMap<string, string>): string[] =>
     Object.entries(sessionPrintSignatures(lessonsData, absences, annotations)).filter(([date, signature]) => meta.confirmedContent[date] !== signature).map(([date]) => date);
 
-const nodeHasKeptContent = (node: any, keep: Set<string>): boolean => {
+const CHILD_KEYS = ['sections', 'subsections', 'subsubsections', 'items'] as const;
+const ownDateOf = (node: any): string => printDateKey(node?.date);
+
+/**
+ * Une branche est retenue si elle porte une séance choisie, ou si elle est un
+ * contenu NON daté placé sous une séance choisie (même rangée de papier dans
+ * le cahier complet : un exercice non daté sous une section datée l'accompagne).
+ */
+const nodeHasKeptContent = (node: any, keep: Set<string>, inherited = false): boolean => {
     if (typeof node !== 'object' || node === null) return false;
-    const date = typeof node.date === 'string' ? addDaysIso(node.date, 0) : '';
+    const date = ownDateOf(node);
     if (date && keep.has(date)) return true;
-    for (const childKey of ['sections', 'subsections', 'subsubsections', 'items'] as const) {
-        const children = node[childKey];
-        if (Array.isArray(children) && children.some((child: any) => nodeHasKeptContent(child, keep))) {
-            return true;
-        }
-    }
-    return false;
+    if (!date && inherited) return true;
+    const childInherited = !date && inherited;
+    return CHILD_KEYS.some(childKey => Array.isArray(node[childKey]) && node[childKey].some((child: any) => nodeHasKeptContent(child, keep, childInherited)));
 };
 
-const pruneNode = <T extends Record<string, any>>(node: T, keep: Set<string>): T => {
+const pruneNode = <T extends Record<string, any>>(node: T, keep: Set<string>, inherited = false): T => {
     const clone: any = { ...node };
-    const ownDate = typeof clone.date === 'string' ? addDaysIso(clone.date, 0) : '';
+    const ownDate = ownDateOf(clone);
+    const ownKept = ownDate ? keep.has(ownDate) : inherited;
     // Un parent peut rester pour donner le contexte d'une séance retenue,
     // mais sa propre date ne doit jamais réapparaître dans un tirage filtré.
     if (ownDate && !keep.has(ownDate)) delete clone.date;
-    for (const childKey of ['sections', 'subsections', 'subsubsections', 'items'] as const) {
+    // Gardé seulement pour ses descendants : il n'imprime que son titre.
+    if (ownKept) delete clone._printContext;
+    else clone._printContext = true;
+    for (const childKey of CHILD_KEYS) {
         const children = clone[childKey];
         if (Array.isArray(children)) {
             clone[childKey] = children
-                .filter((child: any) => nodeHasKeptContent(child, keep))
-                .map((child: any) => pruneNode(child, keep));
+                .filter((child: any) => nodeHasKeptContent(child, keep, ownKept))
+                .map((child: any) => pruneNode(child, keep, ownKept));
         }
     }
     if (clone.separatorAfter) {
@@ -192,24 +210,38 @@ const pruneNode = <T extends Record<string, any>>(node: T, keep: Set<string>): T
  * pour le contexte).
  */
 export const filterLessonsByDates = (lessonsData: LessonsData, dates: string[]): LessonsData => {
-    const keep = new Set(dates.map(date => addDaysIso(date, 0)).filter(Boolean));
+    const keep = new Set(dates.map(printDateKey).filter(Boolean));
     return lessonsData
         .filter(chapter => nodeHasKeptContent(chapter, keep))
         .map(chapter => pruneNode(chapter, keep));
+};
+
+const structuralLabel = (elementType: string, indices: { sectionIndex?: number; subsectionIndex?: number; subsubsectionIndex?: number }): string => {
+    if (elementType === 'section' && indices.sectionIndex !== undefined) return String.fromCharCode(65 + indices.sectionIndex);
+    if (elementType === 'subsection' && indices.subsectionIndex !== undefined) return String(indices.subsectionIndex + 1);
+    if (elementType === 'subsubsection' && indices.subsubsectionIndex !== undefined) return romanNumber(indices.subsubsectionIndex + 1).toLowerCase();
+    return '';
 };
 
 /** Freeze displayed numbers before filtering/reindexing, without modifying the notebook. */
 export const createPrintSelection = (lessons: LessonsData, dates: string[], numberingEnabled: boolean | import('../../types').ContentNumbering = true): LessonsData => {
     const numbers = buildContentNumbers(lessons, numberingEnabled);
     const byNode = new Map<object, string>();
+    const labels = new Map<object, string>();
     for (const row of buildLessonRows(lessons)) {
         const number = numbers.get(row.key);
         if (number) byNode.set(row.data, number);
+        // Repères de plan (A, B… / 1, 2… / i, ii…) : ils dérivent de la position
+        // dans le cahier complet et ne doivent pas repartir de « A » une fois filtrés.
+        const label = structuralLabel(row.elementType, row.indices);
+        if (label) labels.set(row.data, label);
     }
     const clone = (node: any): any => {
         const next = { ...node };
         const number = byNode.get(node);
         if (number) next.number = number;
+        const label = labels.get(node);
+        if (label) next._printLabel = label;
         for (const key of ['sections', 'subsections', 'subsubsections', 'items']) {
             if (Array.isArray(node[key])) next[key] = node[key].map(clone);
         }

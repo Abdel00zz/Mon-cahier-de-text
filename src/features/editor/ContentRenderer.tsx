@@ -176,9 +176,13 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
     );
   }
 
+  // Repère figé par un tirage partiel (voir createPrintSelection) : la position
+  // dans le cahier complet prime sur les indices du document filtré.
+  const frozenLabel = (data as { _printLabel?: unknown })._printLabel;
+  const printLabel = typeof frozenLabel === 'string' && frozenLabel ? frozenLabel : undefined;
   switch (elementType) {
     case 'section':
-      const sectionLetter = String.fromCharCode(65 + (indices.sectionIndex ?? 0));
+      const sectionLetter = printLabel ?? String.fromCharCode(65 + (indices.sectionIndex ?? 0));
       const sectionLabel = contentNumber
         ? String(contentNumber).replace(/\.+$/, '').trim()
         : sectionLetter;
@@ -199,7 +203,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
     case 'subsection':
       const subsectionNum = contentNumber
         ? String(contentNumber).replace(/\.+$/, '').trim()
-        : String(indices.subsectionIndex! + 1);
+        : printLabel ?? String(indices.subsectionIndex! + 1);
       return (
         <MaybeKaTeX key={highlight ?? ""} mathSource={data.name} cacheKey={data.name}>
             <div dir={textDirectionAttribute(data.name)} className="editor-type-subsection editor-indent-2 font-semibold text-foreground py-0.5 flex items-baseline gap-1.5 sm:gap-2 text-start">
@@ -213,7 +217,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
     case 'subsubsection':
       const subsubsectionNum = contentNumber
         ? String(contentNumber).replace(/\.+$/, '').trim()
-        : romanNumber(indices.subsubsectionIndex! + 1).toLowerCase();
+        : printLabel ?? romanNumber(indices.subsubsectionIndex! + 1).toLowerCase();
       return (
         <MaybeKaTeX key={highlight ?? ""} mathSource={data.name} cacheKey={data.name}>
             <div dir={textDirectionAttribute(data.name)} className="editor-type-subsubsection editor-indent-3 italic font-semibold text-muted-foreground py-0.5 flex items-baseline gap-1.5 sm:gap-2 text-start">

@@ -211,7 +211,7 @@ const MAX_EXPAND = 1.12;
 const bodyRows = (root: HTMLElement): HTMLTableRowElement[] =>
   Array.from(root.querySelector<HTMLTableElement>('table.print-table')?.tBodies[0]?.rows ?? []);
 
-function measureDomFlow(root: HTMLElement): FlowInput | null {
+export function measureDomFlow(root: HTMLElement): FlowInput | null {
   const table = root.querySelector<HTMLTableElement>('table.print-table');
   if (!table || typeof root.getBoundingClientRect !== 'function') return null;
   const rootRect = root.getBoundingClientRect();

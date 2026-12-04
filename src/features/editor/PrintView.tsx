@@ -19,12 +19,12 @@ import { getAcademyById } from '@/domain/classes/moroccoEducation';
 import { isArabicText, renderDescriptionWithBold } from '@/components/typography/textFormat';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { formatLocalizedClassDisplayName } from '@/constants';
-import { appendUniqueActivityAnnotations, formatPrintDate, splitPrintDates, getSchoolYearLabel, type FlatDataItem, type PrintRow, type PrintViewProps } from './printViewModel';
+import { appendUniqueActivityAnnotations, isPrintContext, printPageRule, printRowDates, STRUCTURAL_TYPES, formatPrintDate, splitPrintDates, getSchoolYearLabel, type FlatDataItem, type PrintRow, type PrintViewProps } from './printViewModel';
 
 // Props interfaces
 
 // Main component
-export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: sourceLessons, annotationLessons, sessionAnnotations, absenceSessions: suppliedAbsences, classInfo, config, contentDirection, newlyAddedIds, pageNumbers = true, colorContent = false, headerMode = 'first', textSize = 'm', lineSpacing = 'normal', preview = false }) => {
+export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: sourceLessons, annotationLessons, sessionAnnotations, absenceSessions: suppliedAbsences, classInfo, config, contentDirection, newlyAddedIds, pageNumbers = true, colorContent = false, headerMode = 'first', textSize = 'm', lineSpacing = 'normal', preview = false, measure = false, pageNumberStart = 1 }) => {
     const lessonsData = useMemo(() => hasOnlyPristineStarterDiagnostic(sourceLessons) ? [] : sourceLessons, [sourceLessons]);
     const printRootRef = useRef<HTMLDivElement>(null);
     usePrintFill(printRootRef, [lessonsData, config, textSize, lineSpacing, headerMode, colorContent, preview]);
@@ -104,13 +104,14 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
     );
 
     const renderPrintContent = (item: FlatDataItem) => (
-
             <ContentRenderer
                 data={item.data}
                 indices={item.indices}
                 elementType={item.elementType}
                 isPrint={true}
-                showDescriptions={config.printDescriptionMode === 'all' ? true : config.printDescriptionMode === 'none' ? false : undefined}
+                // Un titre repris pour situer une séance choisie ne réimprime
+                // pas son propre contenu : seul le titre sert de repère.
+                showDescriptions={isPrintContext(item) ? false : config.printDescriptionMode === 'all' ? true : config.printDescriptionMode === 'none' ? false : undefined}
                 descriptionTypes={config.printDescriptionTypes}
                 contentNumber={contentNumbers.get(indicesKey(item.indices))}
             />
@@ -236,11 +237,10 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
 
 
     return (
-        <div ref={printRootRef} className={`print-document ${preview ? 'print-preview' : 'print-only'}`} data-print-color={colorContent ? 'color' : 'mono'} dir={isRtlPrint ? 'rtl' : 'ltr'} aria-hidden={preview ? undefined : true} style={printLayoutStyle(textSize, lineSpacing)}>
-            <style>{`@media print { @page cahier { @bottom-center {
-                content: ${pageNumbers ? (isRtlPrint ? '\"الصفحة \" counter(page) \" / \" counter(pages)' : '\"Page \" counter(page) \" / \" counter(pages)') : 'none'};
-                font-family: 'Latin Modern Sans', 'SamsungOne Arabic', sans-serif; font-size: 8pt; color: #515a63;
-            } } }`}</style>
+        <div ref={printRootRef} className={`print-document ${measure ? 'print-measure' : preview ? 'print-preview' : 'print-only'}`} data-print-color={colorContent ? 'color' : 'mono'} dir={isRtlPrint ? 'rtl' : 'ltr'} aria-hidden={preview && !measure ? undefined : true} style={printLayoutStyle(textSize, lineSpacing)}>
+            {/* La composition virtuelle (mesure) ne déclare aucune règle de page :
+                seul le document réellement imprimé numérote ses feuilles. */}
+            {!measure && <style>{printPageRule(pageNumbers, isRtlPrint, pageNumberStart)}</style>}
 
             {/* En-tête administratif : les champs choisis dans Paramètres sont
                 repris sans écraser le nom réel de la classe ou de la matière. */}
@@ -278,7 +278,7 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
                                 ? customList.map(item => ({ dates: [item.date], reasons: [item.text!] }))
                                 : absenceRemarkGroups(row.sessions);
                               return (
-                                <tr key={row.key} data-absence-session={row.session.date} data-absence-dates={dates.join(',')} className="print-absence-row">
+                                <tr key={row.key} data-absence-session={row.session.date} data-absence-dates={dates.join(',')} data-print-dates={dates.join(',')} className="print-absence-row">
                                     <td className="print-col-date"><div className="print-absence-dates">{dates.map(date => <bdi key={date} dir="ltr" className="print-date-text">{formatDateDDMMYYYY(date)}</bdi>)}</div></td>
                                     <td className="print-col-content">{translateLocaleMessage(isRtlPrint ? 'ar' : 'fr', 'notifications.absenceCertificate')}</td>
                                     <td className="print-col-remark">{remarks.map(remark => <div key={remark.dates[0]} className="print-absence-reason" dir={textDirectionAttribute(remark.reasons.join(' · '))}>
@@ -297,7 +297,7 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
                                 ].filter(Boolean).join(' ');
 
                                 return (
-                                    <tr key={`session-${row.date}-${index}`} className={rowClassName}>
+                                    <tr key={`session-${row.date}-${index}`} className={rowClassName} data-print-dates={printRowDates(row.date)}>
                                         <td className="print-col-date">
                                             {renderPrintDate(row.date)}
                                         </td>
@@ -335,13 +335,15 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
                             const item = row.item;
                             const isNew = isNewItem(item);
                             const isChapter = item.elementType === 'chapter';
+                            const isContext = isPrintContext(item);
                             const rowClassName = [
                                 isChapter ? 'print-chapter-row' : '',
+                                isContext && !isChapter ? 'print-context-row' : '',
                                 isNew ? 'new-item-print-highlight' : '',
                             ].filter(Boolean).join(' ');
 
                             const itemAbsences = item.data.date ? absencesLookup.get(item.data.date) : undefined;
-                            let displayRemark = isChapter ? '' : (item.data.remark || '');
+                            let displayRemark = isChapter || isContext ? '' : (item.data.remark || '');
                             if (itemAbsences && itemAbsences.length > 0) {
                                 const prefix = isRtlPrint ? 'الغياب: ' : 'Absents : ';
                                 const sep = isRtlPrint ? '، ' : ', ';
@@ -353,7 +355,9 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
                             }
 
                             return (
-                                <tr key={`content-${JSON.stringify(item.indices)}-${index}`} className={rowClassName}>
+                                <tr key={`content-${JSON.stringify(item.indices)}-${index}`} className={rowClassName}
+                                    data-print-dates={printRowDates(item.data.date)}
+                                    data-print-structural={String(STRUCTURAL_TYPES.has(item.elementType))}>
                                     <td className="print-col-date"></td>
                                     <td className="print-col-content">
                                         {renderPrintContent(item)}

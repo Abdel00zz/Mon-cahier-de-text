@@ -129,7 +129,7 @@
     min-width: 4.5em;
     margin-inline-end: 0.6em;
     padding: 0.15em 0.4em;
-    border: 0.5pt solid #c4bdb1;
+    border: var(--print-hair) solid #c4bdb1;
     border-radius: 0 !important;
     color: #514b42;
     background-color: #f7f5f0;
@@ -152,7 +152,7 @@
     margin-bottom: 2px !important;
     margin-inline-start: 1.5em;
     padding: 3px 6px !important;
-    border: 0.6pt solid #999;
+    border: var(--print-rule-w) solid #999;
     border-radius: 0 !important;
     background-color: #faf9f6;
     color: #222;
@@ -208,7 +208,7 @@
 }
 .print-signature-line {
     margin-top: 34px;
-    border-bottom: 0.55pt solid var(--print-rule);
+    border-bottom: var(--print-hair) solid var(--print-rule);
 }
 .print-session-item { break-inside: avoid; }
 .print-session-row[data-print-oversized="true"] { break-inside: auto; page-break-inside: auto; }
@@ -224,17 +224,20 @@
 .print-document * { text-shadow: none !important; box-shadow: none !important; animation: none !important; transition: none !important; }
 @media screen {
   /* Measurable at A4 width before typesetting; absent from the visual/a11y UI. */
-  .print-document.print-only { display: block !important; position: fixed; inset: 0 auto auto -10000px; width: 200mm; pointer-events: none; }
+  .print-document.print-only,
+  .print-document.print-measure { display: block !important; position: fixed; inset: 0 auto auto -10000px; width: 200mm; pointer-events: none; }
   .print-document.print-preview { position: relative; width: 200mm; padding: 0; background: white; }
 }
 @media print {
   @page cahier { size: A4; margin: 10mm 5mm 12mm; }
   .print-document { page: cahier; display: block !important; width: auto; position: static; }
+  /* Composition virtuelle du cahier complet : sert au calcul des pages, jamais au papier. */
+  .print-document.print-measure { display: none !important; }
   .print-hidden, [data-sonner-toaster], [role="dialog"], .modal-motion-overlay, .sync-strip { display: none !important; }
   /* La direction imprime depuis une autre page que l'éditeur : quand le gabarit
      A4 est monté directement dans <body> (portail), tout le reste de la page -
      l'écran d'administration compris - reste à l'écran. */
-  body:has(> .print-document.print-only) > *:not(.print-document) { display: none !important; }
+  body:has(> .print-document.print-only) > *:not(.print-document.print-only) { display: none !important; }
   html, body, #root, [data-editor-root], [data-editor-root] > div { min-height: 0 !important; height: auto !important; overflow: visible !important; background: white !important; margin: 0 !important; padding: 0 !important; transform: none !important; filter: none !important; }
   .print-document, .print-document * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
@@ -361,13 +364,18 @@
 .print-col-remark img { max-height: 30mm; }
 
 /* ── Finition des filets : trois graisses cohérentes, angles nets ─────────
-   cadre 0.9pt · séparation de séance 0.6pt · colonnes 0.45pt */
-.print-document .print-table { border-width: 0.9pt; }
+   cadre 0.96pt · séparation de séance 0.72pt · colonnes 0.48pt (grille 300/600 dpi) */
+.print-document .print-table { border-width: var(--print-frame-w); }
 .print-document .print-table th,
-.print-document .print-table td { border-inline-end-width: 0.45pt !important; }
-.print-document .print-table .new-date-row > td { border-top-width: 0.6pt !important; }
+.print-document .print-table td { border-inline-end-width: var(--print-hair) !important; }
+.print-document .print-table .new-date-row > td { border-top-width: var(--print-rule-w) !important; }
 .print-document .print-table .print-session-row > td,
-.print-document .print-table .print-separator-row > td { border-bottom-width: 0.6pt !important; }
-.print-document .print-table th { border-bottom-width: 0.9pt !important; }
+.print-document .print-table .print-separator-row > td { border-bottom-width: var(--print-rule-w) !important; }
+.print-document .print-table th { border-bottom-width: var(--print-frame-w) !important; }
 .print-document .print-table tr,
 .print-document .print-table td { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+/* Titre repris pour situer une séance d'un tirage partiel : repère discret,
+   sans remarque ni description, qui reste collé à la séance qu'il ouvre. */
+.print-document .print-table tr.print-context-row > td { padding-block: 2pt !important; border-bottom: none !important; }
+.print-document .print-table tr.print-context-row .print-col-content { color: var(--print-rule-strong); }

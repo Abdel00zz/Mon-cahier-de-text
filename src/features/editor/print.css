@@ -12,6 +12,12 @@
     --editor-indent-1: 4mm;
     --editor-indent-2: 8mm;
     --editor-indent-3: 12mm;
+    /* Filets calés sur la grille des imprimantes (1 point à 300 dpi = 0,24 pt,
+       0,12 pt à 600 dpi) : chaque trait tombe sur un nombre entier de points,
+       sans épaisseur irrégulière d'une ligne à l'autre ni filet qui disparaît. */
+    --print-hair: 0.48pt;
+    --print-rule-w: 0.72pt;
+    --print-frame-w: 0.96pt;
 }
 /* Le retrait hiérarchique survit aux remises à zéro du
    papier (raccourcis « margin: 0 0 2px 0 »). */
@@ -37,7 +43,7 @@
     align-items: center;
     justify-content: center;
     width: 1.55em; min-width: 1.55em; height: 1.55em; padding: 0;
-    border: 0.65pt solid var(--print-ink);
+    border: var(--print-rule-w) solid var(--print-ink);
     border-radius: 2.5pt !important;
     background-color: transparent !important;
     color: var(--print-ink) !important;
@@ -59,7 +65,7 @@
 .print-document .editor-type-subsection > bdi {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 1.5em; height: 1.38em; padding: 0 0.22em;
-    border: 0.45pt solid #899198; border-radius: 1.5pt !important;
+    border: var(--print-hair) solid #899198; border-radius: 1.5pt !important;
     background-color: #f8f9fa !important; color: var(--print-ink) !important;
     font-family: var(--content-font-latin), Arial, sans-serif;
     font-size: 7pt; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
@@ -79,7 +85,7 @@
 .print-document .editor-type-subsubsection > bdi {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 1.45em; height: 1.32em; padding: 0 0.2em;
-    border: 0.4pt solid #9ca3af; border-radius: 1.5pt !important;
+    border: var(--print-hair) solid #9ca3af; border-radius: 1.5pt !important;
     background-color: #fafafa !important; color: #374151 !important;
     font-family: var(--content-font-latin), Arial, sans-serif;
     font-size: 6.6pt; font-weight: 600; font-style: normal; line-height: 1; font-variant-numeric: tabular-nums;
@@ -104,7 +110,7 @@
     display: inline-flex !important; align-items: center; justify-content: center; gap: 0.24em;
     width: 36pt !important; min-width: 36pt !important; max-width: 36pt !important;
     margin: 0 !important; padding: 1.3pt 2.5pt 1.1pt !important;
-    border: 0.55pt solid #646e78 !important; border-radius: 1.5pt !important;
+    border: var(--print-hair) solid #646e78 !important; border-radius: 1.5pt !important;
     background-color: #f4f5f7 !important; color: #1f2937;
     font-family: var(--content-font-latin), Arial, sans-serif;
     font-size: 6.4pt !important; font-weight: 700 !important; line-height: 1.05 !important;
@@ -119,7 +125,7 @@
 .print-document .print-item-page { grid-column: 2; font-size: 0.88em; }
 .print-document .print-item-description {
     grid-column: 2; margin-inline-start: 0 !important; text-indent: 0 !important;
-    border-width: 0.5pt !important; border-radius: 1.5pt !important; padding: 2.5pt 6pt !important;
+    border-width: var(--print-hair) !important; border-radius: 1.5pt !important; padding: 2.5pt 6pt !important;
 }
 .print-document[data-print-color='mono'] .print-col-content :is(.editor-section-letter, .editor-type-subsection > bdi, .editor-type-subsubsection > bdi, .print-item-kind) {
     background-color: #f3f4f6 !important; border-color: #515a63 !important; color: var(--print-ink) !important;
@@ -198,7 +204,7 @@
     table-layout: fixed;
     margin: 0;
     padding: 0;
-    border: 0.8pt solid var(--print-rule-strong);
+    border: var(--print-frame-w) solid var(--print-rule-strong);
 }
 .print-table thead {
     display: table-header-group;
@@ -227,7 +233,7 @@
     text-align: start;
     font-size: calc(var(--print-size-cell) * var(--print-fill));
     line-height: calc(var(--print-spacing-line) * var(--print-fill));
-    border-inline-end: 0.55pt solid var(--print-rule) !important;
+    border-inline-end: var(--print-hair) solid var(--print-rule) !important;
 }
 .print-table th:last-child,
 .print-table td:last-child {
@@ -242,7 +248,7 @@
     letter-spacing: 0.08em;
     color: #161616;
     background: #f4f4f4 !important;
-    border-bottom: 0.8pt solid var(--print-rule-strong) !important;
+    border-bottom: var(--print-frame-w) solid var(--print-rule-strong) !important;
     text-align: center !important;
     /* garantit l'impression du fond gris de l'en-tête */
     -webkit-print-color-adjust: exact;
@@ -270,7 +276,7 @@
 
 /* Style for rows that start a new date (use cell borders with border-collapse) */
 .print-table .new-date-row > td {
-    border-top: 0.65pt solid var(--print-rule-strong) !important;
+    border-top: var(--print-rule-w) solid var(--print-rule-strong) !important;
     padding-top: 5px !important;
 }
 
@@ -290,7 +296,7 @@
     padding-bottom: 5px !important;
     /* Un seul cadre par séance datée : haut au début,
        bas à la fin, sans tracer chaque élément interne. */
-    border-bottom: 0.65pt solid var(--print-rule-strong) !important;
+    border-bottom: var(--print-rule-w) solid var(--print-rule-strong) !important;
 }
 .print-date-text {
     display: inline-flex;
@@ -329,7 +335,7 @@
 }
 
 .print-separator-row { break-inside: avoid; page-break-inside: avoid; }
-.print-separator-row > td { border-bottom: 0.65pt solid var(--print-rule-strong) !important; }
+.print-separator-row > td { border-bottom: var(--print-rule-w) solid var(--print-rule-strong) !important; }
 .print-separator-row .print-col-date { vertical-align: middle; }
 
 .sync-strip { display: none !important; }

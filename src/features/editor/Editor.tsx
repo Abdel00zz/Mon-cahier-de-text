@@ -51,6 +51,7 @@ import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSyn
 import { useNotebookDocumentPreviews } from './hooks/useNotebookDocumentPreviews';
 import { dateTimeFormat } from '@/lib/formatters';
 import { commitClassMutation, markClassDirty, markClassesListDirty, notifyClassesChanged, subscribe, touchClassSyncMeta } from '@/infrastructure/sync/syncBus';
+import { resolveVirtualPageStart } from '@/infrastructure/printing/pageOffset';
 import { collectSessionDates, createPrintSelection, getNewDates, readPrintMeta, recordPrint, savePrintPrefs, sessionPrintSignatures, type PrintPrefs } from '@/infrastructure/printing/printMeta';
 import { toDisplayWarnings, createSessionDateValidator } from '@/domain/calendar/dateValidation';
 import { PredefinedEntry, findPredefinedFor, loadPredefinedContent } from '@/domain/curriculum/predefinedContent';
@@ -171,8 +172,10 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
   const [initialMathTypesetComplete, setInitialMathTypesetComplete] = useState(false);
   const isPrintingRef = useRef(false);
   const [printSnapshot, setPrintSnapshot] = useState<React.ComponentProps<typeof PrintView> | null>(null);
+  /** Cahier complet composé hors écran pour numéroter un tirage partiel. */
+  const [printMeasure, setPrintMeasure] = useState<React.ComponentProps<typeof PrintView> | null>(null);
   const [pendingPrintConfirmation, setPendingPrintConfirmation] = useState<{ classId: string; signatures: Record<string, string> } | null>(null);
-  useEffect(() => { setPrintSnapshot(null); setPendingPrintConfirmation(null); }, [initialClassInfo.id]);
+  useEffect(() => { setPrintSnapshot(null); setPrintMeasure(null); setPendingPrintConfirmation(null); }, [initialClassInfo.id]);
   const lessonsDataRef = useRef<LessonsData>(lessonsData);
   const evaluationsBaseline = useRef(lessonsData);
   const eventArchive = useRef(new Map<string, import('@/types').PedagogicalEvent>());
@@ -1005,13 +1008,25 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
         headerMode: options.headerMode,
       });
 
+      // Tirage partiel numéroté : le cahier complet est composé virtuellement
+      // pour que la première feuille porte le numéro qu'elle aurait dans le classeur.
+      const needsPageOffset = selection !== null && options.pageNumbers;
       flushSync(() => {
           setPrintSnapshot({ lessonsData: selection ?? lessonsData, sessionAnnotations: sessionAnnotationTexts, absenceSessions: absenceSessions.filter(session => datesToRecord.includes(session.date)), classInfo, config, contentDirection, newlyAddedIds: [], ...options });
+          setPrintMeasure(needsPageOffset ? { lessonsData, sessionAnnotations: sessionAnnotationTexts, absenceSessions, classInfo, config, contentDirection, newlyAddedIds: [], ...options, measure: true } : null);
           setEditorState(draft => { draft.activeModal = null; });
       });
 
       const launchPrint = async () => {
           try {
+              if (needsPageOffset) {
+                  const pageNumberStart = await resolveVirtualPageStart(datesToRecord, preparePrintContent);
+                  if (!workspaceIsActive()) return;
+                  flushSync(() => {
+                      setPrintMeasure(null);
+                      setPrintSnapshot(current => current && { ...current, pageNumberStart });
+                  });
+              }
               const root = document.querySelector<HTMLElement>('.print-document.print-only');
               if (!root) throw new Error('Print document missing');
               await preparePrintContent(root);
@@ -1037,10 +1052,12 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
               setPrintSnapshot(null);
           } catch (error) {
               setPrintSnapshot(null);
+              setPrintMeasure(null);
               if (!workspaceIsActive()) return;
               logger.error('Échec inattendu du circuit d’impression.', error);
               showNotification(t('editorNotice.printPrepareError'), 'error');
           } finally {
+              setPrintMeasure(null);
               isPrintingRef.current = false;
               setIsPrinting(false);
               setPrintMetaVersion(version => version + 1);
@@ -1317,6 +1334,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
         </div>
 
         {printSnapshot && <PrintView {...printSnapshot} />}
+        {printMeasure && <PrintView {...printMeasure} />}
       </div>
 
       <EditorOverlays
