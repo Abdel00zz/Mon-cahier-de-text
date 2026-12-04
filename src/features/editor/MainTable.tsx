@@ -24,6 +24,7 @@ import { TABLE_GRID_CLASS } from './editorConstants';
 import { renderDescriptionWithBold } from '@/components/typography/textFormat';
 import './editorRowReorder.css';
 import './editorReading.css';
+import './editorRefinements.css';
 
 interface MainTableProps {
   supportClass?: Pick<ClassInfo, 'id' | 'name'> & Partial<Pick<ClassInfo, 'createdAt' | 'subject'>>;
@@ -211,9 +212,7 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
   });
 
   useEffect(() => {
-    if (!focusKey) return;
-
-    if (focusIndex < 0) return;
+    if (!focusKey || focusIndex < 0) return;
 
     const scrollNearTarget = () => { if (shouldVirtualize) scrollToIndex(focusIndex); };
 

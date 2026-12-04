@@ -73,7 +73,7 @@ export const MultiDateCard: FC<{ dates: string[]; hasWarning?: boolean }> = memo
           <span data-date-token className="editor-date-stamp" title={date.full}>
             {locale === 'ar' && date.weekday && <small className="editor-date-weekday">{date.weekday}</small>}
             <bdi className="editor-date-day">{date.day}</bdi>
-            <span>{date.month}</span>
+            <span className="editor-date-month">{date.month}</span>
             {locale !== 'ar' && date.weekday && <small className="editor-date-weekday">{date.weekday}</small>}
           </span>
         </div>

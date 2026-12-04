@@ -1,0 +1,165 @@
+/* Finition du tableau de lecture : mêmes objets, dessin plus fin.
+   Couche chargée APRÈS editorReading.css. Le tableau garde sa feuille à angles
+   vifs (identité « papier ») ; seuls les objets posés dessus reçoivent un rayon
+   court, cohérent (3–6 px), et une couleur portée par la famille du contenu.
+   Aucune règle ne change la géométrie des cellules : CLS inchangé. */
+@media screen {
+  .editor-reading-table[data-editor-table] {
+    --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
+    --refine-fast: 160ms;
+    --refine-tone-rule: .5px;
+    --editor-badge-padding-inline: .42rem;
+    --editor-badge-padding-block: .14rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-kerning: normal;
+    font-optical-sizing: auto;
+  }
+  .editor-reading-table :is(.editor-type-item-title, .editor-type-description, .editor-item-description, .editor-type-remark, .editor-session-note) {
+    text-wrap: pretty;
+    hanging-punctuation: first;
+  }
+
+  /* ── Pastilles de nature : « étiquette à tranche » ───────────────────────
+     La couleur de famille (classe utilitaire du sigle) devient une tranche de
+     2 px côté début de lecture et un lavis très léger ; le numéro est séparé
+     par un filet, en chiffres tabulaires. Lisible en un coup d'œil, sans
+     rectangle massif, identique en LTR et RTL. */
+  .editor-reading-table[data-editor-table] .editor-kind-badge {
+    position: relative;
+    gap: 0;
+    align-items: baseline;
+    border: 0 !important;
+    border-radius: 3px !important;
+    background: color-mix(in srgb, currentColor 8%, transparent) !important;
+    box-shadow: inset 2px 0 0 color-mix(in srgb, currentColor 72%, transparent);
+    font-family: var(--font-content);
+    font-size: max(.625rem, var(--editor-fs-badge, 10.5px)) !important;
+    font-weight: 600 !important;
+    letter-spacing: .06em;
+    line-height: 1.45 !important;
+    padding-inline: calc(var(--editor-badge-padding-inline) + 1px) !important;
+    transition: background-color var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);
+  }
+  /* Le sigle reste LTR, mais dans une ligne arabe la tranche passe au bord
+     extérieur (droite) et l'espace vers le titre à gauche. */
+  .editor-reading-table[data-editor-table] .editor-lesson-row[dir='rtl'] > .editor-kind-badge {
+    margin-left: .5rem !important;
+    margin-right: 0 !important;
+    box-shadow: inset -2px 0 0 color-mix(in srgb, currentColor 72%, transparent);
+  }
+  .editor-reading-table[data-editor-table] .editor-kind-badge > bdi {
+    margin-inline-start: .36rem !important;
+    padding-inline-start: .36rem;
+    border-inline-start: 1px solid color-mix(in srgb, currentColor 26%, transparent);
+    font-weight: 700;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .editor-reading-table .editor-table-grid:hover .editor-kind-badge,
+  .editor-reading-table [data-row-state~='selected'] .editor-kind-badge {
+    background: color-mix(in srgb, currentColor 13%, transparent) !important;
+    box-shadow: inset 3px 0 0 currentColor;
+  }
+  .editor-reading-table .editor-table-grid:hover .editor-lesson-row[dir='rtl'] > .editor-kind-badge,
+  .editor-reading-table [data-row-state~='selected'] .editor-lesson-row[dir='rtl'] > .editor-kind-badge {
+    box-shadow: inset -3px 0 0 currentColor;
+  }
+
+  /* ── Date : feuillet d'éphéméride ─────────────────────────────────────────
+     Mois en bandeau teinté, jour en grand, jour de semaine en pied : la date
+     se lit comme un calendrier, pas comme une case encadrée. */
+  .editor-reading-table .editor-date-stamp {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 2.15rem;
+    padding: 0 0 .2rem;
+    gap: 0;
+    overflow: hidden;
+    border-radius: 5px;
+    border: var(--refine-tone-rule) solid color-mix(in srgb, var(--reading-date) 30%, hsl(var(--border) / .8));
+    background: hsl(var(--card));
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--reading-date) 10%, transparent), 0 4px 10px -8px color-mix(in srgb, var(--reading-date) 45%, transparent);
+    transition: transform var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);
+  }
+  .editor-reading-table .editor-date-stamp .editor-date-month {
+    order: -1;
+    justify-self: stretch;
+    margin-bottom: .14rem;
+    padding: .1rem .3rem .08rem;
+    background: color-mix(in srgb, var(--reading-date) 13%, hsl(var(--card)));
+    color: color-mix(in srgb, var(--reading-date) 88%, hsl(var(--foreground)));
+    font-size: .56rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+  .editor-reading-table .editor-date-stamp .editor-date-day { padding-inline: .2rem; font-size: 1.06rem; letter-spacing: -.02em; }
+  .editor-reading-table .editor-date-stamp .editor-date-weekday {
+    order: 2;
+    margin: 0;
+    padding-inline: .2rem;
+    color: hsl(var(--muted-foreground));
+    font-size: .55rem;
+    font-weight: 500;
+    letter-spacing: .06em;
+  }
+  .dark .editor-reading-table .editor-date-stamp {
+    background: color-mix(in srgb, var(--reading-date) 4%, hsl(var(--card)));
+    box-shadow: 0 1px 0 hsl(0 0% 100% / .04) inset;
+  }
+  .dark .editor-reading-table .editor-date-stamp .editor-date-month { background: color-mix(in srgb, var(--reading-date) 16%, hsl(var(--card))); }
+  .editor-reading-table .text-alert-strong .editor-date-stamp { --reading-date: hsl(var(--alert, 0 70% 45%)); }
+  .editor-reading-table .editor-date-join { margin-block: .1rem; font-size: .55rem; }
+  @media (hover: hover) {
+    .editor-reading-table .editor-table-grid:hover .editor-date-stamp { transform: translateY(-1px); }
+  }
+
+  /* ── Cadres de description : filet de famille, sans boîte lourde ─────────── */
+  .editor-reading-table .editor-item-description {
+    border: var(--refine-tone-rule) solid color-mix(in srgb, var(--frame-tone) 22%, hsl(var(--border) / .7));
+    border-inline-start: 2px solid color-mix(in srgb, var(--frame-tone) 62%, transparent);
+    border-radius: 0 4px 4px 0 !important;
+    background: color-mix(in srgb, var(--frame-tone) 3%, hsl(var(--card)));
+    transition: background-color var(--refine-fast) var(--ease-out-soft), border-color var(--refine-fast) var(--ease-out-soft);
+  }
+  .editor-reading-table .editor-item-description[dir='rtl'],
+  [dir='rtl'] .editor-reading-table .editor-item-description:not([dir='ltr']) { border-radius: 4px 0 0 4px !important; }
+  .dark .editor-reading-table .editor-item-description {
+    border-color: color-mix(in srgb, var(--frame-tone) 16%, hsl(var(--border) / .5));
+    border-inline-start-color: color-mix(in srgb, var(--frame-tone) 55%, transparent);
+    background: color-mix(in srgb, var(--frame-tone) 4%, hsl(var(--card)));
+  }
+  .editor-reading-table .editor-table-grid:hover .editor-item-description {
+    background: color-mix(in srgb, var(--frame-tone) 5%, hsl(var(--card)));
+    border-inline-start-color: var(--frame-tone);
+  }
+
+  /* ── Remarques : note marginale, même grammaire que les cadres ───────────── */
+  .editor-reading-table :is(.editor-type-remark, .editor-session-note) {
+    border-radius: 4px;
+    border: var(--refine-tone-rule) solid color-mix(in srgb, var(--reading-note) 18%, transparent);
+    background: color-mix(in srgb, var(--reading-note) 6%, hsl(var(--card)));
+    transition: background-color var(--refine-fast) var(--ease-out-soft), border-color var(--refine-fast) var(--ease-out-soft), transform var(--refine-fast) var(--ease-out-soft);
+  }
+
+  /* ── Lettres de section : même rayon court que les pastilles ─────────────── */
+  .editor-reading-table .editor-section-letter { border-radius: 4px !important; border-width: 1px !important; box-shadow: none; }
+
+  /* ── Rangées : retour d'état doux, jamais un saut ────────────────────────── */
+  .editor-reading-table .editor-table-grid {
+    transition: background-color 180ms var(--ease-out-soft), box-shadow 180ms var(--ease-out-soft);
+  }
+  .editor-reading-table [data-row-state~='selected'] {
+    box-shadow: inset 2px 0 0 hsl(var(--primary) / .55);
+  }
+  [dir='rtl'] .editor-reading-table [data-row-state~='selected'] { box-shadow: inset -2px 0 0 hsl(var(--primary) / .55); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editor-reading-table :is(.editor-kind-badge, .editor-date-stamp, .editor-item-description, .editor-type-remark, .editor-session-note, .editor-table-grid) {
+      transition: none !important;
+    }
+    .editor-reading-table .editor-table-grid:hover .editor-date-stamp { transform: none; }
+  }
+}

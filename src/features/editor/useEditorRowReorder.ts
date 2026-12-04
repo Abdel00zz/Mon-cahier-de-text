@@ -145,13 +145,13 @@ export function useEditorRowReorder(
         && !(canDropBeforeChapter && rect && y < rect.top + rect.height * 0.35);
       let side: Side = !inside && rect && y < rect.top + rect.height / 2 ? 'before' : 'after';
       let key = side === 'after' ? candidate?.dataset.editorSortLastKey ?? candidate?.dataset.editorSortKey : candidate?.dataset.editorSortKey;
-      if (canDropBeforeChapter && candidate && key && key !== sourceKey && !callbacks.current.canReorder?.(sourceKey, key, side)) {
+      // Aimantation : côté refusé → l'autre côté de la même rangée, plutôt qu'un dépôt impossible.
+      if (candidate && key && key !== sourceKey && !callbacks.current.canReorder?.(sourceKey, key, side)) {
         const alternateSide: Side = side === 'after' ? 'before' : 'after';
         const alternateKey = alternateSide === 'after' ? candidate.dataset.editorSortLastKey ?? candidate.dataset.editorSortKey : candidate.dataset.editorSortKey;
-        if (alternateKey && callbacks.current.canReorder?.(sourceKey, alternateKey, alternateSide)) {
-          side = alternateSide;
-          key = alternateKey;
-          inside = alternateSide === 'after';
+        if (alternateKey && alternateKey !== sourceKey && callbacks.current.canReorder?.(sourceKey, alternateKey, alternateSide)) {
+          side = alternateSide; key = alternateKey;
+          inside = alternateSide === 'after' && (canDropBeforeChapter || inside);
         }
       }
       if (candidate === current.target && side === current.side) return;
