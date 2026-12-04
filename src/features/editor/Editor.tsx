@@ -52,7 +52,7 @@ import { useNotebookDocumentPreviews } from './hooks/useNotebookDocumentPreviews
 import { dateTimeFormat } from '@/lib/formatters';
 import { commitClassMutation, markClassDirty, markClassesListDirty, notifyClassesChanged, subscribe, touchClassSyncMeta } from '@/infrastructure/sync/syncBus';
 import { resolveVirtualPageStart } from '@/infrastructure/printing/pageOffset';
-import { collectSessionDates, createPrintSelection, getNewDates, readPrintMeta, recordPrint, savePrintPrefs, sessionPrintSignatures, type PrintPrefs } from '@/infrastructure/printing/printMeta';
+import { collectSessionDates, createPrintSelection, getNewDates, readPrintMeta, recordPrint, savePrintPrefs, sessionPrintSignatures, toSyncedPrintRecord, type PrintPrefs } from '@/infrastructure/printing/printMeta';
 import { toDisplayWarnings, createSessionDateValidator } from '@/domain/calendar/dateValidation';
 import { PredefinedEntry, findPredefinedFor, loadPredefinedContent } from '@/domain/curriculum/predefinedContent';
 import { PrintMode, PrintOptions } from './modals/PrintModal';
@@ -912,7 +912,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
 
   const printStats = useMemo(() => {
       if (activeModal !== 'print') return EMPTY_PRINT_STATS;
-      const meta = readPrintMeta(classInfo.id);
+      const meta = readPrintMeta(classInfo.id, config.printHistory?.[classInfo.id]);
       const allDates = collectSessionDates(lessonsData, absenceSessions);
       const newDates = getNewDates(lessonsData, classInfo.id, meta, absenceSessions, sessionAnnotationTexts);
       return {
@@ -923,7 +923,22 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
           lastPrintedAt: meta.lastPrintedAt,
           prefs: meta.prefs ?? null,
       };
-  }, [activeModal, classInfo.id, lessonsData, absenceSessions, sessionAnnotationTexts, printMetaVersion]);
+  }, [activeModal, classInfo.id, lessonsData, absenceSessions, sessionAnnotationTexts, printMetaVersion, config.printHistory]);
+
+  /** Dernière configuration connue, lue par les confirmations d'impression asynchrones. */
+  const latestConfigRef = useRef(config);
+  latestConfigRef.current = config;
+
+  /**
+   * Partage la mémoire d'impression de la classe (séances confirmées et mise
+   * en page) avec les autres appareils du compte, via les réglages synchronisés.
+   */
+  const publishPrintHistory = useCallback((classId: string) => {
+      const history = latestConfigRef.current.printHistory;
+      const record = toSyncedPrintRecord(readPrintMeta(classId, history?.[classId]));
+      if (!record || dequal(history?.[classId], record)) return;
+      updateConfig({ printHistory: { ...(history ?? {}), [classId]: record } });
+  }, [updateConfig]);
 
   const handleSmartPrint = useCallback(() => {
       setEditorState(draft => { draft.activeModal = 'print'; });
@@ -968,7 +983,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
           return;
       }
       const allDates = collectSessionDates(lessonsData, absenceSessions);
-      const newDates = getNewDates(lessonsData, classId, undefined, absenceSessions, sessionAnnotationTexts);
+      const newDates = getNewDates(lessonsData, classId, readPrintMeta(classId, config.printHistory?.[classId]), absenceSessions, sessionAnnotationTexts);
 
       let selection: LessonsData | null = null;
       let datesToRecord: string[] = allDates;
@@ -1006,7 +1021,8 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
         pageNumbers: options.pageNumbers,
         colorContent: options.colorContent ?? false,
         headerMode: options.headerMode,
-      });
+      }, config.printHistory?.[classId]);
+      publishPrintHistory(classId);
 
       // Tirage partiel numéroté : le cahier complet est composé virtuellement
       // pour que la première feuille porte le numéro qu'elle aurait dans le classeur.
@@ -1045,7 +1061,8 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
                   setPendingPrintConfirmation({ classId, signatures });
                   return;
               }
-              const historySaved = recordPrint(classId, signatures);
+              const historySaved = recordPrint(classId, signatures, latestConfigRef.current.printHistory?.[classId]);
+              if (historySaved) publishPrintHistory(classId);
               if (!historySaved) {
                   showNotification(t('editorNotice.printHistoryError'), 'warning');
               }
@@ -1065,7 +1082,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
       };
 
       void launchPrint();
-  }, [classInfo, config, contentDirection, lessonsData, absenceSessions, sessionAnnotationTexts, isNotebookAwaitingContent, setEditorState, showNotification, t, workspaceIsActive]);
+  }, [classInfo, config, contentDirection, lessonsData, absenceSessions, sessionAnnotationTexts, isNotebookAwaitingContent, setEditorState, showNotification, t, workspaceIsActive, publishPrintHistory]);
 
   const handleOpenContentEditor = useCallback((indices: Indices) => {
     const targets = contentEditTargetsRef.current.get(indicesKey(indices));
@@ -1448,8 +1465,10 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
             setPendingPrintConfirmation(null);
             setPrintSnapshot(null);
             if (!current || !workspaceIsActive()) return;
-            if (!recordPrint(current.classId, current.signatures)) {
+            if (!recordPrint(current.classId, current.signatures, latestConfigRef.current.printHistory?.[current.classId])) {
               showNotification(t('editorNotice.printHistoryError'), 'warning');
+            } else {
+              publishPrintHistory(current.classId);
             }
             setPrintMetaVersion(version => version + 1);
           },

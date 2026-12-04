@@ -17,6 +17,7 @@ const SYNCABLE_SETTINGS_KEYS: ReadonlySet<string> = new Set([
     'assessmentAbsences',
     'removedAssessments',
     'sessionRemarkOverrides',
+    'printHistory',
 ]);
 
 export const touchesSyncableSettings = (keys: readonly string[] | undefined): boolean =>

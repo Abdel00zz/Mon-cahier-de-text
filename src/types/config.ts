@@ -22,6 +22,8 @@ export interface AppConfig {
     contentNumbering?: ContentNumbering;
     printDescriptionMode?: 'all' | 'none' | 'custom';
     printDescriptionTypes?: string[];
+    /** Historique et préférences d'impression par classe, partagés entre appareils. */
+    printHistory?: import('../domain/notebook/printHistory').PrintHistory;
     // User preferences for display filtering
     selectedCycles?: Cycle[];
     selectedSubjects?: string[];

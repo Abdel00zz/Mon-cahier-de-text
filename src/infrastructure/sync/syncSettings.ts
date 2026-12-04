@@ -1,6 +1,7 @@
 import { reconcileClassRosters } from '../../domain/evaluations/classRosterSync.js';
 import { AppConfig } from '../../types.js';
 import { mergePedagogicalDocuments } from '../../domain/evaluations/documentSync.js';
+import { mergePrintHistory } from '../../domain/notebook/printHistory.js';
 import { sessionReminderMinutes } from '../../domain/notifications/sessionReminderTiming.js';
 
 /**
@@ -33,6 +34,7 @@ export type SyncableSettings = Pick<
     | 'contentNumbering'
     | 'printDescriptionMode'
     | 'printDescriptionTypes'
+    | 'printHistory'
     | 'schedules'
     | 'timetable'
     | 'dashboardClassOrder'
@@ -76,6 +78,7 @@ export const SYNCABLE_KEYS: (keyof SyncableSettings)[] = [
     'contentNumbering',
     'printDescriptionMode',
     'printDescriptionTypes',
+    'printHistory',
     'schedules',
     'timetable',
     'dashboardClassOrder',
@@ -170,6 +173,9 @@ export const mergeAdminAssessmentDates = (
             sessionVibration: local.notificationSettings?.sessionVibration ?? false,
         } as NonNullable<AppConfig['notificationSettings']>;
     }
+    // Jamais d'écrasement : une impression confirmée sur un appareil reste acquise.
+    const printHistory = mergePrintHistory(local.printHistory, remote.printHistory);
+    if (printHistory !== undefined) merged.printHistory = printHistory;
     merged.classRosters = reconcileClassRosters(local.classRosters, remote.classRosters ?? local.classRosters);
     return mergeStudentFollowUpRecords(mergePedagogicalDocuments(merged, local), local);
 };

@@ -10,6 +10,7 @@ import {
 } from '../../src/domain/evaluations/officialStudentEvents';
 import { prepareImportedLessons, summarizeImportedLessons } from '../../src/domain/notebook/importPipeline';
 import { mergeAdminAssessmentDates } from '../../src/infrastructure/sync/syncSettings';
+import { mergePrintHistory } from '../../src/domain/notebook/printHistory';
 import { normalizeStudentNames } from '../../src/domain/evaluations/studentRoster';
 import { DEFAULT_TIMETABLE_CLOCK, DEFAULT_TIMETABLE_CLOCK_ASSIGNMENT, isValidTimetableClockOffset, normalizeTimetableClock, normalizeTimetableClockAssignment, resolveTimetableClock } from '../../src/domain/calendar/timetable';
 import type { TimetableClockAssignment, TimetableClockPolicy } from '../../src/types';
@@ -278,6 +279,10 @@ export function setupMockApi(app: express.Express) {
                                 settings.assessmentDates = merged.assessmentDates;
                                 adminAssessmentDatesUpdatedAt = merged.watermarks;
                             }
+                            // Parité avec l'API réelle : historique d'impression fusionné sans perte.
+                            const printHistory = mergePrintHistory((existingBlob?.settings as any)?.printHistory, body.settings?.printHistory,
+                                new Set(classes.map((item: any) => item.id)));
+                            if (printHistory !== undefined) settings.printHistory = printHistory;
                             if (Array.isArray(settings.dashboardClassOrder)) {
                                 settings.dashboardClassOrder = settings.dashboardClassOrder.filter((id: unknown) => typeof id === 'string' && !deletedIds.has(id));
                             }

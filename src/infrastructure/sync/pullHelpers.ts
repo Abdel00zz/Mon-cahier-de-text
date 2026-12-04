@@ -6,6 +6,7 @@ import { mergePedagogicalDocuments, pedagogicalDocumentsEqual } from '../../doma
 import { reconcileClassesEvaluationConfig } from '../../domain/evaluations/notebookReconciliation';
 import { rostersForClasses } from '../../domain/evaluations/studentRoster';
 import type { AppConfig, ClassInfo, ContentDirection, EvaluationPolicy, LessonsData, TimetableClockPolicy } from '../../types';
+import { mergePrintHistory } from '../../domain/notebook/printHistory';
 import { mergeStudentFollowUpRecords, mergeSyncableSettings, type SyncableSettings } from './syncSettings';
 import { requestSyncJson, SyncRequestError } from './syncTransport';
 
@@ -34,7 +35,7 @@ export const removeDeletedClassReferences = (
         }
     }
 
-    for (const key of ['sessionRemarkOverrides', 'assessmentDates', 'assessmentAbsences', 'assessmentDocuments', 'assessmentParticipants', 'classRosters', 'pedagogicalEvents', 'manualAssessments', 'removedAssessments', 'assessmentOrder', 'notificationDismissals'] as const) {
+    for (const key of ['sessionRemarkOverrides', 'assessmentDates', 'assessmentAbsences', 'assessmentDocuments', 'assessmentParticipants', 'classRosters', 'pedagogicalEvents', 'manualAssessments', 'removedAssessments', 'assessmentOrder', 'notificationDismissals', 'printHistory'] as const) {
         const records = next[key];
         if (!records) continue;
         const filtered = { ...records };
@@ -243,6 +244,19 @@ export const reconcilePulledSettings = (
         configChanged = true;
     }
     nextConfig = withDocuments;
+
+    // Historique d'impression : union sans perte, même quand les réglages
+    // locaux sont plus récents (une impression faite ailleurs reste acquise).
+    if (settings?.printHistory !== undefined) {
+        const printHistory = mergePrintHistory(nextConfig.printHistory, settings.printHistory, new Set(mergedClasses.map(item => item.id)));
+        if (!dequal(nextConfig.printHistory ?? {}, printHistory ?? {})) {
+            nextConfig = { ...nextConfig, printHistory };
+            configChanged = true;
+        }
+        if (!dequal(settings.printHistory ?? {}, printHistory ?? {})) settingsNeedPush = true;
+    } else if (nextConfig.printHistory && Object.keys(nextConfig.printHistory).length > 0) {
+        settingsNeedPush = true;
+    }
     if (!pedagogicalDocumentsEqual(nextConfig, settings ?? {})) settingsNeedPush = true;
 
     if (settings?.classRosters !== undefined) {

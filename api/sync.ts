@@ -14,6 +14,7 @@ import { mergeClassMetadata } from '../src/domain/classes/classMetadata.js';
 import { assignClassColors } from '../src/domain/classes/classColors.js';
 import { mergeAdminAssessmentDates } from '../src/infrastructure/sync/syncSettings.js';
 import { mergePedagogicalDocuments } from '../src/domain/evaluations/documentSync.js';
+import { mergePrintHistory } from '../src/domain/notebook/printHistory.js';
 import { DEFAULT_TIMETABLE_CLOCK, resolveTimetableClock } from '../src/domain/calendar/timetable.js';
 
 interface ClassesBlob {
@@ -184,6 +185,9 @@ const handlePush = async (req: ApiRequest, res: ApiResponse, phone: string) => {
         acceptedSettings = mergePedagogicalDocuments(acceptedSettings, existing.settings ?? {});
         adminAssessmentDatesUpdatedAt = mergedDates.watermarks;
     }
+    // Impressions confirmées : union par séance, quel que soit l'appareil le plus récent.
+    const printHistory = mergePrintHistory(existing.settings?.printHistory, submittedSettings?.printHistory, validClassIds);
+    if (printHistory !== undefined) acceptedSettings = { ...acceptedSettings, printHistory };
     acceptedSettings = { ...acceptedSettings, classRosters: acceptRosterEdits(
         existing.settings?.classRosters as Record<string, ClassRoster> | undefined,
         submittedSettings?.classRosters as Record<string, ClassRoster> | undefined, now) };

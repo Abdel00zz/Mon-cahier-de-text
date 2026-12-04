@@ -1,4 +1,5 @@
 import { pickBy, uniq } from 'es-toolkit';
+import { decodePrinted, encodePrinted, mergePrintRecord, normalizePrintPrefs, sanitizePrintRecord, type PrintPrefs, type SyncedPrintRecord } from '../../domain/notebook/printHistory.js';
 import type { AbsenceSession } from '../../domain/notebook/absenceSessions';
 import { LessonsData } from '../../types.js';
 import { addDaysIso } from '../../domain/notebook/dataUtils.js';
@@ -12,25 +13,10 @@ import { buildLessonRows } from '../../domain/notebook/lessonRows.js';
  * nouveautés (économie de papier, gain de temps).
  */
 
-/** Dernières préférences de mise en page choisies pour l'impression d'une classe. */
-export interface PrintPrefs {
-    textSize: 's' | 'm' | 'l';
-    lineSpacing: 'compact' | 'normal' | 'aere';
-    pageNumbers: boolean;
-    colorContent?: boolean;
-    /** en-tête administratif : première page, toutes les pages ou masqué */
-    headerMode: 'first' | 'all' | 'none';
-}
-
-export interface PrintMeta {
-    version: 2;
-    lastPrintedAt: string | null;
-    printedDates: string[];
-    confirmedContent: Record<string, string>;
-    /** préférences d'impression mémorisées (taille, aération, pagination) */
-    prefs?: PrintPrefs;
-}
-
+/**
+ * Mémoire d'impression par classe : quelles séances ont déjà été imprimées,
+ * avec quel contenu ? Permet de proposer de n'imprimer que les nouveautés.
+ */
 const key = (classId: string) => `printMeta_v1_${classId}`;
 
 /**
@@ -43,6 +29,22 @@ export const printDateKey = (raw: unknown): string => {
     return sessionDateKey(raw) || addDaysIso(raw, 0) || raw.trim();
 };
 
+export type { PrintPrefs } from '../../domain/notebook/printHistory.js';
+
+export interface PrintMeta {
+    version: 2;
+    lastPrintedAt: string | null;
+    printedDates: string[];
+    confirmedContent: Record<string, string>;
+    /** instant de confirmation par séance (fusion entre appareils) */
+    confirmedAt?: Record<string, string>;
+    /** préférences d'impression mémorisées (taille, aération, pagination) */
+    prefs?: PrintPrefs;
+    prefsAt?: string;
+}
+
+const EMPTY_META: PrintMeta = { version: 2, lastPrintedAt: null, printedDates: [], confirmedContent: {} };
+
 const normalizeDateKeys = (value: unknown): string[] => {
     if (!Array.isArray(value)) return [];
     return uniq(
@@ -53,18 +55,37 @@ const normalizeDateKeys = (value: unknown): string[] => {
     ).sort();
 };
 
-const normalizePrintPrefs = (value: unknown): PrintPrefs | undefined => {
-    if (typeof value !== 'object' || value === null) return undefined;
-    const prefs = value as Partial<PrintPrefs>;
-    const textSize = prefs.textSize === 's' || prefs.textSize === 'm' || prefs.textSize === 'l' ? prefs.textSize : 'm';
-    const lineSpacing = prefs.lineSpacing === 'compact' || prefs.lineSpacing === 'normal' || prefs.lineSpacing === 'aere' ? prefs.lineSpacing : 'normal';
-    const headerMode = prefs.headerMode === 'all' || prefs.headerMode === 'none' ? prefs.headerMode : 'first';
-    if (typeof prefs.pageNumbers !== 'boolean') return undefined;
-    return { textSize, lineSpacing, pageNumbers: prefs.pageNumbers, headerMode,
-        ...(typeof prefs.colorContent === 'boolean' ? { colorContent: prefs.colorContent } : {}) };
+/** Forme compacte, synchronisée avec les réglages du compte. */
+export const toSyncedPrintRecord = (meta: PrintMeta): SyncedPrintRecord | undefined => sanitizePrintRecord({
+    printed: Object.fromEntries(Object.entries(meta.confirmedContent).map(([date, signature]) =>
+        [date, encodePrinted(signature, meta.confirmedAt?.[date] ?? meta.lastPrintedAt ?? 0)])),
+    lastPrintedAt: meta.lastPrintedAt ?? undefined,
+    prefs: meta.prefs,
+    prefsAt: meta.prefsAt,
+});
+
+const fromSyncedPrintRecord = (record: SyncedPrintRecord | undefined): PrintMeta => {
+    if (!record) return { ...EMPTY_META, confirmedContent: {} };
+    const confirmedContent: Record<string, string> = {};
+    const confirmedAt: Record<string, string> = {};
+    for (const [date, entry] of Object.entries(record.printed)) {
+        const decoded = decodePrinted(entry);
+        if (!decoded) continue;
+        confirmedContent[date] = decoded.signature;
+        if (decoded.at > 0) confirmedAt[date] = new Date(decoded.at).toISOString();
+    }
+    return {
+        version: 2,
+        lastPrintedAt: record.lastPrintedAt ?? null,
+        printedDates: normalizeDateKeys(Object.keys(confirmedContent)),
+        confirmedContent,
+        confirmedAt,
+        ...(record.prefs ? { prefs: record.prefs } : {}),
+        ...(record.prefsAt ? { prefsAt: record.prefsAt } : {}),
+    };
 };
 
-export const readPrintMeta = (classId: string): PrintMeta => {
+const readLocalPrintMeta = (classId: string): PrintMeta => {
     try {
         const raw = localStorage.getItem(key(classId));
         if (raw) {
@@ -78,24 +99,35 @@ export const readPrintMeta = (classId: string): PrintMeta => {
             const lastPrintedAt = parsed.version === 2 && typeof parsed.lastPrintedAt === 'string' && !Number.isNaN(Date.parse(parsed.lastPrintedAt))
                 ? parsed.lastPrintedAt
                 : null;
-            return { version: 2, lastPrintedAt, printedDates, confirmedContent, prefs: normalizePrintPrefs(parsed.prefs) };
+            const confirmedAt = parsed.confirmedAt && typeof parsed.confirmedAt === 'object'
+                ? pickBy(parsed.confirmedAt, (at, date) => date in confirmedContent && typeof at === 'string' && !Number.isNaN(Date.parse(at))) as Record<string, string>
+                : undefined;
+            const prefsAt = typeof parsed.prefsAt === 'string' && !Number.isNaN(Date.parse(parsed.prefsAt)) ? parsed.prefsAt : undefined;
+            return { version: 2, lastPrintedAt, printedDates, confirmedContent, prefs: normalizePrintPrefs(parsed.prefs),
+                ...(confirmedAt ? { confirmedAt } : {}), ...(prefsAt ? { prefsAt } : {}) };
         }
     } catch {
         // corrompu : on repart de zéro
     }
-    return { version: 2, lastPrintedAt: null, printedDates: [], confirmedContent: {} };
+    return { ...EMPTY_META, confirmedContent: {} };
 };
 
-/** Call only after a completed native job or explicit confirmation on the web. */
-export const recordPrint = (classId: string, signatures: Record<string, string>): boolean => {
-    const existing = readPrintMeta(classId);
-    const confirmedContent = { ...existing.confirmedContent, ...signatures };
+/**
+ * Mémoire d'impression de la classe : celle de l'appareil, enrichie de
+ * l'historique synchronisé (`synced`, issu de `config.printHistory`).
+ */
+export const readPrintMeta = (classId: string, synced?: SyncedPrintRecord): PrintMeta => {
+    const local = readLocalPrintMeta(classId);
+    if (!synced) return local;
+    const merged = fromSyncedPrintRecord(mergePrintRecord(toSyncedPrintRecord(local), synced));
+    // Les préférences sans horodatage restent celles de l'appareil.
+    if (!merged.prefs && local.prefs) merged.prefs = local.prefs;
+    return merged;
+};
+
+const writeMeta = (classId: string, meta: PrintMeta): boolean => {
     try {
-        localStorage.setItem(
-            key(classId),
-            // préserve les préférences déjà mémorisées
-            JSON.stringify({ version: 2, lastPrintedAt: new Date().toISOString(), printedDates: normalizeDateKeys(Object.keys(confirmedContent)), confirmedContent, prefs: existing.prefs } satisfies PrintMeta)
-        );
+        localStorage.setItem(key(classId), JSON.stringify(meta satisfies PrintMeta));
         return true;
     } catch {
         // stockage plein : l'impression fonctionne quand même
@@ -103,14 +135,18 @@ export const recordPrint = (classId: string, signatures: Record<string, string>)
     }
 };
 
+/** Call only after a completed native job or explicit confirmation on the web. */
+export const recordPrint = (classId: string, signatures: Record<string, string>, synced?: SyncedPrintRecord, now = new Date().toISOString()): boolean => {
+    const existing = readPrintMeta(classId, synced);
+    const confirmedContent = { ...existing.confirmedContent, ...signatures };
+    const confirmedAt = { ...(existing.confirmedAt ?? {}), ...Object.fromEntries(Object.keys(signatures).map(date => [date, now])) };
+    // préserve les préférences déjà mémorisées
+    return writeMeta(classId, { ...existing, version: 2, lastPrintedAt: now, printedDates: normalizeDateKeys(Object.keys(confirmedContent)), confirmedContent, confirmedAt });
+};
+
 /** Mémorise les préférences d'impression sans toucher à l'historique des dates imprimées. */
-export const savePrintPrefs = (classId: string, prefs: PrintPrefs): void => {
-    const existing = readPrintMeta(classId);
-    try {
-        localStorage.setItem(key(classId), JSON.stringify({ ...existing, prefs } satisfies PrintMeta));
-    } catch {
-        // stockage plein : sans conséquence
-    }
+export const savePrintPrefs = (classId: string, prefs: PrintPrefs, synced?: SyncedPrintRecord, now = new Date().toISOString()): void => {
+    writeMeta(classId, { ...readPrintMeta(classId, synced), prefs, prefsAt: now });
 };
 
 /** Toutes les dates de séances distinctes présentes dans le cahier. */

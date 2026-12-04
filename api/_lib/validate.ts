@@ -1,4 +1,5 @@
 import { sumBy, uniq } from 'es-toolkit';
+import { mergePrintHistory } from '../../src/domain/notebook/printHistory.js';
 import { HttpError } from './http.js';
 import { isClassColor } from '../../src/domain/classes/classColors.js';
 import { assertNotebookStructure } from '../../src/domain/notebook/notebookValidation.js';
@@ -450,6 +451,10 @@ export const assertValidSyncSettings = (settings: unknown, validClassIds: Set<st
     }
     result.contentNumbering = parsed.data;
   }
+
+  // Historique d'impression : nettoyé et borné ; une classe inconnue est
+  // ignorée (appareil en retard sur une suppression) au lieu de bloquer l'envoi.
+  if (result.printHistory !== undefined) result.printHistory = mergePrintHistory(result.printHistory, undefined, validClassIds) ?? {};
 
   // La politique du contrôle continu aussi : elle est résolue par le serveur à chaque pull.
   delete result.evaluationPolicy;
