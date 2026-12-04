@@ -1,110 +1,123 @@
-# Plan de migration du front vers Rust
+# Plan de migration : backend en Rust, front sur la pile web la plus fluide
 
-> Statut : proposition (décembre 2026). Aucune ligne de Rust n'est encore livrée.
-> Ce document fixe l'ordre des travaux, les critères d'arrêt et ce qui ne doit **pas** migrer.
+> Statut : proposition révisée (décembre 2026). Aucune ligne de Rust n'est encore livrée.
+> Trois pistes indépendantes, chacune avec ses critères d'arrêt :
+> **A.** le backend passe en Rust ; **B.** la logique métier pure devient un noyau Rust partagé (serveur natif + WASM côté client) ;
+> **C.** le front reste web et adopte les technologies les plus récentes pour la fluidité. L'interface n'est pas réécrite en Rust.
 
 ## 1. État des lieux mesuré
 
-| Couche | Fichiers | Lignes | Nature | Migrable en Rust ? |
+| Couche | Fichiers | Lignes | Contenu | Piste |
 | --- | ---: | ---: | --- | --- |
-| `src/domain` | 131 | ~15 300 | Logique pure (cahier, calendrier, évaluations, synchronisation, assistant) — déjà isolée de React par `check:architecture` | **Oui, cible prioritaire** |
-| `src/infrastructure` | 40 | ~3 500 | Impression (pagination, signatures), stockage, transport de synchronisation | Partiellement (calculs) |
-| `api/` + `server/` | 31 | ~4 600 | Fonctions Vercel (Node), validation, fusions | Oui, via le même noyau |
-| `src/features` + `src/components` + `src/admin` | 311 | ~44 400 | Écrans React, Radix, framer-motion, KaTeX, RTL | **Non** (voir §5) |
-| `src/i18n`, `src/constants`, `src/styles` | 185 | ~11 800 | Données, traductions, CSS | Non (données, pas du code) |
-| `src/platform`, `src/hooks`, `src/contexts` | 52 | ~5 000 | Ponts Capacitor, état React | Non |
+| `api/` (7 points d'entrée) | 7 | ~1 000 | `sync`, `auth`, `admin`, `messages`, `notify`, `calendar`, `official-events` | **A** |
+| `api/_lib`, `api/_admin` | 22 | ~2 900 | Firestore, Upstash Redis, FCM/push natif, jetons Firebase, validation, audit, limitation de débit | **A** |
+| `server/` | 2 | ~740 | Serveur de développement et maquette d'API | A (remplacé) |
+| `src/domain` | 131 | ~15 300 | Logique pure, déjà isolée de React (`check:architecture`) | **B** |
+| `src/infrastructure` | 40 | ~3 500 | Pagination d'impression, signatures, transport de synchronisation | B (calculs) |
+| `src/features`, `src/components`, `src/admin` | 311 | ~44 400 | Écrans React, Radix, Motion, KaTeX, RTL | **C** |
+| `src/i18n`, `src/constants`, `src/styles` | 185 | ~11 800 | Données, traductions, CSS | C |
 
-Atouts déjà en place : domaine pur et testé (≈ 1 330 tests), schémas `zod` comme contrats, bancs d'essai (`bench:pilotage`, `bench:editor`, `bench:json`), budgets de bundle stricts.
+Hébergement actuel : fonctions Vercel (Node, région `cdg1`), Firestore, Upstash Redis, Firebase Auth, FCM. Client : React 19.1, Vite 6, Tailwind 4, Capacitor 7, `framer-motion` 12, `@tanstack/react-table` ; ni React Compiler, ni Web Worker, ni View Transitions.
 
-## 2. Décision directrice : un noyau Rust, pas une réécriture de l'interface
+## 2. Piste A — Backend en Rust
 
-Une réécriture complète de l'interface (Leptos, Dioxus, Yew) ferait perdre l'accessibilité Radix, le rendu KaTeX, la typographie bilingue RTL, les animations à ressort et les greffons Capacitor, pour un gain de performance que l'interface n'exige pas : la latence perçue vient des **calculs** (pagination A4, projection du cahier, fusions de synchronisation, diagnostics de l'assistant), pas du rendu React.
+### Pourquoi
 
-La migration suit donc le motif *strangler* :
+- Une seule définition des règles de fusion (`mergePrintHistory`, `mergeSyncableSettings`, `reconcileClassRosters`…), vérifiée par le compilateur, au lieu d'un TypeScript dupliqué entre `api/` et `server/dev`.
+- Démarrage à froid de quelques millisecondes et empreinte mémoire bien plus faible que Node : `sync` et `notify` sont appelés à chaque ouverture d'appareil.
+- Validation stricte par les types (`serde` + `garde`) : un champ inconnu ou mal typé est refusé avant toute écriture.
+
+### Architecture cible
 
 ```
-React (inchangé) ──► façade TypeScript (même signature) ──► cahier-core (Rust → WASM)
-API Vercel       ──► même façade                        ──► cahier-core (WASM dans Node)
+crates/
+  cahier-core     logique pure : fusions, validation, dates, signatures (piste B)
+  cahier-api      Axum + Tower : routes, authentification, limitation de débit, journaux
+  cahier-store    accès Firestore (gRPC) et Redis, derrière des traits testables
+  cahier-push     FCM HTTP v1 et push natif
 ```
 
-Un seul code métier, exécuté à l'identique sur le téléphone, le navigateur et le serveur : c'est le vrai bénéfice (aujourd'hui `mergePrintHistory`, `mergeAdminAssessmentDates`, `mergePedagogicalDocuments` sont déjà partagés client/API en TypeScript ; Rust rend ce partage vérifiable par le compilateur).
+| Besoin actuel (TypeScript) | Équivalent Rust |
+| --- | --- |
+| Fonctions Vercel Node | Axum sur Tokio, déployé sur Cloud Run `europe-west9` (Paris, même cloud que Firestore) ou sur le runtime Rust de Vercel si la région et les limites conviennent. Décision au prototype A1. |
+| `firebase-admin` Firestore | Client gRPC Firestore : SDK officiel `google-cloud-rust` si sa couverture Firestore suffit au lancement, sinon la crate `firestore` |
+| Vérification des jetons Firebase | `jsonwebtoken` + clés publiques Google en cache (rotation respectée) |
+| `@upstash/redis` | `redis` (TLS) ou API REST Upstash via `reqwest` ; limitation de débit atomique par script Lua |
+| FCM / push natif | `reqwest` + `gcp_auth` (OAuth du compte de service) |
+| `zod` côté serveur | `serde` + `garde` ; schémas JSON exportés par `schemars` pour le client |
+| Journaux et audit | `tracing` (JSON), identifiant de requête propagé |
 
-## 3. Phases
+### Étapes (motif *strangler*, une route à la fois)
 
-### Phase 0 — Fondations (2 semaines)
+| Étape | Contenu | Durée |
+| --- | --- | --- |
+| A0 | Espace de travail Cargo, CI (`cargo test`, `clippy -D warnings`, `fmt`, `cargo deny`), image de conteneur, préproduction | 1 sem. |
+| A1 | `official-events` et `calendar` (lecture seule) : valider l'hébergement, la latence et l'authentification | 1–2 sem. |
+| A2 | `sync`, la route critique : tests de contrat rejoués sur les **deux** implémentations (mêmes requêtes, mêmes réponses), puis bascule progressive par pourcentage d'appareils | 3 sem. |
+| A3 | `auth`, `messages`, `notify` (push) | 2 sem. |
+| A4 | `admin` et `_admin/*` (audit, limitation de connexion) | 2 sem. |
+| A5 | Retrait des fonctions Node ; `server/dev` remplacé par `cargo run` + émulateur Firestore | 1 sem. |
 
-1. Espace de travail `crates/cahier-core` (bibliothèque pure, `#![no_std]` non requis), `crates/cahier-wasm` (liaisons `wasm-bindgen`, `serde-wasm-bindgen`).
-2. Contrats : générer les types Rust depuis les schémas existants (`zod` → JSON Schema → `typify`), ou l'inverse avec `ts-rs` une fois Rust source de vérité. Les types `LessonsData`, `AppConfig` (sous-ensembles synchronisés) et `PrintHistory` d'abord.
-3. Chaîne : `wasm-pack build --target web`, chargement **paresseux** (`import()`) pour respecter le plafond de 90 kB gzip par fragment ; `cargo test`, `cargo clippy -D warnings`, `cargo fmt --check` ajoutés à la CI.
-4. Banc d'équivalence : chaque fonction migrée tourne en double (TS et WASM) sur les jeux de données des tests et des bancs ; toute divergence échoue.
+Le client ne voit rien : mêmes URL (`/api/*` réécrites vers le service Rust), mêmes contrats JSON, mêmes codes d'erreur.
 
-### Phase 1 — Calculs d'impression (2 à 3 semaines)
+### Critères de passage
 
-Pourquoi d'abord : code numérique pur, chaud (recherche de mise en page, simulation de fragmentation appelée des dizaines de fois par impression), déjà couvert par `test-print-flow`, `test-print-engine`, `test-print-page-offset`.
+- Contrats identiques sur 100 % des requêtes rejouées (suites `tests/` existantes et captures anonymisées).
+- p95 de `sync` inférieur ou égal à l'actuel ; fusions vérifiées par propriétés (`proptest` : commutativité, idempotence, aucun enregistrement perdu).
+- Coût d'hébergement inférieur ou égal. Sinon, la route concernée reste sur Vercel Node.
 
-- `pagination/flow.ts` (`simulateFlow`, `justifyFlow`, `chooseSessionSplits`), `paginate.ts`, `search.ts` (grille 891 simulations).
-- `pageOffset.ts` (pages précédant un tirage partiel).
-- les signatures de séance (double hachage 32 bits de type FNV) et `mergePrintHistory`.
+## 3. Piste B — Noyau métier partagé (Rust natif + WASM)
 
-La mesure DOM (`measureDomFlow`) reste en TypeScript : Rust ne reçoit que des hauteurs.
+`cahier-core` sert deux fois : compilé nativement dans `cahier-api`, et en WASM (`wasm-bindgen`) pour le client, chargé **à la demande** (plafond de 90 kB gzip par fragment, voir `infrastructure.md`).
 
-### Phase 2 — Projection et édition du cahier (3 à 4 semaines)
+1. **Fusions et validation** (dès A2) : le serveur et l'appareil appliquent exactement le même code.
+2. **Impression** : `simulateFlow`, `justifyFlow`, `chooseSessionSplits`, la grille de recherche (891 simulations), `pageOffset`, les signatures de séance. La mesure DOM (`measureDomFlow`) reste en TypeScript : Rust ne reçoit que des hauteurs.
+3. **Projection du cahier** : `lessonRows`, `contentNumbering`, `classSessionDates`, `createPrintSelection`, et les planificateurs de déplacement (`planContentDrop`, `planStructureDrop`). L'application sur le brouillon Immer reste en TypeScript.
+4. **Diagnostic et assistant** : `pedagogicalBrain`, `companionDecision`. Rust produit des décisions typées, jamais des phrases ; les textes FR/AR/EN restent dans `src/i18n`.
 
-- `lessonRows` (projection préordre), `contentNumbering`, `classSessionDates`, `filterLessonsByDates` / `createPrintSelection`.
-- Planificateurs de déplacement : `planContentDrop`, `planStructureDrop`, `planContentMove`, `planContentTransfer`. Ils sont purs (entrée → plan) ; l'application sur le brouillon Immer (`applyContentDrop`) reste en TypeScript, car un brouillon Immer ne traverse pas la frontière WASM.
-- Contrainte : copies de données à la frontière. On transmet le cahier une fois par version (identité de tableau, comme le cache faible actuel de `buildLessonRows`) et on garde un handle côté WASM.
+Chaque fonction migrée passe un banc d'équivalence TS/WASM sur les jeux des tests existants. L'implémentation TypeScript est supprimée dans la même livraison.
 
-### Phase 3 — Synchronisation et API (3 semaines)
+## 4. Piste C — Front : la pile web la plus fluide
 
-- Fusions (`mergeSyncableSettings`, `mergeStudentFollowUpRecords`, `mergePedagogicalDocuments`, `reconcileClassRosters`, `mergePrintHistory`) et validation (`api/_lib/validate.ts`).
-- Côté Vercel : le même module WASM chargé dans Node (ou `napi-rs` si le démarrage à froid l'exige — à mesurer).
-- Gain attendu : une seule implémentation des règles de fusion, testée par propriétés (`proptest` : commutativité, idempotence, absence de perte).
+Réécrire l'interface en Rust (Leptos, Dioxus) ferait perdre Radix (accessibilité), KaTeX, la typographie bilingue RTL et les greffons Capacitor, sans gain perceptible. La fluidité dépend d'un **fil principal libre** et d'**animations composées par le GPU**, pas du langage. Les leviers retenus :
 
-### Phase 4 — Diagnostic pédagogique et assistant (3 semaines)
+| Levier | Effet attendu | Où |
+| --- | --- | --- |
+| **React Compiler 1.x** | Mémoïsation automatique ; supprime les comparateurs écrits à la main (`ContentRenderer`, rangées du tableau) | Tout `src/`, activé dossier par dossier |
+| **Vite 7 + Rolldown** | Builds et rechargements à chaud plus rapides, découpage plus fin | Outillage |
+| **Web Worker + WASM** (piste B) | Pagination, diagnostics et fusions hors du fil principal : la saisie n'est jamais bloquée | `infrastructure/printing`, `domain/intelligence` |
+| **View Transitions API** (`<ViewTransition>` de React, `document.startViewTransition`) | Passage tableau de bord → cahier, ouverture des modales et changement de classe animés sans bibliothèque | Navigation, modales |
+| **`motion` 12** (successeur de `framer-motion`) avec `LazyMotion` | Ressorts de 150 à 300 ms sur `transform` et `opacity` uniquement, bundle plus léger | Boutons, onglets, glisser-déposer |
+| **CSS moderne** : `content-visibility: auto`, *container queries*, animations liées au défilement, `@starting-style`, couleurs OKLCH | Rangées hors écran non rendues, mise en page par composant, entrées d'éléments sans JavaScript | Tableau, cartes, en-têtes collants |
+| **API Popover + positionnement par ancre** | Infobulles et menus natifs, sans calcul de position en JavaScript | Badges, menus contextuels |
+| **Polices variables en sous-ensembles** (Lexend, IBM Plex Sans Arabic) | Moins d'octets, aucun saut de mise en page au chargement | `fonts.css` |
+| **TypeScript à jour**, `zod` 4 côté client | Vérification plus rapide, schémas alignés sur `schemars` (piste A) | Outillage |
+| **Capacitor 8** | WebView Android récente : WASM et View Transitions disponibles | Application mobile |
 
-`domain/intelligence/pedagogicalBrain`, `domain/assistant/companionBrain` et `companionDecision`, `domain/calendar`. Les textes (copies FR/AR/EN) restent dans `src/features/assistant` : Rust produit des décisions typées, jamais des phrases.
+Objectifs mesurés (Web Vitals de terrain) : INP < 100 ms sur un tableau de 300 rangées, LCP < 1,8 s sur un Android milieu de gamme, CLS = 0, 60 images/s pendant le glisser-déposer.
 
-### Phase 5 — Optionnelle : coque native
+## 5. Calendrier indicatif
 
-Évaluer Tauri 2 (Android/iOS/bureau) en remplacement de Capacitor **uniquement** si un besoin natif l'impose (impression PDF hors WebView, accès fichiers). Le greffon `NativePrint` serait à réécrire. Décision séparée, non requise par les phases 1–4.
-
-## 4. Critères de passage et d'arrêt
-
-Une phase n'est livrée que si :
-
-- le banc d'équivalence TS/WASM est vert sur 100 % des cas ;
-- le gain mesuré (bancs existants, Web Vitals INP) dépasse 30 % sur la fonction migrée, ou le partage client/API supprime une duplication réelle ;
-- le budget de bundle reste respecté (WASM chargé à la demande, pas dans le premier affichage) ;
-- l'ancienne implémentation TypeScript est **supprimée** dans la même livraison (pas de double maintenance durable).
-
-On s'arrête si une phase ne montre aucun gain mesurable : le domaine TypeScript actuel est sain, et la migration n'est pas un objectif en soi.
-
-## 5. Hors périmètre, assumé
-
-- Composants React, Radix, `framer-motion`, `cmdk`, `sonner`, `react-modal-sheet` : accessibilité et micro-interactions déjà conformes à la charte (§2, §4, §12 d'AGENTS.md).
-- KaTeX et la typographie bilingue : aucun équivalent Rust de qualité égale pour le rendu HTML.
-- Firebase/Firestore client : SDK JavaScript officiel.
-- i18n et constantes de programmes : données JSON/TS, pas de logique.
+| Trimestre | Piste A | Piste B | Piste C |
+| --- | --- | --- | --- |
+| T1 | A0–A1 | Fusions et validation dans `cahier-core` | React Compiler, Vite 7, polices |
+| T2 | A2 (`sync`) | Impression en WASM dans un Worker | View Transitions, `content-visibility` |
+| T3 | A3–A4 | Projection du cahier, planificateurs | Popover et ancres, Capacitor 8 |
+| T4 | A5 (retrait de Node) | Diagnostic et assistant | Mesures INP/LCP, finitions |
 
 ## 6. Risques
 
 | Risque | Parade |
 | --- | --- |
-| Poids du WASM (150–300 kB gzip) | Chargement différé par fonctionnalité, `wasm-opt -Oz`, `lto = true`, `panic = "abort"`. |
-| Coût de sérialisation à la frontière | Handles persistants, `serde-wasm-bindgen` plutôt que JSON, appels groupés. |
-| WebView Android anciennes | Capacitor 7 exige une WebView récente ; WASM y est pris en charge. Repli TS conservé tant que la phase n'est pas validée. |
-| Débogage | Cartes de sources DWARF en développement, journalisation via `console_error_panic_hook`. |
-| Compétences de l'équipe | Phases courtes, revues croisées, Rust limité à du code pur sans asynchronisme. |
+| Couverture du SDK Firestore en Rust | Prototype A1 sur l'émulateur ; repli sur la crate `firestore` (gRPC) |
+| Double maintenance pendant la bascule | Une route à la fois, tests de contrat sur les deux implémentations, retrait de Node à chaque étape |
+| Poids du WASM côté client | Chargement différé par fonctionnalité, `wasm-opt -Oz`, `lto`, `panic = "abort"` |
+| Coût de sérialisation à la frontière WASM | `serde-wasm-bindgen`, transferts groupés, handles persistants |
+| Compétences Rust de l'équipe | Code pur sans `unsafe`, revues croisées, étapes courtes |
+| Régressions visuelles côté front | Captures de l'atelier `scripts/guide-preview` comparées à chaque étape, en FR et AR, clair et sombre |
 
-## 7. Calendrier indicatif
+## 7. Hors périmètre, assumé
 
-| Phase | Durée | Livrable |
-| --- | --- | --- |
-| 0 | 2 sem. | Crates, CI, banc d'équivalence |
-| 1 | 2–3 sem. | Impression en WASM |
-| 2 | 3–4 sem. | Projection et déplacements |
-| 3 | 3 sem. | Fusions partagées client/API |
-| 4 | 3 sem. | Diagnostic et assistant |
-| 5 | à décider | Coque native éventuelle |
-
-Total phases 0–4 : environ 13 à 15 semaines pour une personne, révisable après la phase 1.
+- Réécriture de l'interface en Rust.
+- Remplacement de Firebase Auth ou de Firestore : la migration porte sur le code, pas sur les données.
+- Traductions et constantes de programmes : ce sont des données.
