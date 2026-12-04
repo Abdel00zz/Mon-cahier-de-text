@@ -45,6 +45,10 @@ export const STRUCTURAL_TYPES: ReadonlySet<string> = new Set(['chapter', 'sectio
 export const isPrintContext = (item: { data: object }): boolean =>
     (item.data as { _printContext?: unknown })._printContext === true;
 
+/** Titre de plan déjà imprimé avec une séance antérieure : absent du tirage partiel. */
+export const isPrintHidden = (item: { data: object }): boolean =>
+    (item.data as { _printHidden?: unknown })._printHidden === true;
+
 /**
  * Règle de page du document imprimé. Un tirage partiel reprend la numérotation
  * du cahier complet : la première feuille porte le numéro calculé virtuellement

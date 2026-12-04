@@ -41,3 +41,17 @@ test('les segments de la fenêtre d’impression ne coupent jamais les libellés
   assert.match(css, /\.print-settings-modal \.paper-segments \[role='radio'\] \{[^}]*min-width: max-content;/, 'largeur minimale du libellé respectée');
   assert.match(css, /@media \(max-width: 639px\)[\s\S]*?\.print-settings-modal \.paper-segments \{ width: 100%; \}/, 'le contrôle passe pleine largeur sur mobile');
 });
+
+test('classeur continu : titres déjà imprimés absents du rendu, en-tête réservé à la vraie première page', () => {
+  const lessons = [{ type: 'chapter', title: 'Chapitre déjà imprimé', _printContext: true, _printHidden: true, items: [], sections: [
+    { name: 'Paragraphe ouvert', _printLabel: 'B', items: [{ type: 'définition', title: 'Nouvelle notion', date: '2026-11-09' }] },
+  ] }] as unknown as LessonsData;
+  const render = (pageNumberStart: number) => renderToStaticMarkup(React.createElement(LocaleProvider, { locale: 'fr', children:
+    React.createElement(PrintView, { lessonsData: lessons, classInfo: { id: 'A', name: 'Classe' } as ClassInfo,
+      config: {} as AppConfig, contentDirection: 'ltr', newlyAddedIds: [], preview: true, headerMode: 'first', pageNumberStart }) }));
+  const continued = render(4);
+  assert.ok(!continued.includes('Chapitre déjà imprimé'), 'le titre déjà dans le classeur n’est pas répété');
+  assert.ok(continued.includes('Paragraphe ouvert') && continued.includes('Nouvelle notion'));
+  assert.ok(!continued.includes('Établissement :'), 'pas d’en-tête au milieu du classeur');
+  assert.ok(render(1).includes('Établissement :'), 'en-tête sur la première page du cahier');
+});

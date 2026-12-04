@@ -223,9 +223,13 @@ const pruneNode = <T extends Record<string, any>>(node: T, keep: Set<string>, in
     // Un parent peut rester pour donner le contexte d'une séance retenue,
     // mais sa propre date ne doit jamais réapparaître dans un tirage filtré.
     if (ownDate && !keep.has(ownDate)) delete clone.date;
-    // Gardé seulement pour ses descendants : il n'imprime que son titre.
+    // Gardé seulement pour ses descendants : il n'imprime que son titre,
+    // ou rien du tout si ce titre est déjà dans le classeur (voir headingOwners).
     if (ownKept) delete clone._printContext;
     else clone._printContext = true;
+    if (!ownKept && clone._printHeadingShown === false) clone._printHidden = true;
+    else delete clone._printHidden;
+    delete clone._printHeadingShown;
     for (const childKey of CHILD_KEYS) {
         const children = clone[childKey];
         if (Array.isArray(children)) {
@@ -259,8 +263,56 @@ const structuralLabel = (elementType: string, indices: { sectionIndex?: number; 
     return '';
 };
 
-/** Freeze displayed numbers before filtering/reindexing, without modifying the notebook. */
-export const createPrintSelection = (lessons: LessonsData, dates: string[], numberingEnabled: boolean | import('../../types').ContentNumbering = true): LessonsData => {
+const HEADING_TYPES = new Set(['chapter', 'section', 'subsection', 'subsubsection']);
+
+/**
+ * Séance « propriétaire » de chaque titre de plan, dans l'ordre de lecture du
+ * cahier complet : sa propre date (ou celle héritée d'un parent daté), sinon
+ * celle de la première ligne datée qui le suit — le titre tombe sur la même
+ * feuille que cette séance et a été imprimé avec elle.
+ */
+export const headingOwners = (lessons: LessonsData): Map<object, string> => {
+    const rows = buildLessonRows(lessons);
+    const effective = new Map<string, string>();
+    const dates = rows.map(row => {
+        const parent = row.ancestorKeys[row.ancestorKeys.length - 1];
+        const date = printDateKey((row.data as { date?: string }).date) || (parent ? effective.get(parent) ?? '' : '');
+        effective.set(row.key, date);
+        return date;
+    });
+    const owners = new Map<object, string>();
+    let next = '';
+    for (let index = rows.length - 1; index >= 0; index -= 1) {
+        if (dates[index]) next = dates[index];
+        if (HEADING_TYPES.has(rows[index].elementType)) owners.set(rows[index].data, dates[index] || next);
+    }
+    return owners;
+};
+
+export interface PrintSelectionOptions {
+    /** Séances déjà imprimées (historique connu) ; absent = historique inconnu. */
+    printedDates?: Iterable<string>;
+}
+
+/**
+ * Freeze displayed numbers before filtering/reindexing, without modifying the notebook.
+ *
+ * Esprit « classeur continu » : un tirage partiel rejoint des feuilles déjà
+ * imprimées. Un titre de chapitre ou de paragraphe n'y est réimprimé que s'il
+ * ouvre une séance du tirage, ou si la séance qu'il ouvre n'a jamais été
+ * imprimée (le classeur ne le contient pas encore). Sinon il est déjà dans le
+ * classeur : il est tu, et ses sous-titres gardent leur numérotation d'origine.
+ */
+export const createPrintSelection = (
+    lessons: LessonsData,
+    dates: string[],
+    numberingEnabled: boolean | import('../../types').ContentNumbering = true,
+    options: PrintSelectionOptions = {},
+): LessonsData => {
+    const keep = new Set(dates.map(printDateKey).filter(Boolean));
+    const printed = options.printedDates ? new Set([...options.printedDates].map(printDateKey)) : null;
+    const owners = headingOwners(lessons);
+    const headingShown = (owner: string) => Boolean(owner) && (keep.has(owner) || (printed !== null && !printed.has(owner)));
     const numbers = buildContentNumbers(lessons, numberingEnabled);
     const byNode = new Map<object, string>();
     const labels = new Map<object, string>();
@@ -278,6 +330,8 @@ export const createPrintSelection = (lessons: LessonsData, dates: string[], numb
         if (number) next.number = number;
         const label = labels.get(node);
         if (label) next._printLabel = label;
+        const owner = owners.get(node);
+        if (owner !== undefined) next._printHeadingShown = headingShown(owner);
         for (const key of ['sections', 'subsections', 'subsubsections', 'items']) {
             if (Array.isArray(node[key])) next[key] = node[key].map(clone);
         }

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { firstSelectedRow, pagesBeforeSelection, type PrintRowMarker } from '../src/infrastructure/printing/pageOffset';
 import { printPageRule } from '../src/features/editor/printViewModel';
-import { createPrintSelection, collectSessionDates, printDateKey } from '../src/infrastructure/printing/printMeta';
+import { createPrintSelection, collectSessionDates, headingOwners, printDateKey } from '../src/infrastructure/printing/printMeta';
 import type { LessonsData } from '../src/types';
 
 const marker = (dates: string[], structural = false): PrintRowMarker => ({ dates, structural });
@@ -80,4 +80,48 @@ test('tirage partiel : les repères de plan gardent leur position dans le cahier
   const selection = createPrintSelection(notebook, ['2026-09-21'], false) as any;
   assert.equal(selection[0].sections[0].name, 'Section B');
   assert.equal(selection[0].sections[0]._printLabel, 'B', 'la deuxième section reste « B » même seule sur le papier');
+});
+
+/* Classeur continu : un tirage partiel rejoint des feuilles déjà imprimées. */
+const continuous: LessonsData = [
+  { type: 'chapter', title: 'Dérivation', items: [], sections: [
+    { name: 'Concavité', items: [], subsections: [
+      { name: 'Points d’inflexion', items: [{ type: 'définition', title: 'Inflexion', date: '2026-11-02' }] },
+      { name: 'Position relative', items: [{ type: 'méthode', title: 'Étudier la position', date: '2026-11-09' }] },
+    ] },
+  ] },
+  { type: 'chapter', title: 'Suites numériques', items: [], sections: [
+    { name: 'Généralités', items: [{ type: 'définition', title: 'Suite', date: '2026-11-09' }] },
+  ] },
+] as any;
+
+test('classeur continu : la séance propriétaire d’un titre est la première séance qu’il ouvre', () => {
+  const owners = headingOwners(continuous);
+  const byTitle = new Map([...owners].map(([node, date]) => [(node as any).title ?? (node as any).name, date]));
+  assert.equal(byTitle.get('Dérivation'), '2026-11-02');
+  assert.equal(byTitle.get('Concavité'), '2026-11-02');
+  assert.equal(byTitle.get('Position relative'), '2026-11-09');
+  assert.equal(byTitle.get('Suites numériques'), '2026-11-09', 'un chapitre ouvert au milieu de la séance lui appartient');
+});
+
+test('classeur continu : les titres déjà imprimés avec une séance antérieure ne sont pas répétés', () => {
+  const selection = createPrintSelection(continuous, ['2026-11-09'], true, { printedDates: ['2026-11-02'] }) as any;
+  assert.equal(selection[0]._printHidden, true, 'chapitre « Dérivation » déjà dans le classeur');
+  assert.equal(selection[0].sections[0]._printHidden, true, 'paragraphe « Concavité » déjà dans le classeur');
+  const position = selection[0].sections[0].subsections[0];
+  assert.equal(position.name, 'Position relative');
+  assert.equal(position._printHidden, undefined, 'le sous-titre qui ouvre la séance est imprimé');
+  assert.equal(position._printLabel, '2', 'et garde son numéro du cahier complet');
+  assert.equal(selection[1]._printHidden, undefined, '« Suites numériques » s’ouvre dans la séance choisie');
+});
+
+test('classeur continu : un titre dont la séance n’a jamais été imprimée reste visible', () => {
+  const neverPrinted = createPrintSelection(continuous, ['2026-11-09'], true, { printedDates: [] }) as any;
+  assert.equal(neverPrinted[0]._printHidden, undefined, 'le classeur ne contient pas encore « Dérivation »');
+  assert.equal(neverPrinted[0]._printContext, true);
+  const unknownHistory = createPrintSelection(continuous, ['2026-11-09']) as any;
+  assert.equal(unknownHistory[0]._printHidden, true, 'historique inconnu : on suppose les feuilles précédentes imprimées');
+  const both = createPrintSelection(continuous, ['2026-11-02', '2026-11-09'], true, { printedDates: [] }) as any;
+  assert.equal(both[0]._printHidden, undefined, 'imprimé avec sa propre séance');
+  assert.equal(both[0]._printContext, true);
 });

@@ -50,11 +50,11 @@ export const messages: Record<string, string> = {
   'print.noHeader': 'None',
   'print.historyUnavailable': 'Printing from the school office: the print history stays on the teacher’s device. Choose the full document or the sessions to print.',
   'print.noContent': 'No content to display',
-  'print.balanceHint': 'Last page balanced automatically.',
+  'print.balanceHint': 'Continues your binder: headings already printed are not repeated, last page balanced.',
   'print.groupContent': 'Content',
   'print.groupLayout': 'Layout',
   'print.engineFull': 'Balanced pages, no heading stranded at the bottom.',
-  'print.engineContinuous': 'Numbered as in the full notebook, last page balanced.',
+  'print.engineContinuous': 'Continues your binder: page numbers carry on, headings already printed are not repeated.',
   'print.lastPrinted': 'Last printed on {date}',
   'print.neverPrinted': 'Never printed',
 };

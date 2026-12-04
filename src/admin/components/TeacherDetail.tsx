@@ -756,11 +756,11 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
             }
             // Les numéros visibles sont figés avant le filtrage : un tirage
             // partiel garde la numérotation du cahier complet.
-            lessonsData = createPrintSelection(target.lessonsData, chosen, target.config.contentNumbering ?? true);
+            lessonsData = createPrintSelection(target.lessonsData, chosen, target.config.contentNumbering ?? true, { printedDates: target.config.printHistory?.[target.classInfo.id] ? Object.keys(target.config.printHistory[target.classInfo.id].printed ?? {}) : undefined });
             absenceSessions = absenceSessions.filter(session => chosen.includes(session.date));
             chosenDates = chosen;
         }
-        const needsPageOffset = chosenDates !== null && options.pageNumbers;
+        const needsPageOffset = chosenDates !== null && (options.pageNumbers || options.headerMode === 'first');
 
         setIsPrinting(true);
         setActionMessage(null);

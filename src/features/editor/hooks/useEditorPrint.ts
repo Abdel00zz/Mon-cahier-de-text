@@ -100,7 +100,10 @@ export function useEditorPrint({
           return;
       }
       const allDates = collectSessionDates(lessonsData, absenceSessions);
-      const newDates = getNewDates(lessonsData, classId, readPrintMeta(classId, config.printHistory?.[classId]), absenceSessions, sessionAnnotationTexts);
+      const printMeta = readPrintMeta(classId, config.printHistory?.[classId]);
+      const newDates = getNewDates(lessonsData, classId, printMeta, absenceSessions, sessionAnnotationTexts);
+      // Classeur continu : les titres déjà imprimés ne sont pas répétés.
+      const selectionOptions = { printedDates: Object.keys(printMeta.confirmedContent) };
 
       let selection: LessonsData | null = null;
       let datesToRecord: string[] = allDates;
@@ -109,7 +112,7 @@ export function useEditorPrint({
               showNotification(t('editorNotice.noNewSession'), 'info');
               return;
           }
-          selection = createPrintSelection(lessonsData, newDates, config.contentNumbering ?? true);
+          selection = createPrintSelection(lessonsData, newDates, config.contentNumbering ?? true, selectionOptions);
           datesToRecord = newDates;
       } else if (mode === 'custom') {
           if (!selectedDates || selectedDates.length === 0) {
@@ -122,7 +125,7 @@ export function useEditorPrint({
               showNotification(t('editorNotice.selectionUnavailable'), 'info');
               return;
           }
-          selection = createPrintSelection(lessonsData, validSelectedDates, config.contentNumbering ?? true);
+          selection = createPrintSelection(lessonsData, validSelectedDates, config.contentNumbering ?? true, selectionOptions);
           datesToRecord = validSelectedDates;
       }
 
@@ -141,9 +144,10 @@ export function useEditorPrint({
       }, config.printHistory?.[classId]);
       publishPrintHistory(classId);
 
-      // Tirage partiel numéroté : le cahier complet est composé virtuellement
-      // pour que la première feuille porte le numéro qu'elle aurait dans le classeur.
-      const needsPageOffset = selection !== null && options.pageNumbers;
+      // Tirage partiel : le cahier complet est composé virtuellement pour que la
+      // première feuille porte le numéro qu'elle aurait dans le classeur, et
+      // que l'en-tête « 1re page » ne sorte que sur la vraie première page.
+      const needsPageOffset = selection !== null && (options.pageNumbers || options.headerMode === 'first');
       flushSync(() => {
           setPrintSnapshot({ lessonsData: selection ?? lessonsData, sessionAnnotations: sessionAnnotationTexts, absenceSessions: absenceSessions.filter(session => datesToRecord.includes(session.date)), classInfo, config, contentDirection, newlyAddedIds: [], ...options });
           setPrintMeasure(needsPageOffset ? { lessonsData, sessionAnnotations: sessionAnnotationTexts, absenceSessions, classInfo, config, contentDirection, newlyAddedIds: [], ...options, measure: true } : null);

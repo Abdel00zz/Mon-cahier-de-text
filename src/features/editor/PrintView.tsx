@@ -19,7 +19,7 @@ import { getAcademyById } from '@/domain/classes/moroccoEducation';
 import { isArabicText, renderDescriptionWithBold } from '@/components/typography/textFormat';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { formatLocalizedClassDisplayName } from '@/constants';
-import { appendUniqueActivityAnnotations, isPrintContext, printPageRule, printRowDates, STRUCTURAL_TYPES, formatPrintDate, splitPrintDates, getSchoolYearLabel, type FlatDataItem, type PrintRow, type PrintViewProps } from './printViewModel';
+import { appendUniqueActivityAnnotations, isPrintContext, isPrintHidden, printPageRule, printRowDates, STRUCTURAL_TYPES, formatPrintDate, splitPrintDates, getSchoolYearLabel, type FlatDataItem, type PrintRow, type PrintViewProps } from './printViewModel';
 
 // Props interfaces
 
@@ -31,7 +31,8 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
     const containsArabic = (text: string): boolean => /[\u0600-\u06FF]/.test(text || '');
     const isArabicClassName = containsArabic(classInfo.name);
 
-    const flatData = useMemo(() => visibleNotebookRows(lessonsData), [lessonsData]);
+    // Titres déjà présents dans le classeur (tirage partiel) : ni ligne ni place.
+    const flatData = useMemo(() => visibleNotebookRows(lessonsData).filter(row => !isPrintHidden(row)), [lessonsData]);
 
     const absenceSessions = useMemo(() => suppliedAbsences ?? buildAbsenceSessions(config, classInfo.id, lessonsData),
         [suppliedAbsences, config.absences, config.timetable, config.timetableClock, classInfo.id, lessonsData]);
@@ -244,7 +245,7 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
 
             {/* En-tête administratif : les champs choisis dans Paramètres sont
                 repris sans écraser le nom réel de la classe ou de la matière. */}
-            {headerMode === 'first' && administrativeHeader}
+            {headerMode === 'first' && pageNumberStart <= 1 && administrativeHeader}
 
             {/* Table */}
             <table className="print-table" dir={contentDirection} data-content-direction={contentDirection}>
