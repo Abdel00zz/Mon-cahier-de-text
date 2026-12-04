@@ -44,8 +44,8 @@ const prefersReducedMotion = (): boolean =>
 let lastSelectionTime = 0;
 const SELECTION_THROTTLE_MS = 35;
 
-export type HapticImpactStyle = 'light' | 'medium' | 'heavy' | 'soft' | 'rigid';
-export type HapticNotificationType = 'success' | 'warning' | 'error';
+type HapticImpactStyle = 'light' | 'medium' | 'heavy' | 'soft' | 'rigid';
+type HapticNotificationType = 'success' | 'warning' | 'error';
 
 export interface HapticFeedback {
   impact: (style?: HapticImpactStyle) => void;

@@ -2,6 +2,8 @@ import { reconcileClassRosters } from '../../domain/evaluations/classRosterSync.
 import { AppConfig } from '../../types.js';
 import { mergePedagogicalDocuments } from '../../domain/evaluations/documentSync.js';
 import { mergePrintHistory } from '../../domain/notebook/printHistory.js';
+
+export { mergePrintHistory };
 import { sessionReminderMinutes } from '../../domain/notifications/sessionReminderTiming.js';
 
 /**

@@ -20,7 +20,7 @@ import { resolveContainer } from './contentReorderContainers';
  *    parent précédent de même niveau.
  */
 
-export type StructureList = 'sections' | 'subsections' | 'subsubsections';
+type StructureList = 'sections' | 'subsections' | 'subsubsections';
 
 export interface StructureTransferPlan {
   source: { anchor: Indices; parent: unknown; start: number; count: number };

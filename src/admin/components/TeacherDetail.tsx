@@ -45,10 +45,10 @@ import { MathTitle } from '../../components/ui/math-title';
 import { textDirectionAttribute } from '../../lib/text/textDirection';
 import type { AbsencePeriod, AppConfig, ClassInfo, ClassSnapshot, ContentDirection, ContentDocument, Cycle, EvaluationPolicy, LessonsData, TeacherSnapshot, TimetableClockPolicy, TimetableEntry } from '../../types';
 import { computeClassSessionSchedule } from '../../domain/calendar/sessionScheduleStatus';
-import { PrintView } from '../../features/editor/PrintView';
 import { PrintModal, type PrintMode, type PrintOptions } from '../../features/editor/modals/PrintModal';
 import { collectSessionDates, createPrintSelection } from '../../infrastructure/printing/printMeta';
 import { resolveVirtualPageStart } from '../../infrastructure/printing/pageOffset';
+import { AdminPrintDocument, type AdminPrintSnapshot } from './AdminPrintDocument';
 import { preparePrintContent, printDocument } from '../../infrastructure/printing/printUtils';
 import { ClassJsonImportModal } from './ClassJsonImportModal';
 import { ClassRosterModal } from './ClassRosterModal';
@@ -516,32 +516,6 @@ const AssessmentDateEditor: React.FC<{
 
 type TeacherDetailTab = 'classes' | 'assessments' | 'messages';
 
-
-interface AdminPrintSnapshot {
-    classInfo: ClassInfo;
-    lessonsData: LessonsData;
-    annotationLessons: LessonsData;
-    contentDirection: ContentDirection;
-    options: PrintOptions;
-    absenceSessions: AbsenceSession[];
-    config: AppConfig;
-    pageNumberStart?: number;
-}
-
-const AdminPrintDocument = ({ snapshot, measure = false }: { snapshot: AdminPrintSnapshot; measure?: boolean }) => (
-    <PrintView
-        lessonsData={snapshot.lessonsData}
-        annotationLessons={snapshot.annotationLessons}
-        classInfo={snapshot.classInfo}
-        config={snapshot.config}
-        absenceSessions={snapshot.absenceSessions}
-        contentDirection={snapshot.contentDirection}
-        newlyAddedIds={[]}
-        {...snapshot.options}
-        measure={measure}
-        pageNumberStart={snapshot.pageNumberStart}
-    />
-);
 
 export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onManageTimetable: () => void; onManageEvaluationPolicy: () => void }> = ({ phone, onBack, onManageTimetable, onManageEvaluationPolicy }) => {
     const [data, setData] = useState<TeacherDetailData | null>(null);

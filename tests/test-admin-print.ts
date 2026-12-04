@@ -170,7 +170,7 @@ test('l’explication de l’historique manquant existe dans les trois langues',
    4. Fiche professeur : la MÊME impression que l'enseignant
    ══════════════════════════════════════════════════════════════════════════ */
 
-const teacherDetail = sourceOf('src/admin/components/TeacherDetail.tsx');
+const teacherDetail = sourceOf('src/admin/components/TeacherDetail.tsx') + sourceOf('src/admin/components/AdminPrintDocument.tsx');
 
 test('la direction ouvre la modale d’impression de l’enseignant, pas une copie', () => {
   assert.match(

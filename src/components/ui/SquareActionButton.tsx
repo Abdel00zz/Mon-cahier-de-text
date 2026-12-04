@@ -2,6 +2,8 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import { Loader2 } from '@/components/ui/icons';
+// Styles de la tuile : la feuille existait sans jamais être chargée.
+import './action-tile.css';
 
 type SquareActionButtonVariant = 'amber' | 'blue' | 'emerald' | 'purple' | 'primary' | 'rose' | 'card' | 'outline';
 export interface SquareActionButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'title'> {

@@ -185,7 +185,7 @@ const handlePush = async (req: ApiRequest, res: ApiResponse, phone: string) => {
         acceptedSettings = mergePedagogicalDocuments(acceptedSettings, existing.settings ?? {});
         adminAssessmentDatesUpdatedAt = mergedDates.watermarks;
     }
-    // Impressions confirmées : union par séance, quel que soit l'appareil le plus récent.
+    // Impressions confirmées : union par séance, bornée, classes inconnues écartées (jamais de 400).
     const printHistory = mergePrintHistory(existing.settings?.printHistory, submittedSettings?.printHistory, validClassIds);
     if (printHistory !== undefined) acceptedSettings = { ...acceptedSettings, printHistory };
     acceptedSettings = { ...acceptedSettings, classRosters: acceptRosterEdits(

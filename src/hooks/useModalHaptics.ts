@@ -18,7 +18,7 @@ export interface ModalHaptics {
  * Singleton de callbacks pour le retour haptique des fenêtres et modales.
  * Référence 100% stable à travers les rendus (aucun nouvel objet généré).
  */
-export const modalHaptics: ModalHaptics = {
+const modalHaptics: ModalHaptics = {
   /** Ouverture d'une modale (vibration douce) */
   onOpen: () => hapticFeedback.impact('soft'),
   /** Fermeture ou rejet (vibration légère) */

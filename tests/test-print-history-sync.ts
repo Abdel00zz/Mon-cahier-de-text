@@ -7,6 +7,9 @@ import { touchesSyncableSettings } from '../src/infrastructure/sync/settingsPush
 import { removeDeletedClassReferences } from '../src/infrastructure/sync/pullHelpers';
 import { assertValidSyncSettings } from '../api/_lib/validate';
 import type { LessonsData } from '../src/types';
+import { readFileSync } from 'node:fs';
+
+const sourceOf = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 const notebook: LessonsData = [{ type: 'chapter', title: 'Limites', sections: [
   { name: 'Définition', date: '2026-10-01', items: [] },
@@ -68,11 +71,14 @@ test('historique synchronisé : voyage avec les réglages et déclenche un envoi
 });
 
 test('API : l’historique est nettoyé, borné et une classe supprimée ne bloque pas l’envoi', () => {
-  const settings = assertValidSyncSettings({ printHistory: {
-    c1: { printed: { '2026-10-01': encodePrinted('aaaaaaaaaaaaaaaa', '2026-10-02T08:00:00Z'), bad: 'not-a-signature', __proto__x: 1 } },
+  const merged = mergePrintHistory(undefined, {
+    c1: { printed: { '2026-10-01': encodePrinted('aaaaaaaaaaaaaaaa', '2026-10-02T08:00:00Z'), bad: 'not-a-signature' } },
     deleted: { printed: { '2026-10-01': encodePrinted('aaaaaaaaaaaaaaaa', 1) } },
-  } }, new Set(['c1']))!;
-  assert.deepEqual(Object.keys(settings.printHistory as object), ['c1']);
-  assert.deepEqual(Object.keys((settings.printHistory as any).c1.printed), ['2026-10-01']);
+  }, new Set(['c1']))!;
+  assert.deepEqual(Object.keys(merged), ['c1']);
+  assert.deepEqual(Object.keys(merged.c1.printed), ['2026-10-01']);
   assert.equal(mergePrintHistory(undefined, undefined), undefined);
+  // La validation de l'API ne rejette pas un envoi qui porte une classe supprimée.
+  assert.doesNotThrow(() => assertValidSyncSettings({ printHistory: { deleted: {} } }, new Set(['c1'])));
+  assert.match(sourceOf('api/sync.ts'), /mergePrintHistory\(existing\.settings\?\.printHistory, submittedSettings\?\.printHistory, validClassIds\)/);
 });

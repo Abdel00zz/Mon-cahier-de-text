@@ -13,7 +13,7 @@ export function applyContentDrop(draft: Draft<LessonsData>, plan: ContentMovePla
 
 /** Titre de plan et tout son bloc vers un autre parent, en une transaction.
  *  Le parent d'arrivée est résolu avant le retrait (coordonnées d'origine). */
-export function applyStructureTransfer(draft: Draft<LessonsData>, plan: StructureTransferPlan): boolean {
+function applyStructureTransfer(draft: Draft<LessonsData>, plan: StructureTransferPlan): boolean {
   const sourceParent = findItem(draft, plan.source.anchor).parent;
   const resolvedSource = isDraft(sourceParent) ? original(sourceParent) : sourceParent;
   if (!Array.isArray(sourceParent) || resolvedSource !== plan.source.parent) return false;

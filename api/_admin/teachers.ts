@@ -24,7 +24,7 @@ import { VALID_CYCLES, cleanClassSettings, requirePhone, requiredText, updateSna
 /* ── Actions de gestion (bloquer / supprimer / notifier un enseignant) ────── */
 
 /** Sous-ensemble des réglages nécessaires à l'impression d'un cahier par la direction. */
-export const pickPrintSettings = (settings: Partial<AppConfig> | undefined, displayName?: string) => {
+const pickPrintSettings = (settings: Partial<AppConfig> | undefined, displayName?: string) => {
     if (!settings) return null;
     return {
         establishmentName: settings.establishmentName ?? '',
@@ -50,7 +50,7 @@ export const pickPrintSettings = (settings: Partial<AppConfig> | undefined, disp
  * Projection pure (`src/domain/evaluations/adminDocuments.ts`) : source bornée,
  * documents vides écartés, noms des élèves jamais transportés.
  */
-export const pickTeacherWork = (settings: Partial<AppConfig> | undefined, classes: ClassInfo[]) => {
+const pickTeacherWork = (settings: Partial<AppConfig> | undefined, classes: ClassInfo[]) => {
     const classIds = classes.map(classInfo => classInfo.id);
     return {
         documents: adminAssessmentDocuments(settings, classIds),

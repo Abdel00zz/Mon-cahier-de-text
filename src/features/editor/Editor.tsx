@@ -1,12 +1,11 @@
 import { assignHomeworkPatch, restoreSessionRemarkSettings, sessionRemarkSettingsPatch } from '@/domain/evaluations/sessionRemarkChanges';
 import { dequal } from 'dequal';
-import { uniq } from 'es-toolkit';
 import { homeworkMoments } from '@/domain/evaluations/homeworkCycle';
 import { updateClassMetadata } from '@/domain/classes/classMetadata';
 import type { AppConfig } from '@/types';
 import { buildAbsenceSessions, groupRowsWithAbsences } from '@/domain/notebook/absenceSessions';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { flushSync } from 'react-dom';
+import { useEditorPrint } from './hooks/useEditorPrint';
 import { useSelectionEngine, createSelectionState } from './hooks/useSelectionEngine';
 import { useBulkOperations } from './hooks/useBulkOperations';
 import { useSessionAssignment } from './hooks/useSessionAssignment';
@@ -51,12 +50,8 @@ import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSyn
 import { useNotebookDocumentPreviews } from './hooks/useNotebookDocumentPreviews';
 import { dateTimeFormat } from '@/lib/formatters';
 import { commitClassMutation, markClassDirty, markClassesListDirty, notifyClassesChanged, subscribe, touchClassSyncMeta } from '@/infrastructure/sync/syncBus';
-import { resolveVirtualPageStart } from '@/infrastructure/printing/pageOffset';
-import { collectSessionDates, createPrintSelection, getNewDates, readPrintMeta, recordPrint, savePrintPrefs, sessionPrintSignatures, toSyncedPrintRecord, type PrintPrefs } from '@/infrastructure/printing/printMeta';
 import { toDisplayWarnings, createSessionDateValidator } from '@/domain/calendar/dateValidation';
 import { PredefinedEntry, findPredefinedFor, loadPredefinedContent } from '@/domain/curriculum/predefinedContent';
-import { PrintMode, PrintOptions } from './modals/PrintModal';
-import { printDocument, preparePrintContent } from '@/infrastructure/printing/printUtils';
 import { LessonsData, Indices, TopLevelItem, LessonItem, Section, SubSection, SubSubSection, ClassInfo, ContentDirection } from '@/types';
 import { PrintView } from './PrintView';
 import { TOP_LEVEL_TYPE_CONFIG, TYPE_MAP, formatLocalizedClassDisplayName, normalizeOfficialClassName } from '@/constants';
@@ -82,14 +77,6 @@ const DOCUMENT_UPDATED_FORMAT: Intl.DateTimeFormatOptions = {
     minute: '2-digit',
 };
 
-const EMPTY_PRINT_STATS = {
-    totalDates: 0,
-    allDates: [] as string[],
-    newDates: [] as string[],
-    printedDates: [] as string[],
-    lastPrintedAt: null as string | null,
-    prefs: null as PrintPrefs | null,
-};
 
 export interface EditorProps {
     classInfo: ClassInfo;
@@ -167,15 +154,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
   const editingIndicesRef = useRef<Indices | null>(null);
   const [sessionFocusKey, setSessionFocusKey] = useState<string | null>(null);
   const placementTimerRef = useRef<number | null>(null);
-  const [printMetaVersion, setPrintMetaVersion] = useState(0);
-  const [isPrinting, setIsPrinting] = useState(false);
   const [initialMathTypesetComplete, setInitialMathTypesetComplete] = useState(false);
-  const isPrintingRef = useRef(false);
-  const [printSnapshot, setPrintSnapshot] = useState<React.ComponentProps<typeof PrintView> | null>(null);
-  /** Cahier complet composé hors écran pour numéroter un tirage partiel. */
-  const [printMeasure, setPrintMeasure] = useState<React.ComponentProps<typeof PrintView> | null>(null);
-  const [pendingPrintConfirmation, setPendingPrintConfirmation] = useState<{ classId: string; signatures: Record<string, string> } | null>(null);
-  useEffect(() => { setPrintSnapshot(null); setPrintMeasure(null); setPendingPrintConfirmation(null); }, [initialClassInfo.id]);
   const lessonsDataRef = useRef<LessonsData>(lessonsData);
   const evaluationsBaseline = useRef(lessonsData);
   const eventArchive = useRef(new Map<string, import('@/types').PedagogicalEvent>());
@@ -204,10 +183,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
 
   const contentDirectionRef = useRef<ContentDirection>(editorState.contentDirection);
   const saveStatusRef = useRef<'saved' | 'saving' | 'unsaved'>(editorState.saveStatus);
-
-  useEffect(() => () => {
-    isPrintingRef.current = false;
-  }, []);
 
   const {
     classInfo,
@@ -910,35 +885,12 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
       });
   }, [selectedIndices, lessonsData, contentDirection, setState, showNotification, handleModalClose, addNewItemHighlight, setEditorState, t, locale, config, classInfo.id, reviewNotebookChange, recordSessionSettings, isNotebookAwaitingContent, workspaceIsActive, setSelectionState]);
 
-  const printStats = useMemo(() => {
-      if (activeModal !== 'print') return EMPTY_PRINT_STATS;
-      const meta = readPrintMeta(classInfo.id, config.printHistory?.[classInfo.id]);
-      const allDates = collectSessionDates(lessonsData, absenceSessions);
-      const newDates = getNewDates(lessonsData, classInfo.id, meta, absenceSessions, sessionAnnotationTexts);
-      return {
-          totalDates: allDates.length,
-          allDates,
-          newDates,
-          printedDates: allDates.filter(date => !newDates.includes(date)),
-          lastPrintedAt: meta.lastPrintedAt,
-          prefs: meta.prefs ?? null,
-      };
-  }, [activeModal, classInfo.id, lessonsData, absenceSessions, sessionAnnotationTexts, printMetaVersion, config.printHistory]);
 
-  /** Dernière configuration connue, lue par les confirmations d'impression asynchrones. */
-  const latestConfigRef = useRef(config);
-  latestConfigRef.current = config;
-
-  /**
-   * Partage la mémoire d'impression de la classe (séances confirmées et mise
-   * en page) avec les autres appareils du compte, via les réglages synchronisés.
-   */
-  const publishPrintHistory = useCallback((classId: string) => {
-      const history = latestConfigRef.current.printHistory;
-      const record = toSyncedPrintRecord(readPrintMeta(classId, history?.[classId]));
-      if (!record || dequal(history?.[classId], record)) return;
-      updateConfig({ printHistory: { ...(history ?? {}), [classId]: record } });
-  }, [updateConfig]);
+  const { isPrinting, printStats, printSnapshot, printMeasure, printConfirmation, handleExecutePrint } = useEditorPrint({
+    classInfo, initialClassId: initialClassInfo.id, config, updateConfig, lessonsData, absenceSessions, sessionAnnotationTexts,
+    contentDirection, isNotebookAwaitingContent, printModalOpen: activeModal === 'print',
+    closeModal: () => setEditorState(draft => { draft.activeModal = null; }), showNotification, t, workspaceIsActive,
+  });
 
   const handleSmartPrint = useCallback(() => {
       setEditorState(draft => { draft.activeModal = 'print'; });
@@ -974,115 +926,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
       handleOpenTimetable();
   }, [dismissTimetableNudge, handleOpenTimetable]);
 
-  const handleExecutePrint = useCallback((mode: PrintMode, options: PrintOptions, selectedDates?: string[]) => {
-      if (isPrintingRef.current || !workspaceIsActive()) return;
-
-      const classId = classInfo.id;
-      if (isNotebookAwaitingContent && absenceSessions.length === 0) {
-          showNotification(t('editorNotice.noPrintContent'), 'info');
-          return;
-      }
-      const allDates = collectSessionDates(lessonsData, absenceSessions);
-      const newDates = getNewDates(lessonsData, classId, readPrintMeta(classId, config.printHistory?.[classId]), absenceSessions, sessionAnnotationTexts);
-
-      let selection: LessonsData | null = null;
-      let datesToRecord: string[] = allDates;
-      if (mode === 'new') {
-          if (newDates.length === 0) {
-              showNotification(t('editorNotice.noNewSession'), 'info');
-              return;
-          }
-          selection = createPrintSelection(lessonsData, newDates, config.contentNumbering ?? true);
-          datesToRecord = newDates;
-      } else if (mode === 'custom') {
-          if (!selectedDates || selectedDates.length === 0) {
-              showNotification(t('editorNotice.selectSession'), 'info');
-              return;
-          }
-          const currentDates = new Set(allDates);
-          const validSelectedDates = uniq(selectedDates.filter(date => currentDates.has(date))).sort();
-          if (validSelectedDates.length === 0) {
-              showNotification(t('editorNotice.selectionUnavailable'), 'info');
-              return;
-          }
-          selection = createPrintSelection(lessonsData, validSelectedDates, config.contentNumbering ?? true);
-          datesToRecord = validSelectedDates;
-      }
-
-      const currentSignatures = sessionPrintSignatures(lessonsData, absenceSessions, sessionAnnotationTexts);
-      const signatures = Object.fromEntries(datesToRecord.map(date => [date, currentSignatures[date]]));
-
-      isPrintingRef.current = true;
-      setIsPrinting(true);
-
-      savePrintPrefs(classId, {
-        textSize: options.textSize,
-        lineSpacing: options.lineSpacing,
-        pageNumbers: options.pageNumbers,
-        colorContent: options.colorContent ?? false,
-        headerMode: options.headerMode,
-      }, config.printHistory?.[classId]);
-      publishPrintHistory(classId);
-
-      // Tirage partiel numéroté : le cahier complet est composé virtuellement
-      // pour que la première feuille porte le numéro qu'elle aurait dans le classeur.
-      const needsPageOffset = selection !== null && options.pageNumbers;
-      flushSync(() => {
-          setPrintSnapshot({ lessonsData: selection ?? lessonsData, sessionAnnotations: sessionAnnotationTexts, absenceSessions: absenceSessions.filter(session => datesToRecord.includes(session.date)), classInfo, config, contentDirection, newlyAddedIds: [], ...options });
-          setPrintMeasure(needsPageOffset ? { lessonsData, sessionAnnotations: sessionAnnotationTexts, absenceSessions, classInfo, config, contentDirection, newlyAddedIds: [], ...options, measure: true } : null);
-          setEditorState(draft => { draft.activeModal = null; });
-      });
-
-      const launchPrint = async () => {
-          try {
-              if (needsPageOffset) {
-                  const pageNumberStart = await resolveVirtualPageStart(datesToRecord, preparePrintContent);
-                  if (!workspaceIsActive()) return;
-                  flushSync(() => {
-                      setPrintMeasure(null);
-                      setPrintSnapshot(current => current && { ...current, pageNumberStart });
-                  });
-              }
-              const root = document.querySelector<HTMLElement>('.print-document.print-only');
-              if (!root) throw new Error('Print document missing');
-              await preparePrintContent(root);
-              if (!workspaceIsActive()) return;
-
-              const outcome = await printDocument('cahier-de-textes');
-              if (!workspaceIsActive()) return;
-              if (outcome === 'cancelled') { setPrintSnapshot(null); return; }
-              if (outcome === 'failed') {
-                  setPrintSnapshot(null);
-                  showNotification(t('editorNotice.printUnavailable'), 'error');
-                  return;
-              }
-
-              if (outcome === 'confirmation-required') {
-                  setPendingPrintConfirmation({ classId, signatures });
-                  return;
-              }
-              const historySaved = recordPrint(classId, signatures, latestConfigRef.current.printHistory?.[classId]);
-              if (historySaved) publishPrintHistory(classId);
-              if (!historySaved) {
-                  showNotification(t('editorNotice.printHistoryError'), 'warning');
-              }
-              setPrintSnapshot(null);
-          } catch (error) {
-              setPrintSnapshot(null);
-              setPrintMeasure(null);
-              if (!workspaceIsActive()) return;
-              logger.error('Échec inattendu du circuit d’impression.', error);
-              showNotification(t('editorNotice.printPrepareError'), 'error');
-          } finally {
-              setPrintMeasure(null);
-              isPrintingRef.current = false;
-              setIsPrinting(false);
-              setPrintMetaVersion(version => version + 1);
-          }
-      };
-
-      void launchPrint();
-  }, [classInfo, config, contentDirection, lessonsData, absenceSessions, sessionAnnotationTexts, isNotebookAwaitingContent, setEditorState, showNotification, t, workspaceIsActive, publishPrintHistory]);
 
   const handleOpenContentEditor = useCallback((indices: Indices) => {
     const targets = contentEditTargetsRef.current.get(indicesKey(indices));
@@ -1252,7 +1095,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
     sessionAssignment.review ||
     confirmBulkDelete ||
     pendingEvaluationEdit ||
-    pendingPrintConfirmation ||
+    printConfirmation.open ||
     openDocument
   );
 
@@ -1452,27 +1295,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
           source: openDocument?.document.source,
           updatedLabel: documentUpdatedLabel,
         }}
-        printConfirmation={{
-          open: pendingPrintConfirmation !== null,
-          onOpenChange: open => {
-            if (!open) {
-              setPendingPrintConfirmation(null);
-              setPrintSnapshot(null);
-            }
-          },
-          onConfirm: () => {
-            const current = pendingPrintConfirmation;
-            setPendingPrintConfirmation(null);
-            setPrintSnapshot(null);
-            if (!current || !workspaceIsActive()) return;
-            if (!recordPrint(current.classId, current.signatures, latestConfigRef.current.printHistory?.[current.classId])) {
-              showNotification(t('editorNotice.printHistoryError'), 'warning');
-            } else {
-              publishPrintHistory(current.classId);
-            }
-            setPrintMetaVersion(version => version + 1);
-          },
-        }}
+        printConfirmation={printConfirmation}
         bulkDelete={{
           open: confirmBulkDelete,
           count: selectedIndices.length,

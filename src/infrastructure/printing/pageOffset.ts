@@ -45,7 +45,7 @@ const readMarkers = (root: HTMLElement): PrintRowMarker[] =>
  * Premier numéro de page du tirage partiel, mesuré sur la composition virtuelle
  * du cahier complet (`root`). Renvoie 1 lorsque rien ne précède la sélection.
  */
-export const measurePageNumberStart = (root: HTMLElement, selectedDates: Iterable<string>): number => {
+const measurePageNumberStart = (root: HTMLElement, selectedDates: Iterable<string>): number => {
     const input = measureDomFlow(root);
     if (!input) return 1;
     return pagesBeforeSelection(input, readMarkers(root), new Set(selectedDates)) + 1;

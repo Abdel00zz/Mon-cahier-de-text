@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { createStore } from 'zustand/vanilla';
 
-export type DeviceType = 'phone' | 'tablet' | 'desktop';
+type DeviceType = 'phone' | 'tablet' | 'desktop';
 
 export interface DeviceInfo {
     type: DeviceType;
