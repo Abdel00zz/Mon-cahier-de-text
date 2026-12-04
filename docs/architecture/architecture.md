@@ -26,6 +26,9 @@ Upstash Redis), PWA installable et application Android (Capacitor).
 - Le contrat tableau ↔ évaluations :
   [`workflow-evaluations.md`](./workflow-evaluations.md) — il évolue dans le
   même lot que `notebookSyncBridge.ts` et `tests/test-evaluations-capture.ts`.
+- La trajectoire vers un noyau Rust/WASM :
+  [`rust-migration-plan.md`](./rust-migration-plan.md) — phases, critères
+  d'arrêt et périmètre exclu.
 
 ## Qualité
 
