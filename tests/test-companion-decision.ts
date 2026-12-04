@@ -150,3 +150,14 @@ test('notification activation prompt comes strictly after PWA install and follow
     'silent once native notifications and preferences are active',
   );
 });
+
+test('robot : une synchronisation durablement au repos ne bloque plus la guidance sur « vérification »', () => {
+  // Cahiers locaux non associés : le pull s'achève en « idle ». Passé le délai de
+  // stabilisation, le robot guide de nouveau (sans proposer de contenu, la
+  // proposition exige des services synchronisés).
+  assert.equal(decideCompanion({ ...signals, syncStatus: 'idle' }).kind, 'checking');
+  assert.equal(decideCompanion({ ...signals, syncStatus: 'idle', syncSettled: true, hasContentSuggestion: false }).kind, 'guidance');
+  // Boîte de réception en échec hors ligne : pas d'attente infinie non plus.
+  assert.equal(decideCompanion({ ...signals, online: false, syncStatus: 'synced', inboxLoaded: false, inboxFailed: true }).kind, 'offline');
+  assert.equal(decideCompanion({ ...signals, inboxLoaded: false, inboxFailed: false }).kind, 'checking');
+});

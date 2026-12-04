@@ -60,6 +60,13 @@ export interface CompanionSignals {
   calendarNotice?: CompanionCalendarNotice;
   pwaInstallRequired?: boolean;
   notificationPrompt?: CompanionNotificationPrompt;
+  /**
+   * La synchronisation est restée au repos assez longtemps pour que ce repos
+   * soit un état stable (cahiers locaux non associés, aucun travail en file)
+   * et non l'attente du premier échange. Sans lui, le robot restait bloqué
+   * sur « vérification » et ne guidait plus jamais l'enseignant.
+   */
+  syncSettled?: boolean;
 }
 
 export type CompanionDecision =
@@ -87,7 +94,7 @@ export function decideCompanion(signals: CompanionSignals): CompanionDecision {
   if (authenticated) {
     if (!signals.online || syncStatus === 'offline') return { kind: 'offline' };
     if (syncStatus === 'pending' || syncStatus === 'syncing') return { kind: 'syncing' };
-    if (!signals.inboxLoaded || syncStatus === 'idle') return { kind: 'checking' };
+    if ((!signals.inboxLoaded && !signals.inboxFailed) || (syncStatus === 'idle' && !signals.syncSettled)) return { kind: 'checking' };
   }
   // One subject per message: a calendar notice replaces an optional offer, never prefixes it.
   if (guidance.step === 'ready' && signals.calendarNotice) return { kind: 'calendar', notice: signals.calendarNotice };

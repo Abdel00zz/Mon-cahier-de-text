@@ -12,6 +12,7 @@ import { useCompanionRevision } from './useCompanionRevision';
 import { useSyncProgress } from '@/hooks/useSyncProgress';
 import { useSync } from '@/contexts/SyncContext';
 import { isNetworkOnline } from '@/platform/networkStatus';
+import { useNetworkOnline } from '@/hooks/useNetworkOnline';
 import {
   getPwaInstallSnapshot,
   markPwaInstalled,
@@ -34,6 +35,9 @@ import { getBundledCalendar, loadHolidayCalendar } from '@/domain/calendar/calen
 import { createCompanionEvaluation, observeCompanionNotebooks, type CompanionAction } from '@/domain/assistant/companionBrain';
 import { companionLabels } from './companionCopy';
 import { companionMessage } from './companionPresentation';
+
+/** Délai après lequel une synchronisation au repos est considérée comme stable. */
+const SYNC_SETTLE_MS = 8000;
 
 const TeacherConversation = lazy(() => import('@/features/messages/TeacherConversation').then(module => ({ default: module.TeacherConversation })));
 
@@ -127,7 +131,16 @@ export function ClassAssistant({
     void loadHolidayCalendar().then(value => { if (current) setCalendar(value); });
     return () => { current = false; };
   }, [today, revision]);
-  const online = isNetworkOnline();
+  const online = useNetworkOnline();
+  // Repos durable de la synchronisation : au-delà de quelques secondes sans
+  // transfert, « idle » n'est plus une attente mais un état stable.
+  const [syncSettled, setSyncSettled] = useState(false);
+  useEffect(() => {
+    setSyncSettled(false);
+    if (syncStatus !== 'idle' || progress.state === 'pulling' || progress.state === 'notebooks') return;
+    const timer = window.setTimeout(() => setSyncSettled(true), SYNC_SETTLE_MS);
+    return () => window.clearTimeout(timer);
+  }, [syncStatus, progress.state, messaging?.owner]);
   const loading = Boolean(messaging?.enabled) && (progress.state === 'pulling' || progress.state === 'notebooks');
   const observation = useMemo(() => observeCompanionNotebooks({
     classes, config, calendar, today, now: Date.now(), preferredClassId, activeSessionClassIds, readLessons, loading,
@@ -140,11 +153,11 @@ export function ClassAssistant({
     skippedTaskIds: skippedTasks,
     skippedMessageKeys,
     services: { authenticated: Boolean(messaging?.enabled), online, syncStatus, transfer: progress.state,
-      inboxLoaded: messaging?.loaded ?? false, inboxFailed: messaging?.failed ?? false, messages: messaging?.messages ?? [] },
+      inboxLoaded: messaging?.loaded ?? false, inboxFailed: messaging?.failed ?? false, messages: messaging?.messages ?? [], syncSettled },
   }, observation), [observation, classes, config, calendar, today, preferredClassId, visibleClassIds, activeSessionClassIds, scheduleStatusByClassId,
     readLessons, messaging?.owner, messaging?.enabled, messaging?.history, messaging?.loaded, messaging?.failed,
     messaging?.messages, contactedClasses, ignoredClasses, pwaState.shouldAskInstall, notificationPrompt, skippedTasks, skippedMessageKeys,
-    online, syncStatus, progress.state]);
+    online, syncStatus, progress.state, syncSettled]);
   const brain = useMemo(() => evaluate(selectedTaskId), [evaluate, selectedTaskId]);
   const { decision, behavior, contentSuggestion } = brain;
   const reply = decision.kind === 'reply' ? decision.reply : undefined;
