@@ -7,9 +7,8 @@ import { normalizeOfficialClassName } from '../../constants/class-levels.js';
  * `ClassInfo` porte trois champs d'identité — `level` (palier), `branch`
  * (filière) et `group` (numéro) — en plus du nom affiché. Plusieurs circuits
  * s'appuient dessus : les plans officiels de devoirs comparent `plan.classe` à
- * `level` et `plan.branche` à `branch` (`domain/evaluations/assessments.ts`), la
- * liaison de progression compare `level`/`branch` avant d'écrire
- * (`components/curriculum/CurriculumLinkView.tsx`). Ce module est la seule
+ * `level` et `plan.branche` à `branch` (`domain/evaluations/assessments.ts`).
+ * Ce module est la seule
  * fabrique de ces trois champs, pour que la direction et le professeur créent
  * exactement la même forme de données.
  */

@@ -27,7 +27,7 @@ test('suggestions respect explicit focus, recent notebook, visible classes and d
 });
 
 test('unknown and corrupt origins are never guessed as personal or predefined', () => {
-  const classes = [makeClass('a', { curriculumSourceId: 'official-plan' }), makeClass('b')];
+  const classes = [makeClass('a'), makeClass('b')];
   const result = resolveContentSuggestion({ classes, now, readLessons: id => { if (id === 'a') throw Error('corrupt'); return lessons; } });
   assert.equal(result?.target.id, 'b');
   assert.equal(result?.origin, 'unknown');

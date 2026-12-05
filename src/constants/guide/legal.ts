@@ -1,6 +1,6 @@
 import { chapter } from './model';
 
-export const legal = chapter('legal', ['curriculum', 'editor', 'dates', 'assessments'], {
+export const legal = chapter('legal', ['editor', 'dates', 'assessments'], {
     title: 'Consulter les références officielles',
     summary: 'Fondements réglementaires (Notes 255 et 175), normes organisationnelles et didactiques, valeur probante et protection de l’enseignant.',
     keywords: 'note 255 note 175 réglementation orientations pédagogiques répartition périodique contrôle continu cadres référence inspection preuve décharge',

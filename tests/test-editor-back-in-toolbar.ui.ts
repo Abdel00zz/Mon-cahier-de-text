@@ -29,7 +29,7 @@ const withLocale = (locale: 'fr' | 'ar', children: React.ReactElement) =>
 
 const toolbar = withLocale('fr', React.createElement(Toolbar, {
   onUndo: noop, onRedo: noop, canUndo: true, canRedo: true, saveStatus: 'saved' as const,
-  onOpenDataTransfer: noop, onOpenManageLessons: noop, onOpenGuide: noop, onOpenAnalyse: noop,
+  onOpenDataTransfer: noop, onOpenManageLessons: noop, onOpenGuide: noop,
   onOpenEvaluations: noop, onPrint: noop, searchQuery: '', setSearchQuery: noop,
 }));
 

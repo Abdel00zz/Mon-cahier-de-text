@@ -392,7 +392,7 @@ function Preview() {
       <div className="editor-toolbar-row flex items-center print:hidden">
         <div className="min-w-0 flex-1">
           <Toolbar canUndo={false} canRedo={false} saveStatus="saved" onUndo={noop} onRedo={noop}
-            onOpenDataTransfer={noop} onOpenManageLessons={noop} onOpenGuide={noop} onOpenAnalyse={noop}
+            onOpenDataTransfer={noop} onOpenManageLessons={noop} onOpenGuide={noop}
             onOpenEvaluations={noop} onPrint={noop} searchQuery={searchQuery} setSearchQuery={setSearchQuery} />
         </div>
       </div>

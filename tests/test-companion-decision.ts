@@ -20,15 +20,15 @@ test('unknown, pending and failed services never produce a personalization offer
   for (const [patch, expected] of [
     [{ syncStatus: 'error' }, 'sync-error'], [{ transfer: 'failed' }, 'sync-error'],
     [{ online: false }, 'offline'], [{ syncStatus: 'offline' }, 'offline'],
-    [{ syncStatus: 'pending' }, 'syncing'], [{ syncStatus: 'syncing' }, 'syncing'], [{ syncStatus: 'idle' }, 'checking'],
-    [{ transfer: 'notebooks' }, 'syncing'], [{ inboxLoaded: false }, 'checking'],
+    [{ syncStatus: 'pending' }, 'guidance'], [{ syncStatus: 'syncing' }, 'guidance'], [{ syncStatus: 'idle' }, 'checking'],
+    [{ transfer: 'notebooks' }, 'offer'], [{ inboxLoaded: false }, 'checking'],
     [{ inboxFailed: true }, 'inbox-error'], [{ hasNotebookReader: false }, 'guidance'], [{ hasContentSuggestion: false }, 'guidance'],
   ] as const) assert.equal(decideCompanion({ ...signals, ...patch }).kind, expected);
   assert.equal(decideCompanion(signals).kind, 'offer');
 });
 
 test('loading the class list is not interpreted as a request to create the first class', () => {
-  assert.equal(decideCompanion({ ...signals, transfer: 'pulling', guidance: { step: 'create' } }).kind, 'syncing');
+  assert.equal(decideCompanion({ ...signals, transfer: 'pulling', guidance: { step: 'create' } }).kind, 'checking');
   assert.equal(decideCompanion({ ...signals, guidance: { step: 'create' } }).kind, 'guidance');
 });
 
@@ -159,4 +159,11 @@ test('robot : une synchronisation durablement au repos ne bloque plus la guidanc
   // Boîte de réception en échec hors ligne : pas d'attente infinie non plus.
   assert.equal(decideCompanion({ ...signals, online: false, syncStatus: 'synced', inboxLoaded: false, inboxFailed: true }).kind, 'offline');
   assert.equal(decideCompanion({ ...signals, inboxLoaded: false, inboxFailed: false }).kind, 'checking');
+});
+
+test('background sync and connectivity never hide a pedagogical finding', () => {
+  const finding = { ...signals, guidance: { step: 'planning-conflict' as const, classId: 'a', className: 'A', conflictKind: 'timetable-overlap' as const, count: 1, remaining: 1 } };
+  for (const patch of [{ syncStatus: 'pending' }, { syncStatus: 'syncing' }, { transfer: 'pulling' }, { transfer: 'notebooks' },
+    { online: false, syncStatus: 'offline' }] as const) assert.equal(decideCompanion({ ...finding, ...patch }).kind, 'guidance', JSON.stringify(patch));
+  assert.equal(decideCompanion({ ...finding, syncStatus: 'error' }).kind, 'sync-error');
 });

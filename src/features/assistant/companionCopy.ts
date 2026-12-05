@@ -5,7 +5,7 @@ import type { CompanionMessage } from './companionMessage';
 import { companionClassName } from './companionClassName';
 import { notebookFollowupMessage } from './notebookFollowupCopy';
 import { planningConflictMessage } from './planningConflictCopy';
-import { progressionForecastMessage } from './progressionForecastCopy';
+import { progressionForecastMessage, readyPaceDetail } from './progressionForecastCopy';
 
 export type { CompanionMessage } from './companionMessage';
 
@@ -338,6 +338,7 @@ export function classGuidanceMessage(guidance: ClassGuidance, locale: AppLocale)
       detail = tr(`Le cahier de ${name} est en cours de chargement.`, `جارٍ تحميل دفتر قسم ${name}.`, `The notebook for ${name} is loading.`);
       break;
     case 'ready':
+      if (guidance.pace) { context = tr('Rythme du programme', 'إيقاع البرنامج', 'Programme pace'); detail = readyPaceDetail(name, guidance.pace, locale); break; }
       detail = tr(`Aucun point à vérifier dans le cahier de ${name} pour le moment.`,
         `لا توجد حالياً ملاحظات تستدعي المراجعة في دفتر قسم ${name}.`, `Nothing needs review in the notebook for ${name} right now.`);
       break;

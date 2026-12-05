@@ -1,6 +1,6 @@
 import type { ClassInfo, LessonsData, ScheduleSlot } from '../../types';
 import { flattenLessons } from '../notebook/dataUtils';
-import { countExpectedSessions, getEffectiveSchoolYear, type HolidayCalendar } from '../calendar/calendar';
+import { countExpectedSessions, getEffectiveSchoolYear, listExpectedSessionDates, type HolidayCalendar } from '../calendar/calendar';
 import { getClassTeachingEnd } from '../evaluations/officialStudentEvents';
 import type { FollowupConfig } from '../assistant/notebookFollowup';
 
@@ -30,6 +30,8 @@ export interface ProgressionForecast {
   shortfallSessions: number;
   confidence: 'medium' | 'high';
   teachingEnd: string;
+  /** Date de la séance où le programme serait bouclé au rythme actuel (absente si elle dépasse la fin des cours). */
+  projectedFinish?: string;
 }
 
 const CONTAINERS = new Set(['chapter', 'section', 'subsection', 'subsubsection']);
@@ -102,6 +104,7 @@ export function forecastProgression(
   const availableSessions = countExpectedSessions(tomorrow, teachingEnd, [...slots], workCalendar);
   const neededSessions = Math.ceil(remainingItems / fit.slope);
   return {
+    projectedFinish: projectFinish(tomorrow, teachingEnd, slots, workCalendar, neededSessions),
     classInfo: { id: classInfo.id, name: classInfo.name },
     remainingItems,
     itemsPerSession: Math.round(fit.slope * 100) / 100,
@@ -111,6 +114,18 @@ export function forecastProgression(
     confidence: dates.length >= 12 && fit.spread < 0.5 ? 'high' : 'medium',
     teachingEnd,
   };
+}
+
+/** Séance où le cumul des séances prévues atteint le besoin (séances doubles comptées). */
+function projectFinish(from: string, to: string, slots: readonly ScheduleSlot[], calendar: HolidayCalendar, needed: number): string | undefined {
+  const perWeekday = new Map<number, number>();
+  for (const slot of slots) perWeekday.set(slot.weekday, (perWeekday.get(slot.weekday) ?? 0) + (slot.sessions ?? 1));
+  let total = 0;
+  for (const date of listExpectedSessionDates(from, to, [...slots], calendar)) {
+    total += perWeekday.get(new Date(`${date}T12:00:00Z`).getUTCDay()) ?? 1;
+    if (total >= needed) return date;
+  }
+  return undefined;
 }
 
 /** Un retard net et fiable, pas une variation ordinaire du rythme. */

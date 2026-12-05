@@ -487,7 +487,7 @@ Références : [`ManageLessonsModal.tsx`](src/features/editor/modals/ManageLesso
 - **Relecture de date :** icône alerte ambre de 40 px, titre 16–20 px, date localisée dans la description, liste dédupliquée des avertissements et texte d’orientation; pied Modifier / Confirmer. Confirmer est désactivé si la date n’est pas valide ou si un blocage est présent. Les boutons font 44 px minimum.
 - **Nudge emploi du temps :** titre avec icône calendrier 40 px, phrase contextualisée au nom de la classe, CTA pleine largeur « Ajouter à l’emploi du temps », action secondaire « J’ai compris ». Modal volontairement non dismissable par scrim/Escape/glissement : l’enseignant choisit une des deux actions. L’invite n’est pas bloquante pour l’usage; le choix ignorer est mémorisé par classe et session.
 
-Références : [`AnalysisModal.tsx`](src/features/editor/modals/AnalysisModal.tsx), [`DateReviewModal.tsx`](src/features/editor/modals/DateReviewModal.tsx), [`TimetableNudgeModal.tsx`](src/features/editor/modals/TimetableNudgeModal.tsx).
+Références : [`DateReviewModal.tsx`](src/features/editor/modals/DateReviewModal.tsx), [`TimetableNudgeModal.tsx`](src/features/editor/modals/TimetableNudgeModal.tsx).
 
 ## 12. Évaluations de classe — fenêtres, formulaires et suivis
 

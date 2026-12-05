@@ -44,7 +44,7 @@ function Review() {
             onAssignToday={()=>setToast('Aujourd’hui')} onClearDate={()=>setToast('Retirer la date')} onEdit={()=>setToast('Modifier')}
             onDelete={()=>{setSelection(false);setToast('Supprimer');}} onMoveUp={()=>setToast('Monter')} onMoveDown={()=>setToast('Descendre')} />
           <Toolbar saveStatus={saveState} onUndo={()=>setSaveState('unsaved')} onRedo={()=>setSaveState('saved')} canUndo={saveState==='saved'} canRedo={saveState==='unsaved'}
-            searchQuery={search} setSearchQuery={setSearch} onOpenDataTransfer={()=>setToast('Importer / exporter')} onOpenManageLessons={()=>setToast('Contenus')} onOpenAnalyse={()=>setToast('Suivi')} onOpenEvaluations={()=>setToast('Évaluations')} onOpenGuide={()=>setToast('Aide')} onPrint={()=>setToast('Imprimer')}/>
+            searchQuery={search} setSearchQuery={setSearch} onOpenDataTransfer={()=>setToast('Importer / exporter')} onOpenManageLessons={()=>setToast('Contenus')} onOpenEvaluations={()=>setToast('Évaluations')} onOpenGuide={()=>setToast('Aide')} onPrint={()=>setToast('Imprimer')}/>
         </div></LocaleProvider>
       </section>
       <section><div className="review-section-heading"><h2>Des symboles qui restent lisibles</h2><div className="review-sizes">{[16,20,24,32].map(n=><button key={n} aria-pressed={n===size} onClick={()=>setSize(n)}>{n}px</button>)}</div></div><div className="review-icons">{Object.entries(Icons).filter(([name])=>!aliases.includes(name)).map(([name,Icon])=><div key={name}><Icon size={size} aria-label={name}/><span>{name}</span></div>)}</div></section>

@@ -16,7 +16,6 @@ import { DateReviewModal } from '../../src/features/editor/modals/DateReviewModa
 import { TimetableNudgeModal } from '../../src/features/editor/modals/TimetableNudgeModal';
 import { ContentModal } from '../../src/features/editor/modals/ContentModal';
 import { ManageLessonsModal } from '../../src/features/editor/modals/ManageLessonsModal';
-import { AnalysisModal } from '../../src/features/editor/modals/AnalysisModal';
 import { PrintModal } from '../../src/features/editor/modals/PrintModal';
 import { DataTransferModal } from '../../src/features/editor/modals/DataTransferModal';
 import { ClassEvaluationsSheet } from '../../src/features/evaluations/ClassEvaluationsSheet';
@@ -30,7 +29,7 @@ import type { AppConfig, ClassInfo, LessonsData } from '../../src/types';
 const dialogs = {
   create: 'Créer une classe', editclass: 'Configurer une classe', dates: 'Attribuer une date',
   'date-review': 'Vérifier une date', timetable: 'Compléter les horaires', add: 'Ajouter un contenu',
-  content: 'Modifier un contenu', 'content-title': 'Modifier un titre', manage: 'Organiser les leçons', analysis: 'Suivi et progression',
+  content: 'Modifier un contenu', 'content-title': 'Modifier un titre', manage: 'Organiser les leçons',
   print: 'Imprimer', transfer: 'Transférer un cahier', restore: 'Restaurer une sauvegarde',
   settings: 'Paramètres', guide: 'Aide', evaluations: 'Évaluations et activités',
   message: 'Message de la direction',
@@ -76,7 +75,6 @@ export function ModalGallery({ config, classes, lessons, onChange }: {
     {current === 'content' && <ContentModal {...common} mode="edit" item={{ type: 'définition', title: 'Nombre rationnel', description: '$a/b, b \\ne 0$' }} onSave={close} subject="Mathématiques" contentDirection="ltr" />}
     {current === 'content-title' && <ContentModal {...common} mode="edit" titleOnly item={{ type: 'chapter', title: 'Nombres rationnels', date: '2026-09-14' }} onSave={close} contentDirection="ltr" />}
     {current === 'manage' && <ManageLessonsModal {...common} lessons={lessons} onUpdate={close} config={config} onConfigChange={onChange} />}
-    {current === 'analysis' && <AnalysisModal {...common} lessonsData={lessons} classInfo={classInfo} config={config} />}
     {(current === 'students' || current === 'homework-students') && <StudentReviewDialog {...common} tracking title={t(current === 'students' ? 'evaluations.oral.title' : 'evaluations.homework.title')} context={classInfo.name}>
       <StudentNamesEditor onManageStudents={() => setRosterOpen(true)} key={`${current}-${open}`} variant="checked" trackOral={current === 'students'} trackHomework={current === 'homework-students'}
         roster={config.classRosters?.[classInfo.id]}

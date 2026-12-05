@@ -20,3 +20,22 @@ export function progressionForecastMessage(guidance: Extract<ClassGuidance, { st
   };
   return { id: `forecast:${guidance.classId}`, ...copy, detailEmphasis: name };
 }
+
+/** Quand tout va bien : le rythme réel et la fin projetée, une information utile plutôt qu'un simple « rien à signaler ». */
+export function readyPaceDetail(name: string, pace: NonNullable<Extract<ClassGuidance, { step: 'ready' }>['pace']>, locale: AppLocale): string {
+  const rate = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(pace.itemsPerSession);
+  const n = (value: number) => new Intl.NumberFormat(locale).format(value);
+  const day = (iso: string) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
+  if (pace.projectedFinish) {
+    return locale === 'ar'
+      ? `الإيقاع الفعلي لقسم ${name}: ${rate} محتوى في الحصة؛ بهذا الإيقاع يكتمل البرنامج حوالي ${day(pace.projectedFinish)}، قبل نهاية الدروس (${day(pace.teachingEnd)}).`
+      : locale === 'en'
+      ? `Real pace for ${name}: ${rate} items per session; at this pace the programme ends around ${day(pace.projectedFinish)}, before classes end (${day(pace.teachingEnd)}).`
+      : `Rythme réel de ${name} : ${rate} contenu par séance ; à ce rythme, le programme sera bouclé vers le ${day(pace.projectedFinish)}, avant la fin des cours (${day(pace.teachingEnd)}).`;
+  }
+  return locale === 'ar'
+    ? `الإيقاع الفعلي لقسم ${name}: ${rate} محتوى في الحصة، وهو قريب من ${n(pace.availableSessions)} حصة متبقية حتى ${day(pace.teachingEnd)}.`
+    : locale === 'en'
+    ? `Real pace for ${name}: ${rate} items per session, close to the ${n(pace.availableSessions)} sessions left until ${day(pace.teachingEnd)}.`
+    : `Rythme réel de ${name} : ${rate} contenu par séance, en phase avec les ${n(pace.availableSessions)} séances restantes jusqu’au ${day(pace.teachingEnd)}.`;
+}

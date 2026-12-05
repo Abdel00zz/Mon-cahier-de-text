@@ -91,7 +91,6 @@ type ActiveModal =
   | 'dataTransfer'
   | 'manageLessons'
   | 'guide'
-  | 'analyse'
   | 'evaluations'
   | 'addContent'
   | 'editContent'
@@ -756,7 +755,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
     if (onOpenGuide) onOpenGuide();
     else setEditorState(draft => { draft.activeModal = 'guide'; });
   }, [onOpenGuide, setEditorState]);
-  const handleOpenAnalyse = useCallback(() => setEditorState(draft => { draft.activeModal = 'analyse'; }), [setEditorState]);
   const handleOpenEvaluations = useCallback(() => {
     persistCurrentData(false);
     setEditorState(draft => { draft.activeModal = 'evaluations'; });
@@ -1151,7 +1149,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
                   onOpenDataTransfer={handleOpenDataTransfer}
                   onOpenManageLessons={handleOpenManageLessons}
                   onOpenGuide={handleOpenGuideModal}
-                  onOpenAnalyse={handleOpenAnalyse}
                   onOpenEvaluations={handleOpenEvaluations}
                   onPrint={handleSmartPrint}
                   searchQuery={searchQuery}
@@ -1250,7 +1247,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
           handleConfirmAddContent,
           selectedIndices,
           getDateWarnings,
-          getDisplayDateWarnings,
           classInfo,
           contentDirection,
           editingItem,

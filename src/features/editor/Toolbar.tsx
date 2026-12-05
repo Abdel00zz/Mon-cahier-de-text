@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ChevronUp } from '@/components/ui/icons';
-import { Undo2, Redo2, Search, X, MoreVertical, CalendarCheck, Database, ListChecks, PieChart, Printer, CircleHelp } from './editorIcons';
+import { Undo2, Redo2, Search, X, MoreVertical, CalendarCheck, Database, ListChecks, Printer, CircleHelp } from './editorIcons';
 import { EditorSaveControl } from './EditorSaveControl';
 import { useLocale } from '@/i18n/LocaleProvider';
 
@@ -25,7 +25,6 @@ interface ToolbarProps {
   onOpenDataTransfer: () => void;
   onOpenManageLessons: () => void;
   onOpenGuide: () => void;
-  onOpenAnalyse: () => void;
   onOpenEvaluations: () => void;
   /** ouvre la modale d'impression intelligente, l'impression directe est
       proscrite : le PrintView n'est monté que pendant le circuit du parent */
@@ -36,7 +35,7 @@ interface ToolbarProps {
 
 export const Toolbar: React.FC<ToolbarProps> = React.memo(({
   onUndo, onRedo, canUndo, canRedo, saveStatus, onSync,
-  onOpenDataTransfer, onOpenManageLessons, onOpenGuide, onOpenAnalyse, onOpenEvaluations,
+  onOpenDataTransfer, onOpenManageLessons, onOpenGuide, onOpenEvaluations,
   onPrint,
   searchQuery, setSearchQuery,
 }) => {
@@ -138,10 +137,6 @@ export const Toolbar: React.FC<ToolbarProps> = React.memo(({
             <DropdownMenuItem onClick={runMenuAction(onOpenManageLessons)}>
               <ListChecks className="h-5 w-5" />
               <span>{t('toolbar.contents')}</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={runMenuAction(onOpenAnalyse)}>
-              <PieChart className="h-5 w-5" />
-              <span>{t('toolbar.progress')}</span>
             </DropdownMenuItem>
 
             <DropdownMenuSeparator />

@@ -15,7 +15,6 @@ const ManageLessonsModal = lazy(() => import('./modals/ManageLessonsModal').then
 const GuideModal = lazy(() => import('@/features/guide/GuideModal').then(module => ({ default: module.GuideModal })));
 const AssignDateModal = lazy(() => import('./modals/AssignDateModal').then(module => ({ default: module.AssignDateModal })));
 const ContentModal = lazy(() => import('./modals/ContentModal').then(module => ({ default: module.ContentModal })));
-const AnalysisModal = lazy(() => import('./modals/AnalysisModal').then(module => ({ default: module.AnalysisModal })));
 const ClassEvaluationsSheet = lazy(() => import('@/features/evaluations/ClassEvaluationsSheet').then(module => ({ default: module.ClassEvaluationsSheet })));
 
 interface EditorModalsProps {
@@ -38,7 +37,6 @@ interface EditorModalsProps {
   /** validation intelligente : renvoie les alertes pour une date donnée */
   getDateWarnings?: (date: string) => { type: string; message: string }[];
   /** même validation, filtrée pour l'affichage : jamais d'alerte sur une séance passée */
-  getDisplayDateWarnings?: (date: string) => { type: string; message: string }[];
   classInfo: ClassInfo;
   contentDirection?: ContentDirection;
   editingItem: LessonItem | TopLevelItem | Section | SubSection | SubSubSection | null;
@@ -98,7 +96,6 @@ export const EditorModals: React.FC<EditorModalsProps> = ({
   handleConfirmAddContent,
   selectedIndices,
   getDateWarnings,
-  getDisplayDateWarnings,
   classInfo,
   contentDirection,
   editingItem,
@@ -200,8 +197,6 @@ export const EditorModals: React.FC<EditorModalsProps> = ({
             lessonsData={lessonsData}
           />
         );
-      case 'analyse':
-        return <AnalysisModal isOpen={isOpen} onClose={handleModalClose} lessonsData={lessonsData} getDateWarnings={getDisplayDateWarnings ?? getDateWarnings} classInfo={classInfo} config={config} />;
       case 'evaluations':
         return (
           <ClassEvaluationsSheet

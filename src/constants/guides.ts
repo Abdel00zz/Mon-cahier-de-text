@@ -12,7 +12,6 @@ import { editor } from './guide/editor';
 import { types } from './guide/types';
 import { dates } from './guide/dates';
 import { math } from './guide/math';
-import { curriculum } from './guide/curriculum';
 import { legal } from './guide/legal';
 import { assessments } from './guide/assessments';
 import { notifications } from './guide/notifications';
@@ -23,7 +22,7 @@ import { backup } from './guide/backup';
 import { troubleshooting } from './guide/troubleshooting';
 import { about } from './guide/about';
 
-const chapters = [start, profile, schedule, classes, students, content, editor, types, dates, math, curriculum, legal, assessments, notifications, appearance, print, devices, backup, troubleshooting, about];
+const chapters = [start, profile, schedule, classes, students, content, editor, types, dates, math, legal, assessments, notifications, appearance, print, devices, backup, troubleshooting, about];
 
 export const GUIDE_FR: GuideChapter[] = chapters.map(entry => entry.fr);
 export const GUIDE_AR: GuideChapter[] = chapters.map(entry => entry.ar);

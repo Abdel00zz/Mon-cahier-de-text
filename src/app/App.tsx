@@ -39,6 +39,7 @@ import { SubjectScopeProvider } from '../contexts/SubjectScopeContext';
 import { useAppNavigation } from './navigation/useAppNavigation';
 import { useCommandPaletteStore } from '../stores/useCommandPaletteStore';
 import { computeDynamicCanvasStyle } from '../features/dashboard/dashboardCanvas';
+import { ArtBackdrop } from '../features/dashboard/ArtBackdrop';
 
 const Dashboard = lazy(() => import('../features/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
 const Editor = lazy(() => import('../features/editor/Editor').then(module => ({ default: module.Editor })));
@@ -319,6 +320,7 @@ const App: React.FC = () => {
       /* Un seul canvas couvre le contenu, la navigation et les gouttières. */
       data-dashboard-surface={backgroundView === 'dashboard' && !isAuthView && !isBooting ? 'true' : undefined}
     >
+      {backgroundView === 'dashboard' && !isAuthView && !isBooting && <ArtBackdrop />}
       {showNavigation && (
         <TabBar
           activeTab={activeTab}
@@ -326,9 +328,7 @@ const App: React.FC = () => {
           isExpanded={isSidebarExpanded}
           onToggleExpanded={() => setSidebarExpanded(expanded => {
             const next = !expanded;
-            try {
-              localStorage.setItem('cdt_sidebar_expanded_v1', String(next));
-            } catch {}
+            try { localStorage.setItem('cdt_sidebar_expanded_v1', String(next)); } catch { /* stockage indisponible : préférence non retenue */ }
             return next;
           })}
           teacherName={teacherName}

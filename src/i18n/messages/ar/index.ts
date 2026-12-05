@@ -2,7 +2,6 @@ import { messages as account } from './account';
 import { messages as addContent } from './addContent';
 import { messages as adminMessage } from './adminMessage';
 import { messages as advice } from './advice';
-import { messages as analysis } from './analysis';
 import { messages as archives } from './archives';
 import { messages as assignDate } from './assignDate';
 import { messages as boot } from './boot';
@@ -43,7 +42,6 @@ export const arMessages: Record<string, string> = {
   ...addContent,
   ...adminMessage,
   ...advice,
-  ...analysis,
   ...archives,
   ...assignDate,
   ...boot,

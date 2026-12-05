@@ -1,9 +1,9 @@
 import type { ClassInfo } from '../../types.js';
-import { withCurriculumSettings } from './classCurriculumSettings.js';
+import { withTeacherClassSettings } from './classTeacherSettings.js';
 import { dequal } from 'dequal';
 
 const timestamp = (value?: string): number => value && Number.isFinite(Date.parse(value)) ? Date.parse(value) : 0;
-const FIELDS: readonly (keyof ClassInfo)[] = ['color', 'name', 'teacherName', 'subject', 'cycle', 'level', 'branch', 'group', 'courseStartDate', 'curriculumSourceId', 'curriculumChapterMatches', 'notebookContentOrigin'];
+const FIELDS: readonly (keyof ClassInfo)[] = ['color', 'name', 'teacherName', 'subject', 'cycle', 'level', 'branch', 'group', 'courseStartDate', 'notebookContentOrigin'];
 
 /** Opening a card must never make its stale identity newer than another device's edit. */
 export function updateClassMetadata(current: ClassInfo, patch: Partial<ClassInfo>, now = Date.now()): ClassInfo {
@@ -22,7 +22,7 @@ export function mergeClassMetadata(current: ClassInfo | undefined, incoming: Cla
     const winner = current && currentTime > 0
         && (currentTime > incomingTime || (currentTime === incomingTime && authority === 'current')) ? current : incoming;
     if (admin && (!winner.metadataUpdatedAt || timestamp(winner.metadataUpdatedAt) <= timestamp(admin.metadataUpdatedAt))) {
-        return withCurriculumSettings(admin, winner);
+        return withTeacherClassSettings(admin, winner);
     }
     return winner;
 }

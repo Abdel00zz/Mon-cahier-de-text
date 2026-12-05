@@ -33,7 +33,6 @@
     "scripts/ux-preview/main.tsx",
     "scripts/showcase-preview/main.tsx",
     "scripts/visual-review/*.tsx",
-    "scripts/assets/*.mjs",
-    "scripts/build-curricula*.mjs"
+    "scripts/assets/*.mjs"
   ]
 }

@@ -7,6 +7,8 @@ import { forecastProgression, isBehindSchedule, theilSen } from '../src/domain/i
 import { detectClassRosterIssue } from '../src/domain/intelligence/pedagogicalBrainHelpers';
 import { diagnosePedagogicalState } from '../src/domain/intelligence/pedagogicalBrain';
 import { pedagogicalTasks } from '../src/domain/assistant/pedagogicalTasks';
+import { guidanceFromDiagnosis } from '../src/domain/assistant/classGuidance';
+import { classGuidanceMessage } from '../src/features/assistant/companionCopy';
 
 const calendar: HolidayCalendar = { version: 1, pays: 'MA', fuseau: 'Africa/Casablanca',
   anneeScolaire: { libelle: '2026-2027', debut: '2026-09-07', fin: '2027-07-03' },
@@ -108,4 +110,18 @@ test('the central diagnosis raises planning conflicts before routine follow-ups 
   assert.equal(diagnosis.targetClass?.id, '1');
   const tasks = pedagogicalTasks(diagnosis);
   assert.ok(tasks.some(task => task.id === '1:conflict-timetable-overlap' && task.priority > 80));
+});
+
+test('when nothing needs fixing, the robot reports the real pace and the projected end of the programme', () => {
+  const classes = [klass('a', 'TC 1')];
+  const config = { timetable: [{ classId: 'a', day: 1, slot: 2 }, { classId: 'a', day: 4, slot: 2 }], schedules: [{ classId: 'a', slots: mondayThursday }] };
+  const diagnosis = diagnosePedagogicalState({ classes, config, readLessons: () => dailyLessons('2026-12-03', 2, 20), today: '2026-12-04', calendar });
+  assert.equal(diagnosis.step, 'ready');
+  const forecast = diagnosis.paceForecasts?.[0];
+  assert.ok(forecast?.projectedFinish && forecast.projectedFinish > '2026-12-04' && forecast.projectedFinish <= forecast.teachingEnd);
+  const guidance = guidanceFromDiagnosis(diagnosis);
+  assert.equal(guidance.step === 'ready' && guidance.pace?.itemsPerSession, 2);
+  for (const [locale, pattern] of [['fr', /Rythme réel/], ['ar', /الإيقاع الفعلي/], ['en', /Real pace/]] as const) {
+    assert.match(classGuidanceMessage(guidance, locale).detail, pattern);
+  }
 });

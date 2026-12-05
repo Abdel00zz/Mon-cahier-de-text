@@ -14,7 +14,6 @@ import { AssignDateModal } from '../../src/features/editor/modals/AssignDateModa
 import { DateReviewModal } from '../../src/features/editor/modals/DateReviewModal';
 import { DataTransferModal } from '../../src/features/editor/modals/DataTransferModal';
 import { ManageLessonsModal } from '../../src/features/editor/modals/ManageLessonsModal';
-import { AnalysisModal } from '../../src/features/editor/modals/AnalysisModal';
 import { PrintModal } from '../../src/features/editor/modals/PrintModal';
 import { TimetableNudgeModal } from '../../src/features/editor/modals/TimetableNudgeModal';
 import { ContentDocumentModal } from '../../src/features/evaluations/components/ContentDocumentModal';
@@ -66,7 +65,6 @@ export function UiGallery({ page, config, classes, lessons }: { page: string; co
         case 'date-review': view = <DateReviewModal isOpen date="2026-10-08" warnings={[{ message: isAr ? 'هذا التاريخ خارج الحصص المبرمجة لهذا القسم.' : 'Cette date est en dehors des séances prévues.' }]} onModify={noop} onConfirm={noop} onIgnore={noop}/>; break;
         case 'data-transfer': view = <DataTransferModal {...common} onImport={() => true} onExport={noop} chapters={lessons.map((item, index) => ({ index, type: item.type, title: item.title ?? '', date: '2026-09-21', items: item.items?.length ?? 0, bytes: 1200 }))}/>; break;
         case 'manage-lessons': view = <ManageLessonsModal {...common} lessons={lessons} onUpdate={noop} config={draft} onConfigChange={change}/>; break;
-        case 'analysis': view = <AnalysisModal {...common} lessonsData={lessons} classInfo={classInfo} config={draft}/>; break;
         case 'print-options': view = <PrintModal {...common} classId={classInfo.id} config={draft} onConfigChange={change} totalDates={3} allDates={['2026-09-21','2026-09-22','2026-09-23']} newDates={['2026-09-22','2026-09-23']} printedDates={['2026-09-21']} lastPrintedAt="2026-09-21T12:00:00Z" onPrint={noop}/>; break;
         case 'timetable-nudge': view = <TimetableNudgeModal isOpen className={classInfo.name} onSkip={noop} onFill={noop}/>; break;
         case 'assessment-document': view = <ContentDocumentModal {...common} title={isAr ? 'فرض محروس 1' : 'Devoir surveillé 1'} subtitle={classInfo.name} document={document} onSave={noop}/>; break;

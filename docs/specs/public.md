@@ -49,7 +49,6 @@ documentaires qui ne partent jamais sur un téléphone.
 | **`contenus/`** | 1,26 Mo (95 fichiers) | Programmes prêts à charger, un dossier par matière | À la demande | Oui |
 | **`bulletins_json_college_2026_2027/`** | 0,04 Mo (13 fichiers) | Sources de rédaction des échéances du collège | Non | **Non** |
 | **`bulletins_json_lycee_2026_2027/`** | 0,16 Mo (18 fichiers) | Sources de rédaction des échéances du lycée | Non | **Non** |
-| **`doc_officiel/`** | 2,41 Mo (14 fichiers) | Catalogue de progression + documents scannés d’origine | Catalogue oui | Catalogue oui, **images non** |
 | **`fonts/`** | 1,37 Mo (12 fichiers) | Polices mathématiques, arabes et d’affichage | À la demande | Oui |
 | **`guide/current/`** | 0,45 Mo (22 fichiers) | Captures d’écran du guide, en arabe et en français | À la demande | Oui |
 | **`icons/`** | 0,31 Mo (9 fichiers) | Icônes d’application et pastille de notification | Précachées | Oui (sauf les très grandes) |

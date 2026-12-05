@@ -65,6 +65,8 @@ export interface PedagogicalDiagnosis {
   notebookFollowups?: NotebookClassFollowup[];
   /** Classes dont le rythme actuel ne suffit pas à finir le programme avant la fin des cours. */
   progressionForecasts?: ProgressionForecast[];
+  /** Rythme mesuré de chaque classe suivie (en retard ou non) : le bilan du robot quand tout va bien. */
+  paceForecasts?: ProgressionForecast[];
   unreadableNotebookClasses?: Pick<ClassInfo, 'id' | 'name'>[];
   /** Classe actuellement en séance */
   activeSessionClass?: Pick<ClassInfo, 'id' | 'name'>;

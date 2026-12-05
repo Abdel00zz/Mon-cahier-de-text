@@ -80,6 +80,7 @@ export function diagnosePedagogicalState({
   const unreadable: Pick<ClassInfo, 'id' | 'name'>[] = [];
   const notebookFollowups: NotebookClassFollowup[] = [];
   const progressionForecasts: ProgressionForecast[] = [];
+  const paceForecasts: ProgressionForecast[] = [];
   const defaultSchoolYear = calendar.anneeScolaire.libelle;
 
   if (typeof readLessons === 'function') {
@@ -116,6 +117,7 @@ export function diagnosePedagogicalState({
             const followup = detectNotebookFollowup(classInfo, lessons, slots, config, calendar, today);
             if (followup) notebookFollowups.push({ classInfo, followup });
             const forecast = forecastProgression(classInfo, lessons, slots, config, calendar, today);
+            if (forecast) paceForecasts.push(forecast);
             if (forecast && isBehindSchedule(forecast)) progressionForecasts.push(forecast);
           }
         }
@@ -243,6 +245,7 @@ export function diagnosePedagogicalState({
     unscheduledClasses: [],
     emptyNotebookClasses: [],
     notebookIssues: [],
+    paceForecasts,
   };
 }
 

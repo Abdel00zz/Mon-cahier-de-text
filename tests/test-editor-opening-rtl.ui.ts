@@ -71,7 +71,7 @@ test('Arabic item markers and prose begin on the right, including in a Latin not
 
 test('toolbar and search direction comes from its locale before document effects run', () => {
   const html = render(React.createElement(Toolbar, { onUndo: noop, onRedo: noop, canUndo: true, canRedo: true,
-    saveStatus: 'saved', onOpenDataTransfer: noop, onOpenManageLessons: noop, onOpenGuide: noop, onOpenAnalyse: noop,
+    saveStatus: 'saved', onOpenDataTransfer: noop, onOpenManageLessons: noop, onOpenGuide: noop,
     onOpenEvaluations: noop, onPrint: noop, searchQuery: '', setSearchQuery: noop }));
   assert.match(html, /data-editor-toolbar="true" dir="rtl"/);
   assert.match(html, /type="search"[^>]*dir="rtl"/);

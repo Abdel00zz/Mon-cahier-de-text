@@ -73,7 +73,9 @@ export type CompanionDecision =
   | { kind: 'enable-notifications'; mode: CompanionNotificationPrompt }
   | { kind: 'reply'; reply: AdminMessage }
   | { kind: 'calendar'; notice: CompanionCalendarNotice }
-  | { kind: 'guidance' | 'offer' | 'sync-error' | 'offline' | 'syncing' | 'checking' | 'inbox-error' };
+  | { kind: 'guidance' | 'offer' | 'sync-error' | 'offline' | 'checking' | 'inbox-error' };
+
+const UNSETTLED_STEPS: ReadonlySet<string> = new Set(['create', 'checking', 'notebook-empty', 'notebook-unavailable']);
 
 /** One deterministic arbitration point. Unknown or failed checks never become a success offer. */
 export function decideCompanion(signals: CompanionSignals): CompanionDecision {
@@ -82,8 +84,9 @@ export function decideCompanion(signals: CompanionSignals): CompanionDecision {
   if (authenticated && signals.online && signals.inboxFailed) return { kind: 'inbox-error' };
   // With no service failure to recover, a real lesson remains actionable offline.
   if (guidance.step === 'active-session') return { kind: 'guidance' };
-  if (authenticated && !signals.online && (syncStatus !== 'synced' || transfer === 'failed')) return { kind: 'offline' };
-  if (authenticated && (transfer === 'pulling' || transfer === 'notebooks')) return { kind: 'syncing' };
+  // A download in progress only matters while the data it brings decides the message:
+  // an empty class list or notebooks still arriving are not yet a diagnosis.
+  if (authenticated && (transfer === 'pulling' || transfer === 'notebooks') && UNSETTLED_STEPS.has(guidance.step)) return { kind: 'checking' };
 
   const reply = pendingAdminMessages(signals.messages)
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id))[0];
@@ -92,7 +95,8 @@ export function decideCompanion(signals: CompanionSignals): CompanionDecision {
   if (guidance.step !== 'ready') return { kind: 'guidance' };
   if (authenticated) {
     if (!signals.online || syncStatus === 'offline') return { kind: 'offline' };
-    if (syncStatus === 'pending' || syncStatus === 'syncing') return { kind: 'syncing' };
+    // Background sync is silent: the header indicator shows it, the robot keeps teaching.
+    if (syncStatus === 'pending' || syncStatus === 'syncing') return { kind: 'guidance' };
     if ((!signals.inboxLoaded && !signals.inboxFailed) || (syncStatus === 'idle' && !signals.syncSettled)) return { kind: 'checking' };
   }
   // One subject per message: a calendar notice replaces an optional offer, never prefixes it.

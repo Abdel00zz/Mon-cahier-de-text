@@ -35,7 +35,6 @@ const targets = [
   { cat: 'modales', label: 'add-content', screen: 'gallery', page: 'add-content', langs: ['ar', 'fr'], devices: ['desktop', 'phone'] },
   { cat: 'modales', label: 'edit-content', screen: 'gallery', page: 'edit-content', langs: ['ar', 'fr'], devices: ['desktop', 'phone'] },
   { cat: 'modales', label: 'manage-lessons', screen: 'gallery', page: 'manage-lessons', langs: ['ar', 'fr'], devices: ['desktop', 'phone'] },
-  { cat: 'modales', label: 'analysis', screen: 'gallery', page: 'analysis', langs: ['ar', 'fr'], devices: ['desktop', 'phone'] },
   { cat: 'modales', label: 'print-options', screen: 'gallery', page: 'print-options', langs: ['ar', 'fr'], devices: ['desktop', 'phone'] },
   { cat: 'modales', label: 'date-review', screen: 'gallery', page: 'date-review', langs: ['ar', 'fr'], devices: ['desktop', 'phone'] },
   { cat: 'modales', label: 'data-transfer', screen: 'gallery', page: 'data-transfer', langs: ['ar', 'fr'], devices: ['desktop', 'phone'] },

@@ -1,6 +1,6 @@
 import { chapter } from './model';
 
-export const content = chapter('content', ['editor', 'curriculum', 'backup'], {
+export const content = chapter('content', ['editor', 'backup'], {
     title: 'Préparer le contenu du cahier',
     summary: 'Importez un programme, rédigez vos cours ou contactez le service de préparation sur mesure.',
     keywords: 'programme officiel curriculum import progression pédagogique rédaction libre service préparation cahier de textes WhatsApp cours personnels diagnostic',

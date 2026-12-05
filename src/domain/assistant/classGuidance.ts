@@ -14,6 +14,9 @@ export type GuidanceAction =
   | { type: 'open-evaluations'; classId: string; entry?: ClassEvaluationEntry }
   | { type: 'configure-roster'; classId: string };
 
+/** Rythme mesuré d'une classe sans problème : contenus par séance et fin de programme projetée. */
+interface ReadyPace { itemsPerSession: number; availableSessions: number; neededSessions: number; teachingEnd: string; projectedFinish?: string }
+
 export type ClassGuidance =
   | { step: 'create' }
   | { step: 'schedule'; classId: string; className: string; remaining: number }
@@ -31,7 +34,7 @@ export type ClassGuidance =
   | ({ step: 'notebook-followup'; classId: string; className: string; remaining: number } & NotebookFollowup)
   | { step: 'checking'; classId: string; className: string }
   | { step: 'standby'; classId: string; className: string; skippedCount: number }
-  | { step: 'ready'; classId: string; className: string };
+  | { step: 'ready'; classId: string; className: string; pace?: ReadyPace };
 
 export interface GuidanceBrainContext {
   activeSessionClassIds?: readonly string[];
@@ -163,10 +166,13 @@ export function guidanceFromDiagnosis(diagnosis: PedagogicalDiagnosis): ClassGui
       remaining: diagnosis.problemCount, ...target.followup };
   }
 
+  const forecast = diagnosis.paceForecasts?.find(item => item.classInfo.id === diagnosis.targetClass!.id);
   return {
     step: 'ready',
     classId: diagnosis.targetClass!.id,
     className: diagnosis.targetClass!.name,
+    ...(forecast ? { pace: { itemsPerSession: forecast.itemsPerSession, availableSessions: forecast.availableSessions,
+      neededSessions: forecast.neededSessions, teachingEnd: forecast.teachingEnd, projectedFinish: forecast.projectedFinish } } : {}),
   };
 }
 

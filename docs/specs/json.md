@@ -193,7 +193,6 @@ un test ou une fonction cloud qui les emploie parle le même langage.
 | `TeacherSnapshot` | Projection complète d’un professeur : identité, matières, préférences, classes |
 | `TeacherRequestDraft` | Demande d’un professeur vers la direction |
 | `AdminMessage` | Message de la direction, avec accusé de lecture |
-| `OfficialCurriculumPlan` | Programme officiel d’un niveau : chapitres, heures, jalons d’évaluation |
 
 ### 3.5 Manipulation et échanges
 
@@ -242,7 +241,7 @@ Règles de branchement :
 | Niveau | Valeurs | Où il sert |
 |---|---|---|
 | `cycle` | collège · lycée · prépa | Disponibilité des natures d’évaluation, plans officiels |
-| `level` | ex. « 3AC », « Tronc Commun », « 1er Bac » | Choix du programme officiel, barème d’heures |
+| `level` | ex. « 3AC », « Tronc Commun », « 1er Bac » | Plans officiels de devoirs, identité de la classe |
 | `branch` | ex. « Sciences Expérimentales », « Lettres » | Filière : restreint les matières et les plans |
 | `group` | ex. « 1 », « 2 » | Distingue deux groupes d’une même classe |
 

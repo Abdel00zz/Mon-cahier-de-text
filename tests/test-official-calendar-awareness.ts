@@ -4,17 +4,14 @@ import test from 'node:test';
 import { toDisplayWarnings, validateSessionDate } from '../src/domain/calendar/dateValidation';
 import { computeLateness } from '../src/domain/calendar/lateness';
 import { analyseSessionProgression } from '../src/domain/notebook/sessionProgression';
-import { bundledCurricula, computeOfficialProgression } from '../src/domain/curriculum/officialCurriculum';
 import {
     getClassExamsOn,
     getClassTeachingEnd,
     getClassTeachingEndForYear,
-    getOfficialStudentEventsFile,
     getOfficialStudentEventsForClass,
-    type OfficialStudentEventsFile,
 } from '../src/domain/evaluations/officialStudentEvents';
-import { getBundledCalendar, type HolidayCalendar } from '../src/domain/calendar/calendar';
-import type { AppConfig, ClassInfo, Cycle, OfficialCurriculumPlan } from '../src/types';
+import { getBundledCalendar } from '../src/domain/calendar/calendar';
+import type { Cycle } from '../src/types';
 
 /*
  * Le bulletin officiel (fin des cours, examens) alimente les mêmes calculs que
@@ -87,26 +84,6 @@ test('une classe dont les cours sont clos n’accumule plus ni retard ni séance
     const withoutEnd = analyseSessionProgression([], slots, '2027-06-20', calendar);
     assert.ok(withoutEnd.expectedSessions > withEnd.expectedSessions);
     assert.ok(withEnd.missing.every(date => date <= '2027-05-29'));
-});
-
-test('la projection du programme s’arrête à la fin des cours du niveau', () => {
-    const calendar: HolidayCalendar = { version: 1, pays: 'Maroc', fuseau: 'Africa/Casablanca', anneeScolaire: { libelle: '2026-2027', debut: '2026-09-07', fin: '2027-06-30' }, joursFeries: [], vacances: [] };
-    const classInfo: ClassInfo = { id: 'c1', name: '1AC 1', level: '1AC', cycle: 'college', subject: 'Mathématiques', teacherName: '', color: '', createdAt: '2026-09-01', curriculumChapterMatches: { a: [{ index: 1, title: 'A' }], b: [{ index: 2, title: 'B' }] } };
-    const config: AppConfig = { establishmentName: '', defaultTeacherName: '', printShowDescriptions: true, timetable: [{ day: 1, slot: 0, classId: 'c1' }] };
-    const plan: OfficialCurriculumPlan = { ...bundledCurricula.plans.find(item => item.id === '1ac-mouzoun')!, chapters: [{ id: 'a', order: 1, semester: 1, title: 'A', allocatedHours: 3 }, { id: 'b', order: 2, semester: 1, title: 'B', allocatedHours: 30 }] };
-    const lessons = [{ type: 'evaluation_diagnostic' as const, title: 'Diagnostic', date: '2026-09-07' }, { type: 'chapter' as const, title: 'A', date: '2026-09-14', items: [{ type: 'définition' as const, date: '2026-09-14' }] }, { type: 'chapter' as const, title: 'B', items: [{ type: 'définition' as const }] }];
-    const bulletin = (start: string): OfficialStudentEventsFile => ({
-        ...getOfficialStudentEventsFile(),
-        events: [{ id: 'end-study-test', category: 'school', title: 'Fin des cours', start, levels: ['college'], dateKind: 'fixed', studentAction: 'Clôture des cours.', sourcePage: 1 }],
-    });
-    const run = (officialEvents?: OfficialStudentEventsFile) =>
-        computeOfficialProgression(classInfo, lessons, { curriculum: plan, config, calendar, today: '2026-09-15', ...(officialEvents ? { officialEvents } : {}) });
-
-    const uncapped = run(bulletin('2027-06-28'));
-    const capped = run(bulletin('2026-12-14'));
-    assert.ok(uncapped.rows[1].estimatedEnd, 'sans fermeture proche, le chapitre B tient dans l’année');
-    assert.equal(capped.rows[1].estimatedEnd, undefined, 'le chapitre B ne peut pas finir après la fin des cours');
-    assert.ok(capped.rows.every(row => !row.estimatedStart || row.estimatedStart <= '2026-12-14'));
 });
 
 test('tous les niveaux du collège et du lycée sont couverts par le bulletin ; les classes préparatoires non', () => {

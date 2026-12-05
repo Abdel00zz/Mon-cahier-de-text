@@ -26,7 +26,6 @@ export const messages: Record<string, string> = {
   'toolbar.evaluations': 'Assessments',
   'toolbar.data': 'Data',
   'toolbar.contents': 'Contents',
-  'toolbar.progress': 'Progress',
   'toolbar.document': 'Document',
   'toolbar.print': 'Print',
   'toolbar.help': 'Help',

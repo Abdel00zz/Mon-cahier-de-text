@@ -6,7 +6,7 @@ import { translateLocaleMessage } from '../src/i18n/messages';
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-/* Même esprit pour les deux fenêtres : cartes-boutons, retour dans l'en-tête, aucun mot répété. */
+/* Fenêtre hub : cartes-boutons, retour dans l'en-tête, aucun mot répété. */
 
 test('paramètres : le titre de la rubrique vit dans l’en-tête avec le retour, sans doublon de « Paramètres »', () => {
   const modal = read('src/features/settings/ConfigModal.tsx');
@@ -23,45 +23,17 @@ test('paramètres : le titre de la rubrique vit dans l’en-tête avec le retour
   assert.match(css, /\[dir='rtl'\] \.hub-back__chevron \{ transform: scaleX\(-1\); \}/, 'chevron inversé en arabe');
 });
 
-test('suivi pédagogique : une seule fenêtre à trois vues, retour dans l’en-tête, plus de fenêtre empilée', () => {
-  const modal = read('src/features/editor/modals/AnalysisModal.tsx');
-  assert.equal((modal.match(/<Modal\b/g) ?? []).length, 1, 'une seule fenêtre');
-  assert.ok(!modal.includes('OfficialCurriculumModal'), 'la fenêtre « Relier » n’est plus empilée sur la première');
-  for (const view of ["'overview'", "'program'", "'link'"]) assert.ok(modal.includes(view), `vue ${view}`);
-  assert.match(modal, /className="hub-back"[\s\S]{0,200}ChevronLeft/, 'retour dans l’en-tête');
-  assert.ok(!modal.includes('analysis.close'), 'pas de bouton « Fermer » en double de la croix');
-  assert.ok(!modal.includes('footer='), 'pas de pied de fenêtre : la croix suffit');
-  assert.match(modal, /data-tone="blue"[\s\S]{0,1200}data-tone="violet"/, 'deux cartes colorées : programme, liens');
-  assert.match(modal, /useCurriculumProgress\(current, config, lessonsData, catalog\)/, 'un seul calcul d’avancement, sur la classe à jour');
-  assert.match(modal, /getWarningItems/);
-  assert.match(modal, /analysis\.calendarWarnings/);
-  assert.equal(existsSync(new URL('../src/components/curriculum/OfficialCurriculumModal.tsx', import.meta.url)), false);
+test('suivi du programme retiré : aucun écran, aucune donnée ni entrée de menu ne subsiste', () => {
+  for (const path of ['src/features/editor/modals/AnalysisModal.tsx', 'src/components/curriculum', 'src/hooks/useCurriculumCatalog.ts',
+    'src/hooks/useCurriculumProgress.ts', 'src/domain/curriculum/officialCurriculum.ts', 'public/doc_officiel']) {
+    assert.equal(existsSync(new URL(`../${path}`, import.meta.url)), false, path);
+  }
+  assert.ok(!read('src/features/editor/Toolbar.tsx').includes('onOpenAnalyse'));
+  assert.ok(!read('src/features/editor/EditorModals.tsx').includes("'analyse'"));
 });
 
-test('relier mes chapitres : enregistrement immédiat, synchronisation groupée et jamais perdue', () => {
-  const view = read('src/components/curriculum/CurriculumLinkView.tsx');
-  assert.match(view, /SYNC_DELAY_MS = 700/);
-  assert.match(view, /useEffect\(\(\) => flushSync, \[flushSync\]\)/, 'la synchronisation en attente part à la fermeture de la vue');
-  assert.ok(!/void syncNow\(\)/.test(view.replace(/void syncNowRef/g, '')), 'plus de synchronisation à chaque choix');
-  assert.match(view, /fingerprint\(latest\) !== baseline\.current/, 'une modification venue d’ailleurs n’est jamais écrasée');
-  assert.ok(!/l\('/.test(view), 'textes traduits par le catalogue, pas en ligne');
-});
-
-test('catalogue des programmes : figé après la première ouverture de « Relier », partagé par toutes les vues', () => {
-  const hook = read('src/hooks/useCurriculumCatalog.ts');
-  assert.match(hook, /if \(!lockedRef\.current\) setCatalog\(value\)/);
-  assert.match(hook, /controller\.abort\(\)/, 'requête annulée à la fermeture');
-  const progress = read('src/hooks/useCurriculumProgress.ts');
-  assert.match(progress, /catalog\?: CurriculumCatalog/);
-  const modal = read('src/features/editor/modals/AnalysisModal.tsx');
-  assert.match(modal, /useCurriculumCatalog\(isOpen, linkOpened\)/);
-});
-
-test('textes des deux fenêtres : chaque clé existe en français, anglais et arabe', () => {
+test('textes des paramètres : chaque clé existe en français, anglais et arabe', () => {
   const files = [
-    'src/features/editor/modals/AnalysisModal.tsx',
-    'src/components/curriculum/CurriculumLinkView.tsx',
-    'src/components/curriculum/CurriculumProgramView.tsx',
     'src/features/settings/ConfigModal.tsx',
   ];
   for (const file of files) {

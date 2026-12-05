@@ -133,7 +133,6 @@ function isCacheableStaticPath(pathname) {
     /\.(?:ttf|otf)$/i.test(pathname) ||
     pathname.startsWith('/icons/') ||
     pathname.startsWith('/contenus/') ||
-    pathname.startsWith('/doc_officiel/') ||
     pathname.startsWith('/guide/') ||
     pathname === '/manifest.webmanifest' ||
     pathname === '/manifest-ar.webmanifest' ||
