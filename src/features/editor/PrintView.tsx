@@ -5,6 +5,7 @@ import { normalizeDateForMerge } from '@/domain/notebook/classSessionDates';
 import React, { useMemo, useRef } from 'react';
 import './print.css';
 import './printRows.css';
+import './printRules.css';
 import { printLayoutStyle } from '@/infrastructure/printing/printLayout';
 import { usePrintFill } from './hooks/usePrintFill';
 import { collectSessionDates } from '@/infrastructure/printing/printMeta';
@@ -230,7 +231,7 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
 
 
     return (
-        <div ref={printRootRef} className={`print-document ${measure ? 'print-measure' : preview ? 'print-preview' : 'print-only'}`} data-print-color={colorContent ? 'color' : 'mono'} dir={isRtlPrint ? 'rtl' : 'ltr'} aria-hidden={preview && !measure ? undefined : true} style={printLayoutStyle(textSize, lineSpacing)}>
+        <div ref={printRootRef} className={`print-document ${measure ? 'print-measure' : preview ? 'print-preview' : 'print-only'}`} data-print-color={colorContent ? 'color' : 'mono'} dir={isRtlPrint ? 'rtl' : 'ltr'} lang={isRtlPrint ? 'ar' : 'fr'} aria-hidden={preview && !measure ? undefined : true} style={printLayoutStyle(textSize, lineSpacing)}>
             {/* La composition virtuelle (mesure) ne déclare aucune règle de page :
                 seul le document réellement imprimé numérote ses feuilles. */}
             {!measure && <style>{printPageRule(pageNumbers, isRtlPrint, pageNumberStart)}</style>}

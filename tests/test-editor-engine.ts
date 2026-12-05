@@ -1586,6 +1586,7 @@ test('retrait hierarchique : un cran par niveau, renforce en paysage tactile', (
   const print = [
   'src/features/editor/print.css',
   'src/features/editor/printRows.css',
+  'src/features/editor/printRules.css',
 ].map(path => readFileSync(path, 'utf8')).join('\n');
   assert.match(print, /--editor-indent-1: 4mm/);
   assert.match(print, /--editor-indent-3: 12mm/);

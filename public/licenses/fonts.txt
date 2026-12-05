@@ -1,11 +1,14 @@
 Polices embarquées dans l'application
 ====================================
 
-- Latin Modern Sans (lmsans10-regular.otf, lmsans10-bold.otf,
-  lmsans10-oblique.otf, dossier public/fonts/) : GUST e-foundry, licence
+- Latin Modern Sans (lmsans10-regular.woff2, lmsans10-bold.woff2,
+  lmsans10-oblique.woff2, dossier public/fonts/) : GUST e-foundry, licence
   GUST Font License (GFL) — texte intégral dans GUST-FONT-LICENSE.txt,
   source : https://www.gust.org.pl/projects/e-foundry/latin-modern
-  Utilisée pour le texte des feuilles de devoir (aperçu et impression).
+  Contours convertis de CFF en TrueType (fontTools cu2qu, erreur ≤ 0,5/1000 em),
+  sans autre modification : Chrome embarque alors la fonte réelle dans le PDF
+  au lieu d'une fonte Type 3 dessinée glyphe par glyphe.
+  Utilisée pour le texte des feuilles de devoir et du cahier imprimé.
 
 - Source Sans 3 (@fontsource-variable/source-sans-3, fichier variable woff2) :
   Adobe, SIL Open Font License 1.1. Relais du texte des feuilles de devoir.

@@ -105,7 +105,7 @@ test('le texte de la feuille est composé par une fonte de document', () => {
   assert.match(css, /--font-document: 'Latin Modern Sans', 'Source Sans 3', var\(--font-latin-body\), var\(--font-arabic-body\), sans-serif/);
   const fonts = readFileSync('src/styles/fonts.css', 'utf8');
   // Latin Modern Sans : embarquée (aucune requête réseau), trois graisses.
-  for (const file of ['lmsans10-regular.otf', 'lmsans10-bold.otf', 'lmsans10-oblique.otf']) {
+  for (const file of ['lmsans10-regular.woff2', 'lmsans10-bold.woff2', 'lmsans10-oblique.woff2']) {
     assert.ok(fonts.includes(`/fonts/${file}`), `${file} est déclarée`);
   }
   assert.equal((fonts.match(/font-family: 'Latin Modern Sans'/g) ?? []).length, 3);
@@ -121,9 +121,14 @@ test('le texte de la feuille est composé par une fonte de document', () => {
       assert.match(block, /unicode-range: U\+0000-00FF/, `${family} est limitée au latin`);
     });
   }
-  // Les fichiers sont bien présents et sont de vraies fontes OpenType.
-  const fonds = ['lmsans10-regular.otf', 'lmsans10-bold.otf', 'lmsans10-oblique.otf'].map(file => readFileSync(`public/fonts/${file}`));
-  for (const buffer of fonds) assert.equal(buffer.subarray(0, 4).toString('latin1'), 'OTTO');
+  // Les fichiers sont présents, en WOFF2 à contours TrueType : Chrome embarque
+  // ces fontes telles quelles dans le PDF (une fonte CFF ou variable sortait
+  // en Type 3, sans contours de fonte réels).
+  const fonds = ['lmsans10-regular.woff2', 'lmsans10-bold.woff2', 'lmsans10-oblique.woff2'].map(file => readFileSync(`public/fonts/${file}`));
+  for (const buffer of fonds) {
+    assert.equal(buffer.subarray(0, 4).toString('latin1'), 'wOF2');
+    assert.equal(buffer.readUInt32BE(4), 0x00010000, 'contours TrueType, pas CFF');
+  }
 });
 
 test('l’aide de la feuille cite les trois marqueurs', () => {

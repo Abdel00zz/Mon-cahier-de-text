@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import {
   balancePrintLayout,
   chooseSessionSplits,
@@ -184,4 +185,26 @@ test('balancePrintLayout : compacte une 2e page presque vide (mode nouvelles sé
   assert.equal(root.dataset.printFillMode, 'compact');
   assert.equal(root.dataset.printPages, '1');
   assert.ok(Number(root.dataset.printFillFactor) < 1 && Number(root.dataset.printFillFactor) >= 0.8);
+});
+
+test('finition du papier : filets exacts, barres de fraction de TeX, une seule famille de fontes', () => {
+  const rules = readFileSync('src/features/editor/printRules.css', 'utf8');
+  const base = ['print.css', 'printRows.css'].map(file => readFileSync(`src/features/editor/${file}`, 'utf8')).join('\n');
+  // Chrome arrondit une bordure au pixel (0,75 pt) : aucun filet du tableau n'est une bordure.
+  assert.doesNotMatch(base, /border-(top|bottom|inline-end):\s*var\(--print-(hair|rule-w|frame-w)\)/);
+  assert.doesNotMatch(base, /border: var\(--print-frame-w\)/);
+  // Cartouches : la bordure garde sa place, transparente ; le cadre est tracé dedans.
+  assert.match(rules, /border-image: linear-gradient\(transparent, transparent\) 1 !important;[^}]*inset 0 0 0 var\(--frame-w/);
+  assert.match(rules, /\.print-table :is\(th, td\) \{[^}]*box-shadow:[^}]*inset/);
+  assert.match(rules, /tr:has\(\+ tr\.new-date-row\)/, 'un seul filet entre deux séances, jamais doublé sous l’en-tête');
+  assert.match(rules, /\[dir='rtl'\] \{ --print-end: 1; \}/, 'colonnes tracées du bon côté en arabe');
+  // Barres de fraction : encre du texte, 0,04 em de la formule (règle de TeX).
+  assert.match(rules, /@property --print-math-rule \{ syntax: '<length>'; inherits: true;/);
+  assert.match(rules, /\.frac-line[^{]*\{[^}]*border-bottom-color: currentColor !important;[^}]*scaleY\(calc\(var\(--print-math-rule\) \/ 1px\)\)/);
+  // Texte : encre noire pleine, coupure selon la langue du document.
+  assert.match(base, /--print-ink: #000;/);
+  assert.match(rules, /hyphens: auto;/);
+  assert.match(readFileSync('src/features/editor/PrintView.tsx', 'utf8'), /lang=\{isRtlPrint \? 'ar' : 'fr'\}/);
+  // Les rôles de fonte de l'écran (fonte variable → Type 3 dans le PDF) sont remplacés partout.
+  assert.match(base, /\.print-document :is\(\[dir\], \[lang\], \[data-content-direction\]\) \{[^}]*--font-display: var\(--content-font-latin\);[^}]*--font-feedback:/);
 });

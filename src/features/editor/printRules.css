@@ -1,0 +1,96 @@
+/* ── Filets exacts du document imprimé ──────────────────────────────────────
+   Chrome arrondit l'épaisseur d'une bordure au pixel CSS entier (0,75 pt) :
+   les filets de 0,48 pt, 0,72 pt et 0,96 pt sortaient tous à 0,75 pt sur le
+   PDF et la hiérarchie du tableau disparaissait. Une ombre interne nette
+   (sans flou) est tracée en vecteur à l'épaisseur demandée : les filets sont
+   dessinés ainsi, au centième de point, comme dans un document LaTeX.
+
+   Graisses (multiples de la grille 300/600 dpi) :
+   cadre 0,96 pt · séparation de séance 0,72 pt · colonnes et cartouches 0,48 pt */
+
+/* Tableau : aucune bordure, chaque cellule trace ses quatre filets possibles.
+   Un filet vertical appartient à la cellule de gauche (de droite en arabe),
+   un filet horizontal à la ligne du dessus : jamais deux traits superposés. */
+.print-document .print-table { --print-end: -1; border: 0 !important; }
+.print-document .print-table[dir='rtl'] { --print-end: 1; }
+.print-document .print-table :is(th, td) {
+    --rule-top: 0pt;
+    --rule-top-c: transparent;
+    --rule-bottom: 0pt;
+    --rule-bottom-c: var(--print-rule-strong);
+    --rule-start: 0pt;
+    --rule-end: var(--print-hair);
+    --rule-end-c: var(--print-rule);
+    box-shadow:
+        inset 0 var(--rule-top) 0 0 var(--rule-top-c),
+        inset 0 calc(-1 * var(--rule-bottom)) 0 0 var(--rule-bottom-c),
+        inset calc(-1 * var(--print-end) * var(--rule-start)) 0 0 0 var(--print-rule-strong),
+        inset calc(var(--print-end) * var(--rule-end)) 0 0 0 var(--rule-end-c) !important;
+}
+/* Cadre : côtés sur chaque ligne (donc sur chaque page), haut et bas sur
+   l'en-tête de colonnes répété, bas sur la dernière ligne. */
+.print-document .print-table :is(th, td):first-child { --rule-start: var(--print-frame-w); }
+.print-document .print-table :is(th, td):last-child { --rule-end: var(--print-frame-w); --rule-end-c: var(--print-rule-strong); }
+.print-document .print-table thead th { --rule-top: var(--print-frame-w); --rule-top-c: var(--print-rule-strong); --rule-bottom: var(--print-frame-w); }
+/* Une séance se ferme sur un filet ; la ligne qui précède une nouvelle date
+   (titre de chapitre, absence, rappel de contexte) l'ouvre de même. */
+.print-document .print-table :is(tr.print-session-row, tr.print-separator-row, tr:has(+ tr.new-date-row)) > td {
+    --rule-bottom: var(--print-rule-w);
+}
+.print-document .print-table > tbody > tr:last-child > td { --rule-bottom: var(--print-frame-w); }
+/* L'en-tête administratif repris en tête de tableau reste hors cadre. */
+.print-document .print-table td.print-admin-header-cell { --rule-start: 0pt; --rule-end: 0pt; --rule-bottom: 0pt; }
+
+/* Cartouches et encadrés : la bordure garde sa place (aucun décalage de mise
+   en page) mais devient transparente ; le cadre est tracé à l'intérieur. */
+.print-document :is(.editor-section-letter, .editor-type-subsection > bdi, .editor-type-subsubsection > bdi, .print-item-kind, .print-item-description) {
+    border-image: linear-gradient(transparent, transparent) 1 !important;
+    background-clip: padding-box !important;
+    box-shadow: inset 0 0 0 var(--frame-w, var(--print-hair)) var(--frame-c, var(--print-rule)) !important;
+}
+
+/* Lignes de signature. */
+.print-document .print-signature-line {
+    border: 0 !important;
+    box-shadow: inset 0 calc(-1 * var(--print-hair)) 0 0 var(--print-rule) !important;
+    height: 1px;
+}
+
+/* Formules : barres de fraction, traits sur et sous et filets de tableau
+   gardent l'encre du texte — jamais le gris des filets du cahier — et
+   l'épaisseur de TeX : 0,04 em de la formule, constante à tous les niveaux
+   d'indice comme la règle de cmex10. KaTeX l'écrit en bordure de 0,04 em,
+   arrondie à 1 px (0,75 pt) : une barre deux fois trop grasse. La bordure
+   d'un pixel est ramenée à l'épaisseur exacte par une homothétie verticale
+   (rendue en vecteur, lue par tous les lecteurs PDF) ; un navigateur sans
+   arithmétique typée garde simplement la bordure d'un pixel. */
+@property --print-math-rule { syntax: '<length>'; inherits: true; initial-value: 0.48px; }
+.print-document .katex { --print-math-rule: 0.04em; }
+.print-document .katex :is(.frac-line, .overline-line, .underline-line, .hline) {
+    border-bottom-color: currentColor !important;
+    border-bottom-width: 1px !important;
+    min-height: 0 !important;
+    height: 0 !important;
+    transform: scaleY(calc(var(--print-math-rule) / 1px));
+    transform-origin: 50% 100%;
+}
+.print-document .katex :is(.fbox, .fcolorbox) { border-color: currentColor !important; }
+
+/* ── Composition du texte ─────────────────────────────────────────────────
+   Encre noire pleine pour le texte : un gris sombre est tramé par
+   l'imprimante (points visibles au bord des lettres), le noir est déposé
+   d'un seul passage, net comme une page LaTeX ou Word. Coupure des mots
+   selon la langue du document, sans couper un mot court ni un titre ;
+   lignes équilibrées (pas de mot seul en fin de paragraphe). */
+.print-document {
+    font-kerning: normal;
+    font-variant-ligatures: common-ligatures contextual;
+}
+.print-document :is(.print-col-content, .print-col-remark) {
+    text-wrap: pretty;
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+}
+.print-document :is(.print-item-title, .print-item-kind, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .print-chapter-row, .print-session-chapter-item, .katex) {
+    hyphens: manual;
+}

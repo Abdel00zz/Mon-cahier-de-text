@@ -7,8 +7,6 @@
 }
 .print-chapter-row > td {
     padding: 5px 5px 2px 5px !important;
-    border-bottom: none !important;
-    border-top: none !important;
     text-align: center !important;
 }
 .print-chapter-row .print-col-content {
@@ -153,6 +151,7 @@
     margin-inline-start: 1.5em;
     padding: 3px 6px !important;
     border: var(--print-rule-w) solid #999;
+    --frame-c: #999;
     border-radius: 0 !important;
     background-color: #faf9f6;
     color: #222;
@@ -163,6 +162,7 @@
 
 .print-item-description[data-content-type="définition"] {
     border-color: #4a77b4;
+    --frame-c: #4a77b4;
     background-color: #f7f9fe;
     border-radius: 0 !important;
 }
@@ -177,6 +177,7 @@
 .print-item-description[data-content-type="loi"],
 .print-item-description[data-content-type="principe"] {
     border-color: #b33932;
+    --frame-c: #b33932;
     background-color: #fef7f6;
     border-radius: 0 !important;
 }
@@ -208,11 +209,10 @@
 }
 .print-signature-line {
     margin-top: 34px;
-    border-bottom: var(--print-hair) solid var(--print-rule);
 }
 .print-session-item { break-inside: avoid; }
 .print-session-row[data-print-oversized="true"] { break-inside: auto; page-break-inside: auto; }
-.print-document { --print-gold: #746043; --print-ink: #20262b; --print-rule: #899198; --print-rule-strong: #515a63; color: var(--print-ink); --foreground: 210 15% 15%; --muted-foreground: 210 10% 28%; font-family: var(--content-font-latin), Arial, sans-serif; font-kerning: normal; text-rendering: optimizeLegibility; }
+.print-document { --print-gold: #746043; --print-ink: #000; --print-rule: #899198; --print-rule-strong: #515a63; color: var(--print-ink); --foreground: 210 15% 15%; --muted-foreground: 210 10% 28%; font-family: var(--content-font-latin), Arial, sans-serif; font-kerning: normal; text-rendering: optimizeLegibility; }
 .print-document[dir="rtl"], .print-document[dir="rtl"] .print-header *, .print-document[dir="rtl"] .print-signature-label { font-family: var(--content-font-arabic), serif; letter-spacing: normal; }
 .print-document[dir="rtl"] .print-field-value-la { font-family: var(--content-font-latin), Arial, sans-serif; }
 .print-document .direction-rtl .print-institution-grid { direction: rtl; text-align: right; }
@@ -268,9 +268,11 @@
   color: var(--print-tone-ink);
   background-color: var(--print-tone-fill);
   border-color: var(--print-tone-ink);
+  --frame-c: var(--print-tone-ink);
 }
 .print-document[data-print-color='color'] .print-item-description {
   border-color: var(--print-tone-ink);
+  --frame-c: var(--print-tone-ink);
   background-color: color-mix(in srgb, var(--print-tone-fill) 35%, white);
 }
 .print-document[data-print-color='mono'] :is(.print-col-content, .print-col-remark, .print-header),
@@ -278,6 +280,7 @@
   color: var(--print-ink) !important;
   background-color: transparent !important;
   border-color: var(--print-rule) !important;
+  --frame-c: var(--print-rule) !important;
 }
 
 .print-document[data-print-color='color'] [data-content-tone='purple'] { --print-tone-ink: #573d80; --print-tone-fill: #f3ebfa; }
@@ -365,19 +368,12 @@
 .print-col-content img { max-height: 120mm; }
 .print-col-remark img { max-height: 30mm; }
 
-/* ── Finition des filets : trois graisses cohérentes, angles nets ─────────
-   cadre 0.96pt · séparation de séance 0.72pt · colonnes 0.48pt (grille 300/600 dpi) */
-.print-document .print-table { border-width: var(--print-frame-w); }
-.print-document .print-table th,
-.print-document .print-table td { border-inline-end-width: var(--print-hair) !important; }
-.print-document .print-table .new-date-row > td { border-top-width: var(--print-rule-w) !important; }
-.print-document .print-table .print-session-row > td,
-.print-document .print-table .print-separator-row > td { border-bottom-width: var(--print-rule-w) !important; }
-.print-document .print-table th { border-bottom-width: var(--print-frame-w) !important; }
+/* Filets du tableau : printRules.css. Une cellule coupée entre deux pages
+   garde ses filets sur chaque fragment. */
 .print-document .print-table tr,
 .print-document .print-table td { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
 /* Titre repris pour situer une séance d'un tirage partiel : repère discret,
    sans remarque ni description, qui reste collé à la séance qu'il ouvre. */
-.print-document .print-table tr.print-context-row > td { padding-block: 2pt !important; border-bottom: none !important; }
+.print-document .print-table tr.print-context-row > td { padding-block: 2pt !important; }
 .print-document .print-table tr.print-context-row .print-col-content { color: var(--print-rule-strong); }
