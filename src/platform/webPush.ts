@@ -32,10 +32,10 @@ const request = <T>(owner: string, body: object) => requestSyncJson<T>('/api/not
   body: JSON.stringify(body),
 }, 8_000);
 
-export const webPushSupported = (): boolean =>
+const webPushSupported = (): boolean =>
   typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
-export function setWebPushEnabled(owner: string, enabled: boolean): void {
+function setWebPushEnabled(owner: string, enabled: boolean): void {
   try {
     if (enabled) localStorage.setItem(enabledKey(owner), 'true');
     else localStorage.removeItem(enabledKey(owner));

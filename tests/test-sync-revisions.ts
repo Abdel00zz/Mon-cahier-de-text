@@ -33,9 +33,12 @@ const encode = (value: unknown): unknown => typeof value === 'string' ? Buffer.f
   : Array.isArray(value) ? value.map(encode) : value;
 globalThis.fetch = (async (_url: unknown, init: RequestInit) => {
   const body = JSON.parse(String(init.body)) as string[] | string[][];
+  // Comme le vrai serveur : base64 seulement si le client le demande (selon la version du SDK).
+  const base64 = Object.entries(init.headers ?? {}).some(([name, value]) => name.toLowerCase() === 'upstash-encoding' && value === 'base64');
+  const answer = (command: string[]) => ({ result: base64 ? encode(run(command)) : run(command) });
   const reply = Array.isArray(body[0]) // pipeline : une réponse par commande
-    ? (body as string[][]).map(command => ({ result: encode(run(command)) }))
-    : { result: encode(run(body as string[])) };
+    ? (body as string[][]).map(answer)
+    : answer(body as string[]);
   return new Response(JSON.stringify(reply), { headers: { 'content-type': 'application/json' } });
 }) as typeof fetch;
 process.env.UPSTASH_REDIS_REST_URL = 'https://memory.invalid';

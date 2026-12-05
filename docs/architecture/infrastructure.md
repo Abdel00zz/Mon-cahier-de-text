@@ -30,10 +30,12 @@ Deux niveaux, complémentaires :
 | Mesure | Plafond | Référence actuelle |
 | --- | --- | --- |
 | Fragment JavaScript isolé | 90 kB gzip | 75 kB (`math`) |
-| Total JavaScript | 1150 kB gzip | ~963 kB |
-| Total CSS | 160 kB gzip | ~117 kB |
+| Total JavaScript | 1150 kB gzip | ~928 kB |
+| Total CSS | 160 kB gzip | ~121 kB |
 
 Les plafonds valent environ 20 % au-dessus de la référence : une alerte signale donc une **régression**, pas une variation de hachage. Pour relever un plafond, justifier la décision dans ce document et dans le commit ; pour rester sous le plafond, préférer un `import()` dynamique ou un découpage plus fin.
+
+**Une seule copie de l'animation.** `react-modal-sheet` déclare `motion` en dépendance *peer* ouverte (`>=11`) : sans déclaration explicite, npm installe la dernière majeure et embarque un second framer-motion (+12 kB gzip dans `ui`). `motion` est donc déclaré dans `package.json` sur la même majeure que `framer-motion` ; les deux se montent ensemble.
 
 ## 3. Observabilité
 

@@ -22,7 +22,7 @@ import type { TimetableEntry, TimetableClockPolicy } from '@/types';
 import './paperFormModal.css';
 
 
-export interface EditContentModalProps {
+interface EditContentModalProps {
   isOpen: boolean;
   onClose: () => void;
   item: EditableContent | null;
@@ -40,7 +40,7 @@ export interface EditContentModalProps {
 }
 const EMPTY_LESSONS: LessonsData = [];
 
-export interface AddContentModalProps {
+interface AddContentModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: (type: string, data: ContentDraft) => void;
