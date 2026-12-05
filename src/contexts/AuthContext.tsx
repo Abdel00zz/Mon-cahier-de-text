@@ -1,6 +1,6 @@
 import { delay } from 'es-toolkit';
 import { isNetworkOnline } from '../platform/networkStatus';
-import { apiFetch } from '@/platform/nativeHttp';
+import { apiFetch } from '@/platform/apiFetch';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { markClassDirty, markClassesListDirty, notifyClassesChanged, notifyConfigChanged, reloadSyncState, touchClassSyncMeta, touchSettingsSyncMeta } from '../infrastructure/sync/syncBus';
 import { applyRegistrationSetup, type RegistrationSetup } from '../features/auth/registrationSetup';
@@ -12,7 +12,7 @@ import { isRetryableSyncError, requestSyncJson, retryDelayMs, SyncRequestError }
 import { accountOwner } from '../domain/auth/accountIdentity';
 import { cacheUser, isAuthUser, readCachedUser, type AuthUser } from './authCache';
 import { accountPhoneForEmptyProfile } from '../domain/auth/profilePhone';
-import { clearGoogleSignIn, googleSignIn } from '../platform/googleAuth';
+import { googleSignIn } from '../platform/googleAuth';
 
 type AuthStatus = 'loading' | 'authenticated' | 'anonymous' | 'offline';
 
@@ -326,7 +326,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }).then(() => undefined, () => undefined);
     // A following login waits for this cookie-clearing response (bounded offline).
     await logoutRequest.current;
-    await clearGoogleSignIn();
   }, []);
 
   const deleteAccount = useCallback(async () => {
@@ -362,7 +361,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     notifyConfigChanged();
     setUser(null);
     setStatus('anonymous');
-    await clearGoogleSignIn();
   }, []);
 
   useEffect(() => {

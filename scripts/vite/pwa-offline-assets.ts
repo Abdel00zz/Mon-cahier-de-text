@@ -20,7 +20,8 @@ export function pwaOfflineAssets(): Plugin {
           else files.push(relative);
         }
       };
-      for (const directory of ['assets', 'contenus', 'fonts', 'guide', 'icons']) collect(directory);
+      // Les captures du guide ne sont affichées nulle part : elles ne sont pas pré-téléchargées.
+      for (const directory of ['assets', 'contenus', 'fonts', 'icons']) collect(directory);
       for (const name of fs.readdirSync(outDir)) {
         if (/\.(?:ttf|otf|json|svg|webmanifest)$/i.test(name) && name !== 'version.json') files.push(name);
       }

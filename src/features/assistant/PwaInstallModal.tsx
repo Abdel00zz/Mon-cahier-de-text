@@ -16,7 +16,7 @@ interface PwaInstallModalProps {
 
 const GUIDE_COPY = {
   fr: {
-    title: 'Installer Mon cahier de textes',
+    title: 'Installer Apprendre les maths',
     subtitle: 'Accédez à vos cahiers en plein écran et hors connexion directement depuis votre écran d’accueil.',
     iosTab: 'iPhone / iPad (Safari)',
     androidTab: 'Android / Navigateur',
@@ -34,7 +34,7 @@ const GUIDE_COPY = {
     close: 'Fermer',
   },
   ar: {
-    title: 'تثبيت تطبيق دفتر نصوصي',
+    title: 'تثبيت تطبيق «Apprendre les maths»',
     subtitle: 'افتح دفاتر نصوصك وحصصك بملء الشاشة وبدون اتصال بالإنترنت مباشرة من الشاشة الرئيسية.',
     iosTab: 'آيفون / آيباد (Safari)',
     androidTab: 'أندرويد / المتصفح',
@@ -52,7 +52,7 @@ const GUIDE_COPY = {
     close: 'إغلاق',
   },
   en: {
-    title: 'Install Mon cahier de textes',
+    title: 'Install Apprendre les maths',
     subtitle: 'Access your lesson notebooks full-screen and offline directly from your Home Screen.',
     iosTab: 'iPhone / iPad (Safari)',
     androidTab: 'Android / Browser',

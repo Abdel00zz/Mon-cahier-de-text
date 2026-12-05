@@ -10,7 +10,6 @@ export interface NotificationPromptEvaluationInput {
   checking?: boolean;
   pwaInstallRequired?: boolean;
   permission: NotificationPermission | 'unsupported';
-  delivery?: 'local';
   subscribed?: boolean;
   notificationSettings?: {
     enabled?: boolean;
@@ -33,7 +32,7 @@ export function resolveNotificationPrompt(
   }
   const masterEnabled = input.notificationSettings?.enabled !== false;
   const pushEnabled = input.notificationSettings?.pushEnabled === true;
-  const deviceSubscribed = input.delivery === 'local' ? Boolean(input.subscribed) : true;
+  const deviceSubscribed = input.subscribed !== false;
 
   if (input.permission === 'granted' && deviceSubscribed && masterEnabled && pushEnabled) {
     return undefined;

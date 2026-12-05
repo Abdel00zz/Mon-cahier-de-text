@@ -50,7 +50,7 @@ const browserEnvironment = (): PrefetchEnvironment => {
         get online() { return isNetworkOnline(); },
         get saveData() { return connection?.saveData === true; },
         get effectiveType() { return connection?.effectiveType ?? ''; },
-        get visible() { return document.visibilityState === 'visible' && document.documentElement.dataset.nativeActive !== 'false'; },
+        get visible() { return document.visibilityState === 'visible'; },
         // `requestIdleCallback` et `cancelIdleCallback` exigent que `this` soit
         // `window` : appelées détachées, elles lèvent « Illegal invocation »
         // (contrairement à setTimeout, qui tolère un appel direct).

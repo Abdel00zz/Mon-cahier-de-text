@@ -2,23 +2,35 @@ import { createHash, randomUUID } from 'node:crypto';
 import { HttpError } from './http.js';
 import { getRedis, KEYS, isFirestoreStore, type RedisClient } from './redis.js';
 import { fcmConfigured, sendNativePush, type NativeInboxPush, type NativePushDevice } from './fcm.js';
+import { sendWebPush, validPushEndpoint, validPushKeys, webPushConfigured } from './webPush.js';
+
+/*
+ * Registre des appareils qui reçoivent les notifications du serveur, au plus
+ * cinq par compte : abonnements Web Push de la PWA, et jetons FCM des
+ * anciennes installations Android encore en service. Même liaison compte ↔
+ * appareil, même transfert atomique, même nettoyage des appareils révoqués.
+ */
+const configuredFor = (web: boolean): boolean => web ? webPushConfigured() : fcmConfigured();
 
 const fieldFor = (token: string): string => createHash('sha256').update(token).digest('hex');
 export const validateNativeToken = (raw: unknown): string => {
-    if (typeof raw !== 'string' || !/^[a-zA-Z0-9_:\-]{40,4096}$/.test(raw)) throw new HttpError(400, 'Identifiant d’appareil invalide.');
-    return raw;
+    if (typeof raw === 'string' && (/^[a-zA-Z0-9_:\-]{40,4096}$/.test(raw) || validPushEndpoint(raw))) return raw;
+    throw new HttpError(400, 'Identifiant d’appareil invalide.');
 };
 const bindingValid = (raw: unknown): raw is string => typeof raw === 'string' && /^[a-zA-Z0-9-]{16,100}$/.test(raw);
 const isDevice = (raw: unknown): raw is NativePushDevice => !!raw && typeof raw === 'object'
     && typeof (raw as NativePushDevice).token === 'string' && bindingValid((raw as NativePushDevice).binding);
 
-export async function subscribeNativeDevice(phone: string, raw: unknown, locale: unknown, installationId: unknown) {
-    if (!fcmConfigured()) return { ok: true, configured: false, registered: false };
+export async function subscribeNativeDevice(phone: string, raw: unknown, locale: unknown, installationId: unknown, keys?: unknown) {
+    const web = keys !== undefined;
+    if (!configuredFor(web)) return { ok: true, configured: false, registered: false };
     const token = validateNativeToken(raw);
+    if (web && (!validPushEndpoint(token) || !validPushKeys(keys))) throw new HttpError(400, 'Abonnement de notifications invalide.');
     if (typeof installationId !== 'string' || !/^[a-zA-Z0-9-]{16,100}$/.test(installationId)) throw new HttpError(400, 'Installation invalide.');
     const redis = await getRedis();
     const field = fieldFor(token);
-    const device: NativePushDevice = { token, binding: randomUUID(), locale: locale === 'fr' || locale === 'en' ? locale : 'ar', installationId };
+    const device: NativePushDevice = { token, binding: randomUUID(), locale: locale === 'fr' || locale === 'en' ? locale : 'ar', installationId,
+        ...(web && validPushKeys(keys) ? { web: { p256dh: keys.p256dh, auth: keys.auth } } : {}) };
     // Atomic ownership transfer: a late unsubscribe cannot remove a newer binding.
     const [result, binding] = isFirestoreStore(redis) ? await redis.atomic(async view => {
         if (!await view.get(KEYS.user(phone))) return [-1, ''] as [number, string];
@@ -96,19 +108,19 @@ export async function unsubscribeNativeDevice(phone: string, raw: unknown, bindi
 }
 
 export async function nativeDeviceStatus(phone: string, raw: unknown, binding: unknown) {
-    if (!fcmConfigured()) return { ok: true, configured: false, registered: false };
     const token = validateNativeToken(raw);
+    if (!configuredFor(validPushEndpoint(token))) return { ok: true, configured: false, registered: false };
     const device = await (await getRedis()).hget<NativePushDevice>(KEYS.nativePushDevices(phone), fieldFor(token));
     return { ok: true, configured: true, registered: isDevice(device) && device.binding === binding };
 }
 
 export async function sendNativeToOwner(phone: string, payload: NativeInboxPush, onlyToken?: string): Promise<number> {
-    if (!fcmConfigured()) return 0;
+    if (!fcmConfigured() && !webPushConfigured()) return 0;
     const redis = await getRedis();
     const devices = Object.values(await redis.hgetall<Record<string, NativePushDevice>>(KEYS.nativePushDevices(phone)) ?? {})
         .filter(isDevice).filter(device => !onlyToken || device.token === onlyToken).slice(0, 5);
     const results = await Promise.all(devices.map(async device => {
-        const result = await sendNativePush(device, payload);
+        const result = device.web ? await sendWebPush(device, payload) : await sendNativePush(device, payload);
         if (result.expired) await removeDevice(redis, phone, device.token, device.binding);
         return result.sent ? 1 : 0;
     }));

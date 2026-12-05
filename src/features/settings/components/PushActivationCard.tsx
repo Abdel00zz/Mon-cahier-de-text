@@ -1,5 +1,5 @@
 import React from 'react';
-import { isIOSDevice, isStandalone, pushSupported, type PushNotificationState } from '@/infrastructure/push/push';
+import { isIOSDevice, isStandalone, notificationsActive, pushSupported, type PushNotificationState } from '@/infrastructure/push/push';
 import { Button } from '@/components/ui/button';
 import { StatusNotice } from '@/components/ui/status-notice';
 import { useLocale } from '@/i18n/LocaleProvider';
@@ -19,9 +19,6 @@ export const PushActivationCard: React.FC<{
     onActivate: () => void;
     onDeactivate: () => void;
     onTest: () => void;
-    onOpenSettings?: () => void;
-    onRequestBatteryOptimization?: () => void;
-    onRequestExactAlarm?: () => void;
     t: Translate;
     supported?: boolean;
     iosNeedsInstall?: boolean;
@@ -32,22 +29,19 @@ export const PushActivationCard: React.FC<{
     onActivate,
     onDeactivate,
     onTest,
-    onOpenSettings,
-    onRequestBatteryOptimization,
-    onRequestExactAlarm,
     t,
     supported = pushSupported(),
     iosNeedsInstall = supported && isIOSDevice() && !isStandalone(),
 }) => {
-    const local = state.delivery === 'local';
-    const active = state.permission === 'granted' && (local ? state.subscribed : state.remoteAvailable === false);
-    const blocked = state.permission === 'denied' && !active;
+    const active = notificationsActive(state);
+    const blocked = state.permission === 'denied';
     const unavailable = !supported || iosNeedsInstall;
+    // Messages application fermée : serveur configuré mais cet appareil pas encore inscrit.
+    const remotePending = active && state.serverRegistered !== true;
     const description = iosNeedsInstall ? t('notifications.pushIosInstall')
         : !supported ? t('notifications.pushUnsupported')
         : checking ? t('notifications.state.checking')
-        : blocked ? t(local ? 'notifications.nativePermissionDenied' : 'notifications.permissionDenied')
-        : local ? t('notifications.nativeRemindersDescription')
+        : blocked ? t('notifications.permissionDenied')
         : active ? t('notifications.remindersActive')
         : t('notifications.remindersReady');
     const diagnostics = [
@@ -56,53 +50,24 @@ export const PushActivationCard: React.FC<{
             : state.permission === 'denied' ? t('notifications.state.blocked')
             : state.permission === 'unsupported' ? t('notifications.state.unavailable')
             : t('notifications.state.notAllowed')],
-        [t(local ? 'notifications.nativeDevice' : 'notifications.state.browser'), checking ? t('notifications.state.checking')
-            : state.subscribed ? t('notifications.state.active') : t('notifications.state.inactive')],
-        [t(local ? 'notifications.nativeRemote' : 'notifications.state.server'), checking ? t('notifications.state.checking')
+        [t('notifications.nativeRemote'), checking ? t('notifications.state.checking')
+            : state.remoteAvailable === false ? t('notifications.state.unavailable')
             : state.serverRegistered === null ? t('notifications.state.unavailable')
-            : state.serverRegistered ? t('notifications.state.registered') : t(local ? 'notifications.nativeRemotePending' : 'notifications.state.notRegistered')],
-        ...(local ? [
-            [t('notifications.nativeBackground'), checking ? t('notifications.state.checking')
-                : state.batteryOptimizationIgnored === undefined ? t('notifications.state.unavailable')
-                : state.batteryOptimizationIgnored ? t('notifications.nativeBackgroundOptimal')
-                : t('notifications.nativeBackgroundRestricted')],
-            ...(state.canScheduleExactAlarms !== undefined ? [
-                [t('notifications.nativeExactAlarms'), checking ? t('notifications.state.checking')
-                    : state.canScheduleExactAlarms ? t('notifications.state.allowed')
-                    : t('notifications.state.notAllowed')]
-            ] : [])
-        ] : []),
+            : state.serverRegistered ? t('notifications.state.registered') : t('notifications.nativeRemotePending')],
     ];
     return (
         <StatusNotice
             tone={blocked ? 'warning' : active ? 'success' : 'info'}
-            title={t(local ? 'notifications.nativeRemindersTitle' : 'notifications.remindersTitle')}
+            title={t('notifications.remindersTitle')}
             description={description}
         >
-            {local && blocked && onOpenSettings && (
-                <Button variant="outline" disabled={busy || checking} onClick={onOpenSettings}>
-                    {t('notifications.nativeOpenSettings')}
-                </Button>
-            )}
             {!unavailable && !blocked && (
                 <Button disabled={busy || checking} aria-busy={busy}
                     onClick={active ? onTest : onActivate}>
-                    {busy ? t('common.loading') : active ? t('notifications.sendTest')
-                        : state.permission === 'granted' ? t('notifications.finalizeReminders')
-                        : t('notifications.enableReminders')}
+                    {busy ? t('common.loading') : active ? t('notifications.sendTest') : t('notifications.enableReminders')}
                 </Button>
             )}
-            {local && active && state.batteryOptimizationIgnored === false && onRequestBatteryOptimization && (
-                <Button variant="outline" disabled={busy || checking} onClick={onRequestBatteryOptimization}>
-                    {t('notifications.nativeAllowBackground')}
-                </Button>
-            )}
-            {local && active && state.canScheduleExactAlarms === false && onRequestExactAlarm && (
-                <Button variant="outline" disabled={busy || checking} onClick={onRequestExactAlarm}>
-                    {t('notifications.nativeAllowExactAlarms')}
-                </Button>
-            )}
-            {local && active && state.remoteAvailable && state.serverRegistered !== true && (
+            {!unavailable && remotePending && state.remoteAvailable !== false && (
                 <Button variant="outline" disabled={busy || checking} onClick={onActivate}>
                     {t('notifications.nativeConnectMessages')}
                 </Button>
@@ -124,15 +89,9 @@ export const PushActivationCard: React.FC<{
                     ))}
                 </dl>
             </details>
-            {local && active && state.batteryOptimizationIgnored === false && (
-                <p className="basis-full text-xs leading-relaxed text-amber-700 dark:text-amber-300 font-medium">
-                    {t('notifications.nativeBackgroundWarning')}
-                </p>
-            )}
-            {local && active && state.serverRegistered !== true && (
+            {remotePending && !checking && (
                 <p className="basis-full text-xs leading-relaxed text-muted-foreground">{t('notifications.nativeRemotePendingHint')}</p>
             )}
         </StatusNotice>
     );
 };
-

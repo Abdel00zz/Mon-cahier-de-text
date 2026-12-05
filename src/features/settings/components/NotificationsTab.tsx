@@ -8,8 +8,7 @@ import {
     pushSupported,
     sendTestNotification,
     unsubscribeFromPush,
-    requestIgnoreBatteryOptimization,
-    requestExactAlarmPermission,
+    notificationsActive,
     type PushNotificationState,
 } from '@/infrastructure/push/push';
 import { Bell, CalendarCheck, CalendarDays, Clock, TriangleAlert } from '@/components/ui/icons';
@@ -57,10 +56,8 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
     }, [onChange]);
 
     const vibrationSupported = typeof navigator !== 'undefined' && 'vibrate' in navigator;
-    // Web : la livraison distante a été retirée, les rappels locaux sont actifs
-    // dès que l'autorisation est accordée. Android : l'état FCM fait foi.
-    const stateIsActive = (state: PushNotificationState) =>
-        state.permission === 'granted' && (state.delivery === 'local' ? state.subscribed : state.remoteAvailable === false);
+    // Rappels locaux actifs dès l'autorisation ; le Web Push s'y ajoute pour les messages.
+    const stateIsActive = notificationsActive;
 
     useEffect(() => {
         const refresh = () => {
@@ -68,12 +65,10 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
         };
         document.addEventListener('visibilitychange', refresh);
         window.addEventListener('online', refresh);
-        window.addEventListener('native-resume', refresh);
         window.addEventListener('focus', refresh);
         return () => {
             document.removeEventListener('visibilitychange', refresh);
             window.removeEventListener('online', refresh);
-            window.removeEventListener('native-resume', refresh);
             window.removeEventListener('focus', refresh);
         };
     }, []);
@@ -125,8 +120,6 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
             patch({ pushEnabled: active });
             if (active) {
                 setMessage({ text: t('notifications.pushEnabled'), tone: 'success' });
-            } else if (result.delivery === 'local' && result.permission === 'denied') {
-                setMessage({ text: t('notifications.nativePermissionDenied'), tone: 'warning' });
             } else {
                 const reason = result.reason
                     ? t(`notifications.activationReason.${result.reason}`)
@@ -193,30 +186,6 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
         }
     };
 
-    const handleRequestBatteryOptimization = async () => {
-        if (busyRef.current) return;
-        const lease = captureWorkspaceLease();
-        try {
-            await requestIgnoreBatteryOptimization();
-            if (liveRef.current && lease()) {
-                const updated = await getPushNotificationState();
-                if (liveRef.current && lease()) setPushState(updated);
-            }
-        } catch { /* ignored */ }
-    };
-
-    const handleRequestExactAlarm = async () => {
-        if (busyRef.current) return;
-        const lease = captureWorkspaceLease();
-        try {
-            await requestExactAlarmPermission();
-            if (liveRef.current && lease()) {
-                const updated = await getPushNotificationState();
-                if (liveRef.current && lease()) setPushState(updated);
-            }
-        } catch { /* ignored */ }
-    };
-
     const minuteOptions = (values: number[]) => values.map(value => ({ value, label: String(value) }));
 
     return (
@@ -231,14 +200,6 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
                         checking={checking}
                         busy={busy}
                         onActivate={handleActivate}
-                        onOpenSettings={() => {
-                            const lease = captureWorkspaceLease();
-                            void import('@/platform/nativeRuntime').then(module => module.openNativeNotificationSettings()).catch(() => {
-                                if (liveRef.current && lease()) setMessage({ text: t('notifications.nativePermissionDenied'), tone: 'warning' });
-                            });
-                        }}
-                        onRequestBatteryOptimization={handleRequestBatteryOptimization}
-                        onRequestExactAlarm={handleRequestExactAlarm}
                         onDeactivate={handleDeactivate}
                         onTest={handleTest}
                         t={t}
@@ -308,7 +269,7 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
                         <p className="mt-0.5 text-[13px] leading-snug">{t('notifications.nativeDescription')}</p>
                         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                             <NotificationKind icon={TriangleAlert} label={t('notifications.kindDelay')} detail={t('notifications.smartCheck')} />
-                            <NotificationKind icon={Clock} label={t('notifications.kindEnd')} detail={pushState.delivery === 'local' ? t('notifications.nativeRemindersDescription') : t('notifications.localReminder')} />
+                            <NotificationKind icon={Clock} label={t('notifications.kindEnd')} detail={t('notifications.localReminder')} />
                             <NotificationKind icon={CalendarCheck} label={t('notifications.kindMissingDate')} detail={t('notifications.afterClass')} />
                             <NotificationKind icon={Bell} label={t('notifications.kindAdmin')} detail={t('notifications.directMessage')} />
                         </div>
@@ -323,7 +284,7 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
                     </div>
                     <div>
                         <p className="font-medium text-foreground">Android</p>
-                        <p className="mt-0.5 text-[13px] leading-snug">{l('Le mode économie d’énergie peut retarder les alertes. Dans l’APK, les rappels de fin de séance sont programmés même application fermée. Le contrôle des dates se fait application active.', 'قد يؤخر وضع توفير الطاقة التنبيهات. في تطبيق Android، تُبرمج تذكيرات نهاية الحصة حتى والتطبيق مغلق. تُراجع التواريخ عند فتح التطبيق.', 'Battery Saver may delay alerts. In the Android app, end-of-session reminders are scheduled even when it is closed. Date checks run while the app is active.')}</p>
+                        <p className="mt-0.5 text-[13px] leading-snug">{l('Installez l’application depuis Chrome (« Ajouter à l’écran d’accueil »). Le mode économie d’énergie peut retarder les alertes. Les messages de l’administration arrivent même application fermée.', 'ثبّت التطبيق من Chrome (« الإضافة إلى الشاشة الرئيسية »). قد يؤخر وضع توفير الطاقة التنبيهات. تصل رسائل الإدارة حتى والتطبيق مغلق.', 'Install the app from Chrome (“Add to Home screen”). Battery Saver may delay alerts. Administration messages arrive even when the app is closed.')}</p>
                     </div>
                 </div>
             </details>

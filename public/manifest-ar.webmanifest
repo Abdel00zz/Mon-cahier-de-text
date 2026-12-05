@@ -1,15 +1,7 @@
 {
   "id": "/",
-  "name": "دفتر نصوصي",
-  "short_name": "دفتر نصوصي",
-  "name_localized": {
-    "ar": { "value": "دفتر نصوصي", "lang": "ar", "dir": "rtl" },
-    "fr": { "value": "Mon cahier de textes", "lang": "fr", "dir": "ltr" }
-  },
-  "short_name_localized": {
-    "ar": { "value": "دفتر نصوصي", "lang": "ar", "dir": "rtl" },
-    "fr": { "value": "Mon cahier de textes", "lang": "fr", "dir": "ltr" }
-  },
+  "name": "Apprendre les maths",
+  "short_name": "Apprendre les maths",
   "description": "دفتر النصوص الرقمي للأستاذ — مطابق للتوجيهات التربوية الرسمية.",
   "start_url": "/",
   "scope": "/",
@@ -58,14 +50,14 @@
       "sizes": "1280x720",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "لوحة قيادة الأقسام — دفتر نصوصي"
+      "label": "لوحة قيادة الأقسام — Apprendre les maths"
     },
     {
       "src": "/guide/current/editor-ar.webp",
       "sizes": "1280x720",
       "type": "image/webp",
       "form_factor": "narrow",
-      "label": "محرر دفتر النصوص — دفتر نصوصي"
+      "label": "محرر دفتر النصوص — Apprendre les maths"
     }
   ],
   "shortcuts": [

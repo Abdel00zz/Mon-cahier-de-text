@@ -55,7 +55,7 @@ export function DocumentPrintButton({ source, title, classLabel, className, show
       fitDocumentMath(paper.current);
       window.addEventListener('afterprint', release, { once: true });
       timer = window.setTimeout(release, 120_000);
-      const result = await printDocument(printJobName, 'A5');
+      const result = await printDocument();
       if (result === 'failed') throw new Error('Print failed');
       if (result !== 'confirmation-required') release();
     } catch {

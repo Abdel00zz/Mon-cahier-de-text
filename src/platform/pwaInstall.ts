@@ -1,4 +1,3 @@
-import { Capacitor } from '@capacitor/core';
 import { dequal } from 'dequal';
 import { createStore } from 'zustand/vanilla';
 import { logger } from '@/lib/logger';
@@ -68,11 +67,6 @@ export function detectStandaloneMode(
   nav: Navigator | undefined = typeof navigator !== 'undefined' ? navigator : undefined,
   doc: Document | undefined = typeof document !== 'undefined' ? document : undefined,
 ): boolean {
-  try {
-    if (Capacitor.isNativePlatform()) return true;
-  } catch {
-    // Ignore when Capacitor bridge is not initialized in unit tests
-  }
   return Boolean(win && (manualInstalled || readStoredInstallFlag() || isStandaloneDisplay(win, nav, doc)));
 }
 
@@ -178,11 +172,6 @@ export async function triggerPwaInstall(): Promise<'accepted' | 'dismissed' | 'g
 }
 
 async function registerPwaServiceWorker(): Promise<ServiceWorkerRegistration | null> {
-  try {
-    if (Capacitor.isNativePlatform()) return null;
-  } catch {
-    // Web context
-  }
   if (typeof window === 'undefined' || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
     return null;
   }

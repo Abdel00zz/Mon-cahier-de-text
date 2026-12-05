@@ -85,8 +85,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
     /** Classe dont la suppression est demandée depuis le menu d'une carte. */
     const [classPendingDelete, setClassPendingDelete] = useState<ClassInfo | null>(null);
     const [isOnboardingOpen, setOnboardingOpen] = useState(false);
-    const { isPhone, isNative } = useDevice();
-    const isMobile = isPhone || isNative;
+    const { isPhone, isMobileOS } = useDevice();
+    const isMobile = isPhone || isMobileOS;
     const assistantReady = useDeferredReady();
     const defaultDisplayMode: ClassDisplayMode = isMobile ? 'double' : 'triple';
     const { value: selectedCycle, setValue: setSelectedCycle, isLoading: isCycleLoading } = useOptimizedLocalStorage<Cycle>('selected_cycle_v1', 'college', 100);
@@ -116,7 +116,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
         document.addEventListener('visibilitychange', refreshClock);
         window.addEventListener('focus', refreshClock);
         window.addEventListener('pageshow', refreshClock);
-        window.addEventListener('native-resume', refreshClock);
         return () => {
             active = false;
             clearTimeout(timer);
@@ -126,7 +125,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
             document.removeEventListener('visibilitychange', refreshClock);
             window.removeEventListener('focus', refreshClock);
             window.removeEventListener('pageshow', refreshClock);
-            window.removeEventListener('native-resume', refreshClock);
         };
     }, []);
 

@@ -94,7 +94,6 @@ export function ClassAssistant({
         checking: notificationState.checking,
         pwaInstallRequired: pwaState.shouldAskInstall,
         permission: notificationState.permission,
-        delivery: notificationState.delivery,
         subscribed: notificationState.subscribed,
         notificationSettings: config.notificationSettings,
       }),

@@ -227,50 +227,14 @@ test('le numéro sur la fiche conserve un contraste AA sur les huit tons dans le
   assert.ok(floor >= 4.5, `lisibilité du numéro de groupe : ${floor.toFixed(2)}:1`);
 });
 
-test('l’écran de lancement et l’icône suivent la palette, sans saut de couleur', () => {
+test('la couleur des barres système suit la palette, sans saut de couleur', () => {
   const hexOf = (source: string, token: string) => {
     const rgb = hslToRgb(hslTriplet(source, token));
     return `#${[rgb.r, rgb.g, rgb.b].map(value => Math.round(value).toString(16).padStart(2, '0')).join('')}`;
   };
   const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-  const light = hexOf(lightCss, 'background');
-  const dark = hexOf(darkCss, 'background');
-
-  const capacitor = read('capacitor.config.ts');
-  assert.ok(capacitor.includes(`backgroundColor: '${light}'`), `splash clair = ${light}`);
-
-  const styles = read('android/app/src/main/res/values/styles.xml');
-  assert.ok(styles.includes(`windowSplashScreenBackground">${light}<`), `styles.xml clair = ${light}`);
-
-  const night = read('android/app/src/main/res/values-night/styles.xml');
-  assert.ok(night.includes(`windowSplashScreenBackground">${dark}<`), `styles.xml nuit = ${dark}`);
-
-  const launcher = read('android/app/src/main/res/values/ic_launcher_background.xml');
-  assert.ok(launcher.toUpperCase().includes(light.toUpperCase()), `icône adaptative = ${light}`);
-
   const themeColor = read('src/platform/themeColor.ts');
-  assert.ok(themeColor.includes(`'${dark}'`) && themeColor.includes(`'${light}'`), 'repli des barres système à jour');
-});
-
-test('aucune couleur de marque codée en dur dans les composants ne contredit la charte', () => {
-  const notifications = readFileSync(new URL('../android/app/src/main/java/ma/cahier/textes/NotificationCenter.java', import.meta.url), 'utf8');
-  const capacitor = readFileSync(new URL('../capacitor.config.ts', import.meta.url), 'utf8');
-  const javaColor = notifications.match(/COLOR = Color\.rgb\((\d+), (\d+), (\d+)\)/);
-  const configColor = capacitor.match(/iconColor:\s*'#([0-9a-fA-F]{6})'/);
-  assert.ok(javaColor, 'la couleur d’accent native doit être déclarée explicitement');
-  assert.ok(configColor, 'la couleur d’icône de notification doit être déclarée');
-  const native = [Number(javaColor![1]), Number(javaColor![2]), Number(javaColor![3])];
-  const declared = [
-    parseInt(configColor![1].slice(0, 2), 16),
-    parseInt(configColor![1].slice(2, 4), 16),
-    parseInt(configColor![1].slice(4, 6), 16),
-  ];
-  const hex = (rgb: number[]) => rgb.map(value => value.toString(16).padStart(2, '0')).join('');
-  assert.equal(
-    hex(native),
-    hex(declared),
-    `l’accent natif Android (${hex(native)}) doit être celui de la charte (${hex(declared)})`,
-  );
+  assert.ok(themeColor.includes(`'${hexOf(darkCss, 'background')}'`) && themeColor.includes(`'${hexOf(lightCss, 'background')}'`), 'repli des barres système à jour');
 });
 
 test('chaque teinte du catalogue de natures a sa couleur, en clair comme en sombre', () => {

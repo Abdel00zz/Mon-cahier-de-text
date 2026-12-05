@@ -33,4 +33,3 @@ Documents de référence produit, UX, données et mécanismes. Ils décrivent le
 
 ## Android
 
-- [Android](android.md)

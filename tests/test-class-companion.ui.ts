@@ -193,15 +193,10 @@ test('Échap, retour Android, clic extérieur et sortie clavier ferment propreme
   doc.dispatchEvent(escape);
   assert.equal(escape.defaultPrevented, true);
   assert.equal(closes.at(-1), true);
-  const back = new Event('native-back', { cancelable: true });
-  view.dispatchEvent(back);
-  assert.equal(back.defaultPrevented, true);
-  assert.equal(closes.at(-1), true);
   const count = closes.length;
   dispose();
   doc.dispatchEvent(new Event('pointerdown'));
   doc.dispatchEvent(escape);
-  view.dispatchEvent(back);
   assert.equal(closes.length, count, 'aucun listener conservé après fermeture');
 });
 
@@ -414,14 +409,14 @@ test('the companion refreshes on Android resume, connectivity and class/config c
   const settle = () => new Promise(resolve => setTimeout(resolve, 130));
   try {
     notifyClassesChanged(); notifyConfigChanged();
-    view.dispatchEvent(new Event('native-resume')); view.dispatchEvent(new Event('online'));
+    view.dispatchEvent(new Event('pageshow')); view.dispatchEvent(new Event('online'));
     await settle();
     assert.equal(updates, 1, 'one revision for a burst of real changes');
     view.dispatchEvent(new Event('offline'));
     await settle();
     assert.equal(updates, 2);
     dispose();
-    notifyConfigChanged(); notifyClassesChanged(); view.dispatchEvent(new Event('native-resume'));
+    notifyConfigChanged(); notifyClassesChanged(); view.dispatchEvent(new Event('pageshow'));
     await settle();
     assert.equal(updates, 2, 'all added listeners are detached');
   } finally { dispose(); }

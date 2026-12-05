@@ -327,6 +327,8 @@
     margin-top: calc(var(--print-spacing-itemGap, 3pt) * var(--print-fill) + var(--print-item-extra, 0px));
 }
 .print-document > .print-header { margin-bottom: max(4px, calc(15px * var(--print-fill) + var(--print-lead-extra, 0px))); }
+/* Saut décidé par la composition : la dernière séance accompagne les signatures. */
+.print-document .print-table tr[data-print-break-before="page"] { break-before: page; page-break-before: always; }
 .print-document > .print-signatures { margin-top: max(8px, calc(18px * var(--print-fill) + var(--print-trailer-extra, 0px))); }
 
 /* ── Cellule date : plusieurs dates empilées, jamais par-dessus le filet ── */

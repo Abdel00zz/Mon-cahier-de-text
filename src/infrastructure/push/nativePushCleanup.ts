@@ -1,8 +1,11 @@
 interface PendingDevice { token: string; binding: string; at: number }
 type CleanupStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const key = (owner: string) => `nativePushCleanup_v1_${owner}`;
+/** Jeton FCM historique ou point d'arrivée Web Push (URL https). */
+const validToken = (token: string): boolean => /^[a-zA-Z0-9_:\-]{40,4096}$/.test(token)
+  || (token.length <= 1000 && /^https:\/\/[^\s#]+$/.test(token));
 const valid = (raw: unknown): raw is PendingDevice => !!raw && typeof raw === 'object'
-  && typeof (raw as PendingDevice).token === 'string' && /^[a-zA-Z0-9_:\-]{40,4096}$/.test((raw as PendingDevice).token)
+  && typeof (raw as PendingDevice).token === 'string' && validToken((raw as PendingDevice).token)
   && typeof (raw as PendingDevice).binding === 'string' && /^[a-zA-Z0-9-]{16,100}$/.test((raw as PendingDevice).binding)
   && Number.isFinite((raw as PendingDevice).at);
 

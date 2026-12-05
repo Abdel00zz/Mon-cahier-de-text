@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import { getBundledCalendar, loadHolidayCalendar, resetHolidayCalendarCacheForTests, type HolidayCalendar } from '../src/domain/calendar/calendar';
 import { detectSessionAlerts } from '../src/domain/notifications/sessionAlertEngine';
-import { buildNativeReminderPlan } from '../src/domain/notifications/nativeReminderPlan';
+import { buildSessionReminderPlan } from '../src/domain/notifications/sessionReminderPlan';
 import { getDaySessionBlocks, getDaySlotRuns, getHourSlots, getTimetableDisplayRange } from '../src/domain/calendar/timetable';
 import type { AppConfig, ClassInfo, TimetableEntry } from '../src/types';
 import { extractSyncableSettings, mergeSyncableSettings } from '../src/infrastructure/sync/syncSettings';
@@ -35,7 +35,7 @@ test('14h–16h : un seul rappel à 15h50, y compris après mise à jour de l’
   const afternoon = baseConfig([{ day: 1, slot: 4, classId: 'a' }, { day: 1, slot: 5, classId: 'a' }]);
   for (const minutes of [undefined, 1, 5]) {
     const config = { ...afternoon, notificationSettings: { ...afternoon.notificationSettings!, sessionReminderMinutes: minutes } };
-    const plan = buildNativeReminderPlan(config, classes, new Date('2026-09-14T13:00:00+01:00'));
+    const plan = buildSessionReminderPlan(config, classes, new Date('2026-09-14T13:00:00+01:00'));
     const today = plan.filter(item => item.at.toISOString().startsWith('2026-09-14'));
     assert.equal(today.length, 1);
     assert.equal(today[0].at.toISOString(), '2026-09-14T14:50:00.000Z');
@@ -51,11 +51,11 @@ test('14h–16h : un seul rappel à 15h50, y compris après mise à jour de l’
   }
 });
 
-test('le délai reste personnalisable après migration, avec parité Android et écran', () => {
+test('le délai reste personnalisable après migration, avec parité planification et écran', () => {
   for (const minutes of [1, 2, 5, 10]) {
     const config = baseConfig(timetable);
     config.notificationSettings = { ...config.notificationSettings!, sessionReminderMinutes: minutes, sessionReminderTimingVersion: 1 };
-    const plan = buildNativeReminderPlan(config, classes, new Date('2026-09-14T07:00:00+01:00'));
+    const plan = buildSessionReminderPlan(config, classes, new Date('2026-09-14T07:00:00+01:00'));
     assert.equal(plan[0].at.toISOString(), `2026-09-14T08:${55 - minutes}:00.000Z`);
     const result = detectSessionAlerts(config, classes, calendar, plan[0].at, () => true);
     assert.equal(result.events[0]?.remainingMinutes, minutes);
@@ -97,7 +97,7 @@ test('séance en cours : une classe supprimée mais restée dans la grille ne cr
   assert.deepEqual(activeIds('08:30:00', ghost), ['a']);
 });
 
-test('décalage horaire du compte : séance, rappel et alarme native bougent ensemble', () => {
+test('décalage horaire du compte : séance, rappel et planification bougent ensemble', () => {
   const shifted = baseConfig(timetable, { timetableClock: { offsetMinutes: 30, version: 1, updatedAt: '2026-09-08T00:00:00Z' } });
   assert.deepEqual(activeIds('08:15:00', shifted), [], 'avant le début décalé');
   assert.deepEqual(activeIds('08:45:00', shifted), ['a']);
@@ -105,10 +105,10 @@ test('décalage horaire du compte : séance, rappel et alarme native bougent ens
   assert.deepEqual(activeIds('10:30:00', shifted), []);
   assert.equal(at('10:20:00', shifted).events[0]?.kind, 'end');
 
-  // L'alarme native est planifiée exactement 30 minutes plus tard que sans décalage.
+  // Le rappel planifié tombe exactement 30 minutes plus tard que sans décalage.
   const now = new Date('2026-09-14T06:00:00+01:00');
-  const plain = buildNativeReminderPlan(baseConfig(timetable), classes, now);
-  const moved = buildNativeReminderPlan(shifted, classes, now);
+  const plain = buildSessionReminderPlan(baseConfig(timetable), classes, now);
+  const moved = buildSessionReminderPlan(shifted, classes, now);
   if (getBundledCalendar().anneeScolaire.debut <= '2026-09-14' && getBundledCalendar().anneeScolaire.fin >= '2026-09-14') {
     assert.ok(plain.length > 0 && moved.length > 0, 'un plan existe pour la semaine');
     assert.equal(moved[0].at.getTime() - plain[0].at.getTime(), 30 * 60_000);

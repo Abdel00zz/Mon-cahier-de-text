@@ -786,7 +786,7 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
                 const root = document.querySelector<HTMLElement>('.print-document.print-only');
                 if (!root) throw new Error('Print document missing');
                 await preparePrintContent(root);
-                const outcome = await printDocument('cahier-de-textes');
+                const outcome = await printDocument();
                 if (outcome === 'failed') {
                     setActionMessage('Impression indisponible sur cet appareil.');
                     return;

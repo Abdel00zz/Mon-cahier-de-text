@@ -23,11 +23,12 @@ test('le PDF applique le choix couleur et conserve les familles des badges dans 
     for (const tone of ['blue', 'red', 'green', 'neutral']) assert.ok(html.includes(`data-content-tone="${tone}"`));
     assert.ok(html.includes('Limite') && html.includes('تطبيق'));
     if (locale === 'fr') {
-      for (const label of ['Établissement :', 'Enseignant :', 'Classe :', 'Matière :', 'Année scolaire :', 'Période imprimée :']) {
+      for (const label of ['Établissement :', 'Enseignant :', 'Classe :', 'Matière :', 'Année scolaire :']) {
         assert.ok(html.includes(label), `missing ${label}`);
       }
+      assert.ok(!html.includes('Période imprimée'), 'le cahier s’imprime par parties : aucune période de tirage');
     } else {
-      for (const label of ['المؤسسة التعليمية :', 'الأستاذ(ة) :', 'القسم / الفوج :', 'المادة الدراسية :', 'السنة الدراسية :', 'الفترة المطبوعة :']) {
+      for (const label of ['المؤسسة التعليمية :', 'الأستاذ(ة) :', 'القسم / الفوج :', 'المادة الدراسية :', 'السنة الدراسية :']) {
         assert.ok(html.includes(label), `missing ${label}`);
       }
     }

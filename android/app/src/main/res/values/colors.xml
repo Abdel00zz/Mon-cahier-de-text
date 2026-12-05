@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Terre cuite : accent des actions, aligné sur le token primary (15 55% 45%). -->
-    <color name="colorPrimary">#B35230</color>
-    <color name="colorPrimaryDark">#8A3D22</color>
-    <color name="colorAccent">#B35230</color>
-</resources>

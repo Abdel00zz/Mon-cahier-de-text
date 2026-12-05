@@ -1,5 +1,5 @@
 import { clamp } from 'es-toolkit';
-import { apiFetch } from '../../platform/nativeHttp';
+import { apiFetch } from '../../platform/apiFetch';
 import { MAX_SYNC_EXPANDED_BYTES, MAX_SYNC_WIRE_BYTES, SYNC_ENCODING } from './syncProtocol';
 export const syncJsonBytes = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).byteLength;
 

@@ -142,12 +142,11 @@ test('notification activation prompt comes strictly after PWA install and follow
       supported: true,
       pwaInstallRequired: false,
       permission: 'granted',
-      delivery: 'local',
       subscribed: true,
       notificationSettings: { enabled: true, pushEnabled: true },
     }),
     undefined,
-    'silent once native notifications and preferences are active',
+    'silent once notifications and preferences are active',
   );
 });
 

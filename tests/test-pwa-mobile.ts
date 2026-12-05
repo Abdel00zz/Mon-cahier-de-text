@@ -13,22 +13,25 @@ import { translateLocaleMessage } from '../src/i18n/messages';
 
 const flush = async () => { await Promise.resolve(); await Promise.resolve(); };
 
-test('Android : les rappels locaux n’attendent pas un abonnement serveur et le refus ouvre les paramètres système', () => {
+test('PWA : le Web Push non encore inscrit propose de connecter les messages, le refus guide vers le site', () => {
   const common = { supported: true, iosNeedsInstall: false, checking: false, busy: false,
-    onActivate: () => {}, onDeactivate: () => {}, onTest: () => {}, onOpenSettings: () => {},
+    onActivate: () => {}, onDeactivate: () => {}, onTest: () => {},
     t: (key: string, values?: Record<string, string | number>) => translateLocaleMessage('fr', key, values),
   };
-  const active = renderToStaticMarkup(createElement(PushActivationCard, { ...common,
-    state: { permission: 'granted', subscribed: true, serverRegistered: false, delivery: 'local' },
+  const pending = renderToStaticMarkup(createElement(PushActivationCard, { ...common,
+    state: { permission: 'granted', subscribed: false, serverRegistered: false, remoteAvailable: true },
   }));
-  assert.match(active, /Tester les rappels/);
-  assert.doesNotMatch(active, /Continuer l’activation/);
+  assert.match(pending, /Tester les rappels/);
+  assert.match(pending, /Connecter les messages/);
+  const connected = renderToStaticMarkup(createElement(PushActivationCard, { ...common,
+    state: { permission: 'granted', subscribed: true, serverRegistered: true, remoteAvailable: true },
+  }));
+  assert.doesNotMatch(connected, /Connecter les messages/);
   const blocked = renderToStaticMarkup(createElement(PushActivationCard, { ...common,
-    state: { permission: 'denied', subscribed: false, serverRegistered: false, delivery: 'local' },
+    state: { permission: 'denied', subscribed: false, serverRegistered: false },
   }));
-  assert.match(blocked, /Ouvrir les paramètres Android/);
-  assert.match(blocked, /réglages Android/);
-  assert.doesNotMatch(blocked, /réglages du navigateur/);
+  assert.match(blocked, /réglages du site/);
+  assert.doesNotMatch(blocked, /Android/);
 });
 
 test('boutons d’activation : permission, continuation, refus, test et opérations désactivées', () => {
@@ -40,7 +43,7 @@ test('boutons d’activation : permission, continuation, refus, test et opérati
     ...common, busy, state: { permission, subscribed, serverRegistered: registered, remoteAvailable: false },
   }));
   assert.match(render('default'), /Activer les rappels/);
-  // Web : la livraison distante a été retirée, l'autorisation suffit aux rappels locaux.
+  // L'autorisation suffit aux rappels locaux ; le Web Push s'y ajoute.
   assert.match(render('granted'), /Tester les rappels/);
   assert.doesNotMatch(render('denied'), /<button/);
   assert.match(render('granted', true, true), /Tester les rappels/);
@@ -137,7 +140,7 @@ test('synchronisation cloud : les reprises réseau ne contournent pas la fenêtr
   stop();
 });
 
-test('Android visible : pause native sans réveil périodique, reprise unique malgré les événements doublés', async context => {
+test('PWA : arrière-plan sans réveil périodique, reprise unique au retour visible', async context => {
   const descriptors = ['window', 'document', 'navigator'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
   const timers = new Map<number, () => void>();
   let nextId = 0;
@@ -146,7 +149,7 @@ test('Android visible : pause native sans réveil périodique, reprise unique ma
     clearTimeout: (id: number) => { timers.delete(id); },
   });
   const nativeDocument = Object.assign(new EventTarget(), {
-    visibilityState: 'visible', documentElement: { dataset: { nativeActive: 'true' } },
+    visibilityState: 'visible' as DocumentVisibilityState, documentElement: { dataset: {} },
   });
   for (const [key, value] of Object.entries({ window: nativeWindow, document: nativeDocument, navigator: { onLine: true } })) {
     Object.defineProperty(globalThis, key, { configurable: true, value });
@@ -166,19 +169,18 @@ test('Android visible : pause native sans réveil périodique, reprise unique ma
   });
   await flush();
   assert.equal(calls, 1); assert.equal(timers.size, 1);
-  nativeDocument.documentElement.dataset.nativeActive = 'false';
+  nativeDocument.visibilityState = 'hidden';
   assert.equal(isForegroundOnline(), false);
-  nativeWindow.dispatchEvent(new Event('native-pause'));
   nativeDocument.dispatchEvent(new Event('visibilitychange'));
   await flush();
   assert.equal(cancellations, 1); assert.equal(timers.size, 0); assert.equal(calls, 1);
-  nativeDocument.documentElement.dataset.nativeActive = 'true';
-  nativeWindow.dispatchEvent(new Event('native-resume'));
+  nativeDocument.visibilityState = 'visible';
+  nativeWindow.dispatchEvent(new Event('pageshow'));
   nativeDocument.dispatchEvent(new Event('visibilitychange'));
   await flush(); await flush();
   assert.equal(calls, 2); assert.equal(timers.size, 1);
   stop();
-  nativeWindow.dispatchEvent(new Event('native-resume'));
+  nativeWindow.dispatchEvent(new Event('pageshow'));
   await flush();
   assert.equal(calls, 2); assert.equal(timers.size, 0);
 });
@@ -286,10 +288,9 @@ test('PWA : manifest.webmanifest, index.html, sw.js et détection iOS/Android so
   const { detectPwaPlatform, detectStandaloneMode } = await import('../src/platform/pwaInstall');
 
   const manifest = JSON.parse(fs.readFileSync('public/manifest.webmanifest', 'utf8'));
-  assert.equal(manifest.name, 'Mon cahier de textes');
-  assert.equal(manifest.short_name, 'Mon cahier de textes');
-  assert.equal(manifest.name_localized?.ar?.value, 'دفتر نصوصي');
-  assert.equal(manifest.name_localized?.fr?.value, 'Mon cahier de textes');
+  // Un seul nom, celui de l'onglet et de l'icône installée, dans toutes les langues.
+  assert.equal(manifest.name, 'Apprendre les maths');
+  assert.equal(manifest.short_name, 'Apprendre les maths');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/');
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3);
@@ -297,8 +298,8 @@ test('PWA : manifest.webmanifest, index.html, sw.js et détection iOS/Android so
   assert.ok(manifest.icons.some((icon: { sizes: string }) => icon.sizes === '512x512'));
 
   const manifestAr = JSON.parse(fs.readFileSync('public/manifest-ar.webmanifest', 'utf8'));
-  assert.equal(manifestAr.name, 'دفتر نصوصي');
-  assert.equal(manifestAr.short_name, 'دفتر نصوصي');
+  assert.equal(manifestAr.name, 'Apprendre les maths');
+  assert.equal(manifestAr.short_name, 'Apprendre les maths');
   assert.equal(manifestAr.lang, 'ar');
   assert.equal(manifestAr.dir, 'rtl');
   assert.equal(manifestAr.display, 'standalone');
@@ -306,7 +307,8 @@ test('PWA : manifest.webmanifest, index.html, sw.js et détection iOS/Android so
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /rel="manifest"\s+href="\/manifest\.webmanifest"/);
   assert.match(html, /name="apple-mobile-web-app-capable"\s+content="yes"/);
-  assert.match(html, /name="apple-mobile-web-app-title"\s+content="Mon cahier de textes"/);
+  assert.match(html, /name="apple-mobile-web-app-title"\s+content="Apprendre les maths"/);
+  assert.match(html, /<title>Apprendre les maths<\/title>/);
   assert.match(html, /rel="apple-touch-icon"/);
 
   const sw = fs.readFileSync('public/sw.js', 'utf8');

@@ -15,7 +15,7 @@ Vocabulaire employé :
 |---|---|
 | **Rappel** | Une notification **calculée sur l’appareil**, à partir de l’emploi du temps |
 | **Message** | Une notification **envoyée par la direction**, avec un état de lecture |
-| **Canal** | Un canal Android (importance, son, vibration) que l’utilisateur peut régler |
+| **Abonnement** | L’inscription Web Push d’un appareil (point d’arrivée et clés du navigateur) |
 | **Pastille** | Le compteur sur l’icône de l’application |
 | **Cible** | La destination ouverte quand on touche la notification |
 | **Réclamation** | Le verrou qui empêche deux onglets de diffuser le même rappel |
@@ -28,9 +28,9 @@ Vocabulaire employé :
 | | Rappel de séance | Message de la direction |
 |---|---|---|
 | Origine | Calcul local (emploi du temps, calendrier, cahier) | Serveur, sur décision humaine |
-| Transport | Planification locale du système | Messagerie du système (Android), notification locale (web) |
+| Transport | Service worker de la PWA (page vivante) | Web Push standard (VAPID), affiché par le service worker |
 | Fonctionne hors ligne | Oui, entièrement | Non (le message doit d’abord arriver) |
-| Fonctionne application fermée | Oui (alarme planifiée) | Oui, sur Android ; non sur le web |
+| Fonctionne application fermée | Non : le calcul se fait sur l’appareil, page ouverte | Oui, sur Android, ordinateur et iPhone/iPad installés |
 | Compteur de pastille | Ne touche jamais le compteur | Seule source du compteur |
 | Contenu | Titre et corps calculés dans la langue de l’application | Titre et corps rédigés par la direction |
 
@@ -113,42 +113,22 @@ fois par an.
 
 ---
 
-## 4. Le plan natif (Android)
+## 4. Pourquoi plus d’application native
 
-À l’activation, l’application planifie **quatorze jours** de rappels de fin de
-séance, avec un plafond de **64 notifications** planifiées.
+L’application Android (Capacitor) a été retirée : une seule application, la
+**PWA**, installée depuis le navigateur sur Android, ordinateur et iPhone/iPad.
+Le serveur garde, le temps que les anciennes installations disparaissent,
+l’envoi FCM vers les APK déjà inscrits ; aucun nouvel APK n’est publié.
 
-| Étape | Règle |
+Ce qui remplace le natif :
+
+| Besoin | Technique web |
 |---|---|
-| Source | Emploi du temps et horloge de référence de la classe |
-| Conversion | Heure scolaire → instant réel, en tenant compte du fuseau de Casablanca et de ses changements |
-| Filtre | Les instants déjà passés sont ignorés |
-| Contenu | même texte que le rappel affiché à l’écran, dans la langue de l’application |
-| Cible | La classe concernée si elle est seule, l’accueil sinon |
-| Tri | Par instant, puis réduction aux 64 premiers |
-| Signature | Un plan identique n’est pas replanifié : pas deux fois le même travail |
-
-L’identifiant d’une notification planifiée est **dérivé de sa clé** (empreinte
-bornée), ce qui rend la replanification idempotente : replanifier le même plan
-remplace au lieu de dupliquer.
-
-### 4.1 Les alarmes exactes
-
-| Situation | Comportement |
-|---|---|
-| Autorisation exacte accordée | Alarme exacte |
-| Autorisation refusée ou absent | Alarme **tolérante à la veille** : elle perce quand même le mode Doze |
-| Aucune planification possible | L’application continue de fonctionner ; aucun écran bloqué |
-
-La permission n’est **jamais** demandée en mode « usage réservé » : l’application
-demande l’autorisation, accepte le refus, et retombe sur un comportement dégradé
-mais honnête.
-
-### 4.2 La batterie
-
-Android peut endormir une application en arrière-plan. L’application peut donc
-proposer une exemption d’optimisation de batterie — proposée, jamais imposée, et
-seulement si le système indique que l’exemption manque.
+| Messages application fermée | Web Push (RFC 8030) signé VAPID |
+| Pastille sur l’icône | API Badging (`setAppBadge`), depuis la page ou le service worker |
+| Retour haptique | API Vibration (Android) ; interrupteur système sur iOS 18+ |
+| Impression | Dialogue d’impression du navigateur |
+| Réseau | Événements `online` / `offline` |
 
 ---
 
@@ -156,44 +136,40 @@ seulement si le système indique que l’exemption manque.
 
 | Élément | Règle |
 |---|---|
-| Transport distant | **Aucun** : le Web Push a été retiré (plus d’abonnement navigateur, plus de clé de signature d’envoi) |
-| Notifications locales | Affichées par le service worker tant que **la page vit** |
-| Page fermée | Aucune notification possible : c’est une limite assumée, pas un défaut |
-| iOS | Notifications uniquement si la page est **installée** sur l’écran d’accueil |
+| Transport distant | **Web Push** : abonnement navigateur, clé publique VAPID fournie par le serveur |
+| Notifications locales | Rappels affichés par le service worker tant que **la page vit** |
+| Page fermée | Les messages de la direction arrivent ; les rappels de séance, calculés localement, attendent l’ouverture |
+| iOS | Notifications uniquement si la page est **installée** sur l’écran d’accueil (iOS 16.4+) |
 | Permission refusée | Les couches internes (message à l’écran, vibration, pastille) restent le signal de base |
 | Service worker absent | Aucune exception : l’envoi local renvoie simplement « non envoyé » |
+| Serveur sans clés VAPID | L’inscription répond « non configurée » ; les rappels locaux continuent |
 
 Sur un ordinateur, la même mécanique s’applique : une notification du système
-apparaît dans le centre de notifications du système d’exploitation, à condition
-que la permission soit accordée et que la page soit ouverte.
+apparaît dans le centre de notifications du système d’exploitation.
 
-**Pourquoi avoir retiré le Web Push ?** Parce qu’un abonnement navigateur sans
-application installée produit une promesse qu’on ne peut pas tenir : notifications
-manquées, abonnements morts, secrets à gérer côté serveur. Le choix retenu est
-plus honnête : rappels **locaux** partout, envoi distant **uniquement** vers
-l’application Android.
+**Une notification visible à chaque envoi.** Chrome et Safari révoquent un
+abonnement qui reçoit des push silencieux : la synchronisation du compteur
+seul n’est donc jamais envoyée à un navigateur, la pastille se recale à
+l’ouverture.
+
+**Rappels application fermée.** Les rappels de séance se calculent sur
+l’appareil. Les envoyer page fermée demanderait un planificateur côté serveur
+(file différée ou tâche planifiée) qui pousse un Web Push à l’heure dite ; ce
+n’est pas en place.
 
 ---
 
-## 6. Le canal Android et ses règles
+## 6. Les variables du serveur
 
-| Canal | Usage | Importance |
-|---|---|---|
-| Messages | Réponses de la direction | Par défaut |
-| Rappels | Séances et dates manquantes | Par défaut |
-| Tests | Vérification manuelle | Par défaut |
+| Variable | Rôle |
+|---|---|
+| `WEB_PUSH_PUBLIC_KEY` | Clé publique VAPID, transmise aux navigateurs |
+| `WEB_PUSH_PRIVATE_KEY` | Clé privée VAPID, signe chaque envoi (secret) |
+| `WEB_PUSH_SUBJECT` | `mailto:` ou URL `https` du responsable, exigé par les services de push |
 
-Trois règles :
-
-1. **Créés une seule fois.** Android conserve les réglages de l’utilisateur pour
-   un canal existant : le renommer après réglage serait la seule façon de les
-   perdre.
-2. **Marqueur de version.** Les canaux ne sont réécrits que si la version change.
-3. **Titres localisés.** Les noms suivent la langue enregistrée avec l’état de
-   la boîte.
-
-La petite icône est **monochrome** : Android aplatit le canal alpha, une icône
-colorée deviendrait un carré blanc.
+La paire se génère une fois (`npx web-push generate-vapid-keys`). Changer la
+paire invalide les abonnements : chaque appareil se réinscrit seul à sa
+prochaine ouverture.
 
 ---
 
@@ -226,13 +202,13 @@ tous les autres.
 | Désabonnement | Vérifié par la liaison : un désabonnement tardif ne peut pas retirer une liaison plus récente |
 | Jeton révoqué | Un refus explicite du service de messagerie marque l’appareil comme mort ; un simple refus de format ne le fait pas |
 
-### 7.3 La validation native
+### 7.3 La validation par le service worker
 
-Sur Android, la notification est envoyée **en données seules** : l’application
-vérifie elle-même la liaison avant d’afficher quoi que ce soit. Une notification
-qui ne correspond pas à l’appareil, ou reçue alors que l’utilisateur s’est
-désabonné, est ignorée silencieusement — sans jamais afficher un contenu qui ne
-le concerne pas.
+Le serveur joint la **liaison** de l’appareil au message chiffré. Le service
+worker la compare à celle reçue de la page lors de l’inscription : un push qui
+ne porte pas la liaison courante (autre compte sur ce navigateur) n’est pas
+affiché. Le texte est composé par le serveur dans la langue de l’appareil,
+sans contenu de message.
 
 ### 7.4 Le compteur partagé
 
@@ -293,8 +269,7 @@ Règles de navigation :
 2. **La fenêtre existante est réutilisée** : on ne crée pas un second document,
    et un brouillon en cours n’est pas perdu.
 3. **La console d’administration n’est jamais visée.**
-4. **Le lien profond `cahier://`** ramène à l’instance existante sur Android.
-5. **Le message est ouvert immédiatement** si l’application est déjà active,
+4. **Le message est ouvert immédiatement** si l’application est déjà active,
    sans attendre l’écran de la boîte.
 
 ---
@@ -305,20 +280,17 @@ Règles de navigation :
 |---|---|---|
 | 1 | Rien | L’application **explique le bénéfice** avant toute fenêtre système |
 | 2 | Autorisation des notifications | Rappels de séance et messages de la direction |
-| 3 | Liaison de l’appareil (Android) | Les messages peuvent arriver application fermée |
-| 4 | Exemption de batterie | Pour que les rappels survivent à la veille |
-| 5 | Alarme exacte | Pour une heure précise ; un refus dégrade sans bloquer |
+| 3 | Abonnement Web Push (même geste) | Les messages peuvent arriver application fermée |
 
-Trois refus, trois issues propres :
+Deux refus, deux issues propres :
 
 | Refus | Conséquence | Ce que voit l’enseignant |
 |---|---|---|
 | Autorisation refusée | Aucun rappel système | Message à l’écran, pastille et vibration restent |
-| Batterie non exemptée | Rappels possibles mais moins fiables | Avertissement, réglage proposé |
-| Alarme exacte refusée | Rappels approximatifs | Aucun blocage : l’alarme tolérante est utilisée |
+| Abonnement impossible | Rappels locaux seulement | « Connecter les messages » reste proposé |
 
 L’état réel est **toujours** relu, jamais supposé : une autorisation accordée
-puis retirée dans les réglages du système est détectée au lancement suivant.
+puis retirée dans les réglages du site est détectée au lancement suivant.
 
 ---
 
@@ -328,10 +300,7 @@ puis retirée dans les réglages du système est détectée au lancement suivant
 |---|---|
 | Supporté / non supporté | L’appareil peut-il afficher une notification ? |
 | Permission | Accordée, refusée, ou jamais demandée |
-| Abonné (local) | Les rappels sont armés sur cet appareil |
-| Inscrit (serveur) | L’appareil peut recevoir les messages de la direction |
-| Livraison | Locale (toujours) |
-| Batterie / alarme exacte | Fiabilité réelle des rappels |
+| Messages de l’administration | Abonnement Web Push inscrit sur le serveur, ou à connecter |
 | Motif | Pourquoi l’activation n’a pas abouti (`refus`, `fermeture`, `installation requise`, `indisponible`) |
 
 Un motif lisible évite le pire des messages : « échec » sans explication.
@@ -343,7 +312,7 @@ Un motif lisible évite le pire des messages : « échec » sans explication.
 | Panne | Comportement |
 |---|---|
 | Messagerie non configurée côté serveur | L’inscription répond « non configurée » ; l’application continue |
-| Réseau absent | Les rappels planifiés continuent de fonctionner (ils sont locaux) |
+| Réseau absent | Les rappels de la page ouverte continuent (ils sont locaux) |
 | Appareil non joignable | Le message reste dans l’application |
 | Limite de 5 appareils atteinte | Refus explicite, avec la possibilité de nettoyer |
 | Compte supprimé | L’inscription échoue proprement |
@@ -360,10 +329,9 @@ Aucune de ces pannes ne bloque un écran, ni n’empêche d’enregistrer une s�
 | Circuit | Dépend de | Déclenche |
 |---|---|---|
 | Calculateur de rappels | Emploi du temps, calendrier, absences, cahier | Rappel de fin, rappel de date manquante |
-| Plan natif | Calculateur, langue, classe | Alarmes planifiées sur 14 jours |
 | Planificateur de premier plan | Visibilité, réseau, économie de données | Réveil borné, sans scrutation quand l’onglet est masqué |
 | Anti-doublon | Verrou, registre local, instant | Diffusion unique |
-| Messagerie | Liaison d’appareil, compteur serveur | Notification de message, pastille |
+| Web Push | Liaison d’appareil, clés VAPID, compteur serveur | Notification de message, pastille |
 | Pastille | Compteur du serveur | Nombre sur l’icône, remis à zéro après lecture |
 | Boîte de messages | Réseau, session | Lecture, accusé, compteur |
 | Compagnon | État des notifications, messages non lus | Demande d’activation, sujet « lire la réponse » |
@@ -384,9 +352,8 @@ Aucune de ces pannes ne bloque un écran, ni n’empêche d’enregistrer une s�
 7. **La cible est validée** ; la console d’administration n’est jamais visée.
 8. **Un appareil appartient à un seul compte**, et son transfert est atomique.
 9. **La limite de 5 appareils** est explicite, jamais silencieuse.
-10. **Les canaux ne sont jamais renommés** après création.
-11. **L’autorisation est demandée avec une explication**, et son refus dégrade
+10. **L’autorisation est demandée avec une explication**, et son refus dégrade
     proprement.
-12. **Un rappel planifié est idempotent** : replanifier ne duplique pas.
-13. **Le passage au jour suivant tient compte du fuseau marocain.**
-14. **Une confirmation tardive ne remplace pas un message neuf.**
+11. **Un rappel est idempotent** : replanifier ne duplique pas.
+12. **Le passage au jour suivant tient compte du fuseau marocain.**
+13. **Une confirmation tardive ne remplace pas un message neuf.**

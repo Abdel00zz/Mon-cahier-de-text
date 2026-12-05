@@ -1,28 +1,13 @@
-import { Capacitor } from '@capacitor/core';
-
-type HapticsModule = typeof import('@capacitor/haptics');
-let cachedHaptics: HapticsModule | null = null;
-let hapticsPromise: Promise<HapticsModule> | null = null;
-
-const loadNativeHaptics = (): Promise<HapticsModule> => {
-  if (cachedHaptics) return Promise.resolve(cachedHaptics);
-  if (!hapticsPromise) {
-    hapticsPromise = import('@capacitor/haptics')
-      .then((mod) => {
-        cachedHaptics = mod;
-        return mod;
-      })
-      .catch((err) => {
-        hapticsPromise = null; // Remise à null pour ne pas cacher l'erreur indéfiniment
-        throw err;
-      });
-  }
-  return hapticsPromise;
-};
-
-if (typeof window !== 'undefined' && Capacitor.isNativePlatform()) {
-  void loadNativeHaptics().catch(() => {});
-}
+/**
+ * Retour haptique de la PWA, sans couche native.
+ *
+ *  - Android (Chrome, Edge, Samsung Internet) : API Vibration, motifs courts.
+ *  - iOS 18+ (Safari, écran d'accueil) : pas d'API Vibration ; basculer un
+ *    interrupteur natif `<input type="checkbox" switch>` produit le « tic »
+ *    du système. Un seul interrupteur caché est réutilisé, hors du flux
+ *    d'accessibilité.
+ *  - Ailleurs, ou mouvement réduit demandé : silence.
+ */
 
 const patterns: Record<string, number | number[]> = {
   light: 8,
@@ -37,6 +22,9 @@ const notificationPatterns: Record<string, number[]> = {
   warning: [12, 40, 12],
   error: [16, 40, 16, 40, 16],
 };
+
+/** Nombre de « tics » iOS pour une notification (succès = 1, alerte = 2, erreur = 3). */
+const notificationTicks: Record<string, number> = { success: 1, warning: 2, error: 3 };
 
 const prefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' && Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -53,81 +41,56 @@ export interface HapticFeedback {
   selection: () => void;
 }
 
-const runNativeOrVibrate = (
-  nativeAction: (mod: HapticsModule) => Promise<void>,
-  vibrateMs: number | number[]
-) => {
-  if (prefersReducedMotion()) return;
+const canVibrate = (): boolean =>
+  typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 
-  if (Capacitor.isNativePlatform()) {
-    if (cachedHaptics) {
-      void nativeAction(cachedHaptics).catch(() => {});
-    } else {
-      void loadNativeHaptics()
-        .then(nativeAction)
-        .catch(() => {});
-    }
-    return;
-  }
+let iosSwitch: HTMLLabelElement | null = null;
 
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-    try {
-      navigator.vibrate(vibrateMs);
-    } catch {
-      // silencieux
-    }
+/** Interrupteur natif caché : son basculement déclenche le tic haptique d'iOS 18+. */
+const iosTick = (): void => {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (!iosSwitch?.isConnected) {
+    const label = document.createElement('label');
+    label.setAttribute('aria-hidden', 'true');
+    label.style.cssText = 'position:fixed;inset-inline-start:-100px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
+    input.tabIndex = -1;
+    label.append(input);
+    document.body.append(label);
+    iosSwitch = label;
   }
+  iosSwitch.click();
 };
 
-/**
- * Singleton haptique partagé pour toute l'application.
- * Zéro allocation d'objet ou d'état par composant.
- */
+const pulse = (vibrateMs: number | number[], ticks = 1): void => {
+  if (prefersReducedMotion()) return;
+  if (canVibrate()) {
+    try { navigator.vibrate(vibrateMs); } catch { /* silencieux */ }
+    return;
+  }
+  try {
+    iosTick();
+    for (let tick = 1; tick < ticks; tick += 1) setTimeout(iosTick, tick * 90);
+  } catch { /* silencieux */ }
+};
+
+/** Singleton haptique partagé pour toute l'application. */
 export const hapticFeedback: HapticFeedback = {
   impact(style: HapticImpactStyle = 'light') {
-    runNativeOrVibrate(
-      ({ Haptics, ImpactStyle }) =>
-        Haptics.impact({
-          style:
-            style === 'heavy'
-              ? ImpactStyle.Heavy
-              : style === 'medium' || style === 'rigid'
-                ? ImpactStyle.Medium
-                : ImpactStyle.Light,
-        }),
-      patterns[style] ?? 8
-    );
+    pulse(patterns[style] ?? 8);
   },
-
   notification(type: HapticNotificationType) {
-    runNativeOrVibrate(
-      ({ Haptics, NotificationType }) =>
-        Haptics.notification({
-          type:
-            type === 'success'
-              ? NotificationType.Success
-              : type === 'warning'
-                ? NotificationType.Warning
-                : NotificationType.Error,
-        }),
-      notificationPatterns[type] ?? [8]
-    );
+    pulse(notificationPatterns[type] ?? [8], notificationTicks[type] ?? 1);
   },
-
   selection() {
     const now = Date.now();
     if (now - lastSelectionTime < SELECTION_THROTTLE_MS) return;
     lastSelectionTime = now;
-
-    runNativeOrVibrate(
-      ({ Haptics }) => Haptics.selectionChanged(),
-      10
-    );
+    pulse(10);
   },
 };
 
-/**
- * Hook retournant l'instance singleton `hapticFeedback`.
- * Stable à 100% sans aucune re-création de fonction.
- */
+/** Hook retournant l'instance singleton `hapticFeedback`. */
 export const useHapticFeedback = (): HapticFeedback => hapticFeedback;

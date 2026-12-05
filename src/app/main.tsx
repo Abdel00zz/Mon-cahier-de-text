@@ -34,7 +34,6 @@ import { AuthProvider } from '../contexts/AuthContext';
 import { SyncProvider } from '../contexts/SyncContext';
 import { startAppUpdateChecks } from '../platform/appUpdates';
 import { initAppViewport } from '../platform/appViewport';
-import { initNativeRuntime } from '../platform/nativeRuntime';
 import { initPwaInstall } from '../platform/pwaInstall';
 import { initWebVitals } from '../platform/webVitals';
 import { requestPersistentStorage } from '../infrastructure/storage/safeStorage';
@@ -75,7 +74,6 @@ import.meta.hot?.dispose(() => {
   navigator.serviceWorker?.removeEventListener?.('message', onServiceWorkerMessage);
   disposePwaInstall();
 });
-void initNativeRuntime().catch(error => console.warn('Native initialization failed', error));
 // Protège les cahiers locaux contre l'éviction automatique du navigateur.
 void requestPersistentStorage().catch(() => {});
 startAppUpdateChecks();

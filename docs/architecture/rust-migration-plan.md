@@ -17,7 +17,7 @@
 | `src/features`, `src/components`, `src/admin` | 311 | ~44 400 | Écrans React, Radix, Motion, KaTeX, RTL | **C** |
 | `src/i18n`, `src/constants`, `src/styles` | 185 | ~11 800 | Données, traductions, CSS | C |
 
-Hébergement actuel : fonctions Vercel (Node, région `cdg1`), Firestore, Upstash Redis, Firebase Auth, FCM. Client : React 19.1, Vite 6, Tailwind 4, Capacitor 7, `framer-motion` 12, `@tanstack/react-table` ; ni React Compiler, ni Web Worker, ni View Transitions.
+Hébergement actuel : fonctions Vercel (Node, région `cdg1`), Firestore, Upstash Redis, Firebase Auth, FCM. Client : React 19.1, Vite 6, Tailwind 4, `framer-motion` 12 (l’application Capacitor a depuis été retirée : PWA seule), `@tanstack/react-table` ; ni React Compiler, ni Web Worker, ni View Transitions.
 
 ## 2. Piste A — Backend en Rust
 
@@ -79,7 +79,7 @@ Chaque fonction migrée passe un banc d'équivalence TS/WASM sur les jeux des te
 
 ## 4. Piste C — Front : la pile web la plus fluide
 
-Réécrire l'interface en Rust (Leptos, Dioxus) ferait perdre Radix (accessibilité), KaTeX, la typographie bilingue RTL et les greffons Capacitor, sans gain perceptible. La fluidité dépend d'un **fil principal libre** et d'**animations composées par le GPU**, pas du langage. Les leviers retenus :
+Réécrire l'interface en Rust (Leptos, Dioxus) ferait perdre Radix (accessibilité), KaTeX, la typographie bilingue RTL et les API web de la PWA, sans gain perceptible. La fluidité dépend d'un **fil principal libre** et d'**animations composées par le GPU**, pas du langage. Les leviers retenus :
 
 | Levier | Effet attendu | Où |
 | --- | --- | --- |
@@ -92,7 +92,6 @@ Réécrire l'interface en Rust (Leptos, Dioxus) ferait perdre Radix (accessibili
 | **API Popover + positionnement par ancre** | Infobulles et menus natifs, sans calcul de position en JavaScript | Badges, menus contextuels |
 | **Polices variables en sous-ensembles** (Lexend, IBM Plex Sans Arabic) | Moins d'octets, aucun saut de mise en page au chargement | `fonts.css` |
 | **TypeScript à jour**, `zod` 4 côté client | Vérification plus rapide, schémas alignés sur `schemars` (piste A) | Outillage |
-| **Capacitor 8** | WebView Android récente : WASM et View Transitions disponibles | Application mobile |
 
 Objectifs mesurés (Web Vitals de terrain) : INP < 100 ms sur un tableau de 300 rangées, LCP < 1,8 s sur un Android milieu de gamme, CLS = 0, 60 images/s pendant le glisser-déposer.
 
@@ -102,7 +101,7 @@ Objectifs mesurés (Web Vitals de terrain) : INP < 100 ms sur un tableau de 300 
 | --- | --- | --- | --- |
 | T1 | A0–A1 | Fusions et validation dans `cahier-core` | React Compiler, Vite 7, polices |
 | T2 | A2 (`sync`) | Impression en WASM dans un Worker | View Transitions, `content-visibility` |
-| T3 | A3–A4 | Projection du cahier, planificateurs | Popover et ancres, Capacitor 8 |
+| T3 | A3–A4 | Projection du cahier, planificateurs | Popover et ancres |
 | T4 | A5 (retrait de Node) | Diagnostic et assistant | Mesures INP/LCP, finitions |
 
 ## 6. Risques

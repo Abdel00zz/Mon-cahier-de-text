@@ -29,7 +29,6 @@ const subscribe = (listener: () => void) => {
   if (subscribers === 1) {
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('pageshow', refresh);
-    window.addEventListener('native-resume', refresh);
     refresh();
   }
   return () => {
@@ -40,7 +39,6 @@ const subscribe = (listener: () => void) => {
       timer = undefined;
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('pageshow', refresh);
-      window.removeEventListener('native-resume', refresh);
     }
   };
 };

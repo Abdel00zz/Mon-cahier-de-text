@@ -3,7 +3,7 @@
 Ce document est la **carte d'ensemble** du produit : qui entre, par quelle porte,
 quel circuit se déclenche, et où se situent les plus gros morceaux de code à
 remplacer ou à moderniser. Il synthétise les documents spécialisés du dépôt et
-ajoute trois chantiers prospectifs : une version Android **quasi native**, le
+ajoute trois chantiers prospectifs : une **PWA** installable au plus près du natif, le
 remplacement des **grands chantiers** par des API/packages éprouvés, et des
 suggestions d'**infrastructure**.
 
@@ -25,7 +25,7 @@ Vocabulaire employé :
 | **Branchement** | Ce qu'un circuit lit (dépend de) et ce qu'il déclenche |
 | **Propriétaire** | Le seul endroit où une donnée est écrite ; ailleurs elle est reflétée |
 | **Chantier** | Un gros morceau de code maison qu'un package établi pourrait remplacer |
-| **Coque** | L'application Android qui embarque l'interface web |
+| **PWA** | L'application installée depuis le navigateur (Android, iOS, ordinateur) |
 
 ---
 
@@ -69,8 +69,7 @@ Vocabulaire employé :
 ```
 
 **Console de la direction** : entrée **séparée**, compilée à part (`admin.html`,
-`src/admin/`), cookie `cdt_admin`, jamais embarquée dans l'APK Android
-(voir `login.md` §11 et §13 de `android.md`).
+`src/admin/`), cookie `cdt_admin` (voir `login.md` §11).
 
 **Circuits transverses**, actifs à tout moment :
 
@@ -79,7 +78,6 @@ Vocabulaire employé :
 | Synchronisation cloud | `cloude.md` | Pousse les cahiers, réglages, classes ; tire les corrections |
 | Impression | `peint.md` | Document figé, signatures, mode économique |
 | Notifications | `notification.md` | Rappels de séance, retards, messages de la direction |
-| Coque Android | `android.md` | Activité unique, pont HTTP natif, plugins maison |
 | Mécanique pédagogique | `mecanisme.md` | Règles de date, progression, retard |
 | Formes de données | `json.md` | Ce qui est stocké, où, sous quelle forme |
 | Compagnon | `bot.md` | Tâches « conflit », « devoir manquant », « liste incomplète » |
@@ -169,7 +167,7 @@ exigé** — mieux vaut rien que faux.
 | Porte | Code d'accès partagé de l'établissement, cookie `cdt_admin` 12 h, distinct du cookie professeur |
 | Quotas | 8 tentatives par adresse / 15 min, puis budgets d'écriture par famille (notifications, suppressions, imports…) |
 | Vues | `overview`, `teacher`, `calendar`, `timetableClock`, `evaluationPolicy`, `bulletin`, `journal` — chacune à une adresse `#/…` |
-| Compilation | Entrée séparée `admin.html` + `src/admin/`, jamais dans l'APK |
+| Compilation | Entrée séparée `admin.html` + `src/admin/` |
 | Effet | Une session d'administration volée ne peut ni vider l'établissement ni inonder les professeurs |
 
 Voir `route.ts` pour le routage par adresse et `login.md` §11 pour les quotas.
@@ -194,13 +192,8 @@ mémorisées, les signatures empêchent une réimpression silencieuse.
 
 ### 5.3 Notifications
 
-`notification.md` — canaux Android créés une seule fois, jeton lié au compte
-**et** à l'installation, reprogrammation sans ouvrir l'application.
-
-### 5.4 Coque Android
-
-`android.md` — une activité, un pont HTTP natif (pot de cookies hors JavaScript),
-cinq plugins maison, permissions minimales, release signée ou inexistante.
+`notification.md` — rappels locaux de la page, messages de la direction par
+Web Push (VAPID), liaison de l'appareil vérifiée par le service worker.
 
 ### 5.5 Compagnon, bulletin et « cerveau »
 
@@ -228,7 +221,6 @@ toute sortie.
 | Qualité | `npm run check` | Secrets, en-têtes HTTP, données, architecture, API, inutilisés, i18n, build, budget de bundle |
 | TypeScript | `npm run lint` | `tsc --noEmit` |
 | Architecture | `check:architecture` | Interdit dépendances domaine→React, imports d'écrans dans les primitives UI, imports client→API privées |
-| Release Android | `android:release` | R8 + réduction, signature obligatoire (4 variables), APK **et** AAB, mapping R8 conservé, contrôle des ressources hors ligne, absence de l'admin |
 | Intégration continue | `.github/workflows/ci.yml` | Rejoue la chaîne de qualité à chaque push |
 
 **Règle d'or** : un arbre de travail non commité ou une version non incrémentée
@@ -339,45 +331,26 @@ pas à l'onglet.
 
 ---
 
-## 9. Android « quasi natif » — améliorations et paquets
+## 9. PWA au plus près du natif
 
-L'objectif n'est pas de réécrire en Kotlin (coût énorme pour zéro gain
-fonctionnel) mais de **réduire la distance perçue entre la WebView et une
-application native**, en remplaçant les zones où la WebView fait défaut par des
-plugins Capacitor/communautaires éprouvés.
+L'application Android (Capacitor) a été retirée : une seule application, la PWA.
+Ce qui remplace chaque fonction native :
 
-### 9.1 Ce qui manque aujourd'hui et le paquet qui le comble
+| Fonction | API web |
+|---|---|
+| Messages application fermée | Web Push + VAPID (`web-push` côté serveur) |
+| Pastille de l'icône | Badging API (`setAppBadge`) |
+| Retour haptique | Vibration API ; interrupteur système sur iOS 18+ |
+| Impression | `window.print()` et CSS `@page` |
+| Réseau | Événements `online` / `offline` |
+| Installation | `beforeinstallprompt` (Chromium), guide « Sur l'écran d'accueil » (iOS) |
+| Hors ligne | Service worker et cache des contenus |
 
-| Besoin | Situation actuelle | Paquet recommandé | Gain |
-|---|---|---|---|
-| Export/import de fichiers | `Blob` + téléchargement WebView (pas de partage natif) | `@capacitor/filesystem` + `@capacitor/share` + `@capawesome/capacitor-file-picker` | Feuille de partage Android native, choix de dossier réel |
-| Stockage local fiable | `localStorage` seulement (quota ~5 Mo, purge possible) | `@capacitor-community/sqlite` | Base SQLite locale, migrations, aucun risque de purge WebView |
-| Clavier | Contrôle maison dans `NativeShellPlugin` | `@capacitor/keyboard` | Hauteur réelle, `resize`, événements standard |
-| Mises à jour | Plugin maison + téléchargement magasin | `@capgo/capacitor-updater` + `@capgo/native-market` | Live update sans Play Store, repli magasin unifié |
-| Verrouillage de l'app | Aucun | `@capawesome/capacitor-app-lock` (biométrie/PIN) | Protection des cahiers d'enseignant |
-| Orientation | Aucune | `@capawesome/capacitor-screen-orientation` | Verrouillage portrait/tablette |
-| Accessibilité | Rien de natif | `@capacitor/screen-reader` | Pont TalkBack ↔ interface |
-| Lien profond | Schéma `cahier://` maison | (déjà en place) `@capacitor/app` | — |
+### 9.1 Ce qu'il ne faut PAS faire
 
-### 9.2 Réglages qui rapprochent du natif sans nouveau plugin
-
-1. **Splash → première peinture** : réduire `launchShowDuration` (230 ms) et
-   précharger la coque en amont ; le thème nuit évite déjà l'éclair blanc.
-2. **Retour haptique systématique** : `@capacitor/haptics` est déjà présent —
-   l'étendre à la validation, à la suppression et au glisser-déposer.
-3. **Vue Web durcie** : conserver `webContentsDebuggingEnabled: false` et
-   `allowMixedContent: false` ; ajouter un gestionnaire de `onPageStarted` qui
-   refuse toute navigation hors `https://localhost`.
-4. **Edge-to-edge** déjà réalisé : l'étendre à Android 15+ (`windowOptOutEdgeToEdgeEnforcement`
-   si un repli est nécessaire).
-
-### 9.3 Ce qu'il ne faut PAS faire (rappel `android.md` §12)
-
-- Ne pas déclarer `USE_EXACT_ALARM` (rejet magasin).
-- Ne pas réécrire les noms de canaux de notification à chaque version.
-- Ne pas activer la sauvegarde système (les données passent par le cloud
-  authentifié).
-- Ne pas embarquer l'administration dans l'APK.
+- Envoyer un push silencieux : les navigateurs révoquent l'abonnement.
+- Demander la permission des notifications sans geste explicite.
+- Embarquer l'administration dans l'application enseignant.
 
 ---
 
@@ -450,7 +423,7 @@ léger si l'on préfère garder des routes HTTP classiques.
 | Lanceurs `tests/run-all.mjs`, `tsx` + `node --test` | **Vitest** (unitaire) + **Playwright** (E2E/UI) |
 
 `tests/test-workspace-navigation.ui.ts` suggère déjà une suite UI ; Playwright
-l'unifierait avec des parcours visuels (dont un passage sur émulateur Android).
+l'unifierait avec des parcours visuels (dont un passage en émulation mobile).
 
 ### 10.8 À ne pas remplacer (déjà le bon choix)
 
@@ -458,8 +431,8 @@ l'unifierait avec des parcours visuels (dont un passage sur émulateur Android).
 - **Zod** pour la validation.
 - **KaTeX** pour les formules.
 - **react-hook-form** pour les formulaires.
-- **Capacitor** comme coque (plutôt que Flutter/React Native) : le produit est
-  une SPA offline-first, le coût de réécriture ne se justifie pas.
+- **La PWA** plutôt qu'une coque native : le produit est une SPA offline-first,
+  installable partout sans magasin d'applications.
 
 ---
 
@@ -481,8 +454,6 @@ contexts / lib / platform / constants / i18n / admin / server / api` est cohére
 ### 11.2 Tests
 
 - **Vitest** comme lanceur unique, **Playwright** pour les parcours navigateur.
-- Un **test de fumée Android** existe déjà (`android:smoke`) ; l'étendre avec
-  **Firebase Test Lab** ou un émulateur en CI pour valider les plugins natifs.
 - Ajouter un **test de non-régression visuelle** sur les états clés (empty
   state, tableau daté, RTL) via Playwright.
 
@@ -490,14 +461,12 @@ contexts / lib / platform / constants / i18n / admin / server / api` est cohére
 
 - L'intégration continue existe (`.github/workflows/ci.yml`) ; ajouter :
   - le **diff de taille de bundle** par PR (`npm run analyze`),
-  - le **lint d'architecture** comme porte d'entrée obligatoire (`check:architecture`),
-  - la **vérification de signature Android** dans la CI de release.
+  - le **lint d'architecture** comme porte d'entrée obligatoire (`check:architecture`).
 
 ### 11.4 Données
 
-- Passer du `localStorage` à **SQLite locale** (`@capacitor-community/sqlite`)
-  pour les cahiers volumineux, avec un chemin de migration depuis
-  `classData_v1_<id>`.
+- Passer du `localStorage` à **IndexedDB** (ou SQLite WASM sur OPFS) pour les
+  cahiers volumineux, avec un chemin de migration depuis `classData_v1_<id>`.
 - Garder **Firebase** pour la synchro serveur, mais centraliser le protocole de
   push dans un module typé (`tRPC`/`ts-rest`) plutôt que des types dispersés.
 
@@ -522,8 +491,7 @@ script analytics tiers embarqué ».
 8. **Un numéro de devoir maison est global**, jamais recalculé à 1.
 9. **Une seule écriture par cycle**, donc une seule annulation.
 10. **Sans état antérieur, aucune suppression.**
-11. **La release Android est signée ou n'existe pas.**
-12. **L'administration n'est jamais embarquée dans l'APK.**
-13. **Aucun script analytics tiers** n'est embarqué.
-14. **Un wrapper réseau tiers ne peut pas couper l'application** : le natif
+11. **L'administration n'est jamais embarquée dans l'application enseignant.**
+12. **Aucun script analytics tiers** n'est embarqué.
+13. **Un wrapper réseau tiers ne peut pas couper l'application** : `fetch`
     reste le filet de sécurité.

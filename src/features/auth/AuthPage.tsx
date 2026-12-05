@@ -17,7 +17,7 @@ import { GoogleSignInButton } from "./GoogleSignInButton";
 import { CircleCheck, ShieldCheck } from "@/components/ui/icons";
 import { ProudTeacherIllustration } from "@/components/ui/DynamicIllustration";
 import { prepareGoogleAuth } from "@/platform/googleAuth";
-import { apiFetch } from "@/platform/nativeHttp";
+import { apiFetch } from "@/platform/apiFetch";
 import { authErrorMessage } from "./authErrors";
 import {
   EMAIL_PATTERN,

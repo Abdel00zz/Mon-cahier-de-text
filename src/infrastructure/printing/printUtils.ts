@@ -1,34 +1,15 @@
-import { Capacitor, registerPlugin } from '@capacitor/core';
-import { WebviewPrint } from 'capacitor-webview-print';
 import { hasMathSyntax } from '../../lib/text/math';
 import { balancePrintLayout } from './pagination';
 
 export type PrintOutcome = 'completed' | 'confirmation-required' | 'cancelled' | 'failed';
-const NativePrint = registerPlugin<{ print(options: { name: string; paperSize: 'A4' | 'A5' }): Promise<{ status: PrintOutcome }> }>('NativePrint');
 
-/** Opening a preview is not proof of printing. Android waits for the job. */
-export const printDocument = async (fileName: string = 'cahier-de-textes', paperSize: 'A4' | 'A5' = 'A4'): Promise<PrintOutcome> => {
-  const platform = Capacitor.getPlatform();
+/** Le navigateur ne dit pas si l'impression a eu lieu : l'enseignant confirme ensuite. */
+export const printDocument = async (): Promise<PrintOutcome> => {
   try {
-    if (platform === 'android') {
-      const result = await NativePrint.print({ name: fileName, paperSize });
-      return ['completed', 'confirmation-required', 'cancelled'].includes(result.status) ? result.status : 'failed';
-    } else if (platform !== 'web') {
-      if (!WebviewPrint?.print) {
-        throw new Error('Le plugin WebviewPrint n\'est pas correctement initialisé');
-      }
-      // The native implementations return status fields absent from the plugin's typings.
-      const result = await WebviewPrint.print({ name: fileName }) as unknown as { printed?: boolean; isCancelled?: boolean; isFailed?: boolean } | undefined;
-      if (result?.isCancelled) return 'cancelled';
-      if (result?.isFailed || result?.printed === false) return 'failed';
-      return result?.printed === true ? 'completed' : 'confirmation-required';
-    } else {
-      if (typeof window.print !== 'function') throw new Error('La fonction d\'impression est indisponible.');
-      window.print();
-      return 'confirmation-required';
-    }
+    if (typeof window.print !== 'function') return 'failed';
+    window.print();
+    return 'confirmation-required';
   } catch {
-    // window.print() may be a silent no-op inside Android WebView.
     return 'failed';
   }
 };

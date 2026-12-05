@@ -60,24 +60,17 @@ const measure = (name, dir, buildMs) => {
 
 const webMs = skipBuild ? null : build([]);
 const web = measure('web', path.join(root, 'dist'), webMs);
-const androidMs = skipBuild ? null : build(['--mode', 'android']);
-const android = measure('android', path.join(root, 'dist-android'), androidMs);
-
-const variables = fs.readFileSync(path.join(root, 'android/variables.gradle'), 'utf8');
-const sdk = (key) => Number(variables.match(new RegExp(`${key}\\s*=\\s*(\\d+)`))?.[1]) || null;
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const report = {
-  label, measuredAt: new Date().toISOString(), version: pkg.version, versionCode: pkg.androidVersionCode,
-  android: { minSdk: sdk('minSdkVersion'), targetSdk: sdk('targetSdkVersion'), compileSdk: sdk('compileSdkVersion') },
-  builds: [web, android],
+  label, measuredAt: new Date().toISOString(), version: pkg.version,
+  builds: [web],
 };
 
 const kb = (bytes) => `${(bytes / 1024).toFixed(1)} Ko`;
 const row = (build) => `| ${build.name} | ${build.buildMs ?? '—'} ms | ${kb(build.totalBytes)} | ${build.fileCount} | ${build.jsChunks} | ${kb(build.initialBytes)} (${build.initialFiles}) | ${kb(build.totals.js ?? 0)} | ${kb(build.totals.css ?? 0)} | ${kb(build.totals.fonts ?? 0)} | ${build.externalUrlsInIndex.length} |`;
 const markdown = `# Mesures : ${label}
 
-Mesuré le ${report.measuredAt} sur la version ${report.version} (versionCode ${report.versionCode}).
-Android : minSdk ${report.android.minSdk}, targetSdk ${report.android.targetSdk}, compileSdk ${report.android.compileSdk}.
+Mesuré le ${report.measuredAt} sur la version ${report.version}.
 
 | Build | Durée | Total | Fichiers | Chunks JS | Démarrage (fichiers) | JS | CSS | Polices | URL externes |
 |---|---|---|---|---|---|---|---|---|---|

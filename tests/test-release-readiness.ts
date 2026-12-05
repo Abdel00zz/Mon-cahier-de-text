@@ -3,47 +3,22 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import { rgbToHex } from '../src/platform/themeColor';
-import { APP_VERSION, ANDROID_BUILD } from '../src/platform/appVersion';
-import { canRestartForUpdate } from '../src/platform/nativeUpdates';
-import { isNativeAsset } from '../scripts/vite/native-assets';
+import { APP_VERSION } from '../src/platform/appVersion';
 import { startAppUpdateChecks } from '../src/platform/appUpdates';
 
-test('une surface CSS opaque se convertit sans ambiguïté pour les barres Android', () => {
+test('une surface CSS opaque se convertit sans ambiguïté pour la couleur des barres système', () => {
   assert.equal(rgbToHex('rgb(247, 246, 242)'), '#f7f6f2');
   assert.equal(rgbToHex('rgb(20 26 24)'), '#141a18');
   assert.equal(rgbToHex('rgba(20, 26, 24, 1)'), '#141a18');
   for (const invalid of ['rgba(0, 0, 0, 0)', 'rgb(999, 0, 0)', 'transparent', 'url(x)', '']) assert.equal(rgbToHex(invalid), null);
 });
 
-test('version du guide, Android et fichier de verrouillage restent cohérents', () => {
+test('version du guide et fichier de verrouillage restent cohérents', () => {
   const metadata = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
   assert.equal(APP_VERSION, metadata.version);
   assert.equal(APP_VERSION, lock.version);
   assert.equal(APP_VERSION, lock.packages[''].version);
-  assert.ok(Number.isInteger(ANDROID_BUILD) && ANDROID_BUILD > 1);
-});
-
-test('l’allègement Android conserve les cours, les polices et les captures du guide', () => {
-  for (const file of ['doc_officiel/curriculum.json', 'contenus/manifest.json', 'contenus/mathematiques/1ac-mathematiques.json', 'guide/current/editor-ar.webp', 'arabswell-3.ttf']) assert.ok(isNativeAsset(file), file);
-  assert.equal(isNativeAsset('doc_officiel/source.jpeg'), false);
-  assert.equal(isNativeAsset('showcase/portrait-fr.gif'), false);
-  assert.equal(isNativeAsset('showcase\\portrait-fr.gif'), false);
-});
-
-test('une installation attend visibilité, fin des modales, des champs et des sauvegardes', t => {
-  const original = Object.getOwnPropertyDescriptor(globalThis, 'document');
-  let blocked = false;
-  let editing = false;
-  const doc = { visibilityState: 'visible', documentElement: { dataset: { nativeActive: 'true' } },
-    querySelector: () => blocked ? {} : null, activeElement: { matches: () => editing } };
-  Object.defineProperty(globalThis, 'document', { value: doc, configurable: true });
-  t.after(() => { if (original) Object.defineProperty(globalThis, 'document', original); else Reflect.deleteProperty(globalThis, 'document'); });
-  assert.equal(canRestartForUpdate(), true);
-  blocked = true; assert.equal(canRestartForUpdate(), false);
-  blocked = false; editing = true; assert.equal(canRestartForUpdate(), false);
-  editing = false; doc.documentElement.dataset.nativeActive = 'false'; assert.equal(canRestartForUpdate(), false);
-  doc.documentElement.dataset.nativeActive = 'true'; doc.visibilityState = 'hidden'; assert.equal(canRestartForUpdate(), false);
 });
 
 test('les vérifications de mise à jour se font à l ouverture puis au retour, sans doublon horaire', async () => {

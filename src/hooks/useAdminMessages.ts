@@ -5,7 +5,6 @@ import { requestSyncJson } from '../infrastructure/sync/syncTransport';
 import { isForegroundOnline, startForegroundPolling } from '../platform/mobileScheduling';
 import { runInboxLongPoll } from '../infrastructure/messages/inboxLongPoll';
 import { syncInboxBadge } from '../infrastructure/push/appBadge';
-import { Capacitor } from '@capacitor/core';
 
 interface MessagesResponse {
     messages?: AdminMessage[];
@@ -59,7 +58,7 @@ export const useAdminMessages = (enabled: boolean, owner?: string, locale: AppLo
             const next = await loadPendingMessages(owner, controller.signal);
             if (isCurrent() && !controller.signal.aborted) {
                 applyPage(next);
-                void syncInboxBadge(owner, next.unreadCount ?? next.messages!.length, next.badgeUpdatedAt!, locale);
+                void syncInboxBadge(owner, next.unreadCount ?? next.messages!.length, next.badgeUpdatedAt!);
             }
             return true;
         } catch (error) {
@@ -80,21 +79,14 @@ export const useAdminMessages = (enabled: boolean, owner?: string, locale: AppLo
         acknowledged.current.clear();
         const isCurrent = captureWorkspaceLease();
         if (!enabled || !owner) return;
-        let stopConnection = () => {};
-        if (Capacitor.isNativePlatform()) {
-            const connect = () => {
-                if (!isForegroundOnline()) return;
-                void import('../platform/nativePush').then(module => {
-                    if (isForegroundOnline()) return module.connectNativePush(locale);
-                }).catch(() => {});
-            };
-            connect();
-            window.addEventListener('native-resume', connect);
-            window.addEventListener('online', connect);
-            // Unregister below with the inbox listeners; no background timer is added.
-            const stop = () => { window.removeEventListener('native-resume', connect); window.removeEventListener('online', connect); };
-            stopConnection = stop;
-        }
+        // Web Push : réinscription silencieuse au retour (clé serveur ou abonnement renouvelés).
+        const connect = () => {
+            if (!isForegroundOnline()) return;
+            void import('../platform/webPush').then(module => module.connectWebPush(locale)).catch(() => {});
+        };
+        connect();
+        window.addEventListener('online', connect);
+        const stopConnection = () => window.removeEventListener('online', connect);
         const stopPolling = startForegroundPolling(refresh, {
             interval: 60_000, onInactive: () => refreshController.current?.abort(),
         });
@@ -115,7 +107,7 @@ export const useAdminMessages = (enabled: boolean, owner?: string, locale: AppLo
             onPage: page => {
                 if (!Array.isArray(page.messages) || !isCurrent() || !realtimeActive) return;
                 applyPage(page);
-                void syncInboxBadge(owner, page.unreadCount ?? page.messages.length, page.badgeUpdatedAt ?? Date.now(), locale);
+                void syncInboxBadge(owner, page.unreadCount ?? page.messages.length, page.badgeUpdatedAt ?? Date.now());
             },
         }).catch(() => {});
 
@@ -149,7 +141,7 @@ export const useAdminMessages = (enabled: boolean, owner?: string, locale: AppLo
             setHistory(current => current.map(message => message.id === messageId ? { ...message, acknowledgedAt: new Date().toISOString() } : message));
             setMessages(current => current.filter(message => message.id !== messageId));
             if (typeof result.unreadCount === 'number' && typeof result.badgeUpdatedAt === 'number') {
-                void syncInboxBadge(owner, result.unreadCount, result.badgeUpdatedAt, locale);
+                void syncInboxBadge(owner, result.unreadCount, result.badgeUpdatedAt);
             } else void refresh().catch(() => {}); // Compatible with the previous server during rollout.
         }
     }, [enabled, owner, locale, refresh]);

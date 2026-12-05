@@ -15,7 +15,6 @@ import { useBootstrapProgress } from '../hooks/useBootstrapProgress';
 import { useSyncProgress } from '../hooks/useSyncProgress';
 import { shouldShowBootScreen } from '../domain/sync/bootScreen';
 import { startIdlePrefetch } from './prefetch';
-import { useNativeReminders } from '../hooks/useNativeReminders';
 import { accountOwner } from '../domain/auth/accountIdentity';
 import { useAuth } from '../contexts/AuthContext';
 import { useSync } from '../contexts/SyncContext';
@@ -84,7 +83,6 @@ const App: React.FC = () => {
   useTheme(config.theme, config.appTextSize);
   const { status: authStatus, user: authUser, sessionNotice } = useAuth();
   const authOwner = authUser ? accountOwner(authUser) : undefined;
-  useNativeReminders(config, classes, authOwner);
   const messaging = useAdminMessages(authStatus === 'authenticated', authOwner, config.applicationLocale ?? 'ar');
   const { messages: adminMessages, acknowledge: acknowledgeAdminMessage } = messaging;
   const [replySelection, setReplySelection] = useState<{ owner?: string; message: AdminMessage } | null>(null);

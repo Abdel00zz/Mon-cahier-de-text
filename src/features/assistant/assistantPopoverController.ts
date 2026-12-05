@@ -1,7 +1,6 @@
 /** Fermeture sans piéger le focus ni le défilement : les clics extérieurs gardent leur action normale. */
 export function attachAssistantDismiss(root: HTMLElement, panel: HTMLElement | null, close: (restoreFocus?: boolean) => void): () => void {
   const doc = root.ownerDocument;
-  const view = doc.defaultView;
   const capture = { capture: true };
   const outside = (event: Event) => {
     if (event.target && !root.contains(event.target as Node)) close();
@@ -16,11 +15,9 @@ export function attachAssistantDismiss(root: HTMLElement, panel: HTMLElement | n
   doc.addEventListener('pointerdown', outside, capture);
   doc.addEventListener('focusin', outside);
   doc.addEventListener('keydown', back, capture);
-  view?.addEventListener('native-back', back, capture);
   return () => {
     doc.removeEventListener('pointerdown', outside, capture);
     doc.removeEventListener('focusin', outside);
     doc.removeEventListener('keydown', back, capture);
-    view?.removeEventListener('native-back', back, capture);
   };
 }

@@ -128,21 +128,8 @@ write('public/icons/favicon.ico', Buffer.concat([head, faviconPng]));
 const svgLayer = await layer(512, { fraction: 0.74 });
 write('assets/branding/app-icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="${GROUND}"/><image x="${svgLayer.left}" y="${svgLayer.top}" width="${svgLayer.w}" height="${svgLayer.h}" href="data:image/png;base64,${svgLayer.input.toString('base64')}"/></svg>\n`);
 
-const root = 'android/app/src/main/res/';
-fs.mkdirSync(root + 'drawable-nodpi', { recursive: true });
-await save(await icon(512, 'transparent', { safe: true }), root + 'drawable-nodpi/cahier_foreground.png');
-await save(await icon(512, 'round', { fraction: 0.74 }), root + 'drawable-nodpi/cahier_launcher.png');
-const bitmap = name => `<?xml version="1.0" encoding="utf-8"?>\n<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/${name}" android:gravity="fill" android:filter="true"/>\n`;
-write(root + 'drawable/ic_notebook_foreground.xml', bitmap('cahier_foreground'));
-for (const name of ['ic_launcher.xml', 'ic_launcher_round.xml']) write(root + 'mipmap-anydpi/' + name, bitmap('cahier_launcher'));
-write(root + 'values/ic_launcher_background.xml', `<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="ic_launcher_background">${GROUND}</color></resources>\n`);
-
-// Pictogrammes blancs (notification, icône monochrome) : inchangés, régénérés à l'identique.
+// Pictogramme blanc des notifications (badge Android de la PWA).
 const symbol = 'M6 3.5H18Q20 3.5 20 5.5V18.5Q20 20.5 18 20.5H6Q4 20.5 4 18.5V5.5Q4 3.5 6 3.5ZM8 3.5V20.5M11 8H17M11 12H17M11 16H15';
-const vector = (size, viewBox, group) => `<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="${size}dp" android:height="${size}dp" android:viewportWidth="${viewBox}" android:viewportHeight="${viewBox}">${group}</vector>\n`;
-const path = `<path android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="${symbol}"/>`;
-write(root + 'drawable/ic_stat_notebook.xml', vector(24, 24, path));
-write(root + 'drawable/ic_notebook_monochrome.xml', vector(108, 108, `<group android:scaleX="2.8" android:scaleY="2.8" android:translateX="20.4" android:translateY="20.4">${path}</group>`));
 await save(sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${symbol}" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`)).resize(96).png(), 'public/icons/notification-badge-96.png');
 
 console.log('Fichiers régénérés :\n' + written.map(file => ' - ' + file).join('\n'));

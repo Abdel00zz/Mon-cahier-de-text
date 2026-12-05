@@ -1,5 +1,4 @@
-import { version, androidVersionCode } from '../../package.json';
+import { version } from '../../package.json';
 
-// Shared with Gradle: changing package.json updates the help footer and binary.
+// Version unique : package.json alimente le pied de l'aide et le contrôle de mise à jour.
 export const APP_VERSION = version;
-export const ANDROID_BUILD = androidVersionCode;

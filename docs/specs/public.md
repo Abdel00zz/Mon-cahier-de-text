@@ -7,7 +7,7 @@ y ajoute un fichier.
 
 Il décrit des fichiers et des circuits, sans citer de chemin de code. Pour la
 forme des données pédagogiques, voir `json.md` et `bulletin.md` ; pour les
-polices et les icônes, voir `style.md` ; pour Android, voir `android.md`.
+polices et les icônes, voir `style.md`.
 
 Vocabulaire employé :
 

@@ -29,6 +29,5 @@ test('document previews share A5 native/web output and prepare the same text/mat
   const printCss = read('src/components/documents/documentPrint.css');
   assert.match(printCss, /padding-inline: clamp\(4mm, calc\(4mm \+ \(100vw - 148mm\) \* 0\.13\), 16mm\) !important/, 'côtés : 4 mm sur A5, ≈ 12 mm sur A4');
   assert.doesNotMatch(printCss, /var\(--mm\)|var\(--pt\)/, 'le texte ne change pas de taille avec le papier');
-  assert.match(read('android/app/src/main/java/ma/cahier/textes/NativePrintPlugin.java'), /ISO_A5/);
   assert.match(read('src/components/documents/documentPrint.css'), /body\[data-document-print\] > :not\(\.pedagogical-print-root\)/);
 });

@@ -168,7 +168,7 @@ export function useEditorPrint({
               await preparePrintContent(root);
               if (!workspaceIsActive()) return;
 
-              const outcome = await printDocument('cahier-de-textes');
+              const outcome = await printDocument();
               if (!workspaceIsActive()) return;
               if (outcome === 'cancelled') { setPrintSnapshot(null); return; }
               if (outcome === 'failed') {

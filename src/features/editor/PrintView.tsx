@@ -77,7 +77,6 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
         row => row.kind === 'session' ? [row.date] : row.item.data.date ? [row.item.data.date] : []), [coursePrintRows, absenceSessions]);
     const printDates = useMemo(() => collectSessionDates(lessonsData, absenceSessions), [lessonsData, absenceSessions]);
     const firstPrintDate = printDates[0];
-    const lastPrintDate = printDates[printDates.length - 1];
     const isRtlPrint = contentDirection === 'rtl' || isArabicClassName;
     const academy = getAcademyById(config.academyRegion);
     const province = academy?.provinces.find(item => item.id === config.educationProvince);
@@ -90,9 +89,6 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
         ? (province ? `المديرية الإقليمية: ${province.arabicLabel}` : 'المديرية الإقليمية')
         : (province ? `Direction provinciale de ${province.label}` : 'Direction provinciale');
 
-    const periodLabel = firstPrintDate && lastPrintDate
-        ? `${formatDateDDMMYYYY(firstPrintDate)} – ${formatDateDDMMYYYY(lastPrintDate)}`
-        : (isRtlPrint ? 'لا توجد حصص مؤرخة' : 'Aucune séance datée');
     const schoolYearLabel = getSchoolYearLabel(config.schoolYearStart, firstPrintDate);
 
     const isNewItem = (item: FlatDataItem): boolean =>
@@ -228,10 +224,6 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
                     <span className="print-field-label">{isRtlPrint ? 'السنة الدراسية :' : 'Année scolaire :'}</span>
                     <strong className="print-field-value"><bdi dir="ltr">{schoolYearLabel}</bdi></strong>
                 </div>
-                <div className="print-institution-field">
-                    <span className="print-field-label">{isRtlPrint ? 'الفترة المطبوعة :' : 'Période imprimée :'}</span>
-                    <strong className="print-field-value">{periodLabel}</strong>
-                </div>
             </div>
         </div>
     );
@@ -244,7 +236,9 @@ export const PrintView: React.FC<PrintViewProps> = React.memo(({ lessonsData: so
             {!measure && <style>{printPageRule(pageNumbers, isRtlPrint, pageNumberStart)}</style>}
 
             {/* En-tête administratif : les champs choisis dans Paramètres sont
-                repris sans écraser le nom réel de la classe ou de la matière. */}
+                repris sans écraser le nom réel de la classe ou de la matière.
+                Aucune « période imprimée » : le cahier s'imprime par parties,
+                au rythme de la progression et des visas de la direction. */}
             {headerMode === 'first' && pageNumberStart <= 1 && administrativeHeader}
 
             {/* Table */}

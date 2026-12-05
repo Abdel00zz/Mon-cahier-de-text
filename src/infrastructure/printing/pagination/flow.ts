@@ -1,4 +1,5 @@
-import { PRINT_PAGE_HEIGHT_PX } from '../printBalance';
+/** Hauteur utile d'une page A4 : 297 mm − 10 mm haut − 12 mm bas, en px CSS. */
+const PRINT_PAGE_HEIGHT_PX = 275 * 96 / 25.4;
 
 // Simulation fidèle de la fragmentation A4 et justification verticale.
 
@@ -8,6 +9,8 @@ interface FlowRow {
   keepWithNext?: boolean;
   itemGaps?: number;
   breaks?: readonly number[];
+  /** Saut de page imposé avant la ligne (elle accompagne les signatures). */
+  breakBefore?: boolean;
 }
 
 export interface FlowInput {
@@ -33,6 +36,9 @@ export interface FlowResult {
 }
 const MIN_FRAGMENT_PX = 36;
 
+const keptHeight = (next: FlowRow, capacity: number): number =>
+  next.avoid && next.height <= capacity ? next.height : Math.min(next.height, next.breaks?.[0] ?? MIN_FRAGMENT_PX * 2);
+
 export function simulateFlow(input: FlowInput): FlowResult {
   const { pageHeight, headHeight, rows } = input;
   const pages: FlowPage[] = [];
@@ -49,10 +55,13 @@ export function simulateFlow(input: FlowInput): FlowResult {
     const next = rows[index + 1];
     let remaining = Math.max(0, row.height);
     let consumed = 0;
+    if (row.breakBefore && !isEmpty()) newPage();
 
     while (remaining > 0) {
       const room = pageHeight - page.used;
-      const tail = row.keepWithNext && next && consumed === 0 ? Math.min(next.height, MIN_FRAGMENT_PX * 2) : 0;
+      // Un titre (`break-after: avoid`) part avec le début réel de la ligne
+      // suivante : une séance insécable entière, sinon son premier élément.
+      const tail = row.keepWithNext && next && consumed === 0 ? keptHeight(next, freshCapacity - row.height) : 0;
       if (remaining + tail <= room) {
         (consumed > 0 ? page.split : page.rows).push(index);
         page.used += remaining;
@@ -78,10 +87,8 @@ export function simulateFlow(input: FlowInput): FlowResult {
         page.used += cut;
         consumed += cut;
         remaining -= cut;
-        newPage();
-        continue;
       }
-      if (isEmpty()) {
+      else if (isEmpty()) {
         page.rows.push(index);
         page.used += remaining;
         break;
@@ -170,17 +177,10 @@ export function justifyFlow(input: FlowInput, flow: FlowResult, options: Justify
         slack -= each * page.rows.length;
       }
       const totalGaps = page.rows.reduce((sum, idx) => sum + (input.rows[idx]?.itemGaps ?? 0), 0);
-      if (slack > 1 && totalGaps > 0) {
-        const perGap = Math.floor(Math.min(maxItemExtra, slack / totalGaps) * 10) / 10;
-        if (perGap > 0) {
-          for (const index of page.rows) {
-            const gaps = input.rows[index]?.itemGaps ?? 0;
-            if (gaps > 0) {
-              itemExtra[index] = perGap;
-              slack -= perGap * gaps;
-            }
-          }
-        }
+      const perGap = slack > 1 && totalGaps > 0 ? Math.floor(Math.min(maxItemExtra, slack / totalGaps) * 10) / 10 : 0;
+      if (perGap > 0) {
+        for (const index of page.rows) if (input.rows[index]?.itemGaps) itemExtra[index] = perGap;
+        slack -= perGap * totalGaps;
       }
     }
     return slack;
@@ -194,14 +194,47 @@ export function justifyFlow(input: FlowInput, flow: FlowResult, options: Justify
 
   const shortSingle = flow.pageCount === 1 && flow.lastRatio < singlePageMinRatio;
   const onlyTrailer = last.rows.length === 0 && last.split.length === 0;
+  const budget = input.pageHeight - last.used - safety;
   if (!shortSingle && !onlyTrailer) {
     const sorted = [...residuals].sort((a, b) => a - b);
     const targetVoid = sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : 0;
-    const rest = spread(last, input.pageHeight - last.used - safety - targetVoid);
-    if (last.hasTrailer) trailerExtra = Math.max(0, Math.floor(rest));
+    // Les lignes de la dernière feuille gardent l'air des autres ; tout le
+    // reste va au-dessus des signatures, qui se posent en bas de la page.
+    const lastBudget = Math.max(0, budget - targetVoid);
+    const consumed = lastBudget - spread(last, lastBudget);
+    if (last.hasTrailer) trailerExtra = Math.max(0, Math.floor(budget - consumed));
+  } else if (last.hasTrailer) {
+    trailerExtra = Math.max(0, Math.floor(budget));
   }
 
   return { rowExtra, itemExtra, leadExtra: Math.floor(leadExtra), trailerExtra };
+}
+
+const trailerAlone = (flow: FlowResult): boolean => {
+  const last = flow.pages[flow.pages.length - 1];
+  return flow.pageCount > 1 && last.hasTrailer && last.rows.length === 0 && last.split.length === 0;
+};
+
+/** Marque la ligne qui doit accompagner les signatures ; null si rien ne s'y prête. */
+export function trailerCompanion(flow: FlowResult, rows: readonly FlowRow[]): number | null {
+  if (!trailerAlone(flow)) return null;
+  const previous = flow.pages[flow.pages.length - 2];
+  // Une ligne commencée sur une feuille antérieure ne peut pas être déplacée entière.
+  let index = previous.rows.at(-1);
+  if (index === undefined || previous.split.includes(index)) return null;
+  while (index > 0 && rows[index - 1]?.keepWithNext && previous.rows.includes(index - 1)) index -= 1;
+  // La feuille d'avant ne doit pas se vider : sinon le problème se déplace.
+  return previous.rows.some(row => row < index!) || previous.split.length > 0 ? index : null;
+}
+
+function keepTrailerCompany(root: HTMLElement, flow: FlowResult): HTMLTableRowElement | null {
+  const input = measureDomFlow(root);
+  if (!input) return null;
+  const index = trailerCompanion(flow, input.rows);
+  const row = index === null ? undefined : bodyRows(root)[index];
+  if (!row) return null;
+  row.dataset.printBreakBefore = 'page';
+  return row;
 }
 
 const AVOID_ROW = /\b(print-session-row|print-absence-row|print-chapter-row|print-separator-row)\b/;
@@ -217,12 +250,22 @@ export function measureDomFlow(root: HTMLElement): FlowInput | null {
   const rootRect = root.getBoundingClientRect();
   const tableRect = table.getBoundingClientRect();
   if (!rootRect.width || !tableRect) return null;
-  const rows = bodyRows(root).map(row => ({
-    height: row.getBoundingClientRect().height,
-    avoid: AVOID_ROW.test(row.className) && row.dataset.printOversized !== 'true',
-    keepWithNext: /\b(print-chapter-row|print-context-row)\b/.test(row.className),
-    itemGaps: Math.max(0, row.querySelectorAll('.print-session-item').length - 1),
-  }));
+  const rows = bodyRows(root).map(row => {
+    const rect = row.getBoundingClientRect();
+    const items = Array.from(row.querySelectorAll<HTMLElement>('.print-session-item'));
+    // Une séance ne se coupe qu'ENTRE deux éléments (chacun est insécable) :
+    // simuler une coupe au pixel près laissait plus de blanc que prévu en bas
+    // de page et repoussait les signatures seules sur une feuille de plus.
+    const breaks = items.slice(1).map(item => item.getBoundingClientRect().top - rect.top).filter(at => at > 0 && at < rect.height);
+    return {
+      height: rect.height,
+      avoid: AVOID_ROW.test(row.className) && row.dataset.printOversized !== 'true',
+      keepWithNext: /\b(print-chapter-row|print-context-row)\b/.test(row.className),
+      itemGaps: Math.max(0, items.length - 1),
+      ...(breaks.length > 0 ? { breaks } : {}),
+      ...(row.dataset.printBreakBefore === 'page' ? { breakBefore: true } : {}),
+    };
+  });
   return {
     pageHeight: PRINT_PAGE_HEIGHT_PX - PAGE_SAFETY_PX,
     leadHeight: Math.max(0, tableRect.top - rootRect.top),
@@ -236,6 +279,7 @@ export function clearPrintBalance(root: HTMLElement): void {
   for (const row of bodyRows(root)) {
     row.style.removeProperty('--print-row-extra');
     row.style.removeProperty('--print-item-extra');
+    delete row.dataset.printBreakBefore;
   }
   root.style.removeProperty('--print-lead-extra');
   root.style.removeProperty('--print-trailer-extra');
@@ -251,6 +295,16 @@ function applyJustifyPlan(root: HTMLElement, plan: JustifyPlan): void {
   if (plan.leadExtra !== 0) root.style.setProperty('--print-lead-extra', `${plan.leadExtra}px`);
   if (plan.trailerExtra > 0) root.style.setProperty('--print-trailer-extra', `${plan.trailerExtra}px`);
 }
+/** Plus grande valeur de [low, high] qui satisfait `ok` (supposé vrai en low), en 7 essais. */
+function bisect(low: number, high: number, ok: (value: number) => boolean): number {
+  for (let attempt = 0; attempt < 7; attempt += 1) {
+    const middle = (low + high) / 2;
+    if (ok(middle)) low = middle;
+    else high = middle;
+  }
+  return low;
+}
+
 export function balancePrintLayout(root: HTMLElement): void {
   if (!root.isConnected || typeof root.querySelector !== 'function') return;
   const table = root.querySelector<HTMLTableElement>('table.print-table');
@@ -284,16 +338,9 @@ export function balancePrintLayout(root: HTMLElement): void {
   if (pageCount > 1 && lastRatio < compactThreshold) {
     root.style.setProperty('--print-lead-extra', '-6px');
     const floor = flowAt(minCompact);
-    if (floor && floor.flow.pageCount < pageCount && floor.flow.lastRatio <= 0.96) {
-      let low = minCompact;
-      let high = 1;
-      for (let attempt = 0; attempt < 7; attempt += 1) {
-        const middle = (low + high) / 2;
-        const trial = flowAt(middle);
-        if (trial && trial.flow.pageCount < pageCount && trial.flow.lastRatio <= 0.96) low = middle;
-        else high = middle;
-      }
-      factor = low;
+    const fits = (trial: ReturnType<typeof flowAt>) => !!trial && trial.flow.pageCount < pageCount && trial.flow.lastRatio <= 0.96;
+    if (fits(floor)) {
+      factor = bisect(minCompact, 1, middle => fits(flowAt(middle)));
       mode = 'compact';
     } else {
       root.style.removeProperty('--print-lead-extra');
@@ -305,35 +352,45 @@ export function balancePrintLayout(root: HTMLElement): void {
   const canExpandMulti = mode !== 'compact' && pageCount > 1 && lastRatio < 0.86;
   const canExpandSingle = pageCount === 1 && lastRatio >= 0.55 && lastRatio < 0.88;
   if (canExpandMulti || canExpandSingle) {
-    let low = 1;
-    let high = MAX_EXPAND;
-    let best = 1;
-    for (let attempt = 0; attempt < 7; attempt += 1) {
-      const middle = (low + high) / 2;
+    const best = bisect(1, MAX_EXPAND, middle => {
       const trial = flowAt(middle);
-      if (trial && trial.flow.pageCount === pageCount && trial.flow.lastRatio <= 0.95) {
-        best = middle;
-        low = middle;
-      } else {
-        high = middle;
-      }
-    }
+      return !!trial && trial.flow.pageCount === pageCount && trial.flow.lastRatio <= 0.95;
+    });
     if (best > 1.005) {
       factor = best;
       mode = 'expand';
     }
   }
 
-  const settled = flowAt(factor);
+  let settled = flowAt(factor);
   if (!settled) return;
+  // Signatures seules sur la dernière feuille : la dernière séance entière
+  // (avec le titre qui la précède) les rejoint, jamais une page de visa vide.
+  const pulled = keepTrailerCompany(root, settled.flow);
+  if (pulled) {
+    const retry = flowAt(factor);
+    if (retry && !trailerAlone(retry.flow)) settled = retry;
+    else { delete pulled.dataset.printBreakBefore; settled = flowAt(factor) ?? settled; }
+  }
   const plan = justifyFlow(settled.input, settled.flow);
   if (mode === 'compact' && plan.leadExtra === 0) plan.leadExtra = -6;
   applyJustifyPlan(root, plan);
 
-  // Contrôle final : la justification ne doit jamais créer de page supplémentaire.
-  const check = measureDomFlow(root);
-  if (check && simulateFlow(check).pageCount > settled.flow.pageCount) {
+  // Contrôle final : la justification ne doit jamais créer de page
+  // supplémentaire. À défaut, on renonce à l'air ajouté entre les lignes,
+  // jamais à l'ancrage des signatures en bas de la dernière feuille.
+  const grew = () => {
+    const check = measureDomFlow(root);
+    return !!check && simulateFlow(check).pageCount > settled.flow.pageCount;
+  };
+  if (grew()) {
+    const breakRows = bodyRows(root).filter(row => row.dataset.printBreakBefore === 'page');
     clearPrintBalance(root);
+    breakRows.forEach(row => { row.dataset.printBreakBefore = 'page'; });
+    const anchorOnly = justifyFlow(settled.input, settled.flow, { maxRowExtra: 0, maxItemExtra: 0, maxLeadExtra: 0 });
+    if (mode === 'compact') anchorOnly.leadExtra = -6;
+    applyJustifyPlan(root, anchorOnly);
+    if (grew()) clearPrintBalance(root);
   }
 
   root.dataset.printFillMode = mode;

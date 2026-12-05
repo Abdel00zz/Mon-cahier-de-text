@@ -18,11 +18,16 @@ function worker(fail = false, options = {}) {
             values.set(url, `cached:${url}`);
           }
         },
-        async match(request) { return values.get(typeof request === 'string' ? request : new URL(request.url).pathname); },
+        async match(request) {
+          const value = values.get(typeof request === 'string' ? request : new URL(request.url).pathname);
+          // Comme le vrai Cache API : chaque lecture rend une réponse neuve.
+          return value instanceof Response ? value.clone() : value;
+        },
         async put(request, response) {
           if (options.quotaFailure) throw new Error('quota');
-          values.set(new URL(request.url).pathname, response);
+          values.set(typeof request === 'string' ? request : new URL(request.url).pathname, response);
         },
+        async delete(request) { return values.delete(request); },
       };
     },
     async delete(name) { return stores.delete(name); },
@@ -35,7 +40,8 @@ function worker(fail = false, options = {}) {
     },
   };
   const self = { location: { origin: 'https://app.test' }, addEventListener: (name, fn) => listeners.set(name, fn),
-    skipWaiting: async () => { skipped = true; }, clients: { claim: async () => {}, ...options.clients } };
+    skipWaiting: async () => { skipped = true; }, clients: { claim: async () => {}, ...options.clients },
+    registration: options.registration, navigator: options.navigator };
   const source = readFileSync('public/sw.js', 'utf8').replace('const BUILD_ASSETS = [];', "const BUILD_ASSETS = ['/assets/editor.js', '/SamsungOneArabic-400.ttf'];");
   runInNewContext(source, { self, caches: cacheApi, URL, Response, fetch: options.fetch ?? (async () => { throw new Error('offline'); }), Set });
   const install = () => { let result; listeners.get('install')({ waitUntil: promise => { result = promise; } }); return result; };
@@ -50,7 +56,14 @@ function worker(fail = false, options = {}) {
     listeners.get('notificationclick')({ action, notification: { data: { url }, close() {} }, waitUntil: promise => { result = promise; } });
     return result;
   };
-  return { install, request, click, stores, pending: () => pending, skipped: () => skipped };
+  const extendable = (name, fields) => {
+    let result = Promise.resolve();
+    listeners.get(name)({ ...fields, waitUntil: promise => { result = promise; } });
+    return result;
+  };
+  const push = payload => extendable('push', { data: payload === undefined ? null : { json: () => (typeof payload === 'string' ? JSON.parse(payload) : payload) } });
+  const message = data => extendable('message', { data });
+  return { install, request, click, push, message, stores, pending: () => pending, skipped: () => skipped };
 }
 
 test('offline shell and editor are available after installation without a network', async () => {
@@ -119,3 +132,38 @@ test('notification clicks reuse the notebook window, not admin, and reject exter
   await sw.click('/#/classe/a', 'dismiss');
   assert.deepEqual(calls, []);
 });
+
+test('Web Push : notification visible, liaison du compte vérifiée, pastille mise à jour', async () => {
+  const shown = [];
+  const badges = [];
+  const sw = worker(false, {
+    registration: { showNotification: async (title, options) => { shown.push({ title, ...options }); } },
+    navigator: { setAppBadge: async count => { badges.push(count); }, clearAppBadge: async () => { badges.push(0); } },
+  });
+  await sw.message({ type: 'PUSH_BINDING', binding: 'binding-a' });
+  await sw.push({ kind: 'admin', binding: 'binding-a', locale: 'ar', title: 'رسائل الإدارة', body: 'لديك رسالة', badgeCount: 3, timestamp: 5 });
+  assert.equal(shown.length, 1);
+  assert.equal(shown[0].tag, 'cahier-inbox');
+  assert.equal(shown[0].dir, 'rtl');
+  assert.equal(shown[0].data.url, '/#/');
+  assert.equal(shown[0].badge, '/icons/notification-badge-96.png');
+  assert.deepEqual(badges, [3]);
+
+  await sw.push({ kind: 'admin', binding: 'binding-other', locale: 'fr', title: 'Autre compte', badgeCount: 1 });
+  assert.equal(shown.length, 1, 'un push d’un autre compte n’est pas affiché');
+
+  await sw.push({ kind: 'test', binding: 'binding-a', locale: 'fr', title: 'Test', body: 'ok' });
+  assert.equal(shown[1].tag, 'cahier-test');
+  assert.deepEqual(badges, [3], 'un test ne touche pas la pastille');
+
+  await assert.doesNotReject(sw.push({ kind: 'admin' }));
+  await sw.push();
+  assert.equal(shown.length, 2, 'une charge illisible n’affiche rien');
+
+  await sw.message({ type: 'CLEAR_INBOX_BADGE' });
+  assert.deepEqual(badges, [3, 0]);
+  await sw.message({ type: 'PUSH_BINDING', binding: '' });
+  await sw.push({ kind: 'admin', binding: 'binding-z', locale: 'en', title: 'Inbox', badgeCount: 2 });
+  assert.equal(shown.length, 3, 'sans liaison enregistrée (désinscription locale), le message reste visible');
+});
+

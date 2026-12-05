@@ -195,7 +195,7 @@ test('le document est figé, composé, puis imprimé par le circuit de l’édit
   assert.match(execute, /createPrintSelection\(target\.lessonsData, chosen, target\.config\.contentNumbering \?\? true\);/, 'numérotation personnalisée figée avant filtrage, même règle de titres que l’éditeur');
   assert.match(execute, /flushSync\(\(\) => \{/, 'le document est figé avant la composition');
   assert.ok(
-    execute.indexOf('preparePrintContent(root)') < execute.indexOf("printDocument('cahier-de-textes')"),
+    execute.indexOf('preparePrintContent(root)') < execute.indexOf('printDocument()'),
     'composition (polices, formules, images) avant le dialogue d’impression',
   );
   assert.match(execute, /\.print-document\.print-only/, 'même surface A4 que l’éditeur');

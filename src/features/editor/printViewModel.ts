@@ -57,9 +57,9 @@ export const isPrintHidden = (item: { data: object }): boolean =>
 export const printPageRule = (pageNumbers: boolean, rtl: boolean, start = 1): string => {
     const first = Math.max(1, Math.floor(start));
     const label = rtl ? '"الصفحة "' : '"Page "';
-    const content = !pageNumbers ? 'none'
-        : first > 1 ? `${label} counter(page)`
-        : `${label} counter(page) " / " counter(pages)`;
+    // « Page n » seul : chaque tirage prolonge la numérotation du classeur,
+    // un total propre au lot (« / 2 ») serait faux une fois les parties réunies.
+    const content = pageNumbers ? `${label} counter(page)` : 'none';
     // counter-increment remplace l'incrément implicite de la première page :
     // la feuille 1 du tirage affiche donc exactement « first ».
     const offset = pageNumbers && first > 1 ? ` @page cahier:first { counter-increment: page ${first}; }` : '';

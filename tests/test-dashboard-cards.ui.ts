@@ -82,7 +82,7 @@ test('séance en cours : la carte de la classe active, et elle seule, porte le r
 test('l’horloge du planning se recale à la minute et à chaque reprise de l’application', () => {
   const dashboard = readFileSync('src/features/dashboard/Dashboard.tsx', 'utf8');
   assert.match(dashboard, /setTimeout\(refreshClock,\s*60000\s*-\s*Date\.now\(\)\s*%\s*60000\s*\+\s*20\)/, 'le statut se recalcule à la prochaine minute');
-  for (const event of ['visibilitychange', 'focus', 'pageshow', 'native-resume']) {
+  for (const event of ['visibilitychange', 'focus', 'pageshow']) {
     assert.match(dashboard, new RegExp(`addEventListener\\('${event}', refreshClock\\)`), `${event} relance l’horloge`);
     assert.match(dashboard, new RegExp(`removeEventListener\\('${event}', refreshClock\\)`), `${event} est nettoyé au démontage`);
   }

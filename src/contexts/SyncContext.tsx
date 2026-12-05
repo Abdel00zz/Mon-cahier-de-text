@@ -2,7 +2,7 @@ import { isNetworkOnline } from '../platform/networkStatus';
 import { rostersForClasses } from '../domain/evaluations/studentRoster';
 import { reconcileClassRosters } from '../domain/evaluations/classRosterSync';
 import type { ClassRoster, LessonsData } from '../types';
-import { apiFetch } from '@/platform/nativeHttp';
+import { apiFetch } from '@/platform/apiFetch';
 import { accountOwner } from '../domain/auth/accountIdentity';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { computeTeacherSnapshot } from '../domain/curriculum/progression';
@@ -810,7 +810,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
         };
 
         window.addEventListener('online', handleOnline);
-        window.addEventListener('native-resume', handleOnline);
         document.addEventListener('visibilitychange', handleOnline);
         document.addEventListener('visibilitychange', flush);
         window.addEventListener('pagehide', flush);
@@ -819,7 +818,6 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
             unsubscribeConfig();
             unsubscribeClasses();
             window.removeEventListener('online', handleOnline);
-            window.removeEventListener('native-resume', handleOnline);
             document.removeEventListener('visibilitychange', handleOnline);
             document.removeEventListener('visibilitychange', flush);
             window.removeEventListener('pagehide', flush);

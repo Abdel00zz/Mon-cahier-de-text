@@ -5,6 +5,7 @@ import {
   chooseSessionSplits,
   justifyFlow,
   simulateFlow,
+  trailerCompanion,
   type FlowInput,
 } from '../src/infrastructure/printing/pagination';
 import { formatPrintDate, splitPrintDates } from '../src/features/editor/printViewModel';
@@ -50,7 +51,7 @@ test('les signatures insécables ouvrent une page sans en-tête de tableau', () 
   assert.equal(flow.pages[1].used, 100);
 });
 
-test('justification : la dernière page garde le même vide que les précédentes, signatures en bas', () => {
+test('justification : les lignes de la dernière page gardent l’air des autres, les signatures se posent en bas', () => {
   const rows = [
     { height: 690, avoid: true, itemGaps: 2 },
     { height: 860, avoid: true, itemGaps: 3 },
@@ -64,18 +65,52 @@ test('justification : la dernière page garde le même vide que les précédente
     + p.rows.reduce((sum, row) => sum + plan.rowExtra[row] + plan.itemExtra[row] * (rows[row].itemGaps ?? 0), 0)
     + (p.hasLead ? plan.leadExtra : 0) + (p.hasTrailer ? plan.trailerExtra : 0));
   ends.forEach((end, index) => assert.ok(end <= page - 8 + 0.5, `page ${index + 1} ne déborde pas (${end})`));
-  const voids = ends.map(end => page - end);
-  const median = [...voids.slice(0, -1)].sort((a, b) => a - b)[0];
-  assert.ok(Math.abs(voids[2] - median) <= 2, `dernier vide ${voids[2]} ≈ vide des pages précédentes ${median}`);
+  assert.ok(Math.abs(ends[2] - (page - 8)) <= 1, `signatures au pied de la dernière feuille (${ends[2]})`);
   assert.ok(plan.trailerExtra > 0, 'les signatures descendent');
   assert.ok(plan.rowExtra.every(extra => extra <= 14), 'air plafonné : jamais d’aspect étiré');
 });
 
-test('un tirage partiel d’une page peu remplie (nouvelles séances / sélection) n’est pas étiré', () => {
+test('un tirage partiel d’une page peu remplie n’est pas étiré, mais le visa reste en bas', () => {
   const input = base([{ height: 120, avoid: true }]);
-  const plan = justifyFlow(input, simulateFlow(input));
-  assert.equal(plan.trailerExtra, 0);
-  assert.deepEqual(plan.rowExtra, [0]);
+  const flow = simulateFlow(input);
+  const plan = justifyFlow(input, flow);
+  assert.deepEqual(plan.rowExtra, [0], 'les séances gardent leur hauteur naturelle');
+  assert.equal(plan.trailerExtra, Math.floor(page - flow.pages[0].used - 8), 'signatures au pied de la page');
+});
+
+test('une séance longue ne se coupe qu’entre deux éléments, comme le navigateur', () => {
+  // 600 px libres sous l'en-tête : la coupe tombe sur la dernière frontière ≤ place restante.
+  const flow = simulateFlow(base([{ height: 900, avoid: false, breaks: [250, 520, 790] }], { trailerHeight: 0 }));
+  assert.equal(flow.pages[0].used, 200 + 40 + 520, 'pas de coupe au pixel au milieu d’un exercice');
+  assert.equal(flow.pages[1].used, 40 + 380);
+});
+
+test('un titre de chapitre part avec la séance entière qui le suit, pas seulement 72 px', () => {
+  const flow = simulateFlow(base([
+    { height: 560, avoid: true },
+    { height: 40, avoid: true, keepWithNext: true },
+    { height: 200, avoid: true },
+  ], { trailerHeight: 0 }));
+  // 200 + 40 + 560 + 40 = 840 : le titre tiendrait, pas la séance de 200 px.
+  assert.deepEqual(flow.pages[1].rows, [1, 2]);
+});
+
+test('signatures seules sur une feuille : la dernière séance (et son titre) les rejoint', () => {
+  const rows = [{ height: 300, avoid: true }, { height: 30, avoid: true, keepWithNext: true }, { height: 400, avoid: true }];
+  const input = base(rows, { trailerHeight: 100 });
+  const flow = simulateFlow(input);
+  assert.equal(flow.pageCount, 2);
+  assert.deepEqual(flow.pages[1].rows, [], 'situation de départ : visa seul');
+  const index = trailerCompanion(flow, rows);
+  assert.equal(index, 1, 'le titre accompagne sa séance');
+  const moved = rows.map((row, i) => (i === index ? { ...row, breakBefore: true } : row));
+  const after = simulateFlow({ ...input, rows: moved });
+  assert.equal(after.pageCount, 2, 'aucune feuille de plus');
+  assert.deepEqual(after.pages[1].rows, [1, 2]);
+  assert.ok(after.pages[1].hasTrailer);
+  // Une seule séance sur la feuille d'avant : la déplacer viderait cette feuille.
+  const single = [{ height: 800, avoid: true }];
+  assert.equal(trailerCompanion(simulateFlow(base(single, { trailerHeight: 100 })), single), null);
 });
 
 test('coupe intelligente : autorise une coupe aux frontières d’éléments uniquement si le trou dépasse le seuil', () => {
@@ -108,8 +143,10 @@ test('balancePrintLayout : compacte une 2e page presque vide (mode nouvelles sé
         removeProperty: (k: string) => { props.delete(k); },
         getPropertyValue: (k: string) => props.get(k) ?? '',
       },
-      querySelectorAll: () => [{}, {}],
+      // Deux éléments par séance : une frontière de coupe à mi-hauteur.
+      querySelectorAll: () => [{ getBoundingClientRect: () => ({ top: 0 }) }, { getBoundingClientRect: () => ({ top: baseH * fill / 2 }) }],
       getBoundingClientRect: () => ({
+        top: 0,
         height: baseH * fill + parseFloat(props.get('--print-row-extra') ?? '0') + parseFloat(props.get('--print-item-extra') ?? '0'),
       }),
     };

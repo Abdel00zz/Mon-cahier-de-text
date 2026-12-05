@@ -51,7 +51,6 @@ La grille `timetable` est la source de vérité de l’emploi du temps. Les `sch
 | `src/constants/`, `src/types.ts`, `src/i18n/` | Types, constantes, traductions et contexte de langue |
 | `src/admin/` | Interface d’administration, compilée séparément |
 | `src/styles/` | Styles globaux : thème, jetons de design et animations |
-| `android/`, `capacitor.config.ts` | Application Android, ressources natives et plugins système |
 | `api/` | Fonctions serverless, authentification, Redis et push |
 | `server/` | Serveur local ; simulations des API dans `server/dev/` |
 | `build/` | Budget des bundles et plugins Vite |
@@ -66,7 +65,7 @@ La documentation détaillée se trouve dans [docs/architecture/architecture.md](
 
 ## Développement
 
-L’APK Android se compile avec `npm run android:apk`. Les prérequis, les rappels système et la préparation d’une distribution sont décrits dans [docs/operations/android.md](docs/operations/android.md).
+L’application est une PWA : elle s’installe depuis le navigateur (Android, ordinateur, iPhone/iPad). Les notifications et leur mise en service sont décrites dans [docs/operations/notifications-push.md](docs/operations/notifications-push.md).
 
 ```bash
 npm run dev
@@ -104,7 +103,7 @@ changements locaux, conflit de rebase (abandon propre, aucun marqueur, aucun sta
 
 ## Technologies
 
-React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Lucide, Immer, KaTeX, Vercel Functions, Upstash Redis et Capacitor.
+React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Lucide, Immer, KaTeX, Vercel Functions, Upstash Redis et Web Push (VAPID).
 
 ## Sécurité et robustesse
 

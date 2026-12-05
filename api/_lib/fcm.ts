@@ -41,7 +41,9 @@ const accessToken = async (config: Credentials): Promise<string> => {
     return pendingAccess;
 };
 
-export interface NativePushDevice { token: string; binding: string; locale: AppLocale; installationId?: string }
+/** Appareil inscrit : jeton FCM (ancienne application Android) ou abonnement
+ *  Web Push de la PWA (`token` = point d'arrivée, `web` = clés de chiffrement). */
+export interface NativePushDevice { token: string; binding: string; locale: AppLocale; installationId?: string; web?: { p256dh: string; auth: string } }
 export interface NativeInboxPush { kind: 'admin' | 'test' | 'badge-sync'; badgeCount?: number; timestamp: number }
 
 /** FCM data-only delivery: native code checks the account binding before displaying. */

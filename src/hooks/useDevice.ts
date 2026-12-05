@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from 'react';
-import { Capacitor } from '@capacitor/core';
 import { createStore } from 'zustand/vanilla';
 
 type DeviceType = 'phone' | 'tablet' | 'desktop';
@@ -10,20 +9,19 @@ export interface DeviceInfo {
     isLandscape: boolean;
     isTouch: boolean;
     isPhone: boolean;
-    isNative: boolean;
+    isMobileOS: boolean;
 }
 
 const PHONE_MAX = 767;
 const TABLET_MAX = 1023;
 
-const isNativeConstant = typeof window !== 'undefined' && (
-    Capacitor.isNativePlatform() ||
-    (typeof document !== 'undefined' && (document.documentElement.dataset.platform === 'android' || document.documentElement.dataset.platform === 'ios'))
-);
+/** Système mobile (iOS, Android), qu'il s'agisse du navigateur ou de la PWA installée. */
+const isMobileOSConstant = typeof document !== 'undefined'
+    && (document.documentElement.dataset.platform === 'android' || document.documentElement.dataset.platform === 'ios');
 
 const readDevice = (): DeviceInfo => {
     if (typeof window === 'undefined') {
-        return { type: 'desktop', isPortrait: false, isLandscape: false, isTouch: false, isPhone: false, isNative: false };
+        return { type: 'desktop', isPortrait: false, isLandscape: false, isTouch: false, isPhone: false, isMobileOS: false };
     }
     const isTouch = navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
     // Layout viewport : documentElement.clientWidth ne varie pas lors du pinch-zoom
@@ -45,7 +43,7 @@ const readDevice = (): DeviceInfo => {
         isLandscape: !isPortrait,
         isTouch,
         isPhone: type === 'phone',
-        isNative: isNativeConstant,
+        isMobileOS: isMobileOSConstant,
     };
 };
 

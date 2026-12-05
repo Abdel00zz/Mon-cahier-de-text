@@ -7,7 +7,7 @@ import { sessionNotificationCopy } from './sessionNotificationCopy';
 import { sessionReminderMinutes } from './sessionReminderTiming';
 
 /** Convert school wall time through Casablanca's DST changes, independently of the phone zone. */
-export function schoolMinuteInstant(day: string, minute: number, zone = 'Africa/Casablanca'): Date | null {
+function schoolMinuteInstant(day: string, minute: number, zone = 'Africa/Casablanca'): Date | null {
   const wallTime = Date.parse(`${day}T00:00:00Z`) + minute * 60_000;
   const format = dateTimeFormat('en', {
     timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit',
@@ -25,7 +25,7 @@ export function schoolMinuteInstant(day: string, minute: number, zone = 'Africa/
   return null;
 }
 
-export interface NativeReminder {
+export interface SessionReminder {
   key: string;
   at: Date;
   title: string;
@@ -33,14 +33,14 @@ export interface NativeReminder {
   url: string;
 }
 
-/** Bounded OS schedule; uses the same holiday, absence and school-year rules as the dashboard. */
-export function buildNativeReminderPlan(config: AppConfig, classes: ClassInfo[], now = new Date()): NativeReminder[] {
+/** Bounded reminder schedule (base of a future server scheduler); uses the same holiday, absence and school-year rules as the dashboard. */
+export function buildSessionReminderPlan(config: AppConfig, classes: ClassInfo[], now = new Date()): SessionReminder[] {
   if (config.notificationSettings?.enabled === false || config.notificationSettings?.sessionEndReminderEnabled === false) return [];
   const calendar = getBundledCalendar();
   const today = todayInMorocco(now, calendar);
   const locale = config.applicationLocale ?? 'ar';
   const lead = sessionReminderMinutes(config.notificationSettings);
-  const planned: NativeReminder[] = [];
+  const planned: SessionReminder[] = [];
   for (let offset = 0; offset < 14; offset++) {
     const day = new Date(Date.parse(`${today}T12:00:00Z`) + offset * 86_400_000).toISOString().slice(0, 10);
     const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();

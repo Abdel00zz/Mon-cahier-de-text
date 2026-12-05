@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { sessionNotificationCopy } from '../src/domain/notifications/sessionNotificationCopy';
-import { buildNativeReminderPlan } from '../src/domain/notifications/nativeReminderPlan';
+import { buildSessionReminderPlan } from '../src/domain/notifications/sessionReminderPlan';
 import type { AppConfig, ClassInfo } from '../src/types';
 
 const classes = [{ id: 'a', name: '2ème Bac Sciences Physiques 3' },
@@ -31,11 +31,11 @@ test('long names retain the group, distinct classes and singular/plural summarie
   assert.match(sessionNotificationCopy('missing', ['unknown'], classes, 'fr').body, /votre classe/);
 });
 
-test('Android scheduled notifications use exactly the same wording as foreground reminders', () => {
+test('Scheduled reminders use exactly the same wording as foreground reminders', () => {
   for (const locale of ['fr', 'ar', 'en'] as const) {
     const config = { applicationLocale: locale, timetable: [{ day: 1, slot: 4, classId: 'a' }, { day: 1, slot: 5, classId: 'a' }],
       notificationSettings: { enabled: true, sessionReminderMinutes: 5 } } as AppConfig;
-    const reminder = buildNativeReminderPlan(config, classes, new Date('2026-09-14T13:00:00+01:00'))[0];
+    const reminder = buildSessionReminderPlan(config, classes, new Date('2026-09-14T13:00:00+01:00'))[0];
     assert.ok(reminder);
     const copy = sessionNotificationCopy('end', ['a'], classes, locale, 5);
     assert.equal(reminder.title, copy.title);

@@ -161,7 +161,7 @@ export const Toolbar: React.FC<ToolbarProps> = React.memo(({
       </div>
       {/* Mobile search stays in the same flowing surface, above the table. */}
       {isSearchVisible && (
-        <div ref={mobilePanelRef} className="editor-toolbar__mobile-search sm:hidden" id="toolbar-search-panel-mobile" data-native-back-dismiss="open">
+        <div ref={mobilePanelRef} className="editor-toolbar__mobile-search sm:hidden" id="toolbar-search-panel-mobile">
           <div className="flex items-center gap-2">
             <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
             <Input

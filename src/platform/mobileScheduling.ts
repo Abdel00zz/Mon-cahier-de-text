@@ -23,8 +23,7 @@ export interface ForegroundSchedulerEnvironment {
   subscribe: (wake: () => void) => () => void;
 }
 
-export const isForegroundOnline = (): boolean => document.visibilityState === 'visible'
-  && document.documentElement?.dataset.nativeActive !== 'false' && isNetworkOnline();
+export const isForegroundOnline = (): boolean => document.visibilityState === 'visible' && isNetworkOnline();
 
 const browserEnvironment = (): ForegroundSchedulerEnvironment => ({
   active: isForegroundOnline,
@@ -41,7 +40,7 @@ const browserEnvironment = (): ForegroundSchedulerEnvironment => ({
       queued = true;
       queueMicrotask(() => { queued = false; if (!disposed) wake(); });
     };
-    const windowEvents = ['online', 'offline', 'pageshow', 'native-resume', 'native-pause'] as const;
+    const windowEvents = ['online', 'offline', 'pageshow'] as const;
     windowEvents.forEach(event => window.addEventListener(event, onWake));
     document.addEventListener('visibilitychange', onWake);
     return () => {

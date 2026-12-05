@@ -1,12 +1,10 @@
-import { Capacitor } from '@capacitor/core';
 import { translateLocaleMessage } from '../../i18n/messages';
 /*
- * Notifications : rappels NATIFS pour l'application Android, rappels LOCAUX
- * pour la page web (service worker, page vivante).
- *
- * Le Web Push a été retiré : plus de clé VAPID, plus d'abonnement navigateur,
- * plus d'appel à \`/api/notify\` depuis ce module. Le fil de messages et le
- * badge de l'application ne dépendent pas de ce fichier.
+ * Notifications de la PWA :
+ *  - rappels de séance LOCAUX, affichés par le service worker tant que la page vit ;
+ *  - messages de la direction par Web Push standard (VAPID), application
+ *    fermée comprise, sur Android, ordinateur et iPhone/iPad installés
+ *    (voir platform/webPush.ts).
  */
 
 import type { PushNotificationKind } from '../../domain/notifications/notificationTypes';
@@ -29,7 +27,7 @@ function emitNotificationStateChange(): void {
 }
 
 export const pushSupported = (): boolean =>
-    Capacitor.isNativePlatform() || (typeof window !== 'undefined' &&
+    (typeof window !== 'undefined' &&
     (window.isSecureContext || window.location?.hostname === 'localhost' || window.location?.hostname === '127.0.0.1') &&
     'Notification' in window &&
     'serviceWorker' in navigator);
@@ -48,20 +46,14 @@ export const isIOSDevice = (): boolean =>
         (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 export interface PushNotificationState {
-    /** 'local' = rappels natifs Android ; absent = page web (rappels locaux du service worker). */
-    delivery?: 'local';
     permission: NotificationPermission | 'unsupported';
-    /** Android : inscription FCM enregistrée côté serveur. */
+    /** Abonnement Web Push présent sur cet appareil (messages application fermée). */
     subscribed: boolean;
     /** null signifie que le serveur n'a pas pu être interrogé avec certitude. */
     serverRegistered: boolean | null;
-    /** false = aucune livraison distante possible sur cet appareil (page web). */
+    /** true = le serveur et le navigateur permettent la livraison application fermée. */
     remoteAvailable?: boolean;
     reason?: NotificationActivationReason;
-    /** Android : exemption d'optimisation de batterie pour l'arrière-plan */
-    batteryOptimizationIgnored?: boolean;
-    /** Android : droit de planifier des alarmes exactes */
-    canScheduleExactAlarms?: boolean;
 }
 
 export type NativeNotificationActivation = PushNotificationState;
@@ -85,6 +77,17 @@ export interface PushTestResult {
     sent: number;
     error?: string;
 }
+
+/** Rappels locaux actifs : la permission système suffit, le push distant s'y ajoute. */
+export const notificationsActive = (state: Pick<PushNotificationState, 'permission'>): boolean => state.permission === 'granted';
+
+const readLocale = (): AppLocale => {
+    try {
+        const raw = localStorage.getItem('appConfig_v1');
+        const locale = raw ? JSON.parse(raw).applicationLocale : undefined;
+        return locale === 'fr' || locale === 'en' ? locale : 'ar';
+    } catch { return 'ar'; }
+};
 
 /** Ne reste pas bloqué sur \`serviceWorker.ready\` lorsqu'aucun SW n'existe (DEV). */
 const currentServiceWorkerRegistration = async (): Promise<ServiceWorkerRegistration | null> => {
@@ -119,24 +122,21 @@ const requestNotificationPermission = async (): Promise<PushNotificationState> =
     }
 };
 
-/** Autorisation système, puis inscription native si la plateforme le permet. */
+/** Autorisation système (geste explicite), puis abonnement Web Push si le serveur le permet. */
 export const activateNativeNotifications = async (): Promise<NativeNotificationActivation> => {
-    if (Capacitor.isNativePlatform()) {
-        enableInboxBadge();
-        const state = await (await import('../../platform/nativeNotifications')).nativeNotificationState(true);
-        emitNotificationStateChange();
-        return state;
-    }
     const permissionPromise = requestNotificationPermission();
     enableInboxBadge();
     const state = await permissionPromise;
+    if (state.permission === 'granted') {
+        const remote = await (await import('../../platform/webPush')).connectWebPush(readLocale(), { force: true });
+        Object.assign(state, { subscribed: remote.registered === true, serverRegistered: remote.registered, remoteAvailable: remote.configured !== false && remote.available });
+    }
     emitNotificationStateChange();
     return state;
 };
 
 /** Lit l'état réel sans jamais déclencher de demande d'autorisation. */
 export const getPushNotificationState = async (): Promise<PushNotificationState> => {
-    if (Capacitor.isNativePlatform()) return (await import('../../platform/nativeNotifications')).nativeNotificationState();
     if (!pushSupported()) {
         return { permission: 'unsupported', subscribed: false, serverRegistered: false, reason: 'unsupported' };
     }
@@ -144,26 +144,20 @@ export const getPushNotificationState = async (): Promise<PushNotificationState>
     if (isIOSDevice() && !isStandalone()) {
         return { permission, subscribed: false, serverRegistered: false, reason: 'iosInstallRequired' };
     }
-    return { permission, subscribed: false, serverRegistered: null, remoteAvailable: false };
+    if (permission !== 'granted') return { permission, subscribed: false, serverRegistered: false };
+    const remote = await (await import('../../platform/webPush')).webRemoteState();
+    return { permission, subscribed: remote.registered === true, serverRegistered: remote.registered, remoteAvailable: remote.configured !== false && remote.available };
 };
 
 export const unsubscribeFromPush = async (): Promise<PushUnsubscribeResult> => {
-    if (Capacitor.isNativePlatform()) {
-        const [serverUnregistered] = await Promise.all([
-            (await import('../../platform/nativePush')).disconnectNativePush(),
-            (await import('../../platform/nativeNotifications')).disableNativeReminders(),
-        ]);
-        emitNotificationStateChange();
-        return { ok: serverUnregistered, hadSubscription: true, serverUnregistered, localUnsubscribed: true };
-    }
-    // Web : plus aucun abonnement distant à retirer, seul le badge reste à nettoyer.
+    const serverUnregistered = await (await import('../../platform/webPush')).disconnectWebPush().catch(() => false);
     await clearInboxBadge();
     emitNotificationStateChange();
-    return { ok: true, hadSubscription: false, serverUnregistered: true, localUnsubscribed: true };
+    return { ok: serverUnregistered, hadSubscription: true, serverUnregistered, localUnsubscribed: true };
 };
 
 export const hasPendingPushCleanup = (): boolean =>
-    Capacitor.isNativePlatform() && pendingNativePushCleanup(readWorkspaceScope()?.owner ?? null).length > 0;
+    pendingNativePushCleanup(readWorkspaceScope()?.owner ?? null).length > 0;
 
 /**
  * Notification système LOCALE (sans serveur) via le service worker : visible
@@ -183,10 +177,6 @@ export const showLocalNotification = async (
     locale?: AppLocale,
 ): Promise<boolean> => {
     try {
-        if (Capacitor.isNativePlatform()) {
-            if (!isCurrent()) return false;
-            return (await import('../../platform/nativeNotifications')).showNativeNotification(title, body, tag, url);
-        }
         if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
         if (!('serviceWorker' in navigator)) return false;
         const registration = await currentServiceWorkerRegistration();
@@ -199,32 +189,13 @@ export const showLocalNotification = async (
     }
 };
 
-/** Test local : notification système sur cet appareil, sans transport serveur. */
+/** Test : un vrai push du serveur si l'appareil est inscrit, sinon une notification locale. */
 export const sendTestNotification = async (): Promise<PushTestResult> => {
-    const raw = localStorage.getItem('appConfig_v1');
-    const locale: AppLocale = raw ? JSON.parse(raw).applicationLocale ?? 'ar' : 'ar';
+    const locale = readLocale();
+    const remote = await (await import('../../platform/webPush')).testWebPush();
+    if (remote?.ok) return remote;
     const title = translateLocaleMessage(locale, 'notifications.remindersTitle');
     const body = translateLocaleMessage(locale, 'notifications.nativeTestBody');
-    if (Capacitor.isNativePlatform()) {
-        const remote = await (await import('../../platform/nativePush')).testNativePush();
-        if (remote) return remote;
-        const ok = await (await import('../../platform/nativeNotifications')).showNativeNotification(title, body, 'native-test', '/#/');
-        return { ok, sent: ok ? 1 : 0 };
-    }
     const ok = await showLocalNotification(title, body, 'local-test', '/#/', 'test' as PushNotificationKind, true, () => true, locale);
     return { ok, sent: ok ? 1 : 0 };
-};
-
-export const requestIgnoreBatteryOptimization = async (): Promise<void> => {
-    if (Capacitor.isNativePlatform()) {
-        const { requestBatteryOptimizationExemption } = await import('../../platform/nativeNotifications');
-        await requestBatteryOptimizationExemption();
-    }
-};
-
-export const requestExactAlarmPermission = async (): Promise<void> => {
-    if (Capacitor.isNativePlatform()) {
-        const { requestExactAlarmAccess } = await import('../../platform/nativeNotifications');
-        await requestExactAlarmAccess();
-    }
 };

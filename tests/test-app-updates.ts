@@ -1,30 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createWebUpdateControl, readPublishedWebVersion, startAppUpdateChecks } from '../src/platform/appUpdates';
-import { trustedApkUrl, validateNativeRelease } from '../src/platform/nativeRelease';
-
-const installed = { state: 'manual' as const, source: 'apk' as const, versionCode: 6, signatureSha256: 'a'.repeat(64) };
-const release = { package: 'ma.cahier.textes', version: '1.2.5', versionCode: 7, sha256: 'b'.repeat(64),
-  signatureSha256: 'a'.repeat(64), downloadUrl: 'https://github.com/Abdel00zz/Mon-cahier-de-text/releases/download/v1.2.5/application.apk' };
-
-test('APK : une version Web seule, un autre certificat et un ancien binaire ne déclenchent pas de mise à jour', () => {
-  assert.equal(validateNativeRelease(release, installed)?.state, 'available');
-  assert.equal(validateNativeRelease({ ...release, versionCode: 6 }, installed)?.state, 'current');
-  for (const invalid of [{}, 'index.html', { ...release, versionCode: 5 }, { ...release, versionCode: 7.1 },
-    { ...release, signatureSha256: 'c'.repeat(64) }, { ...release, package: 'other.app' }, { ...release, sha256: '' }]) {
-    assert.equal(validateNativeRelease(invalid, installed), null);
-  }
-  assert.equal(validateNativeRelease(release, { ...installed, signatureSha256: '' }), null);
-});
-
-test('APK : seuls les téléchargements HTTPS du domaine et des releases du dépôt sont acceptés', () => {
-  assert.ok(trustedApkUrl(release.downloadUrl));
-  assert.ok(trustedApkUrl('https://mon-cahier-de-text.vercel.app/android/release.apk'));
-  for (const url of ['http://mon-cahier-de-text.vercel.app/a.apk', 'https://evil.test/a.apk', 'javascript:alert(1)',
-    'https://mon-cahier-de-text.vercel.app@evil.test/a.apk', 'https://user@mon-cahier-de-text.vercel.app/a.apk',
-    'https://github.com/another/repo/releases/download/v1/a.apk', 'https://github.com/Abdel00zz/Mon-cahier-de-text/blob/main/a.apk',
-    'https://mon-cahier-de-text.vercel.app:8443/a.apk', 'https://mon-cahier-de-text.vercel.app/a.html']) assert.equal(trustedApkUrl(url), null, url);
-});
 
 function fixture(options: { published?: string | null; current?: string; fail?: boolean } = {}) {
   let online = true;

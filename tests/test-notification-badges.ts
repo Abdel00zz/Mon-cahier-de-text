@@ -108,7 +108,10 @@ test('FCM: optional configuration, signed OAuth, private data-only payload, expi
     mode = 'network'; assert.deepEqual(await sendNativePush(device, { kind: 'admin', badgeCount: 3, timestamp: 10 }), { sent: false, expired: false });
     assert.equal(sends, 4);
     assert.equal(validateNativeToken(device.token), device.token);
-    assert.throws(() => validateNativeToken('https://example.test'));
+    // Web Push : un point d'arrivée https est accepté, jamais une URL en clair ou avec identifiants.
+    assert.equal(validateNativeToken('https://push.example.test/abc'), 'https://push.example.test/abc');
+    assert.throws(() => validateNativeToken('http://push.example.test/abc'));
+    assert.throws(() => validateNativeToken('https://user:pass@push.example.test/abc'));
   } finally {
     globalThis.fetch = previousFetch;
     for (const [key, value] of [['FCM_PROJECT_ID', before.project], ['FCM_CLIENT_EMAIL', before.email], ['FCM_PRIVATE_KEY', before.key]]) {

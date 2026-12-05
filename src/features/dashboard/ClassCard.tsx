@@ -39,7 +39,7 @@ const ClassCardComponent: FC<ClassCardProps> = ({
 }) => {
     const { impact } = useHapticFeedback();
     const { locale, t, isRtl } = useLocale();
-    const { isPhone, isNative } = useDevice();
+    const { isPhone, isMobileOS } = useDevice();
     const identity = useMemo(() => classIdentityFor(classInfo.name, locale), [classInfo.name, locale]);
     const label = useMemo(() => classCardLabelFor(identity, locale), [identity, locale]);
     const { surfaceRef, rippleRef, surfaceHandlers } = useCardSurface();
@@ -73,7 +73,7 @@ const ClassCardComponent: FC<ClassCardProps> = ({
                 data-session-state={scheduleStatus?.state && scheduleStatus.state !== 'none' ? scheduleStatus.state : undefined}
                 data-session-hours={scheduleStatus?.sessionHours && scheduleStatus.sessionHours > 1 ? String(scheduleStatus.sessionHours) : undefined}
                 data-device-phone={isPhone ? 'true' : undefined}
-                data-platform-native={isNative ? 'true' : undefined}
+                data-platform-native={isMobileOS ? 'true' : undefined}
                 style={{ ...colorAttrs.style, ...cardStyle }}
                 className={cn('class-card group', isActiveSession && 'class-card--active')}
             >

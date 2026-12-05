@@ -12,7 +12,6 @@ lerna-debug.log*
 
 node_modules
 dist
-dist-android/
 artifacts/
 dist-ssr
 tmp/
@@ -22,20 +21,11 @@ coverage/
 .vercel/
 .turbo/
 *.tsbuildinfo
-android/.gradle/
-android/build/
-android/app/build/
-android/local.properties
-android/app/src/main/assets/public/
-android/app/src/main/assets/capacitor.config.json
-android/app/src/main/assets/capacitor.plugins.json
 *.jks
 *.keystore
 *.p12
 *.pfx
 **/credentials.dpapi.json
-android/key.properties
-android/app/google-services.json
 google-services.json
 **/*service-account*.json
 **/*firebase-adminsdk*.json

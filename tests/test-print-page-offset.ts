@@ -30,7 +30,9 @@ test('règle de page : un tirage partiel reprend au bon numéro sans total tromp
   const rule = printPageRule(true, false, 7);
   assert.match(rule, /@page cahier:first \{ counter-increment: page 7; \}/);
   assert.doesNotMatch(rule, /counter\(pages\)/);
-  assert.match(printPageRule(true, false, 1), /counter\(pages\)/);
+  // « Page n » seul : un total propre au lot serait faux une fois les parties réunies.
+  assert.doesNotMatch(printPageRule(true, false, 1), /counter\(pages\)/);
+  assert.match(printPageRule(true, false, 1), /counter\(page\)/);
   assert.doesNotMatch(printPageRule(true, true, 1), /counter-increment/);
   assert.match(printPageRule(false, false, 7), /content: none/);
   assert.doesNotMatch(printPageRule(false, false, 7), /counter-increment/);

@@ -11,7 +11,7 @@ import { findItem } from '@/domain/notebook/dataUtils';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Haptics, ImpactStyle } from '@capacitor/haptics';
+import { hapticFeedback } from '@/hooks/useHapticFeedback';
 import {
   CalendarDays,
   CalendarX,
@@ -86,11 +86,7 @@ interface AssignDateModalProps {
 
 const isoFromOffset = (offset: number) => addDaysIso(todayInMorocco(), offset);
 
-const triggerHaptic = () => {
-  try {
-    Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
-  } catch {}
-};
+const triggerHaptic = () => hapticFeedback.impact('light');
 
 /**
  * Pictogrammes des activités : la seule part « écran » du catalogue.

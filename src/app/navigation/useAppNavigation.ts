@@ -71,17 +71,6 @@ export function useAppNavigation(updateClass: (id: string, patch: Partial<ClassI
     } else handleBackToDashboard();
   }, [handleBackToDashboard, settingsOrigin]);
 
-  useEffect(() => {
-    if (!enabled) return;
-    const back = (event: Event) => {
-      if (route.view === 'editor') { event.preventDefault(); handleBackToDashboard(); }
-      else if (route.view === 'settings') { event.preventDefault(); handleBackFromSettings(); }
-      else if (route.view === 'help') { event.preventDefault(); handleBackFromHelp(); }
-    };
-    window.addEventListener('native-back', back);
-    return () => window.removeEventListener('native-back', back);
-  }, [enabled, route.view, handleBackToDashboard, handleBackFromSettings, handleBackFromHelp]);
-
   /*
    * Une entrée initiale inconnue (ancien lien, hash d’aide ou de notification)
    * est ramenée à l’accueil UNE SEULE FOIS, quand la navigation devient active.

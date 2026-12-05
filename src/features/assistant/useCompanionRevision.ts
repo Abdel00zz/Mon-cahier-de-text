@@ -21,7 +21,7 @@ export function subscribeCompanionChanges(notify: () => void, doc: Document = do
       if (event.key === null || event.key.startsWith('classData_v1_')) refresh();
     };
     const dispose = [subscribe('dirty', refresh), subscribe('pull-applied', refresh), subscribe('config-changed', refresh), subscribe('classes-changed', refresh)];
-    const lifecycleEvents = ['pageshow', 'native-resume', 'online', 'offline'] as const;
+    const lifecycleEvents = ['pageshow', 'online', 'offline'] as const;
     view.addEventListener('storage', storage);
     lifecycleEvents.forEach(event => view.addEventListener(event, refresh));
     doc.addEventListener('visibilitychange', refresh);

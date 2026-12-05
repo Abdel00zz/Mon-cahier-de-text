@@ -16,7 +16,7 @@ const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SRC = path.join(ROOT, 'src');
 const I18N = path.join(SRC, 'i18n');
 const OUTPUT = path.join(ROOT, 'artifacts', 'quality', 'i18n-unused.json');
-const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'dist-android', 'tmp', 'artifacts', 'android']);
+const IGNORED_DIRS = new Set(['node_modules', '.git', 'dist', 'tmp', 'artifacts']);
 
 const walk = directory => {
   const files = [];

@@ -1,4 +1,3 @@
-import { Capacitor } from '@capacitor/core';
 import { dequal } from 'dequal';
 import { createStore } from 'zustand/vanilla';
 import {
@@ -7,6 +6,7 @@ import {
   getPushNotificationState,
   isIOSDevice,
   isStandalone,
+  notificationsActive,
   pushSupported,
 } from '@/infrastructure/push/push';
 import { subscribePwaInstall } from './pwaInstall';
@@ -16,7 +16,7 @@ export interface NotificationActivationSnapshot {
   readonly checking: boolean;
   readonly activating: boolean;
   readonly permission: NotificationPermission | 'unsupported';
-  readonly delivery?: 'local';
+  /** Rappels actifs sur cet appareil (permission accordée). */
   readonly subscribed: boolean;
 }
 
@@ -25,11 +25,6 @@ let initialized = false;
 const activationStore = createStore<{ snapshot: NotificationActivationSnapshot | null }>(() => ({ snapshot: null }));
 
 function isSupportedOnCurrentDevice(): boolean {
-  try {
-    if (Capacitor.isNativePlatform()) return true;
-  } catch {
-    // Web / Node test fallback
-  }
   if (!pushSupported()) return false;
   if (isIOSDevice() && !isStandalone()) return false;
   return true;
@@ -37,24 +32,9 @@ function isSupportedOnCurrentDevice(): boolean {
 
 function computeInitialSnapshot(): NotificationActivationSnapshot {
   const supported = isSupportedOnCurrentDevice();
-  const isNative = (() => {
-    try {
-      return Capacitor.isNativePlatform();
-    } catch {
-      return false;
-    }
-  })();
-  const webPermission: NotificationPermission | 'unsupported' =
+  const permission: NotificationPermission | 'unsupported' =
     supported && typeof Notification !== 'undefined' ? Notification.permission : 'unsupported';
-
-  return {
-    supported,
-    checking: isNative && supported,
-    activating: false,
-    permission: isNative ? 'default' : webPermission,
-    delivery: isNative ? 'local' : undefined,
-    subscribed: !isNative && webPermission === 'granted',
-  };
+  return { supported, checking: false, activating: false, permission, subscribed: permission === 'granted' };
 }
 
 function updateSnapshot(patch: Partial<NotificationActivationSnapshot>): void {
@@ -65,7 +45,6 @@ function updateSnapshot(patch: Partial<NotificationActivationSnapshot>): void {
     checking: patch.checking ?? base.checking,
     activating: patch.activating ?? base.activating,
     permission: patch.permission ?? base.permission,
-    delivery: patch.delivery !== undefined ? patch.delivery : base.delivery,
     subscribed: patch.subscribed ?? base.subscribed,
   };
   if (cachedSnapshot && dequal(cachedSnapshot, next)) {
@@ -89,15 +68,11 @@ async function refreshNotificationActivationState(): Promise<NotificationActivat
   try {
     const state = await getPushNotificationState();
     const effectiveSupported = state.permission !== 'unsupported' && state.reason !== 'iosInstallRequired';
-    const isActive =
-      state.permission === 'granted' &&
-      (state.delivery === 'local' ? state.subscribed : state.remoteAvailable === false);
     updateSnapshot({
       supported: effectiveSupported,
       checking: false,
       permission: state.permission,
-      delivery: state.delivery,
-      subscribed: isActive,
+      subscribed: notificationsActive(state),
     });
   } catch {
     updateSnapshot({ checking: false });
@@ -116,7 +91,6 @@ function ensureListenersAttached(): void {
 
   window.addEventListener(NOTIFICATION_STATE_EVENT, onRefresh);
   window.addEventListener('focus', onRefresh);
-  window.addEventListener('native-resume', onRefresh);
   window.addEventListener('online', onRefresh);
   if (typeof document !== 'undefined') {
     document.addEventListener('visibilitychange', onRefresh);
@@ -147,24 +121,8 @@ export function subscribeNotificationActivation(listener: () => void): () => voi
   return activationStore.subscribe(listener);
 }
 
+/** Le web ne peut pas ouvrir les réglages du système : on guide vers l'écran de l'application. */
 export async function openCompanionNotificationSettings(onOpenAppSettings?: () => void): Promise<void> {
-  const isNative = (() => {
-    try {
-      return Capacitor.isNativePlatform();
-    } catch {
-      return false;
-    }
-  })();
-
-  if (isNative && activationStore.getState().snapshot?.permission === 'denied') {
-    try {
-      const { openNativeNotificationSettings } = await import('./nativeRuntime');
-      await openNativeNotificationSettings();
-      return;
-    } catch {
-      // Fallback to in-app notification settings page
-    }
-  }
   onOpenAppSettings?.();
 }
 
@@ -183,20 +141,17 @@ export async function triggerCompanionNotificationActivation(options: {
   updateSnapshot({ activating: true });
   try {
     const result = await activateNativeNotifications();
-    const isActive =
-      result.permission === 'granted' &&
-      (result.delivery === 'local' ? result.subscribed : result.remoteAvailable === false);
+    const isActive = notificationsActive(result);
 
     updateSnapshot({
       activating: false,
       checking: false,
       supported: result.permission !== 'unsupported' && result.reason !== 'iosInstallRequired',
       permission: result.permission,
-      delivery: result.delivery,
       subscribed: isActive,
     });
 
-    if (isActive || result.permission === 'granted') {
+    if (isActive) {
       options.onEnableConfig?.();
       return 'activated';
     }

@@ -51,10 +51,79 @@ self.addEventListener('activate', event => {
   })());
 });
 
+/* ── Web Push et pastille ──────────────────────────────────────────────────
+   La liaison compte ↔ abonnement est gardée dans un petit cache hors du
+   préfixe « cahier- » (le nettoyage d'activation ne la touche pas). Un push
+   qui ne porte pas la liaison courante (autre compte, appareil désinscrit)
+   n'affiche rien. */
+const PUSH_META_CACHE = 'cdt-push-meta-v1';
+const PUSH_BINDING_URL = '/__cdt/push-binding';
+
+async function readPushBinding() {
+  try {
+    const response = await (await caches.open(PUSH_META_CACHE)).match(PUSH_BINDING_URL);
+    return response ? (await response.text()) : '';
+  } catch { return ''; }
+}
+
+async function writePushBinding(binding) {
+  try {
+    const cache = await caches.open(PUSH_META_CACHE);
+    if (binding) await cache.put(PUSH_BINDING_URL, new Response(binding));
+    else await cache.delete(PUSH_BINDING_URL);
+  } catch { /* Stockage restreint : le push s'affichera sans contrôle de liaison. */ }
+}
+
+async function applyBadge(count) {
+  const target = self.navigator;
+  try {
+    if (count > 0 && target && typeof target.setAppBadge === 'function') await target.setAppBadge(Math.min(count, 99));
+    else if (target && typeof target.clearAppBadge === 'function') await target.clearAppBadge();
+  } catch { /* API Badging absente : la notification reste le signal. */ }
+}
+
 self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  const data = event.data;
+  if (!data || typeof data.type !== 'string') return;
+  if (data.type === 'SKIP_WAITING') {
     void self.skipWaiting();
+  } else if (data.type === 'INBOX_BADGE') {
+    event.waitUntil(applyBadge(Number(data.count) || 0));
+  } else if (data.type === 'CLEAR_INBOX_BADGE') {
+    event.waitUntil(applyBadge(0));
+  } else if (data.type === 'PUSH_BINDING') {
+    event.waitUntil(writePushBinding(typeof data.binding === 'string' ? data.binding.slice(0, 100) : ''));
   }
+});
+
+self.addEventListener('push', event => {
+  let payload = null;
+  try { payload = event.data ? event.data.json() : null; } catch { payload = null; }
+  if (!payload || typeof payload.title !== 'string') return;
+  event.waitUntil((async () => {
+    const binding = await readPushBinding();
+    if (binding && payload.binding !== binding) return;
+    const count = Number(payload.badgeCount) || 0;
+    if (payload.kind === 'admin') await applyBadge(count);
+    const rtl = payload.locale === 'ar';
+    await self.registration.showNotification(String(payload.title).slice(0, 72), {
+      body: typeof payload.body === 'string' ? payload.body.slice(0, 180) : '',
+      tag: payload.kind === 'admin' ? 'cahier-inbox' : 'cahier-test',
+      renotify: payload.kind === 'admin',
+      icon: '/icons/icon-192.png',
+      badge: '/icons/notification-badge-96.png',
+      lang: payload.locale === 'en' ? 'en' : rtl ? 'ar' : 'fr',
+      dir: rtl ? 'rtl' : 'ltr',
+      timestamp: Number(payload.timestamp) || Date.now(),
+      data: { url: '/#/', kind: payload.kind },
+    });
+  })());
+});
+
+/* Abonnement renouvelé par le navigateur : la page se réinscrit à sa
+   prochaine ouverture (elle seule détient la session du compte). */
+self.addEventListener('pushsubscriptionchange', event => {
+  event.waitUntil(writePushBinding(''));
 });
 
 function isCacheableStaticPath(pathname) {

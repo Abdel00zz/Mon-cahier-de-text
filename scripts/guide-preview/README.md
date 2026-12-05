@@ -15,8 +15,7 @@ notifications système ni utiliser un compte enseignant pour réaliser les captu
 4. Tester les formats ordinateur 1120 × 800 et téléphone 390 × 844.
 5. Capturer les composants réellement rendus, sur ordinateur et téléphone.
    Vérifier les pixels, le cadrage, la lisibilité et l’absence de données personnelles.
-   Enregistrer les images dans `public/guide/current/<screen>-<lang>.webp`, puis
-   reporter leurs dimensions exactes dans `GuideFigure.tsx`.
+   Enregistrer les images dans `public/guide/current/<screen>-<lang>.webp`.
 6. Exécuter `npm run test:guide`, `npm run check:architecture` et `npm run build`.
 
 Captures renouvelées le 29 octobre 2026 : dix écrans bilingues (20 images)
@@ -32,7 +31,6 @@ encode les captures en WebP. Vérifier ensuite les images et lancer
 
 - `src/constants/guides.ts` : index et recherche ; `src/constants/guide/` : un fichier par chapitre bilingue.
 - `src/features/guide/GuideText.tsx` : emphase sûre des mots-clés, sans HTML brut.
-- `src/features/guide/GuideFigure.tsx` : captures réelles, dimensions intrinsèques, agrandissement, erreur et nouvelle tentative.
 - `guide.css` : cadre des captures et lecture sur téléphone.
 - Ne jamais reconstruire une interface en HTML/CSS pour la présenter comme une capture.
 - Une image ancienne ne doit pas être présentée comme la version actuelle.

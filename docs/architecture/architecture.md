@@ -2,7 +2,7 @@
 
 Application offline-first du cahier de textes de l'enseignant marocain :
 React 19 + Vite + TypeScript, synchronisation cloud (Vercel + Firebase +
-Upstash Redis), PWA installable et application Android (Capacitor).
+Upstash Redis), application web installable (PWA) avec Web Push.
 
 ## Couches
 
@@ -12,7 +12,7 @@ Upstash Redis), PWA installable et application Android (Capacitor).
 - `src/features/` — écrans (editor, dashboard, evaluations, settings, auth,
   guide, assistant).
 - `src/components/ui/` — design system réutilisable (Radix + Tailwind v4).
-- `src/platform/` — ponts Capacitor, PWA install, planification mobile.
+- `src/platform/` — API web (fetch, réseau, pastille), installation PWA, planification mobile.
 - `api/` — fonctions serverless Vercel (auth, sync, admin, messages,
   calendar, notify, official-events) + `api/_lib/` (validation, Firebase
   Admin, Redis, écriture atomique, auth scrypt + cookie HttpOnly).
