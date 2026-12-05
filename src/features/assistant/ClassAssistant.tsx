@@ -35,9 +35,7 @@ import { getBundledCalendar, loadHolidayCalendar } from '@/domain/calendar/calen
 import { createCompanionEvaluation, observeCompanionNotebooks, type CompanionAction } from '@/domain/assistant/companionBrain';
 import { companionLabels } from './companionCopy';
 import { companionMessage } from './companionPresentation';
-
-/** Délai après lequel une synchronisation au repos est considérée comme stable. */
-const SYNC_SETTLE_MS = 8000;
+import { useCompanionMemory } from './useCompanionMemory';
 
 const TeacherConversation = lazy(() => import('@/features/messages/TeacherConversation').then(module => ({ default: module.TeacherConversation })));
 
@@ -102,11 +100,10 @@ export function ClassAssistant({
   const [contactOpen, setContactOpen] = useState(false);
   const [contactStarted, setContactStarted] = useState(false);
   const [contactedClasses, setContactedClasses] = useState<ReadonlySet<string>>(() => new Set());
-  const [ignoredClasses, setIgnoredClasses] = useState<ReadonlySet<string>>(() => new Set());
-  const [skippedTasks, setSkippedTasks] = useState<ReadonlySet<string>>(() => new Set());
-  const [skippedMessageKeys, setSkippedMessageKeys] = useState<ReadonlySet<string>>(() => new Set());
   const [selectedTaskId, setSelectedTaskId] = useState<string>();
   const today = useMoroccoToday();
+  const memory = useCompanionMemory(messaging?.owner, today);
+  const { postponed } = memory;
   const [calendar, setCalendar] = useState(getBundledCalendar);
   const [contact, setContact] = useState<{ owner?: string; target?: Pick<ClassInfo, 'id' | 'name'>; context?: string; initialReplyTo?: string }>({});
   const revision = useCompanionRevision();
@@ -118,9 +115,6 @@ export function ClassAssistant({
     recovery.current = null; setRecovering(false);
     setContactOpen(false); setContactStarted(false); setContact({});
     setContactedClasses(new Set());
-    setIgnoredClasses(new Set());
-    setSkippedTasks(new Set());
-    setSkippedMessageKeys(new Set());
     setSelectedTaskId(undefined);
     return () => { recovery.current = null; };
   }, [messaging?.owner]);
@@ -131,32 +125,23 @@ export function ClassAssistant({
     return () => { current = false; };
   }, [today, revision]);
   const online = useNetworkOnline();
-  // Repos durable de la synchronisation : au-delà de quelques secondes sans
-  // transfert, « idle » n'est plus une attente mais un état stable.
-  const [syncSettled, setSyncSettled] = useState(false);
-  useEffect(() => {
-    setSyncSettled(false);
-    if (syncStatus !== 'idle' || progress.state === 'pulling' || progress.state === 'notebooks') return;
-    const timer = window.setTimeout(() => setSyncSettled(true), SYNC_SETTLE_MS);
-    return () => window.clearTimeout(timer);
-  }, [syncStatus, progress.state, messaging?.owner]);
   const loading = Boolean(messaging?.enabled) && (progress.state === 'pulling' || progress.state === 'notebooks');
   const observation = useMemo(() => observeCompanionNotebooks({
     classes, config, calendar, today, now: Date.now(), preferredClassId, activeSessionClassIds, readLessons, loading,
   }), [classes, config, calendar, today, preferredClassId, activeSessionClassIds, readLessons, loading, revision, messaging?.owner]);
   const evaluate = useMemo(() => createCompanionEvaluation({
     classes, config, calendar, today, now: Date.now(), preferredClassId, visibleClassIds, activeSessionClassIds, scheduleStatusByClassId,
-    readLessons, readActivity: readNotebookActivity, offersEnabled: hasSupportWhatsApp(),
-    messageHistory: messaging?.history, contactedClassIds: contactedClasses, ignoredClassIds: ignoredClasses,
+    readLessons, readActivity: readNotebookActivity, offersEnabled: hasSupportWhatsApp() && !postponed.offersPaused,
+    messageHistory: messaging?.history, contactedClassIds: contactedClasses, ignoredClassIds: postponed.classIds,
     pwaInstallRequired: pwaState.shouldAskInstall, notificationPrompt,
-    skippedTaskIds: skippedTasks,
-    skippedMessageKeys,
+    skippedTaskIds: postponed.taskIds,
+    skippedMessageKeys: postponed.messageKeys,
     services: { authenticated: Boolean(messaging?.enabled), online, syncStatus, transfer: progress.state,
-      inboxLoaded: messaging?.loaded ?? false, inboxFailed: messaging?.failed ?? false, messages: messaging?.messages ?? [], syncSettled },
+      inboxLoaded: messaging?.loaded ?? false, inboxFailed: messaging?.failed ?? false, messages: messaging?.messages ?? [] },
   }, observation), [observation, classes, config, calendar, today, preferredClassId, visibleClassIds, activeSessionClassIds, scheduleStatusByClassId,
     readLessons, messaging?.owner, messaging?.enabled, messaging?.history, messaging?.loaded, messaging?.failed,
-    messaging?.messages, contactedClasses, ignoredClasses, pwaState.shouldAskInstall, notificationPrompt, skippedTasks, skippedMessageKeys,
-    online, syncStatus, progress.state, syncSettled]);
+    messaging?.messages, contactedClasses, pwaState.shouldAskInstall, notificationPrompt, postponed,
+    online, syncStatus, progress.state]);
   const brain = useMemo(() => evaluate(selectedTaskId), [evaluate, selectedTaskId]);
   const { decision, behavior, contentSuggestion } = brain;
   const reply = decision.kind === 'reply' ? decision.reply : undefined;
@@ -183,23 +168,16 @@ export function ClassAssistant({
     setContactOpen(true);
   };
   const handleSkipCurrentMessage = () => {
-    if (!brain.canSkip) return;
-    if (decision.kind === 'offer' && contentSuggestion) {
-      setIgnoredClasses(current => new Set([...current, contentSuggestion.target.id]));
-    } else if (brain.selectedTask) {
-      const nextId = brain.nextTaskId;
-      setSkippedTasks(current => new Set([...current, brain.selectedTask!.id]));
-      setSelectedTaskId(nextId);
-    } else if (brain.skipKey) {
-      setSkippedMessageKeys(current => new Set([...current, brain.skipKey!]));
-    }
+    if (!brain.skipKey) return;
+    if (brain.selectedTask) setSelectedTaskId(brain.nextTaskId);
+    memory.postpone(brain.skipKey);
   };
   const isContentOffer = decision.kind === 'offer' && Boolean(contentSuggestion);
   const proposal = contentSuggestion ?? brain.emptyContentSuggestion;
   const whatsapp = proposal ? <WhatsAppContact key={proposal.target.id} locale={locale} target={proposal.target}
     intent={proposal.evidence.empty ? 'create' : proposal.origin === 'predefined' ? 'adapt' : 'enrich'}
     label={locale === 'ar' ? 'طلب محتوى عبر واتساب' : locale === 'en' ? 'Request material on WhatsApp' : 'Demander un cours sur WhatsApp'}
-    onOpened={() => setContactedClasses(current => new Set([...current, proposal.target.id]))} /> : undefined;
+    onOpened={() => { setContactedClasses(current => new Set([...current, proposal.target.id])); memory.postpone(`offer:${proposal.target.id}`); }} /> : undefined;
   const hasMoreTasksAfterSkip = decision.kind === 'guidance' && Boolean(brain.selectedTask) && brain.tasks.length > 1;
   const runAction = (action: CompanionAction) => {
     if (action.type === 'install-app') { void triggerPwaInstall(); }
@@ -264,12 +242,7 @@ export function ClassAssistant({
       onSecondaryAction={
         isContentOffer && brain.target ? () => onOpenClass(brain.target!)
           : decision.kind === 'guidance' && brain.guidance.step === 'standby'
-          ? () => {
-              setSkippedTasks(new Set());
-              setSkippedMessageKeys(new Set());
-              setIgnoredClasses(new Set());
-              setSelectedTaskId(undefined);
-            }
+          ? () => { memory.reset(); setSelectedTaskId(undefined); }
           : undefined
       }
       dismissLabel={brain.canSkip ? labels.skip : undefined}
@@ -282,7 +255,13 @@ export function ClassAssistant({
       antennaFlash={behavior.antennaFlash}
       headRoundness={behavior.headRoundness}
       autoSleepMs={behavior.autoSleepMs}
-      attentionKey={brain.attentionKey}
+      attentionKey={brain.skipKey && memory.seenToday(brain.skipKey) ? undefined : brain.attentionKey}
+      onOpen={brain.skipKey ? () => memory.view(brain.skipKey!) : undefined}
+      pager={brain.taskPosition && brain.previousTaskId && brain.nextTaskId ? {
+        ...brain.taskPosition,
+        onPrevious: () => setSelectedTaskId(brain.previousTaskId),
+        onNext: () => setSelectedTaskId(brain.nextTaskId),
+      } : undefined}
       actionBusy={
         recovering
         || (decision.kind === 'install-app' && pwaState.installing)

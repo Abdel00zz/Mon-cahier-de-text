@@ -431,8 +431,8 @@ test('la bulle du robot est conçue sans kicker de titre artificiel pour un text
   const guidance = resolveClassGuidance(classes, { timetable: [slot('a'), slot('b')] });
   const msgAr = classGuidanceMessage(guidance, 'ar');
   const msgFr = classGuidanceMessage(guidance, 'fr');
-  assert.match(msgAr.detail, /لا توجد حالياً ملاحظات/);
-  assert.match(msgFr.detail, /Aucun point à vérifier/i);
+  assert.match(msgAr.detail, /لا شيء للتصحيح/);
+  assert.match(msgFr.detail, /Rien à corriger/);
 
   const html = renderToStaticMarkup(createElement(AssistantPopover, {
     locale: 'ar',

@@ -19,9 +19,9 @@ test('an active lesson remains actionable offline with incoming replies', () => 
 test('unknown, pending and failed services never produce a personalization offer', () => {
   for (const [patch, expected] of [
     [{ syncStatus: 'error' }, 'sync-error'], [{ transfer: 'failed' }, 'sync-error'],
-    [{ online: false }, 'offline'], [{ syncStatus: 'offline' }, 'offline'],
-    [{ syncStatus: 'pending' }, 'guidance'], [{ syncStatus: 'syncing' }, 'guidance'], [{ syncStatus: 'idle' }, 'checking'],
-    [{ transfer: 'notebooks' }, 'offer'], [{ inboxLoaded: false }, 'checking'],
+    [{ online: false }, 'guidance'], [{ syncStatus: 'offline' }, 'guidance'],
+    [{ syncStatus: 'pending' }, 'guidance'], [{ syncStatus: 'syncing' }, 'guidance'], [{ syncStatus: 'idle' }, 'guidance'],
+    [{ transfer: 'notebooks' }, 'offer'], [{ inboxLoaded: false }, 'guidance'],
     [{ inboxFailed: true }, 'inbox-error'], [{ hasNotebookReader: false }, 'guidance'], [{ hasContentSuggestion: false }, 'guidance'],
   ] as const) assert.equal(decideCompanion({ ...signals, ...patch }).kind, expected);
   assert.equal(decideCompanion(signals).kind, 'offer');
@@ -150,15 +150,14 @@ test('notification activation prompt comes strictly after PWA install and follow
   );
 });
 
-test('robot : une synchronisation durablement au repos ne bloque plus la guidance sur « vérification »', () => {
-  // Cahiers locaux non associés : le pull s'achève en « idle ». Passé le délai de
-  // stabilisation, le robot guide de nouveau (sans proposer de contenu, la
-  // proposition exige des services synchronisés).
-  assert.equal(decideCompanion({ ...signals, syncStatus: 'idle' }).kind, 'checking');
-  assert.equal(decideCompanion({ ...signals, syncStatus: 'idle', syncSettled: true, hasContentSuggestion: false }).kind, 'guidance');
-  // Boîte de réception en échec hors ligne : pas d'attente infinie non plus.
-  assert.equal(decideCompanion({ ...signals, online: false, syncStatus: 'synced', inboxLoaded: false, inboxFailed: true }).kind, 'offline');
-  assert.equal(decideCompanion({ ...signals, inboxLoaded: false, inboxFailed: false }).kind, 'checking');
+test('a calm robot never repeats « offline » or « checking »: the header already shows connectivity', () => {
+  for (const patch of [{ syncStatus: 'idle' }, { inboxLoaded: false }, { online: false }, { syncStatus: 'offline' },
+    { online: false, syncStatus: 'synced', inboxLoaded: false, inboxFailed: true }] as const) {
+    assert.equal(decideCompanion({ ...signals, ...patch }).kind, 'guidance', JSON.stringify(patch));
+  }
+  // The optional offer waits for settled services, so it never hides a reply still loading.
+  assert.equal(decideCompanion({ ...signals, inboxLoaded: false }).kind, 'guidance');
+  assert.equal(decideCompanion(signals).kind, 'offer');
 });
 
 test('background sync and connectivity never hide a pedagogical finding', () => {

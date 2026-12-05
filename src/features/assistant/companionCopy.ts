@@ -15,7 +15,7 @@ const COPY = {
     'notebook-unavailable': { title: 'Cahier illisible', detail: 'Le cahier n’a pas pu être lu. Ouvrez-le pour vérifier.', context: 'Lecture impossible', action: 'Ouvrir le cahier' },
     open: 'Ouvrir le compagnon',
     close: 'Fermer le message',
-    skip: 'Plus tard',
+    skip: 'Plus tard', pager: 'Points relevés', previous: 'Point précédent', next: 'Point suivant',
     attention: 'Action requise',
     'install-app': {
       title: 'Installer l’application',
@@ -92,7 +92,7 @@ const COPY = {
     'notebook-unavailable': { title: 'دفتر غير مقروء', detail: 'تعذّرت قراءة الدفتر. افتحه للتحقق.', context: 'القراءة غير متاحة', action: 'فتح الدفتر' },
     open: 'فتح الرفيق',
     close: 'إغلاق الرسالة',
-    skip: 'لاحقاً',
+    skip: 'لاحقاً', pager: 'النقاط المرصودة', previous: 'النقطة السابقة', next: 'النقطة التالية',
     attention: 'تنبيه تربوي',
     'install-app': {
       title: 'تثبيت التطبيق',
@@ -169,7 +169,7 @@ const COPY = {
     'notebook-unavailable': { title: 'Notebook unreadable', detail: 'The notebook could not be read. Open it to check.', context: 'Reading unavailable', action: 'Open notebook' },
     open: 'Open companion',
     close: 'Close message',
-    skip: 'Later',
+    skip: 'Later', pager: 'Findings', previous: 'Previous finding', next: 'Next finding',
     attention: 'Action needed',
     'install-app': {
       title: 'Install application',
@@ -339,8 +339,9 @@ export function classGuidanceMessage(guidance: ClassGuidance, locale: AppLocale)
       break;
     case 'ready':
       if (guidance.pace) { context = tr('Rythme du programme', 'إيقاع البرنامج', 'Programme pace'); detail = readyPaceDetail(name, guidance.pace, locale); break; }
-      detail = tr(`Aucun point à vérifier dans le cahier de ${name} pour le moment.`,
-        `لا توجد حالياً ملاحظات تستدعي المراجعة في دفتر قسم ${name}.`, `Nothing needs review in the notebook for ${name} right now.`);
+      detail = tr(`Rien à corriger dans le cahier de ${name}. Datez vos contenus au fil des séances : j’en déduirai votre rythme et la fin du programme.`,
+        `لا شيء للتصحيح في دفتر قسم ${name}. أسند التواريخ إلى المحتويات بعد كل حصة لأستنتج إيقاعك وموعد إتمام البرنامج.`,
+        `Nothing to fix in the notebook for ${name}. Date your items after each session and I’ll work out your pace and when the programme ends.`);
       break;
   }
   return { id: guidance.step, title: base.title, detail, detailEmphasis: name, action: base.action, context };

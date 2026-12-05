@@ -11,7 +11,7 @@ import { companionHelpCopy } from './companionHelpCopy';
 import { CompanionText } from './CompanionText';
 import { AssistantTips } from './AssistantTips';
 import { BookOpen, Search } from '@/components/ui/icons';
-import { X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock3, X } from 'lucide-react';
 import { AssistantExplorer, explorerLabels, type AssistantWorkspace } from './AssistantExplorer';
 import './companion.css';
 
@@ -40,6 +40,10 @@ interface AssistantPopoverProps {
   helpReference?: GuideReference;
   onOpenGuide?: (reference: GuideReference, signal?: AbortSignal) => Promise<boolean>;
   tips?: { day: string; initiallyOpen: boolean };
+  /** Appelé à chaque ouverture : le compagnon mémorise ce qu'il a déjà montré. */
+  onOpen?: () => void;
+  /** Parcours des points relevés, sans les reporter. */
+  pager?: { index: number; total: number; onPrevious: () => void; onNext: () => void };
 }
 
 /** Gestion autonome de l'ouverture et fermeture de la bulle avec focus accessible. */
@@ -78,7 +82,7 @@ export function AssistantPopover({
   autoSleepMs,
   onAction, actionBusy = false, keepOpenOnAction = false, contactLabel, onContact, primaryAction,
   secondaryActionLabel, onSecondaryAction,
-  dismissLabel, onDismiss, keepOpenOnDismiss = false, helpReference, onOpenGuide, tips,
+  dismissLabel, onDismiss, keepOpenOnDismiss = false, helpReference, onOpenGuide, tips, onOpen, pager,
 }: AssistantPopoverProps) {
   const { root, trigger, panel, open, setOpen, close } = useAssistantPopover();
   const { welcoming, dismissWelcome } = useCompanionWelcome();
@@ -144,7 +148,7 @@ export function AssistantPopover({
         onClick={() => {
           dismissWelcome();
           if (open) close(true);
-          else { setSeen(attentionKey); setOpen(true); }
+          else { setSeen(attentionKey); setOpen(true); onOpen?.(); }
         }}
       >
         <BloubAvatar
@@ -187,6 +191,15 @@ export function AssistantPopover({
                 <span className="assistant-panel__eyebrow" aria-hidden="true">{message.context || assistantLabel}</span>
                 <h2 id={`${id}-title`} className="assistant-panel__title">{exploring ? explore.open : message.title}</h2>
               </div>
+              {pager && !exploring && <div className="assistant-pager" role="group" aria-label={labels.pager}>
+                <button type="button" className="assistant-pager__step" onClick={pager.onPrevious} aria-label={labels.previous}>
+                  <ChevronLeft size={15} aria-hidden="true" className="assistant-forward" />
+                </button>
+                <span className="assistant-pager__count" aria-live="polite">{new Intl.NumberFormat(locale).format(pager.index)}/{new Intl.NumberFormat(locale).format(pager.total)}</span>
+                <button type="button" className="assistant-pager__step" onClick={pager.onNext} aria-label={labels.next}>
+                  <ChevronRight size={15} aria-hidden="true" className="assistant-forward" />
+                </button>
+              </div>}
               <button type="button" className="assistant-panel__close" onClick={() => close(true)} aria-label={labels.close}>
                 <X size={15} aria-hidden="true" />
               </button>
@@ -197,6 +210,11 @@ export function AssistantPopover({
                 <p id={`${id}-detail`} className="assistant-panel__detail" aria-live="polite" aria-atomic="true">
                   <CompanionText text={message.detail} highlights={highlights} />
                 </p>
+                {message.facts && message.facts.length > 0 && <dl className="assistant-facts">
+                  {message.facts.map(fact => <div key={fact.label} className="assistant-facts__item">
+                    <dt>{fact.label}</dt><dd>{fact.value}</dd>
+                  </div>)}
+                </dl>}
               </div>
               {(primaryAction || (onAction && message.action)) && <div className="assistant-panel__actions">
                 {primaryAction ?? (onAction && message.action && <button type="button" className="assistant-panel__action"
@@ -205,10 +223,11 @@ export function AssistantPopover({
                 </button>)}
               </div>}
               {((onSecondaryAction && secondaryActionLabel) || (onDismiss && dismissLabel)) && <div className="assistant-panel__navigation">
-                {onSecondaryAction && secondaryActionLabel
-                  ? <button type="button" className="assistant-panel__link" onClick={() => { close(); onSecondaryAction(); }}>{secondaryActionLabel}</button>
-                  : onDismiss && dismissLabel && <button type="button" className="assistant-panel__dismiss"
-                    onClick={() => { if (keepOpenOnDismiss) onDismiss(); else handleDismissAndClose(true); }}>{dismissLabel}</button>}
+                {onDismiss && dismissLabel && <button type="button" className="assistant-panel__dismiss"
+                  onClick={() => { if (keepOpenOnDismiss) onDismiss(); else handleDismissAndClose(true); }}>
+                  <Clock3 size={14} aria-hidden="true" />{dismissLabel}</button>}
+                {onSecondaryAction && secondaryActionLabel && <button type="button" className="assistant-panel__link"
+                  onClick={() => { close(); onSecondaryAction(); }}>{secondaryActionLabel}</button>}
               </div>}
               {tips && <AssistantTips key={`${tips.day}:${locale}`} locale={locale} {...tips} />}
             </>}

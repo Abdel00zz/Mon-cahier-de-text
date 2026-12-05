@@ -225,7 +225,7 @@
 .assistant-panel__message { min-width: 0; }
 .assistant-panel__detail {
   color: hsl(var(--muted-foreground));
-  font: 400 .92rem/1.65 var(--font-sans);
+  font: 400 .875rem/1.6 var(--font-sans);
 }
 
 .assistant-anchor[dir='rtl'] .assistant-panel__detail { line-height: 1.8; }
@@ -239,14 +239,89 @@
   font-weight: 600;
 }
 
+/* Pied d'actions : « Plus tard » à gauche (report mémorisé), lien secondaire à droite. */
 .assistant-panel__navigation {
-  justify-content: center;
-  min-height: 36px;
+  justify-content: space-between;
+  gap: 4px;
+  margin-inline: -8px;
 }
-
 .assistant-panel__navigation :is(.assistant-panel__dismiss, .assistant-panel__link) {
   margin-inline-start: 0;
+  border-radius: 10px;
   color: hsl(var(--muted-foreground));
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--assistant-ease);
+}
+.assistant-panel__navigation .assistant-panel__link { margin-inline-start: auto; color: hsl(var(--foreground) / .82); }
+.assistant-panel__navigation :is(.assistant-panel__dismiss, .assistant-panel__link):active { transform: scale(.96); }
+
+/* Parcours des points relevés : 1/N, précédent et suivant, sans rien reporter. */
+.assistant-pager {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-block-start: -2px;
+  padding: 2px;
+  border: 1px solid hsl(var(--border) / .8);
+  border-radius: 999px;
+}
+.assistant-pager__count {
+  min-inline-size: 2.4em;
+  color: hsl(var(--muted-foreground));
+  font: 500 .6875rem/1 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.assistant-pager__step {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: hsl(var(--foreground) / .72);
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 160ms var(--assistant-ease);
+}
+.assistant-pager__step::after { content: ''; position: absolute; inset: -8px; }
+.assistant-pager__step:active { transform: scale(.88); }
+@media (hover: hover) and (pointer: fine) {
+  .assistant-pager__step:hover { background: hsl(var(--muted)); color: hsl(var(--foreground)); }
+}
+
+/* Repères du jour : grille fine, chiffres tabulaires, bordures plutôt qu'aplats. */
+.assistant-facts {
+  display: grid;
+  gap: 0;
+  margin: 10px 0 0;
+  border: 1px solid hsl(var(--border) / .7);
+  border-radius: 12px;
+}
+.assistant-facts__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+}
+.assistant-facts__item + .assistant-facts__item { border-block-start: 1px solid hsl(var(--border) / .55); }
+.assistant-facts dt {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: hsl(var(--muted-foreground));
+  font: 400 .75rem/1.4 var(--font-sans);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.assistant-facts dd {
+  margin: 0;
+  flex: none;
+  color: hsl(var(--foreground));
+  font: 500 .75rem/1.4 var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
 
 .assistant-panel__disclosure { margin-block-start: 2px; border-block-start-color: hsl(var(--border) / .7); }

@@ -43,7 +43,7 @@ test('configuration and documented procedures offer a precise bilingual how-to',
 
 test('statuses, replies and offers never inherit how-to instructions from an underlying problem', () => {
   const decisions: CompanionDecision[] = [
-    ...(['offline', 'checking', 'inbox-error', 'offer'] as const).map(kind => ({ kind })),
+    ...(['checking', 'inbox-error', 'offer'] as const).map(kind => ({ kind })),
     { kind: 'reply', reply: { id: 'reply', title: 'Question', body: 'Aide', createdAt: '2026-10-22' } },
   ];
   for (const decision of decisions) {

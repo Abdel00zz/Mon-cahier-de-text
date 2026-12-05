@@ -7,6 +7,8 @@ export interface CompanionMessage {
   detailEmphasis?: string;
   detailHighlights?: readonly string[];
   subject?: string;
+  /** Repères chiffrés affichés sous le message (point du jour). */
+  facts?: readonly { label: string; value: string }[];
   action?: string;
   context?: string;
 }

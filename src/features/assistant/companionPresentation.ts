@@ -11,6 +11,7 @@ import { contentSuggestionMessage } from './contentSuggestionCopy';
 import { companionCalendarMessage } from './companionCalendarCopy';
 import { companionClassName } from './companionClassName';
 import { conversationCopy } from '../messages/conversationCopy';
+import { withBriefing } from './companionBriefingCopy';
 
 /** Text is a projection of the chosen decision; presentation does not choose another class or action. */
 export function companionMessage(snapshot: CompanionBrainSnapshot, locale: AppLocale, today: string, recovering: boolean): CompanionMessage {
@@ -19,7 +20,10 @@ export function companionMessage(snapshot: CompanionBrainSnapshot, locale: AppLo
   if (decision.kind === 'enable-notifications') return companionEnableNotificationsMessage(locale, decision.mode);
   if (decision.kind === 'calendar') return companionCalendarMessage(decision.notice, locale, snapshot.target?.name);
   let message: CompanionMessage;
-  if (decision.kind === 'guidance') message = classGuidanceMessage(snapshot.guidance, locale);
+  if (decision.kind === 'guidance') {
+    message = classGuidanceMessage(snapshot.guidance, locale);
+    if (snapshot.briefing) message = withBriefing(message, snapshot.briefing, locale);
+  }
   else if (decision.kind === 'offer' && snapshot.contentSuggestion) message = contentSuggestionMessage(snapshot.contentSuggestion, locale, today);
   else if (decision.kind === 'reply') {
     const reply = decision.reply;

@@ -140,11 +140,11 @@ test('ignoring a content suggestion falls back to real classroom needs or a fact
   const readyGuidance = resolveClassGuidance(classes, allScheduled, undefined, { readLessons: () => lessons });
   assert.equal(readyGuidance.step, 'ready');
 
-  // Both Arabic and French messages celebrate organized notebooks
+  // Without a measured pace, the calm message says how to unlock it instead of a hollow « all good ».
   const msgAr = classGuidanceMessage(readyGuidance, 'ar');
   const msgFr = classGuidanceMessage(readyGuidance, 'fr');
-  assert.match(msgAr.detail, /لا توجد حالياً ملاحظات/);
-  assert.match(msgFr.detail, /Aucun point à vérifier/);
+  assert.match(msgAr.detail, /لا شيء للتصحيح.*إيقاعك/);
+  assert.match(msgFr.detail, /Rien à corriger.*Datez vos contenus/);
   assert.doesNotMatch(msgFr.detail, /parfaitement|tout est/i);
 });
 

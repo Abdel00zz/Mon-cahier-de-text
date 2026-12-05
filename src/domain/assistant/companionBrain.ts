@@ -41,6 +41,12 @@ export interface CompanionBrainInput {
   skippedTaskIds?: ReadonlySet<string>;
   skippedMessageKeys?: ReadonlySet<string>;
 }
+/** Point du jour quand rien n'est à corriger : des données réelles plutôt qu'un « tout va bien » figé. */
+export interface CompanionBriefing {
+  nextSession?: { classId: string; className: string; label: string };
+  pace?: { classId: string; className: string; itemsPerSession: number; availableSessions: number; teachingEnd: string; projectedFinish?: string };
+  checkedClasses: number;
+}
 export type CompanionAction =
   | GuidanceAction
   | { type: 'install-app' | 'retry-sync' | 'retry-inbox' | 'read-reply' | 'request-content' | 'none' }
@@ -113,12 +119,14 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
       ? { step: 'standby' as const, classId: targetClass.id, className: targetClass.name, skippedCount: rawTasks.length }
       : { step: 'standby' as const, classId: '', className: '', skippedCount: rawTasks.length };
     let guidance: import('./classGuidance').ClassGuidance = currentTask?.guidance ?? (allTasksSkipped ? skippedFallback : guidanceFromDiagnosis(diagnosis));
-    if (guidance.step === 'ready' && !allTasksSkipped && input.scheduleStatusByClassId) {
-      const next = input.classes.map(classInfo => ({ classInfo, status: input.scheduleStatusByClassId!.get(classInfo.id) }))
-        .filter(item => item.status && ['paused', 'starting_soon'].includes(item.status.state))
-        .sort((a, b) => (a.status!.dayOffset ?? 999) - (b.status!.dayOffset ?? 999)
-          || (a.status!.startMin ?? 9999) - (b.status!.startMin ?? 9999))[0];
-      if (next?.status) guidance = { step: 'next-session', classId: next.classInfo.id, className: next.classInfo.name, scheduleLabel: next.status.label };
+    const upcoming = !allTasksSkipped && input.scheduleStatusByClassId ? input.classes
+      .map(classInfo => ({ classInfo, status: input.scheduleStatusByClassId!.get(classInfo.id) }))
+      .filter(item => item.status && ['paused', 'starting_soon'].includes(item.status.state))
+      .sort((a, b) => (a.status!.dayOffset ?? 999) - (b.status!.dayOffset ?? 999)
+        || (a.status!.startMin ?? 9999) - (b.status!.startMin ?? 9999))[0] : undefined;
+    const readyGuidance = guidance.step === 'ready' ? guidance : undefined;
+    if (readyGuidance && upcoming?.status) {
+      guidance = { step: 'next-session', classId: upcoming.classInfo.id, className: upcoming.classInfo.name, scheduleLabel: upcoming.status.label };
     }
     const calendarTarget = 'classId' in guidance ? input.classes.find(item => item.id === guidance.classId) : undefined;
     const relevantCalendar = guidance.step === 'ready' || guidance.step === 'notebook-empty'
@@ -193,8 +201,17 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
       behavior = { ...behavior, robotAction: 'inspect', antennaFlash: false };
     }
     const index = selectedTask ? tasks.indexOf(selectedTask) : -1;
-    const nextTaskId = !isDeviceSetup && decision.kind === 'guidance' && guidance.step !== 'active-session' && tasks.length > 1
-      ? tasks[(index + 1) % tasks.length].id : undefined;
+    const browsable = !isDeviceSetup && decision.kind === 'guidance' && guidance.step !== 'active-session' && index >= 0 && tasks.length > 1;
+    const nextTaskId = browsable ? tasks[(index + 1) % tasks.length].id : undefined;
+    const previousTaskId = browsable ? tasks[(index - 1 + tasks.length) % tasks.length].id : undefined;
+    const pace = diagnosis.paceForecasts?.find(item => item.classInfo.id === (readyGuidance?.classId ?? input.preferredClassId))
+      ?? diagnosis.paceForecasts?.[0];
+    const briefing: CompanionBriefing | undefined = decision.kind === 'guidance' && (guidance.step === 'ready' || guidance.step === 'next-session') ? {
+      ...(guidance.step === 'next-session' ? { nextSession: { classId: guidance.classId, className: guidance.className, label: guidance.scheduleLabel } } : {}),
+      ...(pace ? { pace: { classId: pace.classInfo.id, className: pace.classInfo.name, itemsPerSession: pace.itemsPerSession,
+        availableSessions: pace.availableSessions, teachingEnd: pace.teachingEnd, projectedFinish: pace.projectedFinish } } : {}),
+      checkedClasses: [...snapshot.reads.values()].filter(value => value.status === 'read').length,
+    } : undefined;
     const skipKey = isInstallApp ? 'install-app'
       : isEnableNotifications ? 'enable-notifications'
       : decision.kind === 'offer' && contentSuggestion ? `offer:${contentSuggestion.target.id}`
@@ -216,7 +233,8 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
       canSkip,
       skipKey,
       action: selectAction(decision, guidanceAction(guidance), guidance.step === 'checking', guidance.step === 'standby'),
-      behavior: { ...behavior, problemCount: attentionCount }, nextTaskId,
+      behavior: { ...behavior, problemCount: attentionCount }, nextTaskId, previousTaskId, briefing,
+      taskPosition: browsable ? { index: index + 1, total: tasks.length } : undefined,
       attentionKey: isInstallApp ? 'install-app'
         : isEnableNotifications ? `enable-notifications:${decision.mode}`
         : service ? serviceError ? decision.kind : undefined : reply?.id
