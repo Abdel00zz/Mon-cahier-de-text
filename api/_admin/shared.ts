@@ -36,7 +36,7 @@ export interface ClassesBlob {
     classes: ClassInfo[];
     schedules: ClassSchedule[];
     timetable?: TimetableEntry[];
-    classMeta: Record<string, { updatedAt: string }>;
+    classMeta: Record<string, { updatedAt: string; rev?: number }>;
     /** Champs de classe imposés par la direction, conservés face à un appareil périmé. */
     adminClassOverrides?: Record<string, ClassInfo>;
     /** Suppressions durables, appliquées au prochain pull de l'enseignant. */
@@ -48,6 +48,7 @@ export interface ClassesBlob {
     updatedAt: string;
     settings?: Partial<AppConfig>;
     settingsUpdatedAt?: string;
+    settingsRev?: number;
 }
 
 export interface StoredUser {
@@ -65,7 +66,10 @@ export interface LessonsBlob {
     lessonsData: unknown;
     contentDirection?: 'ltr' | 'rtl';
     updatedAt: string;
+    rev?: number;
 }
+
+export { revisionOf } from '../../src/domain/sync/revisions.js';
 
 export const VALID_CYCLES = new Set<Cycle>(['college', 'lycee', 'prepa']);
 

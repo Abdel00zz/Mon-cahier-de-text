@@ -109,3 +109,27 @@ test('mergeRemoteClassList applique les métadonnées distantes plus récentes e
   assert.equal(res.localChanged, true);
   assert.equal(res.mergedClasses[0]?.name, '2Bac PC 2');
 });
+
+test('révisions connues : la décision ne dépend plus des horloges, un changement des deux côtés se fusionne', () => {
+  const info = (id: string): ClassInfo => ({ id, name: id, teacherName: 'Prof', subject: 'Mathématiques', createdAt: '2026-09-01T00:00:00.000Z', color: 'blue' });
+  const classes = ['both', 'cloud', 'local', 'same'].map(info);
+  // Horloge de la tablette en retard : le cloud paraît « plus ancien » mais sa révision a avancé.
+  const server = { classes, classMeta: Object.fromEntries(classes.map(c => [c.id, { updatedAt: '2026-10-01T00:00:00.000Z', rev: c.id === 'both' || c.id === 'cloud' ? 5 : 4 }])) };
+  const meta = (dirty: boolean) => ({ localUpdatedAt: dirty ? '2026-10-02T00:00:00.000Z' : '2026-10-01T00:00:00.000Z', lastSyncedAt: '2026-10-01T00:00:00.000Z', rev: 4 });
+  const decisions = computePullDecisions(server, classes, new Set(), { both: meta(true), cloud: meta(false), local: meta(true), same: meta(false) }, new Set());
+  assert.deepEqual(decisions.map(d => [d.serverClass.id, d.action, d.serverIsNewer]),
+    [['both', 'merge', true], ['cloud', 'apply', true], ['local', 'requeue', false], ['same', 'none', false]]);
+});
+
+test('réglages modifiés ici et ailleurs : fusion clé par clé à partir de l’ancêtre', () => {
+  const base = { establishmentName: 'Lycée', assessmentDates: { a: { cc1: '2026-10-01' } } };
+  const result = reconcilePulledSettings(
+    { establishmentName: 'Lycée Ibn Sina', assessmentDates: { a: { cc1: '2026-10-01' } } } as Partial<AppConfig>,
+    { settings: { establishmentName: 'Lycée', assessmentDates: { a: { cc1: '2026-10-05' } } } as any, schedules: [], timetable: [],
+      settingsUpdatedAt: '2026-10-03T00:00:00.000Z', updatedAt: '2026-10-03T00:00:00.000Z', settingsRev: 6 },
+    new Set(), { localUpdatedAt: '2026-10-02T00:00:00.000Z', lastSyncedAt: '2026-10-01T00:00:00.000Z', rev: 5 }, [], () => [], base as any,
+  );
+  assert.equal(result.nextConfig.establishmentName, 'Lycée Ibn Sina', 'saisie locale gardée');
+  assert.equal((result.nextConfig.assessmentDates as any).a.cc1, '2026-10-05', 'date changée ailleurs reprise');
+  assert.deepEqual([result.settingsConflicts, result.appliedSettingsRev, result.settingsNeedPush], [0, 6, true]);
+});

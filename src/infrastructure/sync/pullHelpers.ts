@@ -7,7 +7,8 @@ import { reconcileClassesEvaluationConfig } from '../../domain/evaluations/noteb
 import { rostersForClasses } from '../../domain/evaluations/studentRoster';
 import type { AppConfig, ClassInfo, ContentDirection, EvaluationPolicy, LessonsData, TimetableClockPolicy } from '../../types';
 import { mergePrintHistory } from '../../domain/notebook/printHistory';
-import { mergeStudentFollowUpRecords, mergeSyncableSettings, type SyncableSettings } from './syncSettings';
+import { extractSyncableSettings, mergeStudentFollowUpRecords, mergeSyncableSettings, type SyncableSettings } from './syncSettings';
+import { mergeRecords } from '../../domain/sync/threeWayMerge';
 import { requestSyncJson, SyncRequestError } from './syncTransport';
 
 /** Nettoie les références d'une classe supprimée, même si la suppression vient d'un autre appareil. */
@@ -48,10 +49,11 @@ export const removeDeletedClassReferences = (
     return { config: next, changed };
 };
 
-interface RemoteLessonsBlob {
+export interface RemoteLessonsBlob {
     lessonsData?: LessonsData;
     contentDirection?: ContentDirection;
     updatedAt?: string;
+    rev?: number;
 }
 
 export const fetchLessonsBlob = async (classId: string, owner: string, signal: AbortSignal): Promise<RemoteLessonsBlob | null> => {
@@ -90,11 +92,14 @@ export interface ServerClassesBlob {
     timetable: AppConfig['timetable'];
     settings?: SyncableSettings;
     settingsUpdatedAt?: string;
+    settingsRev?: number;
+    /** Révision du compte : la comparer suffit à savoir si un autre appareil a écrit. */
+    revision?: string;
     /** Référentiel global imposé par la direction, indépendant des réglages professeur. */
     timetableClock?: TimetableClockPolicy;
     /** Politique du contrôle continu résolue pour ce compte ; autoritaire, jamais renvoyée au serveur. */
     evaluationPolicy?: EvaluationPolicy;
-    classMeta: Record<string, { updatedAt: string }>;
+    classMeta: Record<string, { updatedAt: string; rev?: number }>;
     /** Classes administrées : leurs métadonnées restent prioritaires sur une copie locale périmée. */
     adminClassOverrides?: Record<string, ClassInfo>;
     /** Suppressions durables : empêchent un appareil périmé de recréer une classe. */
@@ -106,7 +111,8 @@ export interface PullDecision {
     serverClass: ClassInfo;
     serverUpdatedAt?: string;
     localIndex: number;
-    action: 'apply' | 'requeue' | 'none';
+    /** `merge` : cahier modifié ici ET dans le cloud depuis le dernier point commun. */
+    action: 'apply' | 'requeue' | 'merge' | 'none';
     conflict: boolean;
     hasAdminOverride: boolean;
     serverIsNewer: boolean;
@@ -141,22 +147,37 @@ export const mergeRemoteClassList = (
     return { mergedClasses, localChanged, metadataNeedsPush };
 };
 
-/** Phase 1 du pull : décisions synchrones LWW et détection des conflits multi-appareils. */
+/**
+ * Phase 1 du pull. Avec les révisions (cahier déjà synchronisé par cette
+ * version de l'application), la décision ne dépend plus des horloges des
+ * appareils : le cloud a changé si sa révision diffère de celle du dernier
+ * point commun, et un changement des deux côtés se fusionne. Sans révision
+ * connue : règle historique (le plus récent gagne, l'autre version archivée).
+ */
 export const computePullDecisions = (
     server: Pick<ServerClassesBlob, 'classes' | 'classMeta' | 'adminClassOverrides'>,
     mergedClasses: readonly ClassInfo[],
     deletedIds: ReadonlySet<string>,
-    syncMeta: Readonly<Record<string, { localUpdatedAt?: string; lastSyncedAt?: string }>>,
+    syncMeta: Readonly<Record<string, { localUpdatedAt?: string; lastSyncedAt?: string; rev?: number }>>,
     queuedClassIds: ReadonlySet<string>,
 ): PullDecision[] =>
     (server.classes ?? [])
         .filter(serverClass => !deletedIds.has(serverClass.id))
         .map(serverClass => {
             const serverUpdatedAt = server.classMeta?.[serverClass.id]?.updatedAt;
+            const serverRev = server.classMeta?.[serverClass.id]?.rev;
             const meta = syncMeta[serverClass.id];
             const localUpdatedAt = meta?.localUpdatedAt;
             const lastSyncedAt = meta?.lastSyncedAt;
             const localIndex = mergedClasses.findIndex(c => c.id === serverClass.id);
+            const hasAdminOverride = !!server.adminClassOverrides?.[serverClass.id];
+            if (localIndex !== -1 && meta?.rev !== undefined && serverRev !== undefined) {
+                const serverChanged = serverRev !== meta.rev;
+                const localDirty = queuedClassIds.has(serverClass.id) || (!!localUpdatedAt && !!lastSyncedAt && localUpdatedAt > lastSyncedAt);
+                const action: PullDecision['action'] = serverChanged ? (localDirty ? 'merge' : 'apply')
+                    : hasAdminOverride ? 'apply' : localDirty ? 'requeue' : 'none';
+                return { serverClass, serverUpdatedAt, localIndex, action, conflict: false, hasAdminOverride, serverIsNewer: serverChanged };
+            }
 
             const serverIsNewer =
                 !!serverUpdatedAt && (!localUpdatedAt || serverUpdatedAt > localUpdatedAt);
@@ -167,7 +188,6 @@ export const computePullDecisions = (
                 (!!serverUpdatedAt && !!localUpdatedAt && !!lastSyncedAt &&
                 serverUpdatedAt > lastSyncedAt && localUpdatedAt > lastSyncedAt &&
                 serverUpdatedAt !== localUpdatedAt));
-            const hasAdminOverride = !!server.adminClassOverrides?.[serverClass.id];
 
             const action: PullDecision['action'] =
                 localIndex === -1 || serverIsNewer || hasAdminOverride
@@ -182,15 +202,20 @@ export const computePullDecisions = (
 /** Réconcilie les réglages, documents pédagogiques, suivis d'élèves et cahiers tirés. */
 export const reconcilePulledSettings = (
     localConfig: Partial<AppConfig>,
-    server: Pick<ServerClassesBlob, 'settings' | 'schedules' | 'timetable' | 'settingsUpdatedAt' | 'updatedAt'>,
+    server: Pick<ServerClassesBlob, 'settings' | 'schedules' | 'timetable' | 'settingsUpdatedAt' | 'updatedAt' | 'settingsRev'>,
     deletedIds: Set<string>,
-    settingsMeta: { localUpdatedAt?: string; lastSyncedAt?: string },
+    settingsMeta: { localUpdatedAt?: string; lastSyncedAt?: string; rev?: number },
     mergedClasses: ClassInfo[],
     readLessons: (classId: string) => LessonsData,
+    /** Réglages du dernier point commun : ancêtre de la fusion à trois voies. */
+    settingsBase?: SyncableSettings,
 ): {
     nextConfig: Partial<AppConfig>;
     configChanged: boolean;
     appliedSettingsAt?: string;
+    /** Révision cloud désormais commune, et réglages du cloud à retenir comme ancêtre. */
+    appliedSettingsRev?: number;
+    settingsConflicts: number;
     settingsNeedPush: boolean;
 } => {
     const cleanedConfig = removeDeletedClassReferences(localConfig, deletedIds);
@@ -213,18 +238,43 @@ export const reconcilePulledSettings = (
         Object.keys(nextConfig.assessmentParticipants ?? {}).length > 0 ||
         Object.keys(nextConfig.assessmentAbsences ?? {}).length > 0 ||
         Object.keys(nextConfig.classRosters ?? {}).length > 0;
+    // Révisions connues : le cloud a changé si sa révision diffère du dernier point commun.
+    const remoteRev = server.settingsRev;
+    const revKnown = settingsMeta.rev !== undefined && remoteRev !== undefined;
+    const localDirty = !!settingsMeta.localUpdatedAt && (!settingsMeta.lastSyncedAt || settingsMeta.localUpdatedAt > settingsMeta.lastSyncedAt);
+    const merging = !!settings && revKnown && remoteRev !== settingsMeta.rev && localDirty && !!settingsBase;
     const shouldApplyRemoteSettings =
-        !!settings &&
-        (
+        !!settings && !merging &&
+        (revKnown && !localDirty ? remoteRev !== settingsMeta.rev : (
             (!localHasSettings && !settingsMeta.localUpdatedAt) ||
             (!!remoteSettingsAt && !!settingsMeta.localUpdatedAt && remoteSettingsAt > settingsMeta.localUpdatedAt
                 && remoteSettingsAt !== settingsMeta.lastSyncedAt)
-        );
+        ));
     let appliedSettingsAt: string | undefined;
+    let appliedSettingsRev: number | undefined;
+    let settingsConflicts = 0;
     let settingsNeedPush = false;
+    if (settings && merging) {
+        // Modifiés ici ET ailleurs : chaque réglage suit sa propre histoire ;
+        // seul un même réglage changé des deux côtés est arbitré (le plus récent).
+        const prefer = settingsMeta.localUpdatedAt! > remoteSettingsAt ? 'local' : 'remote';
+        const merged = mergeRecords(settingsBase as Record<string, unknown>, extractSyncableSettings(nextConfig) as Record<string, unknown>,
+            settings as Record<string, unknown>, prefer);
+        nextConfig = mergeSyncableSettings(nextConfig, merged.merged as SyncableSettings);
+        settingsConflicts = merged.conflicts;
+        appliedSettingsAt = remoteSettingsAt || undefined;
+        appliedSettingsRev = remoteRev;
+        configChanged = true;
+        settingsNeedPush = true;
+    } else if (!revKnown && remoteRev !== undefined && !localDirty && !!remoteSettingsAt && remoteSettingsAt === settingsMeta.lastSyncedAt) {
+        // Déjà identiques : la révision du cloud devient le point commun.
+        appliedSettingsAt = remoteSettingsAt;
+        appliedSettingsRev = remoteRev;
+    }
     if (settings && shouldApplyRemoteSettings) {
         nextConfig = mergeSyncableSettings(nextConfig, settings);
         if (remoteSettingsAt) appliedSettingsAt = remoteSettingsAt;
+        appliedSettingsRev = remoteRev;
         configChanged = true;
     } else if (settings && localHasSettings && !settingsMeta.localUpdatedAt && remoteSettingsAt) {
         settingsNeedPush = true;
@@ -282,6 +332,6 @@ export const reconcilePulledSettings = (
         settingsNeedPush = true;
     }
 
-    return { nextConfig, configChanged, appliedSettingsAt, settingsNeedPush };
+    return { nextConfig, configChanged, appliedSettingsAt, appliedSettingsRev, settingsConflicts, settingsNeedPush };
 };
 

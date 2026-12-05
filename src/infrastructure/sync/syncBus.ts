@@ -60,6 +60,8 @@ interface PersistedPendingState {
 interface SettingsSyncMeta {
     localUpdatedAt?: string;
     lastSyncedAt?: string;
+    /** Révision cloud des réglages au dernier point commun (voir domain/sync/revisions). */
+    rev?: number;
 }
 
 const readPendingState = (): PersistedPendingState | null => {
@@ -110,6 +112,8 @@ export interface SyncMeta {
          * local ET serveur ont tous deux avancé depuis ce point commun.
          */
         lastSyncedAt?: string;
+        /** Révision cloud du cahier à ce point commun : base annoncée au prochain envoi. */
+        rev?: number;
     };
 }
 
@@ -137,9 +141,10 @@ export const touchClassSyncMeta = (classId: string): void => {
 };
 
 /** Marque local et cloud comme identiques à cet horodatage (push réussi / pull appliqué). */
-export const markClassSynced = (classId: string, syncedAt: string): void => {
+export const markClassSynced = (classId: string, syncedAt: string, rev?: number): void => {
     const meta = readSyncMeta();
-    meta[classId] = { localUpdatedAt: meta[classId]?.localUpdatedAt ?? syncedAt, lastSyncedAt: syncedAt };
+    meta[classId] = { localUpdatedAt: meta[classId]?.localUpdatedAt ?? syncedAt, lastSyncedAt: syncedAt,
+        ...(rev !== undefined ? { rev } : meta[classId]?.rev !== undefined ? { rev: meta[classId].rev } : {}) };
     writeSyncMeta(meta);
 };
 
@@ -163,13 +168,14 @@ export const touchSettingsSyncMeta = (): string => {
     return updatedAt;
 };
 
-export const markSettingsSynced = (syncedAt: string): void => {
+export const markSettingsSynced = (syncedAt: string, rev?: number): void => {
     try {
         const current = readSettingsSyncMeta();
         localStorage.setItem(SETTINGS_SYNC_META_KEY, JSON.stringify({
             localUpdatedAt: current.localUpdatedAt ?? syncedAt,
             lastSyncedAt: syncedAt,
-        }));
+            rev: rev ?? current.rev,
+        } satisfies SettingsSyncMeta));
     } catch {
         // non critique
     }

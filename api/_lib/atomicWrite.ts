@@ -6,20 +6,30 @@ import { KEYS, isFirestoreStore, type RedisClient } from './redis.js';
  * No expiring lock: a delayed request can never commit over a newer revision.
  * The revision survives account deletion to prevent ABA on recreation.
  */
+const accountRevisionKey = (phone: string) => `revision:account:${phone}`;
+
+/** Révision du compte, changée par chaque écriture : un appareil la compare pour savoir s'il doit se mettre à jour. */
+export const readAccountRevision = async (redis: RedisClient, phone: string): Promise<string> =>
+    await redis.get<string>(accountRevisionKey(phone)) ?? '';
+
 export const beginAccountWrite = async (redis: RedisClient, phone: string) => {
-    const revisionKey = `revision:account:${phone}`;
-    const revision = await redis.get<string>(revisionKey) ?? '';
+    const revisionKey = accountRevisionKey(phone);
+    const revision = await readAccountRevision(redis, phone);
+    const nextRevision = randomUUID();
     const commands: string[][] = [];
     return {
+        /** Révision lue au début de l'écriture : celle que l'appareil avait peut-être déjà vue. */
+        baseRevision: revision,
         set(key: string, value: unknown) { commands.push(['SET', key, JSON.stringify(value)]); },
         del(key: string) { commands.push(['DEL', key]); },
         hset(key: string, fields: Record<string, unknown>) {
             for (const [field, value] of Object.entries(fields)) commands.push(['HSET', key, field, JSON.stringify(value)]);
         },
         hdel(key: string, field: string) { commands.push(['HDEL', key, field]); },
-        async exec() {
+        /** Applique les écritures et rend la nouvelle révision du compte. */
+        async exec(): Promise<string> {
             if (isFirestoreStore(redis)) {
-                return redis.atomic(async view => {
+                await redis.atomic(async view => {
                     if ((await view.get<string>(revisionKey) ?? '') !== revision) throw new HttpError(409, 'Données modifiées pendant la sauvegarde. Rechargez puis réessayez.', 'WRITE_CONFLICT');
                     if (!await view.get(KEYS.user(phone))) throw new HttpError(404, 'Compte supprimé.');
                     for (const [command, key, field, value] of commands) {
@@ -28,8 +38,9 @@ export const beginAccountWrite = async (redis: RedisClient, phone: string) => {
                         else if (command === 'HSET') await view.hset(key, { [field]: JSON.parse(value) });
                         else if (command === 'HDEL') await view.hdel(key, field);
                     }
-                    await view.set(revisionKey, randomUUID());
+                    await view.set(revisionKey, nextRevision);
                 });
+                return nextRevision;
             }
             const result = await redis.eval<unknown[], number>(`
 if (redis.call('GET', KEYS[1]) or '') ~= ARGV[1] then return 0 end
@@ -44,9 +55,10 @@ for _, command in ipairs(commands) do
 end
 for _, command in ipairs(commands) do redis.call(unpack(command)) end
 redis.call('SET', KEYS[1], ARGV[2])
-return 1`, [revisionKey, KEYS.user(phone)], [revision, randomUUID(), JSON.stringify(commands)]);
+return 1`, [revisionKey, KEYS.user(phone)], [revision, nextRevision, JSON.stringify(commands)]);
             if (result === -1) throw new HttpError(404, 'Compte supprimé.');
             if (result !== 1) throw new HttpError(409, 'Données modifiées pendant la sauvegarde. Rechargez puis réessayez.', 'WRITE_CONFLICT');
+            return nextRevision;
         },
     };
 };

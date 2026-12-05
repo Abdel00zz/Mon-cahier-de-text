@@ -2,6 +2,7 @@ import { sumBy, uniq } from 'es-toolkit';
 import { HttpError } from './http.js';
 import { isClassColor } from '../../src/domain/classes/classColors.js';
 import { assertNotebookStructure } from '../../src/domain/notebook/notebookValidation.js';
+import { baseRevisionOf } from '../../src/domain/sync/revisions.js';
 import { MAX_CONTENT_DOCUMENT_CHARS } from '../../src/constants/contentDocument.js';
 import {
   ISODateSchema,
@@ -353,14 +354,14 @@ export const assertValidTimetable = (timetable: unknown, validClassIds: Set<stri
 export const assertValidLessonsPayload = (
   lessons: unknown,
   validClassIds: Set<string>
-): { classId: string; lessonsData: LessonsData; contentDirection?: ContentDirection; updatedAt: string }[] => {
+): { classId: string; lessonsData: LessonsData; contentDirection?: ContentDirection; updatedAt: string; baseRev?: number }[] => {
   if (lessons === undefined) return [];
   if (!Array.isArray(lessons)) throw new HttpError(400, 'Cahiers synchronisés invalides.');
   if (lessons.length > validClassIds.size) throw new HttpError(400, 'Trop de cahiers dans la synchronisation.');
   const seenClassIds = new Set<string>();
   return lessons.map(raw => {
     if (!raw || typeof raw !== 'object') throw new HttpError(400, 'Cahier invalide.');
-    const entry = raw as { classId?: unknown; lessonsData?: unknown; contentDirection?: unknown; updatedAt?: unknown };
+    const entry = raw as { classId?: unknown; lessonsData?: unknown; contentDirection?: unknown; updatedAt?: unknown; baseRev?: unknown };
     const classId = assertStringField(entry.classId, 'Classe du cahier', 120);
     if (!validClassIds.has(classId)) throw new HttpError(400, 'Cahier rattaché à une classe inconnue.');
     if (seenClassIds.has(classId)) throw new HttpError(400, 'Cahier dupliqué dans la synchronisation.');
@@ -368,9 +369,7 @@ export const assertValidLessonsPayload = (
     try { assertNotebookStructure(entry.lessonsData); }
     catch (error) { throw new HttpError(400, error instanceof Error ? error.message : 'Données de cahier invalides.'); }
     const contentDirection: ContentDirection | undefined =
-      entry.contentDirection === 'rtl' || entry.contentDirection === 'ltr'
-        ? entry.contentDirection
-        : undefined;
+      entry.contentDirection === 'rtl' || entry.contentDirection === 'ltr' ? entry.contentDirection : undefined;
     let updatedAt = new Date().toISOString();
     if (typeof entry.updatedAt === 'string' && entry.updatedAt) {
       const timestamp = Date.parse(entry.updatedAt);
@@ -381,7 +380,7 @@ export const assertValidLessonsPayload = (
       classId,
       lessonsData: entry.lessonsData as LessonsData,
       ...(contentDirection ? { contentDirection } : {}),
-      updatedAt,
+      updatedAt, ...(baseRevisionOf(entry.baseRev) !== undefined ? { baseRev: baseRevisionOf(entry.baseRev) } : {}),
     };
   });
 };

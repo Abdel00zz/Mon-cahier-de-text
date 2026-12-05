@@ -49,7 +49,7 @@ test('la file de push ne s’arrête plus sur un cahier insynchronisable', () =>
   assert.match(source, /const oversizedIds = new Set\(plan\.oversized\.map\(entry => entry\.classId\)\)/);
   // Ce qui compte pour les données : le cahier écarté N'EST PAS marqué synchronisé.
   // Le nettoyage complet est donc réservé au cas sans cahier écarté…
-  assert.match(source, /if \(!failure && !blockedByOversized\) \{[\s\S]{0,200}clearPendingWork\(work\);/, 'nettoyage complet réservé au succès total');
+  assert.match(source, /if \(!failure && !blockedByOversized\) \{[\s\S]{0,300}clearPendingWork\(exceptClasses\(work, staleIds\)\);/, 'nettoyage complet réservé au succès total (sauf cahiers à fusionner)');
   // …sinon on retombe sur le nettoyage partiel (seuls les lots acceptés sont oubliés)
   // et l'état reste « en attente », jamais « erreur ».
   assert.match(source, /dirtyClassIds: pushedIds/, 'nettoyage partiel');

@@ -15,7 +15,6 @@ import {
     markClassDirty,
     markClassesListDirty,
     markClassSynced,
-    markSettingsSynced,
     notifyPullApplied,
     readSettingsSyncMeta,
     readSyncMeta,
@@ -24,11 +23,12 @@ import {
     writeSyncMeta,
 } from '../infrastructure/sync/syncBus';
 import { useAuth } from './AuthContext';
-import { logger } from '../lib/logger';
+import { syncText, useSyncErrorReporting, type SyncStatus } from './syncErrorReporting';
+import { exceptClasses, mergeCloudNotebook, readSettingsBase, rememberClassBase, rememberSettingsSync } from '../infrastructure/sync/notebookMergeSync';
+import { noteAccountRevision, noteOwnWrite, watchAccountRevision } from '../infrastructure/sync/revisionWatch';
 import { extractSyncableSettings } from '../infrastructure/sync/syncSettings';
 import { effectiveSchedules, normalizeTimetableClock } from '../domain/calendar/timetable';
 import { normalizeEvaluationPolicy } from '../domain/evaluations/evaluationPolicy';
-import { translateLocaleMessage } from '../i18n/messages';
 import { isContentDirection } from '../domain/notebook/contentDirection';
 import { readWorkspaceScope, workspaceIsCurrent } from '../infrastructure/storage/accountWorkspace';
 import { bootstrapStore } from '../infrastructure/sync/bootstrapStore';
@@ -40,10 +40,8 @@ import { requestSyncPush, retryDelayMs, syncJsonBytes, SyncRequestError, planPus
 import { PUSH_BATCH_BUDGET_BYTES } from '../infrastructure/sync/syncProtocol';
 import { readLocalSyncSnapshot } from '../infrastructure/sync/localSnapshot';
 import { cloudSyncDelay, CLOUD_SYNC_INTERVAL_MS, touchesSyncableSettings } from '../infrastructure/sync/settingsPush';
-import { LocalSyncDataError } from '../infrastructure/storage/localJson';
-import { readCachedConfig } from '../infrastructure/storage/configStorage';
 import { readStoredNotebook } from '../infrastructure/storage/notebookStorage';
-import { isQuotaError, writeDurably } from '../infrastructure/storage/safeStorage';
+import { writeDurably } from '../infrastructure/storage/safeStorage';
 import {
     backupConflictVersion,
     computePullDecisions,
@@ -53,7 +51,6 @@ import {
     type ServerClassesBlob,
 } from '../infrastructure/sync/pullHelpers';
 import { dequal } from 'dequal';
-type SyncStatus = 'idle' | 'pending' | 'syncing' | 'synced' | 'offline' | 'error';
 
 interface SyncContextValue {
     syncStatus: SyncStatus;
@@ -64,11 +61,6 @@ interface SyncContextValue {
 }
 
 const SyncContext = createContext<SyncContextValue>({ syncStatus: 'idle', lastSyncAt: null, syncNow: async () => {}, flushPush: () => {} });
-
-const syncText = (key: string, values: Record<string, string | number> = {}): string => {
-    const locale = readCachedConfig().applicationLocale;
-    return translateLocaleMessage(locale === 'fr' || locale === 'en' || locale === 'ar' ? locale : 'ar', key, values);
-};
 
 export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const { user, status: authStatus } = useAuth();
@@ -88,51 +80,7 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
     authStatusRef.current = authStatus;
     const userRef = useRef(user);
     userRef.current = user;
-    // dernière cause d'erreur notifiée : un toast par cause, pas par tentative
-    const lastErrorKeyRef = useRef<string | null>(null);
-
-    const notifySyncError = useCallback((status: number, message?: string) => {
-        const key = String(status);
-        if (lastErrorKeyRef.current === key) return;
-        // Pendant l'onboarding, ne pas interrompre l'utilisateur : l'erreur de
-        // synchro reste visible via l'état « Erreur » une fois le parcours fini.
-        if (readCachedConfig().hasCompletedWelcome !== true) return;
-        lastErrorKeyRef.current = key;
-        if (status === 401) {
-            toast.error(syncText('sync.sessionExpired'), { duration: 10_000 });
-        } else if (status === 409) {
-            toast.error(syncText('sync.accountChanged'), { duration: 10_000 });
-        } else if (status === 413) {
-            toast.error(message ?? syncText('sync.tooLarge'), { duration: 10_000 });
-        } else {
-            toast.error(
-                message ? syncText('sync.failedWithMessage', { message }) : syncText('sync.failed'),
-                { duration: 8_000 }
-            );
-        }
-    }, []);
-
-    const reportSyncFailure = useCallback((error: unknown) => {
-        logger.error('Synchronization failed', error);
-        if (error instanceof LocalSyncDataError) {
-            setSyncStatus('error');
-            if (lastErrorKeyRef.current !== 'local-data') {
-                lastErrorKeyRef.current = 'local-data';
-                toast.error(syncText('sync.localDataUnreadable'), { duration: 10_000 });
-            }
-        } else if (isQuotaError(error)) {
-            setSyncStatus('error');
-            if (lastErrorKeyRef.current !== 'local-storage-quota') {
-                lastErrorKeyRef.current = 'local-storage-quota';
-                toast.error(syncText('sync.localStorageFull'), { duration: 10_000 });
-            }
-        } else if (error instanceof SyncRequestError && error.status !== 0) {
-            setSyncStatus('error');
-            notifySyncError(error.status, error.message);
-        } else {
-            setSyncStatus('offline');
-        }
-    }, [notifySyncError]);
+    const { lastErrorKeyRef, notifySyncError, reportSyncFailure } = useSyncErrorReporting(setSyncStatus);
 
     const push = useCallback(async (options?: { keepalive?: boolean; force?: boolean }) => {
         const currentUser = userRef.current;
@@ -160,6 +108,9 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const work = getPendingWork();
         let succeeded = false;
         let requiresPull = false;
+        /** Cahiers refusés car le cloud a changé depuis : fusion puis renvoi. */
+        const staleIds: string[] = [];
+        let settingsStale = false;
 
         try {
             const local = readLocalSyncSnapshot();
@@ -189,6 +140,7 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                         lessonsData,
                         contentDirection,
                         updatedAt: syncMeta[id]?.localUpdatedAt ?? now,
+                        baseRev: syncMeta[id]?.rev,
                         bytes: syncJsonBytes({ classId: id, lessonsData, contentDirection, updatedAt: syncMeta[id]?.localUpdatedAt ?? now }),
                     };
                 });
@@ -230,6 +182,7 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
             const pushedIds: string[] = [];
             let serverTime: string | null = null;
             let pushedSettingsAt: string | null = null;
+            let pushedSettingsRev: number | undefined;
             let failure: { status: number; message?: string; code?: string; retryAfter?: string | null; firstBatch: boolean } | null = null;
             /** La file a continué malgré un cahier trop gros : ce n'est pas une panne de compte. */
             let blockedByOversized = false;
@@ -238,15 +191,17 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 if (!isCurrent()) return;
                 const isFirst = i === 0;
                 const includeSettings = isFirst && work.classesListDirty;
-                let data: { serverTime?: string; acceptedClassIds?: string[]; settingsAccepted?: boolean; classRosters?: Record<string, ClassRoster> };
+                let data: { serverTime?: string; acceptedClassIds?: string[]; settingsAccepted?: boolean; classRosters?: Record<string, ClassRoster>;
+                    classMeta?: Record<string, { rev?: number }>; staleClassIds?: string[]; settingsRev?: number; settingsStale?: boolean; revision?: string; previousRevision?: string };
                 try {
                     data = await requestSyncPush({
                         classes, schedules, timetable: config.timetable ?? [],
                         settings: includeSettings ? extractSyncableSettings(config) : undefined,
                         settingsUpdatedAt: includeSettings ? settingsUpdatedAt : undefined,
+                        settingsBaseRev: includeSettings ? settingsMeta.rev : undefined,
                         deletedClasses: isFirst ? work.deletedClasses : [],
                         deletedClassIds: isFirst ? work.deletedClassIds : [],
-                        lessons: batches[i].map(({ classId, lessonsData, contentDirection, updatedAt }) => ({ classId, lessonsData, contentDirection, updatedAt })),
+                        lessons: batches[i].map(({ classId, lessonsData, contentDirection, updatedAt, baseRev }) => ({ classId, lessonsData, contentDirection, updatedAt, baseRev })),
                         snapshot: isFirst ? snapshot : undefined,
                     }, {
                         method: 'POST',
@@ -307,13 +262,19 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     }
                 }
                 if (typeof data.serverTime === 'string') serverTime = data.serverTime;
-                if (includeSettings && data.settingsAccepted !== false) pushedSettingsAt = settingsUpdatedAt;
+                noteOwnWrite(data.previousRevision, data.revision);
+                if (includeSettings && data.settingsAccepted !== false) { pushedSettingsAt = settingsUpdatedAt; pushedSettingsRev = data.settingsRev; }
                 if (includeSettings && data.settingsAccepted === false) requiresPull = true;
+                if (includeSettings && data.settingsStale) settingsStale = true;
                 for (const entry of batches[i]) {
+                    // Refusé car fondé sur une révision dépassée : reste à envoyer, fusion d'abord.
+                    if (data.staleClassIds?.includes(entry.classId)) { staleIds.push(entry.classId); continue; }
                     pushedIds.push(entry.classId);
-                    // point de synchro commun local/cloud (détection de conflit)
+                    // point de synchro commun local/cloud : ancêtre des prochaines fusions
                     if (!data.acceptedClassIds || data.acceptedClassIds.includes(entry.classId)) {
-                        markClassSynced(entry.classId, entry.updatedAt);
+                        const rev = data.classMeta?.[entry.classId]?.rev;
+                        markClassSynced(entry.classId, entry.updatedAt, rev);
+                        if (rev !== undefined) rememberClassBase(accountOwner(currentUser), entry.classId, entry);
                     } else {
                         // An authoritative admin import rejected this older payload.
                         // Keep a recovery copy even on a device never synced before.
@@ -324,9 +285,10 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
             }
 
             if (!isCurrent()) return;
+            const pushedSettings = work.classesListDirty ? extractSyncableSettings(config) : undefined;
             if (!failure && !blockedByOversized) {
-                if (pushedSettingsAt) markSettingsSynced(pushedSettingsAt);
-                clearPendingWork(work);
+                if (pushedSettingsAt) rememberSettingsSync(accountOwner(currentUser), pushedSettingsAt, pushedSettingsRev, pushedSettings);
+                clearPendingWork(exceptClasses(work, staleIds));
                 lastErrorKeyRef.current = null;
                 retryAttemptRef.current = 0;
                 setLastSyncAt(serverTime ?? new Date().toISOString());
@@ -342,7 +304,7 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                  * nettoyage complet le marquerait « synchronisé » alors que rien de
                  * lui n'a rejoint le cloud.
                  */
-                if (pushedSettingsAt) markSettingsSynced(pushedSettingsAt);
+                if (pushedSettingsAt) rememberSettingsSync(accountOwner(currentUser), pushedSettingsAt, pushedSettingsRev, pushedSettings);
                 retryAttemptRef.current = 0;
                 setLastSyncAt(serverTime ?? new Date().toISOString());
             }
@@ -403,6 +365,9 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                         scheduledPushAtRef.current = null;
                         void push({ force: true });
                     }, 0);
+                } else if ((staleIds.length > 0 || settingsStale) && isCurrent() && !options?.keepalive) {
+                    // Le cloud a changé : rapatrier et fusionner tout de suite, puis renvoyer.
+                    window.setTimeout(() => { if (isCurrent()) void refreshRef.current?.({ force: true }); }, 0);
                 } else if (requiresPull && succeeded && isCurrent() && !hasPendingWork() && !options?.keepalive) {
                     // Reconcile rejected older imports/settings before claiming that
                     // local content is identical to the authoritative cloud version.
@@ -499,7 +464,9 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     return false;
                 }
                 const server = (await response.json()) as ServerClassesBlob;
+                const settingsBase = await readSettingsBase(accountOwner(user));
                 if (!isCurrent()) return;
+                noteAccountRevision(server.revision);
 
                 const local = readLocalSyncSnapshot(localStorage, { includeNotebooks: false });
                 const { classes: localClasses, config: localConfig } = local;
@@ -617,15 +584,12 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                             const contentDirection = isContentDirection(blob.contentDirection)
                                 ? blob.contentDirection
                                 : undefined;
-                            commits.push(() => writeDurably(
-                                `classData_v1_${serverClass.id}`,
-                                JSON.stringify({
-                                    lessonsData: blob.lessonsData ?? [],
-                                    ...(contentDirection ? { contentDirection } : {}),
-                                })
-                            ));
+                            commits.push(() => {
+                                writeDurably(`classData_v1_${serverClass.id}`, JSON.stringify({ lessonsData: blob.lessonsData ?? [], ...(contentDirection ? { contentDirection } : {}) }));
+                                if (blob.rev !== undefined) rememberClassBase(accountOwner(user), serverClass.id, blob);
+                            });
                             const syncedAt = blob.updatedAt ?? serverUpdatedAt ?? new Date().toISOString();
-                            syncMeta[serverClass.id] = { localUpdatedAt: syncedAt, lastSyncedAt: syncedAt };
+                            syncMeta[serverClass.id] = { localUpdatedAt: syncedAt, lastSyncedAt: syncedAt, ...(blob.rev !== undefined ? { rev: blob.rev } : {}) };
                             localChanged = true;
                             notebooksDone += 1;
                             notifySyncProgress({ state: 'notebooks', total: notebookTotal, done: notebooksDone, classId: serverClass.id });
@@ -634,6 +598,12 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                             mergedClasses.push(serverClass);
                         }
                         if (localIndex === -1 || !dequal(mergedClasses[localIndex], localClasses.find(c => c.id === serverClass.id))) localChanged = true;
+                    } else if (action === 'merge') {
+                        // Modifié ici ET ailleurs : fusion à trois voies, puis renvoi sur la révision lue.
+                        const merge = await mergeCloudNotebook(serverClass.id, accountOwner(user), local.notebooks.get(serverClass.id) ?? readStoredNotebook(serverClass.id), syncMeta[serverClass.id]?.localUpdatedAt, controller.signal);
+                        if (!isCurrent()) return;
+                        if (merge) { commits.push(() => merge.commit(syncMeta)); localChanged = true; } else commits.push(() => markClassDirty(serverClass.id));
+                        if (merge?.conflicts) conflictNames.push(serverClass.name);
                     } else if (action === 'requeue') {
                         // le local va écraser le cloud au prochain push : archiver la version cloud perdante
                         if (conflict) {
@@ -682,9 +652,10 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     readSettingsSyncMeta(),
                     mergedClasses,
                     classId => readStoredNotebook(classId).lessonsData,
+                    settingsBase,
                 );
                 let { nextConfig, configChanged } = reconciledSettings;
-                const { appliedSettingsAt, settingsNeedPush } = reconciledSettings;
+                const { appliedSettingsAt, appliedSettingsRev, settingsNeedPush } = reconciledSettings;
 
                 // L'horloge de la direction n'entre jamais dans le LWW des
                 // préférences professeur : elle est autoritaire et ne repart
@@ -711,7 +682,7 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
                     writeDurably('appConfig_v1', JSON.stringify(nextConfig));
                     localChanged = true;
                 }
-                if (appliedSettingsAt) markSettingsSynced(appliedSettingsAt);
+                if (appliedSettingsAt) rememberSettingsSync(accountOwner(user), appliedSettingsAt, appliedSettingsRev, server.settings);
                 if (settingsNeedPush) { touchSettingsSyncMeta(); markClassesListDirty(); }
                 // Réglages et emploi du temps appliqués : première étape du
                 // premier chargement (voir domain/sync/bootstrapProgress).
@@ -766,6 +737,8 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
             getLastRunAt: () => lastCloudRequestAtRef.current,
             onInactive: () => pullAbortRef.current?.abort(),
         });
+        // Un autre appareil a écrit : rapatriement immédiat, sans attendre la cadence.
+        const stopWatching = watchAccountRevision(accountOwner(user), () => void refreshRef.current?.({ force: true }));
 
         return () => {
             if (refreshRef.current === refresh) refreshRef.current = null;
@@ -773,6 +746,7 @@ export const SyncProvider: React.FC<{ children: React.ReactNode }> = ({ children
             pullAbortRef.current?.abort();
             unsubscribeDirty();
             stopPolling();
+            stopWatching();
         };
     }, [authStatus, user, schedulePush, reportSyncFailure]);
 

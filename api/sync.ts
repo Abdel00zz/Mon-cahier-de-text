@@ -2,7 +2,8 @@ import { acceptRosterEdits } from '../src/domain/evaluations/classRosterSync.js'
 import type { ClassRoster } from '../src/types.js';
 import { ApiRequest, ApiResponse, HttpError, getQueryParam, sendError } from './_lib/http.js';
 import { getRedis, KEYS } from './_lib/redis.js';
-import { beginAccountWrite } from './_lib/atomicWrite.js';
+import { beginAccountWrite, readAccountRevision } from './_lib/atomicWrite.js';
+import { acceptsWrite, baseRevisionOf, revisionOf } from '../src/domain/sync/revisions.js';
 import { assertValidClasses, assertValidLessonsPayload, assertValidSyncSettings, assertValidTeacherSnapshot, assertValidTimetable } from './_lib/validate.js';
 import { decodeSyncPayload } from './_lib/syncPayload.js';
 import { MAX_SYNC_EXPANDED_BYTES, SYNC_ENCODING } from '../src/infrastructure/sync/syncProtocol.js';
@@ -24,7 +25,9 @@ interface ClassesBlob {
     /** réglages du professeur synchronisés (blob opaque, voir utils/syncSettings) */
     settings?: Record<string, unknown>;
     settingsUpdatedAt?: string;
-    classMeta: Record<string, { updatedAt: string }>;
+    /** Révision des réglages, incrémentée à chaque écriture acceptée (voir domain/sync/revisions). */
+    settingsRev?: number;
+    classMeta: Record<string, { updatedAt: string; rev?: number }>;
     /** Les champs imposés par la direction ne peuvent pas être écrasés par un appareil non synchronisé. */
     adminClassOverrides?: Record<string, ClassInfo>;
     adminLessonsUpdatedAt?: Record<string, string>;
@@ -39,6 +42,7 @@ interface LessonsBlob {
     lessonsData: LessonsData;
     contentDirection?: ContentDirection;
     updatedAt: string;
+    rev?: number;
 }
 
 interface SyncPushBody {
@@ -47,9 +51,11 @@ interface SyncPushBody {
     timetable?: TimetableEntry[];
     settings?: Record<string, unknown>;
     settingsUpdatedAt?: string;
+    /** Révision des réglages sur laquelle l'appareil a travaillé. */
+    settingsBaseRev?: number;
     deletedClassIds?: string[];
     deletedClasses?: Array<{ id?: unknown; deletedAt?: unknown }> | Record<string, { deletedAt?: unknown }>;
-    lessons?: { classId: string; lessonsData: LessonsData; contentDirection?: ContentDirection; updatedAt: string }[];
+    lessons?: { classId: string; lessonsData: LessonsData; contentDirection?: ContentDirection; updatedAt: string; baseRev?: number }[];
     snapshot?: TeacherSnapshot;
 }
 
@@ -103,6 +109,8 @@ const handlePull = async (req: ApiRequest, res: ApiResponse, phone: string) => {
     if (scope === 'capabilities') return res.status(200).json(process.env.CLOUD_PROVIDER === 'firestore'
         ? { encoding: SYNC_ENCODING, maxExpandedBytes: MAX_SYNC_EXPANDED_BYTES } : {});
     const redis = await getRedis();
+    // Vérification légère des autres appareils : une seule lecture, aucune donnée.
+    if (scope === 'revision') return res.status(200).json({ revision: await readAccountRevision(redis, phone) });
 
     if (classId) {
         const blob = await redis.get<LessonsBlob>(KEYS.lessons(phone, classId));
@@ -125,8 +133,10 @@ const handlePull = async (req: ApiRequest, res: ApiResponse, phone: string) => {
         return res.status(200).json({ timetableClock });
     }
 
+    // Révision lue AVANT les données : une écriture intercalée provoque au pire une relecture.
+    const revision = await readAccountRevision(redis, phone);
     const blob = (await redis.get<ClassesBlob>(KEYS.classes(phone))) ?? EMPTY_BLOB;
-    res.status(200).json({ ...blob, timetableClock, evaluationPolicy });
+    res.status(200).json({ ...blob, timetableClock, evaluationPolicy, revision });
 };
 
 const handlePush = async (req: ApiRequest, res: ApiResponse, phone: string) => {
@@ -161,12 +171,15 @@ const handlePush = async (req: ApiRequest, res: ApiResponse, phone: string) => {
         })
         .filter(Boolean));
 
-    const classMeta: Record<string, { updatedAt: string }> = { ...existing.classMeta };
+    const classMeta: ClassesBlob['classMeta'] = { ...existing.classMeta };
     const validClassIds = new Set(classes.map(c => c.id));
     const requestedClassIds = new Set(requestedClasses.map(c => c.id));
     const submittedSettings = assertValidSyncSettings(body.settings, requestedClassIds);
     const submittedSettingsAt = isTimestamp(body.settingsUpdatedAt) ? body.settingsUpdatedAt : now;
-    const acceptSettings = !!submittedSettings && (!existing.settingsUpdatedAt || Date.parse(submittedSettingsAt) >= Date.parse(existing.settingsUpdatedAt));
+    const settingsRev = revisionOf(existing.settingsRev);
+    // Réglages fondés sur une révision dépassée : refusés, l'appareil fusionne puis renvoie.
+    const acceptSettings = !!submittedSettings && acceptsWrite(baseRevisionOf(body.settingsBaseRev), settingsRev,
+        () => !existing.settingsUpdatedAt || Date.parse(submittedSettingsAt) >= Date.parse(existing.settingsUpdatedAt));
     // Les dates de devoirs imposées par la direction survivent à un appareil
     // resté hors ligne : le filigrane les protège jusqu'à un réglage plus récent.
     let adminAssessmentDatesUpdatedAt: Record<string, string> = { ...(existing.adminAssessmentDatesUpdatedAt ?? {}) };
@@ -202,18 +215,20 @@ const handlePush = async (req: ApiRequest, res: ApiResponse, phone: string) => {
     // importation administrative. Le watermark ne protège que ces imports (une
     // simple édition du nom de classe ne doit pas bloquer un cours légitime).
     const adminLessonsUpdatedAt = { ...(existing.adminLessonsUpdatedAt ?? {}) };
-    const acceptedLessons = lessons.filter(entry => {
+    // Un cahier fondé sur la révision courante est accepté ; sinon l'appareil
+    // fusionne la version du cloud avec la sienne avant de renvoyer (staleClassIds).
+    const acceptedLessons = lessons.filter(entry => acceptsWrite(entry.baseRev, revisionOf(classMeta[entry.classId]?.rev), () => {
         const watermark = adminLessonsUpdatedAt[entry.classId];
         const remoteUpdatedAt = classMeta[entry.classId]?.updatedAt;
         // A device reconnecting with old work must not replace a newer notebook.
         // Compare instants, including legacy timestamps with timezone offsets.
         return (!watermark || Date.parse(entry.updatedAt) > Date.parse(watermark))
             && (!remoteUpdatedAt || Date.parse(entry.updatedAt) >= Date.parse(remoteUpdatedAt));
-    });
+    }));
     const acceptedIds = new Set(acceptedLessons.map(entry => entry.classId));
     const rejectedIds = new Set(lessons.filter(entry => !acceptedIds.has(entry.classId)).map(entry => entry.classId));
     for (const entry of acceptedLessons) {
-        classMeta[entry.classId] = { updatedAt: entry.updatedAt || now };
+        classMeta[entry.classId] = { updatedAt: entry.updatedAt || now, rev: revisionOf(classMeta[entry.classId]?.rev) + 1 };
         delete adminLessonsUpdatedAt[entry.classId];
     }
 
@@ -237,6 +252,7 @@ const handlePush = async (req: ApiRequest, res: ApiResponse, phone: string) => {
         settingsUpdatedAt: acceptSettings
             ? submittedSettingsAt
             : (existing.settingsUpdatedAt ?? ''),
+        settingsRev: acceptSettings ? settingsRev + 1 : settingsRev,
         classMeta,
         adminClassOverrides,
         adminAssessmentDatesUpdatedAt,
@@ -251,6 +267,7 @@ const handlePush = async (req: ApiRequest, res: ApiResponse, phone: string) => {
             lessonsData: entry.lessonsData,
             ...(entry.contentDirection ? { contentDirection: entry.contentDirection } : {}),
             updatedAt: entry.updatedAt || now,
+            rev: classMeta[entry.classId].rev,
         } satisfies LessonsBlob);
     }
     // Seules les suppressions NOUVELLES (ou une classe tombée qui avait encore un
@@ -299,10 +316,14 @@ const handlePush = async (req: ApiRequest, res: ApiResponse, phone: string) => {
                 ? nextBlob.settings.establishmentName.trim().slice(0, 200) : '',
         } });
     }
-    await pipeline.exec();
+    const revision = await pipeline.exec();
 
-    res.status(200).json({ ok: true, serverTime: now, classMeta, deletedClasses,
-        acceptedClassIds: acceptedLessons.map(entry => entry.classId), settingsAccepted: acceptSettings, classRosters: nextBlob.settings?.classRosters });
+    res.status(200).json({ ok: true, serverTime: now, revision, previousRevision: pipeline.baseRevision, classMeta, deletedClasses,
+        acceptedClassIds: acceptedLessons.map(entry => entry.classId), settingsAccepted: acceptSettings, classRosters: nextBlob.settings?.classRosters,
+        settingsRev: nextBlob.settingsRev,
+        // Écritures refusées car fondées sur une révision dépassée : à fusionner puis renvoyer.
+        staleClassIds: lessons.filter(entry => entry.baseRev !== undefined && rejectedIds.has(entry.classId)).map(entry => entry.classId),
+        settingsStale: !!submittedSettings && !acceptSettings && baseRevisionOf(body.settingsBaseRev) !== undefined });
 };
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {

@@ -17,7 +17,7 @@ import { normalizeEvaluationAssignment, normalizeEvaluationPolicy, resolveEvalua
 import { assertBodySize } from '../_lib/validate.js';
 import type { AdminMessage, AppConfig, ClassInfo, ClassSnapshot, Cycle, EvaluationPolicy, EvaluationPolicyAssignment, TeacherSnapshot } from '../../src/types.js';
 import type { AdminBody, ClassesBlob, LessonsBlob, StoredUser } from './shared.js';
-import { VALID_CYCLES, cleanClassSettings, requirePhone, requiredText, updateSnapshotClass, validISO } from './shared.js';
+import { VALID_CYCLES, cleanClassSettings, requirePhone, requiredText, revisionOf, updateSnapshotClass, validISO } from './shared.js';
 
 /** Fiche enseignant, classes, cahiers, blocage et notification. */
 
@@ -146,7 +146,7 @@ export const handleSaveClassRoster = async (body: AdminBody, res: ApiResponse) =
     if ((current?.version ?? 0) !== body.expectedRosterVersion) throw new HttpError(409, 'La liste a été modifiée. Rechargez la fiche avant de publier.');
     const roster = { names, updatedAt: new Date().toISOString(), version: (current?.version ?? 0) + 1, ...(current?.appliedEdits ? { appliedEdits: current.appliedEdits } : {}) };
     write.set(KEYS.classes(phone), {
-        ...blob, updatedAt: roster.updatedAt,
+        ...blob, updatedAt: roster.updatedAt, settingsRev: revisionOf(blob.settingsRev) + 1,
         settings: { ...blob.settings, classRosters: { ...blob.settings?.classRosters, [classId]: roster } },
     });
     await write.exec();
@@ -172,7 +172,7 @@ export const handleSaveAssessmentDate = async (body: AdminBody, res: ApiResponse
     write.set(KEYS.classes(phone), {
         ...blob,
         settings: { ...(blob.settings ?? {}), assessmentDates },
-        settingsUpdatedAt: now,
+        settingsUpdatedAt: now, settingsRev: revisionOf(blob.settingsRev) + 1,
         // Filigrane : la date imposée résiste à un appareil resté hors ligne,
         // jusqu'à ce que le professeur pousse des réglages plus récents.
         adminAssessmentDatesUpdatedAt: { ...(blob.adminAssessmentDatesUpdatedAt ?? {}), [body.classId]: now },
@@ -231,7 +231,7 @@ export const handleUpsertTeacherClass = async (body: AdminBody, res: ApiResponse
         ? existingClasses.map(item => item.id === classInfo.id ? classInfo : item)
         : [...existingClasses, classInfo];
     const adminClassOverrides = { ...(storedBlob?.adminClassOverrides ?? {}), [classInfo.id]: classInfo };
-    const classMeta = { ...(storedBlob?.classMeta ?? {}), ...(!existing ? { [classInfo.id]: { updatedAt: now } } : {}) };
+    const classMeta = { ...(storedBlob?.classMeta ?? {}), ...(!existing ? { [classInfo.id]: { updatedAt: now, rev: 1 } } : {}) };
     const deletedClasses = { ...(storedBlob?.deletedClasses ?? {}) };
     delete deletedClasses[classInfo.id];
 
@@ -240,7 +240,7 @@ export const handleUpsertTeacherClass = async (body: AdminBody, res: ApiResponse
         schedules: storedBlob?.schedules ?? [],
         timetable: storedBlob?.timetable ?? [],
         settings: storedBlob?.settings ?? {},
-        settingsUpdatedAt: storedBlob?.settingsUpdatedAt ?? '',
+        settingsUpdatedAt: storedBlob?.settingsUpdatedAt ?? '', settingsRev: storedBlob?.settingsRev,
         classMeta,
         adminClassOverrides,
         adminAssessmentDatesUpdatedAt: storedBlob?.adminAssessmentDatesUpdatedAt ?? {},
@@ -250,7 +250,7 @@ export const handleUpsertTeacherClass = async (body: AdminBody, res: ApiResponse
     } satisfies ClassesBlob);
     if (!existing) {
         write.set(KEYS.lessons(phone, classInfo.id), {
-            lessonsData: withStarterDiagnostic([], storedBlob?.settings?.applicationLocale ?? 'fr'), updatedAt: now,
+            lessonsData: withStarterDiagnostic([], storedBlob?.settings?.applicationLocale ?? 'fr'), updatedAt: now, rev: 1,
         });
     }
     const nextSnapshot = updateSnapshotClass(storedSnapshot, classInfo, now);
@@ -299,7 +299,7 @@ export const handleDeleteTeacherClass = async (body: AdminBody, res: ApiResponse
         schedules: (storedBlob.schedules ?? []).filter(entry => entry.classId !== classId),
         timetable: (storedBlob.timetable ?? []).filter(entry => entry.classId !== classId),
         settings: cleanClassSettings(storedBlob.settings, classId),
-        settingsUpdatedAt: now,
+        settingsUpdatedAt: now, settingsRev: revisionOf(storedBlob.settingsRev) + 1,
         classMeta,
         adminClassOverrides,
         adminAssessmentDatesUpdatedAt,
@@ -396,8 +396,7 @@ export const handleImportClassLessons = async (body: AdminBody, res: ApiResponse
         sessionsCount: stats.sessionsCount,
         lastDate: stats.lastDate,
         weekdays: previousClassSnapshot?.weekdays ?? schedule?.slots.map(slot => slot.weekday) ?? [],
-        sessionsPerWeek: previousClassSnapshot?.sessionsPerWeek
-            ?? (schedule ? sumBy(schedule.slots, slot => slot.sessions ?? 1) : 0),
+        sessionsPerWeek: previousClassSnapshot?.sessionsPerWeek ?? (schedule ? sumBy(schedule.slots, slot => slot.sessions ?? 1) : 0),
         updatedAt: now,
     };
     const snapshotBase: TeacherSnapshot = storedSnapshot ?? {
@@ -423,11 +422,12 @@ export const handleImportClassLessons = async (body: AdminBody, res: ApiResponse
             : [...snapshotBase.classes, nextClassSnapshot],
     };
 
-    // La révision vérifiée atomiquement protège aussi la lecture expectedUpdatedAt.
-    write.set(KEYS.lessons(phone, classId), { lessonsData, contentDirection, updatedAt: now } satisfies LessonsBlob);
+    // Révision du compte vérifiée atomiquement (protège la lecture expectedUpdatedAt) ; celle du cahier avance : un appareil qui le modifiait fusionnera l'import.
+    const rev = revisionOf(classesBlob.classMeta?.[classId]?.rev) + 1;
+    write.set(KEYS.lessons(phone, classId), { lessonsData, contentDirection, updatedAt: now, rev } satisfies LessonsBlob);
     write.set(KEYS.classes(phone), {
         ...classesBlob,
-        classMeta: { ...(classesBlob.classMeta ?? {}), [classId]: { updatedAt: now } },
+        classMeta: { ...(classesBlob.classMeta ?? {}), [classId]: { updatedAt: now, rev } },
         adminLessonsUpdatedAt: { ...(classesBlob.adminLessonsUpdatedAt ?? {}), [classId]: now },
         updatedAt: now,
     } satisfies ClassesBlob);
