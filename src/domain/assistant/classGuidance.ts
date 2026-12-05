@@ -4,6 +4,8 @@ import type { NotebookAdvice } from '../intelligence/notebookAdvisor';
 import type { EvaluationConflict } from '../evaluations/evaluationConflicts';
 import type { HolidayCalendar } from '../calendar/calendar';
 import type { FollowupClass, NotebookFollowup } from './notebookFollowup';
+import type { PlanningConflictKind } from '../intelligence/pedagogicalBrainTypes';
+import type { ProgressionForecast } from '../intelligence/progressionForecast';
 
 export type GuidanceAction =
   | { type: 'create-class' }
@@ -19,6 +21,10 @@ export type ClassGuidance =
   | { step: 'next-session'; classId: string; className: string; scheduleLabel: string }
   | { step: 'notebook-issue'; classId: string; className: string; issueCode: NotebookAdvice['code']; count: number; remaining: number }
   | { step: 'evaluation-conflict'; classId: string; className: string; conflictKind: EvaluationConflict['kind']; count: number; remaining: number }
+  | { step: 'planning-conflict'; classId: string; className: string; conflictKind: PlanningConflictKind; count: number; remaining: number;
+      sampleDate?: string; otherClassName?: string }
+  | { step: 'progression-forecast'; classId: string; className: string; remaining: number; shortfall: number;
+      neededSessions: number; availableSessions: number; remainingItems: number; teachingEnd: string; confidence: 'medium' | 'high' }
   | { step: 'roster-incomplete'; classId: string; className: string; reason: 'missing-roster' | 'unmerged-names'; count: number; remaining: number }
   | { step: 'notebook-empty'; classId: string; className: string; remaining: number }
   | { step: 'notebook-unavailable'; classId: string; className: string; remaining: number }
@@ -111,6 +117,17 @@ export function guidanceFromDiagnosis(diagnosis: PedagogicalDiagnosis): ClassGui
     };
   }
 
+  if (diagnosis.step === 'planning-conflict') {
+    const target = diagnosis.planningConflicts!.find(item => item.classInfo.id === diagnosis.targetClass?.id)!;
+    return { step: 'planning-conflict', classId: target.classInfo.id, className: target.classInfo.name, conflictKind: target.kind,
+      count: target.count, remaining: diagnosis.problemCount, sampleDate: target.sampleDate, otherClassName: target.otherClassName };
+  }
+
+  if (diagnosis.step === 'progression-forecast') {
+    const target = diagnosis.progressionForecasts!.find(item => item.classInfo.id === diagnosis.targetClass?.id)!;
+    return progressionGuidance(target, diagnosis.progressionForecasts!.length);
+  }
+
   if (diagnosis.step === 'roster-incomplete') {
     const targetRoster = diagnosis.incompleteRosterClasses!.find(item => item.classInfo.id === diagnosis.targetClass?.id)!;
     return {
@@ -153,11 +170,20 @@ export function guidanceFromDiagnosis(diagnosis: PedagogicalDiagnosis): ClassGui
   };
 }
 
+export function progressionGuidance(forecast: ProgressionForecast, remaining: number): ClassGuidance {
+  return { step: 'progression-forecast', classId: forecast.classInfo.id, className: forecast.classInfo.name, remaining,
+    shortfall: forecast.shortfallSessions, neededSessions: forecast.neededSessions, availableSessions: forecast.availableSessions,
+    remainingItems: forecast.remainingItems, teachingEnd: forecast.teachingEnd, confidence: forecast.confidence };
+}
+
 export function guidanceAction(guidance: ClassGuidance): GuidanceAction {
   if (guidance.step === 'create') return { type: 'create-class' };
   if (guidance.step === 'schedule') return { type: 'schedule', classId: guidance.classId };
   if (guidance.step === 'evaluation-conflict') return { type: 'open-evaluations', classId: guidance.classId, entry: 'all' };
   if (guidance.step === 'roster-incomplete') return { type: 'configure-roster', classId: guidance.classId };
+  if (guidance.step === 'planning-conflict') return guidance.conflictKind === 'timetable-overlap' ? { type: 'schedule', classId: guidance.classId }
+    : guidance.conflictKind === 'assessment-unavailable' ? { type: 'open-evaluations', classId: guidance.classId, entry: 'all' }
+    : { type: 'open-class', classId: guidance.classId };
   return { type: 'open-class', classId: guidance.classId };
 }
 
@@ -172,6 +198,8 @@ export function guidanceKey(guidance: ClassGuidance): string {
   if (guidance.step === 'notebook-unavailable') return `unavailable:${guidance.classId}:${guidance.remaining}`;
   if (guidance.step === 'notebook-issue') return `issue:${guidance.classId}:${guidance.issueCode}:${guidance.count}:${guidance.remaining}`;
   if (guidance.step === 'evaluation-conflict') return `eval-conflict:${guidance.classId}:${guidance.conflictKind}:${guidance.count}:${guidance.remaining}`;
+  if (guidance.step === 'planning-conflict') return `planning:${guidance.classId}:${guidance.conflictKind}:${guidance.count}:${guidance.sampleDate ?? ''}`;
+  if (guidance.step === 'progression-forecast') return `forecast:${guidance.classId}:${guidance.shortfall}`;
   if (guidance.step === 'roster-incomplete') return `roster:${guidance.classId}:${guidance.reason}:${guidance.count}:${guidance.remaining}`;
   if (guidance.step === 'notebook-empty') return `empty:${guidance.classId}:${guidance.remaining}`;
   if (guidance.step === 'notebook-followup') return `followup:${guidance.classId}:${guidance.reason}:${guidance.lastSessionDate ?? 'first'}`;

@@ -6,7 +6,9 @@ import { hasOnlyPristineStarterDiagnostic } from '../notebook/starterDiagnostic'
 import { detectNotebookFollowup } from '../assistant/notebookFollowup';
 import { getBundledCalendar } from '../calendar/calendar';
 import { adviceCache, detectClassEvaluationConflict, detectClassRosterIssue, VALID_DAYS, VALID_SLOTS } from './pedagogicalBrainHelpers';
-import type { EvaluationClassConflict, NotebookClassFollowup, NotebookClassIssue, PedagogicalBrainOptions, PedagogicalDiagnosis, RosterClassIssue } from './pedagogicalBrainTypes';
+import { forecastProgression, isBehindSchedule, type ProgressionForecast } from './progressionForecast';
+import { detectClassDateConflicts, detectTimetableOverlaps } from './planningConflicts';
+import type { EvaluationClassConflict, NotebookClassFollowup, NotebookClassIssue, PedagogicalBrainOptions, PedagogicalDiagnosis, PlanningClassConflict, RosterClassIssue } from './pedagogicalBrainTypes';
 
 export type { PedagogicalBrainConfig, PedagogicalBrainOptions, PedagogicalDiagnosis } from './pedagogicalBrainTypes';
 
@@ -71,10 +73,13 @@ export function diagnosePedagogicalState({
   // 4. Analyse qualitative des cahiers, évaluations et listes d'élèves si la lecture est branchée
   const notebookIssues: NotebookClassIssue[] = [];
   const evaluationConflicts: EvaluationClassConflict[] = [];
+  // Deux classes sur le même créneau : visible sans lire un seul cahier.
+  const planningConflicts: PlanningClassConflict[] = detectTimetableOverlaps(classes, timetable);
   const incompleteRosterClasses: RosterClassIssue[] = [];
   const emptyNotebookClasses: Pick<ClassInfo, 'id' | 'name'>[] = [];
   const unreadable: Pick<ClassInfo, 'id' | 'name'>[] = [];
   const notebookFollowups: NotebookClassFollowup[] = [];
+  const progressionForecasts: ProgressionForecast[] = [];
   const defaultSchoolYear = calendar.anneeScolaire.libelle;
 
   if (typeof readLessons === 'function') {
@@ -106,9 +111,12 @@ export function diagnosePedagogicalState({
             });
           }
           const slots = slotsByClass.get(classInfo.id) ?? [];
+          if (today) planningConflicts.push(...detectClassDateConflicts(classInfo, lessons, config, schedules, calendar, today));
           if (today && scheduled.has(classInfo.id)) {
             const followup = detectNotebookFollowup(classInfo, lessons, slots, config, calendar, today);
             if (followup) notebookFollowups.push({ classInfo, followup });
+            const forecast = forecastProgression(classInfo, lessons, slots, config, calendar, today);
+            if (forecast && isBehindSchedule(forecast)) progressionForecasts.push(forecast);
           }
         }
       } catch {
@@ -122,8 +130,10 @@ export function diagnosePedagogicalState({
     emptyNotebookClasses,
     notebookIssues,
     evaluationConflicts,
+    planningConflicts,
     incompleteRosterClasses,
     notebookFollowups,
+    progressionForecasts,
     unreadableNotebookClasses: unreadable,
     activeSessionClass,
   };
@@ -162,6 +172,12 @@ export function diagnosePedagogicalState({
       targetClass: targetConflict.classInfo,
       problemCount: totalConflicts,
     };
+  }
+
+  // Chevauchements : créneau partagé, devoir ou séance daté un jour sans cours possible.
+  if (planningConflicts.length > 0) {
+    const target = planningConflicts.find(c => c.classInfo.id === preferredClassId) ?? planningConflicts[0];
+    return { ...findings, step: 'planning-conflict', targetClass: target.classInfo, problemCount: sumBy(planningConflicts, item => item.count) };
   }
 
   // Inspect notebooks before routine setup so unreadable content is never masked by an offer.
@@ -209,6 +225,13 @@ export function diagnosePedagogicalState({
       notebookIssues,
       notebookFollowups,
     };
+  }
+
+  // Prévision : au rythme actuel, le programme ne sera pas terminé à la fin des cours.
+  if (progressionForecasts.length) {
+    const target = progressionForecasts.find(item => item.classInfo.id === preferredClassId)
+      ?? maxBy(progressionForecasts, item => item.shortfallSessions)!;
+    return { ...findings, step: 'progression-forecast', targetClass: target.classInfo, problemCount: progressionForecasts.length };
   }
 
   // 7. Aucun point détecté par les vérifications disponibles

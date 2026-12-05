@@ -3,6 +3,20 @@ import type { HolidayCalendar } from '../calendar/calendar';
 import type { NotebookAdvice } from './notebookAdvisor';
 import type { FollowupClass, FollowupConfig, NotebookFollowup } from '../assistant/notebookFollowup';
 import type { EvaluationConflict } from '../evaluations/evaluationConflicts';
+import type { ProgressionForecast } from './progressionForecast';
+
+/** Chevauchements de planification (voir planningConflicts). */
+export type PlanningConflictKind = 'timetable-overlap' | 'assessment-unavailable' | 'session-unavailable';
+
+export interface PlanningClassConflict {
+  classInfo: Pick<ClassInfo, 'id' | 'name'>;
+  kind: PlanningConflictKind;
+  count: number;
+  /** Première date concernée (devoir ou séance). */
+  sampleDate?: string;
+  /** Classe placée sur le même créneau. */
+  otherClassName?: string;
+}
 
 export interface NotebookClassFollowup { classInfo: FollowupClass; followup: NotebookFollowup }
 
@@ -27,11 +41,11 @@ export interface RosterClassIssue {
 
 export type PedagogicalBrainConfig = Pick<AppConfig, 'timetable' | 'schedules'> &
   FollowupConfig &
-  Partial<Pick<AppConfig, 'assessmentDates' | 'manualAssessments' | 'removedAssessments' | 'pedagogicalEvents' | 'assessmentParticipants' | 'assessmentAbsences' | 'classRosters'>>;
+  Partial<Pick<AppConfig, 'assessmentDates' | 'manualAssessments' | 'removedAssessments' | 'pedagogicalEvents' | 'assessmentParticipants' | 'assessmentAbsences' | 'classRosters' | 'evaluationPolicy'>>;
 
 export interface PedagogicalDiagnosis {
   /** Le type de besoin ou d'état pédagogique prioritaire */
-  step: 'create' | 'schedule' | 'active-session' | 'notebook-issue' | 'evaluation-conflict' | 'roster-incomplete' | 'notebook-empty' | 'notebook-unavailable' | 'notebook-followup' | 'checking' | 'ready';
+  step: 'create' | 'schedule' | 'active-session' | 'notebook-issue' | 'evaluation-conflict' | 'planning-conflict' | 'roster-incomplete' | 'notebook-empty' | 'notebook-unavailable' | 'notebook-followup' | 'progression-forecast' | 'checking' | 'ready';
   /** Classe ciblée par l'action */
   targetClass?: Pick<ClassInfo, 'id' | 'name'>;
   /** Nombre total de points nécessitant attention */
@@ -44,9 +58,13 @@ export interface PedagogicalDiagnosis {
   notebookIssues: NotebookClassIssue[];
   /** Détails sur les conflits de dates ou de numéros d'évaluation */
   evaluationConflicts?: EvaluationClassConflict[];
+  /** Chevauchements de planification : créneaux partagés, devoirs ou séances un jour sans cours possible. */
+  planningConflicts?: PlanningClassConflict[];
   /** Détails sur les listes d'élèves manquantes ou incomplètes */
   incompleteRosterClasses?: RosterClassIssue[];
   notebookFollowups?: NotebookClassFollowup[];
+  /** Classes dont le rythme actuel ne suffit pas à finir le programme avant la fin des cours. */
+  progressionForecasts?: ProgressionForecast[];
   unreadableNotebookClasses?: Pick<ClassInfo, 'id' | 'name'>[];
   /** Classe actuellement en séance */
   activeSessionClass?: Pick<ClassInfo, 'id' | 'name'>;

@@ -66,8 +66,8 @@ export function resolvePedagogicalBehavior(guidance: ClassGuidance): Pedagogical
     };
   }
 
-  // A review reminder is a gentle prompt, never evidence of a critical failure.
-  if (guidance.step === 'notebook-followup') return {
+  // A review reminder or a pace forecast is a gentle prompt, never evidence of a critical failure.
+  if (guidance.step === 'notebook-followup' || guidance.step === 'progression-forecast') return {
     problemCount: guidance.remaining, severity: 'minor', mood: 'attentive', robotAction: 'inspect',
     antennaFlash: false, headRoundness: 85, autoSleepMs: 60000,
   };

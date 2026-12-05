@@ -1,4 +1,6 @@
-import type { ClassInfo, DevoirType, LessonsData } from '../../types';
+import type { ClassInfo, DevoirType, EvaluationKindKey, LessonsData } from '../../types';
+import { flattenLessons } from '../notebook/dataUtils';
+import { isEvaluationKind, resolveKindPolicy } from '../evaluations/evaluationPolicy';
 import { getHourSlots, TIMETABLE_DAYS } from '../calendar/timetable';
 import { type NotebookAdvice } from './notebookAdvisor';
 import { schoolYearLabelFromDate } from '../calendar/calendar';
@@ -15,7 +17,7 @@ export const adviceCache = new WeakMap<LessonsData, NotebookAdvice[]>();
 
 const OVERRIDE_KEY_PATTERN = /^(?:(\d{4}-\d{4}):)?s([12])-(controle(?:_court|_global)?|oral|maison|colle)(\d+)$/;
 
-function buildClassPlannedAssessments(
+export function buildClassPlannedAssessments(
   classId: string,
   config: PedagogicalBrainConfig,
   defaultSchoolYear: string,
@@ -106,24 +108,17 @@ export function detectClassEvaluationConflict(
   };
 }
 
-function hasNominativeNotebookItems(lessons: LessonsData): boolean {
-  for (const top of lessons) {
-    if (top.type === 'oral' || top.type === 'colle') return true;
-    for (const item of top.items ?? []) {
-      if (item.type === 'oral' || item.type === 'colle') return true;
-    }
-    for (const section of top.sections ?? []) {
-      for (const item of section.items ?? []) {
-        if (item.type === 'oral' || item.type === 'colle') return true;
-      }
-      for (const sub of section.subsections ?? []) {
-        for (const item of sub.items ?? []) {
-          if (item.type === 'oral' || item.type === 'colle') return true;
-        }
-      }
-    }
-  }
-  return false;
+/** Types du cahier vers la nature d'évaluation des réglages (contrôle continu). */
+const NOTEBOOK_KIND: Readonly<Record<string, EvaluationKindKey>> = { devoir_maison: 'maison', controle_continu: 'controle' };
+
+/** Une nature demande la liste d'élèves selon la politique d'évaluation (réglages administrateur compris). */
+const needsRoster = (policy: PedagogicalBrainConfig['evaluationPolicy'], type: unknown): boolean => {
+  const kind = typeof type === 'string' ? NOTEBOOK_KIND[type] ?? type : undefined;
+  return isEvaluationKind(kind) && resolveKindPolicy(policy, kind).students;
+};
+
+function hasNominativeNotebookItems(lessons: LessonsData, policy: PedagogicalBrainConfig['evaluationPolicy']): boolean {
+  return flattenLessons(lessons).some(entry => needsRoster(policy, (entry.data as { type?: unknown } | undefined)?.type ?? entry.elementType));
 }
 
 export function detectClassRosterIssue(
@@ -132,12 +127,13 @@ export function detectClassRosterIssue(
   config: PedagogicalBrainConfig,
 ): RosterClassIssue | undefined {
   const historicalNames = historicalStudentNames(config, classInfo.id);
+  const policy = config.evaluationPolicy;
   const hasNominativeEvent = (config.pedagogicalEvents?.[classInfo.id] ?? []).some(
-    event => event.type === 'controle_cahiers' || Boolean(event.students?.names?.length),
+    event => Boolean(event.students?.names?.length) || (event.type === 'controle_cahiers' && needsRoster(policy, event.type)),
   );
   const hasNominativeAssessment = (config.manualAssessments?.[classInfo.id] ?? []).some(
-    assessment => assessment.type === 'oral' || assessment.type === 'colle',
-  ) || hasNominativeNotebookItems(lessons);
+    assessment => needsRoster(policy, assessment.type),
+  ) || hasNominativeNotebookItems(lessons, policy);
 
   // Only inspect classRosters when nominative activities or student records actually exist for this class.
   if (historicalNames.length === 0 && !hasNominativeEvent && !hasNominativeAssessment) {

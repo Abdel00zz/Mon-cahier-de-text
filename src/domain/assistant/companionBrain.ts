@@ -166,6 +166,7 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
       guidance.step === 'notebook-unavailable'
       || guidance.step === 'notebook-issue'
       || guidance.step === 'evaluation-conflict'
+      || guidance.step === 'planning-conflict'
       || guidance.step === 'roster-incomplete'
       || guidance.step === 'notebook-followup'
     );

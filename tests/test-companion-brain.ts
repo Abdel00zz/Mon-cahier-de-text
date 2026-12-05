@@ -150,7 +150,7 @@ test('a notebook task keeps its class, help and action without appending an unre
 });
 
 test('a holiday notice replaces optional content offers and tips, but never absorbs important problems or replies', () => {
-  const options = input({ calendar: { ...calendar, vacances: [{ nom: 'Congé', debut: '2026-10-18', fin: '2026-10-25' }] },
+  const options = input({ calendar: { ...calendar, vacances: [{ nom: 'Congé', debut: '2026-10-23', fin: '2026-10-25' }] },
     readActivity: () => { throw new Error('do not inspect marketing activity for a calendar message'); } });
   const holiday = evaluateCompanion(options);
   assert.equal(holiday.decision.kind, 'calendar');

@@ -4,6 +4,8 @@ import type { CompanionNotificationPrompt } from '@/domain/assistant/companionDe
 import type { CompanionMessage } from './companionMessage';
 import { companionClassName } from './companionClassName';
 import { notebookFollowupMessage } from './notebookFollowupCopy';
+import { planningConflictMessage } from './planningConflictCopy';
+import { progressionForecastMessage } from './progressionForecastCopy';
 
 export type { CompanionMessage } from './companionMessage';
 
@@ -270,6 +272,8 @@ export function companionEnableNotificationsMessage(
 
 export function classGuidanceMessage(guidance: ClassGuidance, locale: AppLocale): CompanionMessage {
   if (guidance.step === 'notebook-followup') return notebookFollowupMessage(guidance, locale);
+  if (guidance.step === 'planning-conflict') return planningConflictMessage(guidance, locale);
+  if (guidance.step === 'progression-forecast') return progressionForecastMessage(guidance, locale);
   const base = COPY[locale][guidance.step];
   if (guidance.step === 'create' || guidance.step === 'standby') return { id: guidance.step, ...base };
   const name = companionClassName(guidance.className, locale);

@@ -14,7 +14,12 @@ import { createWelcomeSession } from '../src/features/assistant/welcomeSession';
 import type { AppConfig, AppLocale, LessonsData } from '../src/types';
 
 const classes = [{ id: 'a', name: '2ème Bac Sciences Physiques 1' }, { id: 'b', name: 'Tronc Commun Scientifique 2' }];
-const slot = (classId: string) => ({ classId, day: 1, slot: 0 });
+// Une case distincte par classe : la grille n'accepte qu'une classe par créneau.
+const slotIds = new Map<string, number>();
+const slot = (classId: string) => {
+  const n = slotIds.get(classId) ?? slotIds.set(classId, slotIds.size).get(classId)!;
+  return { classId, day: 1 + Math.floor(n / 8) % 6, slot: n % 8 };
+};
 
 test('le compagnon progresse création → horaires manquants → cahier, sans muter les données', () => {
   assert.deepEqual(resolveClassGuidance([], {}), { step: 'create' });

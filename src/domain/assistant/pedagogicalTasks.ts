@@ -1,6 +1,6 @@
 import { sumBy } from 'es-toolkit';
 import type { PedagogicalDiagnosis } from '../intelligence/pedagogicalBrain';
-import type { ClassGuidance } from './classGuidance';
+import { progressionGuidance, type ClassGuidance } from './classGuidance';
 
 export interface PedagogicalTask {
   id: string;
@@ -18,7 +18,7 @@ export function pedagogicalTasks(diagnosis: PedagogicalDiagnosis, preferredClass
     const scope = 'classId' in guidance ? guidance.classId : '_global';
     const rule = guidance.step === 'notebook-issue'
       ? guidance.issueCode
-      : guidance.step === 'evaluation-conflict'
+      : guidance.step === 'evaluation-conflict' || guidance.step === 'planning-conflict'
         ? `conflict-${guidance.conflictKind}`
         : guidance.step === 'roster-incomplete'
           ? guidance.reason
@@ -50,6 +50,11 @@ export function pedagogicalTasks(diagnosis: PedagogicalDiagnosis, preferredClass
       remaining: conflictsCount,
     }, 88, item.conflictCount, item.sampleLabel);
   }
+  const PLANNING_PRIORITY = { 'timetable-overlap': 87, 'assessment-unavailable': 86, 'session-unavailable': 84 } as const;
+  const planningCount = sumBy(diagnosis.planningConflicts ?? [], item => item.count);
+  for (const item of diagnosis.planningConflicts ?? []) add({ step: 'planning-conflict', classId: item.classInfo.id, className: item.classInfo.name,
+    conflictKind: item.kind, count: item.count, remaining: planningCount, sampleDate: item.sampleDate, otherClassName: item.otherClassName },
+  PLANNING_PRIORITY[item.kind], item.count, item.sampleDate);
   for (const item of diagnosis.unscheduledClasses) add({ step: 'schedule', classId: item.id, className: item.name,
     remaining: diagnosis.unscheduledClasses.length }, 80);
   const rostersCount = diagnosis.incompleteRosterClasses?.length ?? 0;
@@ -67,6 +72,9 @@ export function pedagogicalTasks(diagnosis: PedagogicalDiagnosis, preferredClass
     remaining: diagnosis.emptyNotebookClasses.length }, 60);
   for (const item of diagnosis.notebookFollowups ?? []) add({ step: 'notebook-followup', classId: item.classInfo.id, className: item.classInfo.name,
     remaining: diagnosis.notebookFollowups!.length, ...item.followup }, 50);
+  for (const item of diagnosis.progressionForecasts ?? []) {
+    add(progressionGuidance(item, diagnosis.progressionForecasts!.length), 55, item.shortfallSessions);
+  }
   const isPreferred = (task: PedagogicalTask) => 'classId' in task.guidance && task.guidance.classId === preferredClassId;
   return tasks.sort((a, b) => b.priority - a.priority || Number(isPreferred(b)) - Number(isPreferred(a)) || a.id.localeCompare(b.id));
 }
