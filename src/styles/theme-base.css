@@ -210,11 +210,6 @@
     font-family: var(--font-display);
   }
 
-  /* Cadre extérieur bien visible du tableau du cahier de textes */
-  [data-editor-table] {
-    border: 2px solid hsl(var(--border) / 0.95) !important;
-  }
-
   /* A lighter paper surface shared by content, dates and remarks. Keep the
      surrounding workspace warm and let the dark theme retain its own surfaces. */
   html:not(.dark) [data-editor-table] {

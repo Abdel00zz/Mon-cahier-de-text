@@ -281,7 +281,7 @@
 .claude-circuit-step[data-state='current'] .claude-circuit-node {
   border-color: var(--cm-accent);
   background-color: var(--cm-accent);
-  color: #FFFFFF;
+  color: hsl(var(--primary-foreground));
 }
 
 .claude-circuit-label {

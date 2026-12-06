@@ -666,9 +666,6 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
 /* Feuille éditoriale : fontes embarquées et marge de date continue. */
 @media screen {
   [data-editor-table] {
-    border: 1px solid hsl(var(--border) / .8) !important;
-    border-radius: 8px;
-    box-shadow: 0 18px 48px -24px hsl(var(--foreground) / .22);
     --editor-badge-min-width: 0px;
     --editor-lesson-gap: clamp(8px, 1.5vw, 20px);
   }
@@ -731,6 +728,6 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.35), 0 0 0 1px inset rgb(255 255 255 / 0.05);
   }
   [data-editor-table] :is(.editor-table-grid > :first-child, [data-session-cell='date']) {
-    border-inline-end: 2px solid hsl(var(--border));
+    border-inline-end: 1px solid hsl(var(--border));
   }
 }

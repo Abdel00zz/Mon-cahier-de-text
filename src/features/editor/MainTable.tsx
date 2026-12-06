@@ -287,7 +287,7 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
       data-editor-table
       data-content-direction={contentDirection}
       dir={contentDirection}
-      className="editor-reading-table rtl-table mx-0 overflow-clip rounded-2xl border border-border bg-card shadow-xs transition-shadow duration-200 print:border-none"
+      className="editor-reading-table rtl-table mx-0 gap-0 overflow-clip rounded-none border border-border bg-card py-0 shadow-none print:border-none"
     >
       <TableHeader />
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true"><span key={sort.announcement.sequence}>{sort.announcement.text}</span></span>
