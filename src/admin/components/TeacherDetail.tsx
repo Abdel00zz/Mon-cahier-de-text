@@ -5,7 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
 import { maxBy, omit, uniq } from 'es-toolkit';
-import { startForegroundPolling } from '../../platform/mobileScheduling';
+import { startForegroundPolling } from '../../infrastructure/device/mobileScheduling';
 import { blockTeacher, deleteTeacher, deleteTeacherClass, fetchClassLessons, fetchTeacher, fetchTeacherMessages, notifyTeacher, saveAssessmentDate, upsertTeacherClass, type AdminActivityDocument, type ClassLessonsImportResult, type TeacherPrintSettings, TeacherDetail as TeacherDetailData } from '../api';
 import { getBundledCalendar, loadHolidayCalendar, todayInMorocco } from '../../domain/calendar/calendar';
 import { computeLateness } from '../../domain/calendar/lateness';
@@ -174,17 +174,11 @@ const ClassChapters: React.FC<{
 
     return (
         <div className="mt-3 border-t border-border/80 pt-2">
-            <button
-                type="button"
-                onClick={toggle}
-                aria-expanded={open}
-                aria-controls={contentId}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary transition-all hover:bg-primary/10 active:scale-95"
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={toggle} aria-expanded={open} aria-controls={contentId} className="h-8 gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-primary/10 hover:text-primary">
                 <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Inspecter les chapitres</span>
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-            </button>
+            </Button>
 
             {open && (
                 <div id={contentId} className="mt-2 space-y-1.5">
@@ -224,14 +218,9 @@ const ClassChapters: React.FC<{
 
                     {chapters?.map((ch, index) => (
                         <div key={index} className="rounded-lg border border-border bg-background/60">
-                            <button
-                                type="button"
-                                onClick={() => setExpanded(current => (current === index ? null : index))}
-                                aria-expanded={expanded === index}
-                                className="flex w-full flex-wrap items-center justify-between gap-2 px-3 py-2 text-left hover:bg-muted/40"
-                            >
+                            <Button type="button" variant="ghost" onClick={() => setExpanded(current => (current === index ? null : index))} aria-expanded={expanded === index} className="flex h-auto w-full flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-left">
                                 <span className="min-w-0 flex-1 truncate text-xs font-semibold text-foreground"><MathTitle text={ch.title} /></span>
-                                <span className="shrink-0 flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                                <span className="shrink-0 flex items-center gap-1.5 text-[11px] font-normal text-muted-foreground">
                                     {scheduleStatus.state === 'in_progress' && ch.lastDate && (
                                         <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                                             En cours
@@ -242,7 +231,7 @@ const ClassChapters: React.FC<{
                                         {ch.lastDate && <> · dernière séance {ch.lastDate}</>}
                                     </span>
                                 </span>
-                            </button>
+                            </Button>
 
                             {expanded === index && (
                                 <div className="border-t border-border px-3 py-2.5">
@@ -372,15 +361,17 @@ const AdminActivities: React.FC<{
                             </span>
                             {/* Un contrôle des cahiers ne porte jamais de document : pas de bouton. */}
                             {indicator !== 'none' && (
-                                <button
+                                <Button
                                     type="button"
+                                    variant="outline"
+                                    size="icon"
                                     onClick={() => onPreview(previewTarget(activity.document, activity.title || label, `${classInfo.name} · ${label}`, { heading: activity.title || label, classLabel: classInfo.name }))}
                                     title={indicator === 'attached' ? 'Aperçu du document rédigé' : indicator === 'missing' ? 'Document manquant' : 'Aucun document'}
                                     aria-label={`Aperçu du document : ${activity.title || label}`}
-                                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-2xs transition-all active:scale-95 ${DOCUMENT_TONE[indicator]}`}
+                                    className={`h-9 w-9 shrink-0 rounded-xl ${DOCUMENT_TONE[indicator]}`}
                                 >
                                     {indicator === 'attached' ? <Eye className="h-4 w-4" aria-hidden="true" /> : <FileText className="h-4 w-4" aria-hidden="true" />}
-                                </button>
+                                </Button>
                             )}
                         </article>
                     );
@@ -469,17 +460,12 @@ const AssessmentDateEditor: React.FC<{
                     return (
                         <React.Fragment key={`${row.classId}-${row.id}`}>
                         <div className="flex items-center gap-2 rounded-xl bg-card p-3 shadow-sm">
-                            <button
-                                type="button"
-                                onClick={() => onPreview(previewTarget(document, title, `${row.className} · ${teacherName}`, { heading: row.label, classLabel: row.className }))}
-                                className="min-w-0 flex-1 rounded-lg px-1 py-1 text-start transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                                aria-label={`Aperçu du sujet : ${title}`}
-                            >
-                                <span className="block truncate text-xs font-bold text-foreground">{row.className}</span>
-                                <span className={`block truncate text-[10px] ${indicator === 'attached' ? 'text-success' : indicator === 'missing' ? 'text-destructive' : 'text-muted-foreground'}`}>
+                            <Button type="button" variant="ghost" onClick={() => onPreview(previewTarget(document, title, `${row.className} · ${teacherName}`, { heading: row.label, classLabel: row.className }))} className="h-auto min-w-0 flex-1 flex-col items-start justify-start rounded-lg px-1 py-1 text-start" aria-label={`Aperçu du sujet : ${title}`}>
+                                <span className="block w-full truncate text-xs font-bold text-foreground">{row.className}</span>
+                                <span className={`block w-full truncate text-[10px] font-normal ${indicator === 'attached' ? 'text-success' : indicator === 'missing' ? 'text-destructive' : 'text-muted-foreground'}`}>
                                     {row.label} · {indicator === 'attached' ? 'sujet rédigé' : indicator === 'missing' ? 'sujet manquant' : 'sans sujet'}{dueDate ? ` · à rendre avant le ${dueDate}` : ''}
                                 </span>
-                            </button>
+                            </Button>
                             <Input
                                 type="date"
                                 value={dates[row.classId]?.[row.id] ?? row.dateISO}
@@ -490,17 +476,12 @@ const AssessmentDateEditor: React.FC<{
                         </div>
                         {correctionIndicator !== 'none' && (
                             <div className="flex items-center gap-2 rounded-xl bg-card p-3 shadow-sm">
-                                <button
-                                    type="button"
-                                    onClick={() => onPreview(previewTarget(correctionDocument, correctionTitle, `${row.className} · ${teacherName}`, { heading: `Correction du devoir maison ${row.num}`, classLabel: row.className }))}
-                                    className="min-w-0 flex-1 rounded-lg px-1 py-1 text-start transition-colors hover:bg-secondary/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                                    aria-label={`Aperçu du corrigé : ${correctionTitle}`}
-                                >
-                                    <span className="block truncate text-xs font-bold text-foreground">{row.className}</span>
-                                    <span className={`block truncate text-[10px] ${correctionIndicator === 'attached' ? 'text-success' : 'text-muted-foreground'}`}>
+                                <Button type="button" variant="ghost" onClick={() => onPreview(previewTarget(correctionDocument, correctionTitle, `${row.className} · ${teacherName}`, { heading: `Correction du devoir maison ${row.num}`, classLabel: row.className }))} className="h-auto min-w-0 flex-1 flex-col items-start justify-start rounded-lg px-1 py-1 text-start" aria-label={`Aperçu du corrigé : ${correctionTitle}`}>
+                                    <span className="block w-full truncate text-xs font-bold text-foreground">{row.className}</span>
+                                    <span className={`block w-full truncate text-[10px] font-normal ${correctionIndicator === 'attached' ? 'text-success' : 'text-muted-foreground'}`}>
                                         Correction du devoir maison {row.num} · {correctionIndicator === 'attached' ? 'corrigé rédigé' : 'sans corrigé'}{manualItem?.correctionDateISO ? ` · le ${manualItem.correctionDateISO.split('-').reverse().join('/')}` : ''}
                                     </span>
-                                </button>
+                                </Button>
                             </div>
                         )}
                         </React.Fragment>
@@ -859,15 +840,9 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
 
     return (
         <div className="admin-detail mx-auto max-w-5xl p-4 sm:p-8">
-            <button
-                type="button"
-                onClick={onBack}
-                title="Retour à la liste des enseignants"
-                aria-label="Retour à la liste des enseignants"
-                className="group mb-5 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/80 bg-card/80 text-muted-foreground shadow-xs backdrop-blur-sm transition-all hover:border-primary/30 hover:bg-card hover:text-foreground active:scale-95"
-            >
+            <Button type="button" variant="outline" size="icon" onClick={onBack} title="Retour à la liste des enseignants" aria-label="Retour à la liste des enseignants" className="group mb-5 h-10 w-10 rounded-xl bg-card/80 text-muted-foreground">
                 <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" aria-hidden="true" />
-            </button>
+            </Button>
 
             {isLoading && <div className="text-muted-foreground">Chargement…</div>}
             {error && <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-destructive">{error}</div>}
@@ -905,56 +880,21 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
 
                             {/* Actions d'administration : boutons avec icônes sans labels superflus, accessibles et ergonomiques */}
                             <div className="flex flex-wrap items-center gap-2 self-start rounded-2xl border border-border/70 bg-muted/30 p-1.5 shadow-2xs">
-                                <button
-                                    type="button"
-                                    onClick={onManageTimetable}
-                                    disabled={busy}
-                                    title="Personnaliser l’horaire"
-                                    aria-label="Personnaliser l’horaire"
-                                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/80 bg-background text-foreground/80 shadow-xs transition-all hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95 disabled:opacity-50"
-                                >
+                                <Button type="button" variant="outline" size="icon" onClick={onManageTimetable} disabled={busy} title="Personnaliser l’horaire" aria-label="Personnaliser l’horaire" className="h-10 w-10 rounded-xl">
                                     <Clock className="h-4 w-4" aria-hidden="true" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={onManageEvaluationPolicy}
-                                    disabled={busy}
-                                    title="Personnaliser le contrôle continu"
-                                    aria-label="Personnaliser le contrôle continu"
-                                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border/80 bg-background text-foreground/80 shadow-xs transition-all hover:border-primary/40 hover:bg-primary/5 hover:text-primary active:scale-95 disabled:opacity-50"
-                                >
+                                </Button>
+                                <Button type="button" variant="outline" size="icon" onClick={onManageEvaluationPolicy} disabled={busy} title="Personnaliser le contrôle continu" aria-label="Personnaliser le contrôle continu" className="h-10 w-10 rounded-xl">
                                     <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => { setReplyTo(undefined); setMessageTitle('Message de la direction'); setMessageModalOpen(true); }}
-                                    disabled={busy}
-                                    title="Envoyer un message"
-                                    aria-label="Envoyer un message"
-                                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs transition-all hover:bg-primary/90 hover:brightness-110 active:scale-95 disabled:opacity-50"
-                                >
+                                </Button>
+                                <Button type="button" size="icon" onClick={() => { setReplyTo(undefined); setMessageTitle('Message de la direction'); setMessageModalOpen(true); }} disabled={busy} title="Envoyer un message" aria-label="Envoyer un message" className="h-10 w-10 rounded-xl">
                                     <Bell className="h-4 w-4" aria-hidden="true" />
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setConfirmAction({ kind: 'block' })}
-                                    disabled={busy}
-                                    title={isBlocked ? 'Débloquer le compte enseignant' : 'Bloquer le compte enseignant'}
-                                    aria-label={isBlocked ? 'Débloquer' : 'Bloquer'}
-                                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-warning/35 bg-warning/10 text-warning-strong shadow-xs transition-all hover:bg-warning/20 active:scale-95 disabled:opacity-50"
-                                >
+                                </Button>
+                                <Button type="button" variant="outline" size="icon" onClick={() => setConfirmAction({ kind: 'block' })} disabled={busy} title={isBlocked ? 'Débloquer le compte enseignant' : 'Bloquer le compte enseignant'} aria-label={isBlocked ? 'Débloquer' : 'Bloquer'} className="h-10 w-10 rounded-xl border-warning/35 bg-warning/10 text-warning-strong hover:bg-warning/20">
                                     {isBlocked ? <Unlock className="h-4 w-4" aria-hidden="true" /> : <Lock className="h-4 w-4" aria-hidden="true" />}
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setConfirmAction({ kind: 'deleteAccount' })}
-                                    disabled={busy}
-                                    title="Supprimer le compte"
-                                    aria-label="Supprimer le compte"
-                                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-destructive/25 bg-destructive/5 text-destructive shadow-xs transition-all hover:border-destructive/40 hover:bg-destructive/15 active:scale-95 disabled:opacity-50"
-                                >
+                                </Button>
+                                <Button type="button" variant="outline" size="icon" onClick={() => setConfirmAction({ kind: 'deleteAccount' })} disabled={busy} title="Supprimer le compte" aria-label="Supprimer le compte" className="h-10 w-10 rounded-xl border-destructive/25 bg-destructive/5 text-destructive hover:bg-destructive/15">
                                     <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                </button>
+                                </Button>
                             </div>
                         </div>
 
@@ -1105,16 +1045,9 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
                                 <h2 className="text-sm font-bold text-foreground">Classes attribuées</h2>
                                 <p className="mt-1 text-[11px] text-muted-foreground">Ajoutez, modifiez ou retirez une classe pour cet enseignant. La suppression efface aussi son cahier cloud.</p>
                             </div>
-                            <button
-                                type="button"
-                                onClick={() => openClassModal()}
-                                disabled={busy}
-                                title="Ajouter une classe"
-                                aria-label="Ajouter une classe"
-                                className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-xs transition-all hover:bg-primary/90 active:scale-95 disabled:opacity-50"
-                            >
+                            <Button type="button" size="icon" onClick={() => openClassModal()} disabled={busy} title="Ajouter une classe" aria-label="Ajouter une classe" className="h-10 w-10 rounded-xl">
                                 <Plus className="h-4 w-4" aria-hidden="true" />
-                            </button>
+                            </Button>
                         </div>
 
                     {classes.length === 0 ? (
@@ -1147,65 +1080,26 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
                                                 </div>
                                                 {/* Barre d'actions compacte icon-only */}
                                                 <div className="flex items-center gap-1 rounded-xl border border-border/70 bg-secondary/35 p-1 shadow-2xs">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => void handlePrintClass(cls)}
-                                                        disabled={busy || isPrinting || printingClassId === cls.id}
-                                                        title="Imprimer le cahier de textes"
-                                                        aria-label={`Imprimer le cahier de ${cls.name}`}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground/80 transition-all hover:bg-background hover:text-foreground active:scale-95 disabled:opacity-50"
-                                                    >
-                                                        {printingClassId === cls.id ? (
-                                                            <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
-                                                        ) : (
-                                                            <Printer className="h-4 w-4" aria-hidden="true" />
-                                                        )}
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setImportingClass(cls)}
-                                                        disabled={busy}
-                                                        title="Importer un cahier JSON"
-                                                        aria-label={`Importer un cahier JSON pour ${cls.name}`}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-primary transition-all hover:bg-primary/10 active:scale-95 disabled:opacity-50"
-                                                    >
+                                                    <Button type="button" variant="ghost" size="icon" onClick={() => void handlePrintClass(cls)} disabled={busy || isPrinting || printingClassId === cls.id} title="Imprimer le cahier de textes" aria-label={`Imprimer le cahier de ${cls.name}`} className="h-9 w-9 rounded-lg">
+                                                        {printingClassId === cls.id ? <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" /> : <Printer className="h-4 w-4" aria-hidden="true" />}
+                                                    </Button>
+                                                    <Button type="button" variant="ghost" size="icon" onClick={() => setImportingClass(cls)} disabled={busy} title="Importer un cahier JSON" aria-label={`Importer un cahier JSON pour ${cls.name}`} className="h-9 w-9 rounded-lg text-primary hover:bg-primary/10 hover:text-primary">
                                                         <FileCode2 className="h-4 w-4" aria-hidden="true" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setRosterClass(cls)}
-                                                        disabled={busy}
-                                                        title={`Liste des élèves (${data?.classRosters?.[cls.id]?.names.length ?? 0} élèves)`}
-                                                        aria-label={`Gérer la liste des élèves de ${cls.name} (${data?.classRosters?.[cls.id]?.names.length ?? 0} élèves)`}
-                                                        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground/80 transition-all hover:bg-background hover:text-foreground active:scale-95 disabled:opacity-50"
-                                                    >
+                                                    </Button>
+                                                    <Button type="button" variant="ghost" size="icon" onClick={() => setRosterClass(cls)} disabled={busy} title={`Liste des élèves (${data?.classRosters?.[cls.id]?.names.length ?? 0} élèves)`} aria-label={`Gérer la liste des élèves de ${cls.name} (${data?.classRosters?.[cls.id]?.names.length ?? 0} élèves)`} className="relative h-9 w-9 rounded-lg">
                                                         <Users className="h-4 w-4" aria-hidden="true" />
                                                         {(data?.classRosters?.[cls.id]?.names.length ?? 0) > 0 && (
                                                             <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground shadow-xs">
                                                                 {data?.classRosters?.[cls.id]?.names.length}
                                                             </span>
                                                         )}
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => openClassModal(cls)}
-                                                        disabled={busy}
-                                                        title="Modifier la classe"
-                                                        aria-label={`Modifier la classe ${cls.name}`}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-foreground/80 transition-all hover:bg-background hover:text-primary active:scale-95 disabled:opacity-50"
-                                                    >
+                                                    </Button>
+                                                    <Button type="button" variant="ghost" size="icon" onClick={() => openClassModal(cls)} disabled={busy} title="Modifier la classe" aria-label={`Modifier la classe ${cls.name}`} className="h-9 w-9 rounded-lg">
                                                         <Pencil className="h-4 w-4" aria-hidden="true" />
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => setConfirmAction({ kind: 'deleteClass', classInfo: cls })}
-                                                        disabled={busy}
-                                                        title="Supprimer la classe"
-                                                        aria-label={`Supprimer la classe ${cls.name}`}
-                                                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-destructive/80 transition-all hover:bg-destructive/10 hover:text-destructive active:scale-95 disabled:opacity-50"
-                                                    >
+                                                    </Button>
+                                                    <Button type="button" variant="ghost" size="icon" onClick={() => setConfirmAction({ kind: 'deleteClass', classInfo: cls })} disabled={busy} title="Supprimer la classe" aria-label={`Supprimer la classe ${cls.name}`} className="h-9 w-9 rounded-lg text-destructive/80 hover:bg-destructive/10 hover:text-destructive">
                                                         <Trash2 className="h-4 w-4" aria-hidden="true" />
-                                                    </button>
+                                                    </Button>
                                                 </div>
                                             </div>
                                         </div>

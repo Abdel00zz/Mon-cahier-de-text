@@ -5,8 +5,8 @@ import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { DocumentPrintButton } from '@/components/documents/DocumentPrintButton';
-import { DocumentSheetHeader } from '@/components/documents/DocumentSheetHeader';
+import { DocumentPrintButton } from '@/features/editor/documents/DocumentPrintButton';
+import { DocumentSheetHeader } from '@/features/editor/documents/DocumentSheetHeader';
 import {
   detectDocumentContentDirection,
   harmonizeDocumentSheetSource,
@@ -14,8 +14,8 @@ import {
   seedDocumentSheetSource,
 } from '@/domain/evaluations/documentSheet';
 import { Textarea } from '@/components/ui/textarea';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
-import { CONTENT_DOCUMENT_WARN_CHARS, MAX_CONTENT_DOCUMENT_CHARS } from '@/constants/contentDocument';
+import { renderDescriptionWithBold } from '@/components/ui/typography/textFormat';
+import { CONTENT_DOCUMENT_WARN_CHARS, MAX_CONTENT_DOCUMENT_CHARS } from '@/lib/constants/contentDocument';
 import { SUPPORTED_HTML_TAGS } from '@/lib/text/htmlTags';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { resolveDocumentDirection, textDirectionAttribute } from '@/lib/text/textDirection';

@@ -17,9 +17,9 @@ import { formatDateDDMMYYYY } from '@/domain/notebook/dataUtils';
 import { buildSessionActivityRemarks, remarksForSessionDates } from '@/domain/evaluations/sessionActivityRemarks';
 import { translateLocaleMessage } from '@/i18n/messages';
 import { getAcademyById } from '@/domain/classes/moroccoEducation';
-import { isArabicText, renderDescriptionWithBold } from '@/components/typography/textFormat';
+import { isArabicText, renderDescriptionWithBold } from '@/components/ui/typography/textFormat';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
-import { formatLocalizedClassDisplayName } from '@/constants';
+import { formatLocalizedClassDisplayName } from '@/domain/classes/levels/class-levels';
 import { appendUniqueActivityAnnotations, isPrintContext, isPrintHidden, printPageRule, printRowDates, STRUCTURAL_TYPES, formatPrintDate, splitPrintDates, getSchoolYearLabel, type FlatDataItem, type PrintRow, type PrintViewProps } from './printViewModel';
 
 // Props interfaces

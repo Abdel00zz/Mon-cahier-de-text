@@ -20,5 +20,5 @@ export function companionTextParts(text: string, highlights: readonly string[]) 
 
 export function CompanionText({ text, highlights = [] }: { text: string; highlights?: readonly string[] }) {
   return <>{companionTextParts(text, highlights).map((part, i) => part.strong
-    ? <strong key={i} className="assistant-panel__emphasis"><bdi>{part.text}</bdi></strong> : part.text)}</>;
+    ? <strong key={i} className="font-semibold text-foreground"><bdi>{part.text}</bdi></strong> : part.text)}</>;
 }

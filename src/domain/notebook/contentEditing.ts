@@ -4,7 +4,7 @@ import { findItem } from './dataUtils';
 import { indicesKey, type LessonRow } from './lessonRows';
 import { groupLessonRows, type RenderRow } from './tableRows';
 import { contentFields, type ContentDraft } from './contentDraft';
-import { TOP_LEVEL_CONTENT_META } from '../../constants/top-level-types';
+import { TOP_LEVEL_CONTENT_META } from '../../lib/constants/top-level-types';
 import { formatPedagogicalDateCell } from '../evaluations/notebookSyncBridge';
 import { resolveClassSessionDatesInRange } from './classSessionDates';
 import { partsOfChapter } from './chapterParts';

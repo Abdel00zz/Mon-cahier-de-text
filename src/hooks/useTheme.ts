@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { AppTextSize, ThemeMode } from '@/types';
-import { readThemeBackground } from '@/platform/themeColor';
+import { readThemeBackground } from '@/infrastructure/device/themeColor';
 import { useMediaQuery } from './useMediaQuery';
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;

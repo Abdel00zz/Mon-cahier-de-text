@@ -1,4 +1,4 @@
-import type { DevoirType, TopLevelItem } from '../../types.js';
+import type { DevoirType, TopLevelItem } from '../../types/index.js';
 import type { LessonRow } from '../notebook/lessonRows.js';
 import { schoolYearLabelFromDate } from '../calendar/calendar.js';
 import type { SessionActivityType } from './pedagogicalActivities.js';

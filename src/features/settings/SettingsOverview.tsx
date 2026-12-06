@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ComponentProps } from 'react';
+import { Button } from '@/components/ui/button';
 import { ChevronDown, Settings } from '@/components/ui/icons';
 import { WorkspacePage } from '@/components/ui/WorkspacePage';
 import { useLocale } from '@/i18n/LocaleProvider';
@@ -74,14 +75,15 @@ export function SettingsOverview({ initialSection, ...props }: Props) {
           className="settings-overview__section settings-overview__section--dropdown"
         >
           <header className="settings-overview__dropdown-header">
-            <button
+            <Button
               type="button"
+              variant="ghost"
               aria-expanded={isExpanded}
               aria-controls={`settings-panel-${id}`}
               onClick={() => toggleCategory(id)}
               onPointerEnter={() => preloadSettingsSection(id)}
               onFocus={() => preloadSettingsSection(id)}
-              className="settings-overview__trigger"
+              className="settings-overview__trigger h-auto w-full justify-start rounded-none text-start"
             >
               <span className="settings-overview__trigger-icon" aria-hidden="true"><Icon /></span>
               <span className="settings-overview__trigger-copy">
@@ -93,7 +95,7 @@ export function SettingsOverview({ initialSection, ...props }: Props) {
               <span className="settings-overview__chevron" aria-hidden="true">
                 <ChevronDown />
               </span>
-            </button>
+            </Button>
           </header>
           <div
             id={`settings-panel-${id}`}

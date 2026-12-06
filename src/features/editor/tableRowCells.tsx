@@ -7,8 +7,9 @@ import { parseDateInput } from '@/domain/notebook/dataUtils';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { hasHomeworkMention, splitRemarkContent } from '@/domain/evaluations/homeworkNumbering';
 import { normalizeActivityText } from '@/domain/evaluations/pedagogicalActivities';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
+import { renderDescriptionWithBold } from '@/components/ui/typography/textFormat';
 import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSync';
+import { Button } from '@/components/ui/button';
 import { SessionDocuments } from './SessionDocuments';
 
 const calendarOptions = { day: '2-digit', month: 'short', weekday: 'short', calendar: 'gregory' } as const;
@@ -143,14 +144,15 @@ export const RemarkCell: FC<{
   const cellTitle = editable ? t('remark.editTitle') : undefined;
   const body = (isMergedCell: boolean) => (
     <div className="flex w-full h-full flex-col justify-center items-start text-start">
-    <button
+    <Button
       type="button"
+      variant="ghost"
       onClick={(e) => { e.stopPropagation(); onOpenRemark?.(); }}
       disabled={!editable}
       title={cellTitle}
       aria-label={cellTitle}
       data-remark-cell="true"
-      className={`flex min-h-[44px] h-full flex-1 w-full flex-col justify-center items-start text-start ${editable ? 'cursor-pointer touch-manipulation rounded-lg transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40' : ''}`}
+      className={`flex min-h-[44px] h-full flex-1 w-full flex-col justify-center items-start text-start p-1 font-normal ${editable ? 'rounded-lg hover:bg-accent/60' : 'disabled:opacity-100'}`}
     >
       {(() => {
         const showMainRemark = !isMergedCell || merge!.indexInGroup === Math.floor(merge!.count / 2);
@@ -198,7 +200,7 @@ export const RemarkCell: FC<{
           </>
         );
       })()}
-    </button>
+    </Button>
     <SessionDocuments documents={sessionDocuments} onOpen={onOpenDocumentPreview}/>
     </div>
   );

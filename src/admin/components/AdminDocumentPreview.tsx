@@ -2,9 +2,9 @@ import React from 'react';
 import { Modal } from '../../components/ui/modal';
 import { Button } from '../../components/ui/button';
 import { useLocale } from '../../i18n/LocaleProvider';
-import { renderDescriptionWithBold } from '../../components/typography/textFormat';
-import { DocumentPrintButton } from '../../components/documents/DocumentPrintButton';
-import { DocumentSheetHeader } from '../../components/documents/DocumentSheetHeader';
+import { renderDescriptionWithBold } from '../../components/ui/typography/textFormat';
+import { DocumentPrintButton } from '../../features/editor/documents/DocumentPrintButton';
+import { DocumentSheetHeader } from '../../features/editor/documents/DocumentSheetHeader';
 import { detectDocumentContentDirection, parseDocumentSheet } from '../../domain/evaluations/documentSheet';
 import { resolveDocumentDirection, textDirectionAttribute } from '../../lib/text/textDirection';
 

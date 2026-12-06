@@ -7,6 +7,7 @@ import { documentIndicator, documentRequirementForEvent } from '@/domain/evaluat
 import { numberFormat } from '@/lib/formatters';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { AnimatedTrashButton } from '@/components/ui/AnimatedTrashButton';
+import { Button } from '@/components/ui/button';
 import { KIND_GROUPS, PEDAGOGICAL_EVENT_CONFIG } from '../kindCatalog';
 import { KindGroupHeader } from './KindGroupHeader';
 import { EvaluationDate } from './EvaluationDate';
@@ -102,8 +103,10 @@ export const PedagogicalEventsSection: React.FC<PedagogicalEventsSectionProps> =
                 <div className="ev-row__date"><EvaluationDate date={event.date} endDate={event.endDate} /></div>
                 <div className="ev-row__actions flex items-center justify-end gap-1 flex-nowrap shrink-0">
                   {docIndicator !== 'none' && (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="icon"
                       onClick={() => onOpenDocument(event)}
                       className="ev-action shrink-0"
                       data-filled={docIndicator === 'attached' ? 'ok' : docIndicator === 'missing' ? 'missing' : undefined}
@@ -113,11 +116,13 @@ export const PedagogicalEventsSection: React.FC<PedagogicalEventsSectionProps> =
                     >
                       <ActionIcon name="document" />
                       <span className="sr-only">{t(docIndicator === 'attached' ? 'evaluations.doc.open' : 'evaluations.action.addContent')}</span>
-                    </button>
+                    </Button>
                   )}
                   {kindPolicy.students && (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size={names > 0 ? 'sm' : 'icon'}
                     onClick={() => onOpenStudents(event)}
                     className="ev-action shrink-0"
                     data-filled={names > 0 ? 'tone' : undefined}
@@ -127,7 +132,7 @@ export const PedagogicalEventsSection: React.FC<PedagogicalEventsSectionProps> =
                     <ActionIcon name="students" />
                     <span className="sr-only">{t('evaluations.action.students')}</span>
                     {names > 0 && <span className="ev-action__count">{number.format(names)}</span>}
-                  </button>
+                  </Button>
                   )}
 
                   <AnimatedTrashButton

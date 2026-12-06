@@ -9,14 +9,12 @@
     border-top: 1px solid color-mix(in srgb, hsl(var(--border)) 62%, transparent);
 }
 .ev-accordion__toggle {
-    display: grid;
-    grid-template-columns: var(--ev-id) var(--ev-actions);
-    grid-template-areas: 'id actions';
+    display: flex;
     align-items: center;
-    gap: .25rem .5rem;
+    gap: .625rem;
     width: 100%;
-    min-height: 38px;
-    padding: .35rem .75rem;
+    min-height: 44px;
+    padding: .45rem .75rem;
     border: 0;
     background: none;
     text-align: start;
@@ -28,14 +26,14 @@
 }
 .ev-accordion__toggle:focus-visible { outline: 2px solid color-mix(in srgb, hsl(var(--primary)) 55%, transparent); outline-offset: -2px; }
 .ev-accordion__label {
-    grid-area: id;
+    flex: 1;
     min-width: 0;
     display: flex;
     align-items: center;
-    gap: .625rem;
+    gap: .5rem;
     color: hsl(var(--foreground));
     font-size: .875rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 .ev-accordion__label-text {
     min-width: 0;
@@ -43,9 +41,23 @@
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.ev-accordion__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 1.5rem;
+    height: 1.5rem;
+    padding-inline: .4rem;
+    border-radius: 9999px;
+    background: hsl(var(--muted));
+    color: hsl(var(--muted-foreground));
+    font-size: .75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
 .ev-accordion__toggle-icon {
-    grid-area: actions;
-    justify-self: end;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -85,12 +97,9 @@
 .ev-accordion__body .ev-row { padding-inline: 1rem; }
 @media (max-width: 1023px) {
     .ev-accordion__toggle {
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas: 'id actions';
-        gap: .3rem .5rem;
-        padding: .75rem .85rem;
+        gap: .5rem;
+        padding: .625rem .75rem;
     }
-    .ev-accordion__toggle-icon { justify-self: end; }
     .ev-accordion__body .ev-row { padding-inline: .6rem; }
 }
 
@@ -182,7 +191,7 @@
    La date est un simple repère gris, sans pastille ni cadre. */
 .ev-accordion__body .ev-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: var(--ev-id) var(--ev-date) var(--ev-actions);
     grid-template-areas: 'id date actions';
     align-items: center;
     gap: .35rem .55rem;
@@ -192,7 +201,7 @@
 
 .ev-accordion__body .ev-row .ev-row__date {
     grid-area: date;
-    justify-self: end;
+    justify-self: center;
     align-self: center;
     min-width: 0;
 }

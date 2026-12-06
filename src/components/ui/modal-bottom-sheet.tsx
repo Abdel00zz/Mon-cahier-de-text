@@ -6,8 +6,9 @@ import { useReducedMotion } from 'framer-motion';
 import { X } from './icons';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { acquireModalLayer } from '@/platform/modalStack';
+import { acquireModalLayer } from '@/infrastructure/device/modalStack';
 import { useModalHaptics } from '@/hooks/useModalHaptics';
+import './modal-motion.css';
 
 export interface ModalBottomSheetProps {
   isOpen?: boolean;
@@ -100,7 +101,11 @@ export function ModalBottomSheet({
     onOpenAutoFocus(event) {
       const previous = document.activeElement;
       if (previous instanceof HTMLElement && !contentRef.current?.contains(previous)) returnFocus.current = previous;
-      if (compact) { event.preventDefault(); contentRef.current?.focus({ preventScroll: true }); }
+      const autoFocusTarget = contentRef.current?.querySelector<HTMLElement>('[autofocus]');
+      if (!autoFocusTarget) {
+        event.preventDefault();
+        contentRef.current?.focus({ preventScroll: true });
+      }
     },
     onCloseAutoFocus(event) {
       const topOpen = [...document.querySelectorAll<HTMLElement>('[role="dialog"][data-state="open"]')]

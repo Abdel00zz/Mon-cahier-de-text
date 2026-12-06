@@ -41,10 +41,10 @@ export const AdminLogin: React.FC<{ onSuccess: () => void }> = ({ onSuccess }) =
     const errorMessage = errors.root?.message ?? errors.code?.message ?? null;
 
     return (
-        <div className="admin-shell admin-login flex min-h-dvh items-center justify-center px-4 py-8 sm:px-6" style={{ backgroundColor: 'var(--clr-bg)' }} dir={isAr ? 'rtl' : 'ltr'}>
+        <div className="admin-shell admin-login flex min-h-dvh items-center justify-center bg-background px-4 py-8 sm:px-6" dir={isAr ? 'rtl' : 'ltr'}>
             <form
                 onSubmit={onSubmit}
-                className="admin-login__card w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-8"
+                className="admin-login__card w-full max-w-lg rounded-2xl border border-border bg-card p-5 shadow-xs sm:p-8"
             >
                 <div className="mb-4 flex items-center justify-between border-b border-border/80 pb-3">
                     <span className="inline-flex items-center gap-2 rounded-lg border border-primary/15 bg-primary/[0.06] px-2.5 py-1.5 text-[11px] font-semibold text-primary">
@@ -76,8 +76,8 @@ export const AdminLogin: React.FC<{ onSuccess: () => void }> = ({ onSuccess }) =
                     </p>
                 </div>
 
-                <label className="block space-y-1.5">
-                    <span className="text-xs font-semibold text-foreground">
+                <label className="block space-y-2">
+                    <span className="block text-xs font-semibold text-foreground">
                         {isAr ? 'رمز الدخول السري' : 'Code d’accès administratif'}
                     </span>
                     <Input
@@ -87,7 +87,7 @@ export const AdminLogin: React.FC<{ onSuccess: () => void }> = ({ onSuccess }) =
                         autoFocus
                         aria-invalid={Boolean(errors.code || errors.root)}
                         aria-describedby={errorMessage ? 'admin-login-error' : undefined}
-                        className="flex h-12 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="h-12"
                         placeholder="••••••••"
                         required
                     />
@@ -100,7 +100,7 @@ export const AdminLogin: React.FC<{ onSuccess: () => void }> = ({ onSuccess }) =
                 <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="mt-5 h-11 w-full rounded-md bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+                    className="mt-5 w-full font-semibold"
                 >
                     {isSubmitting ? (isAr ? 'جارٍ التحقق…' : 'Vérification…') : (isAr ? 'الولوج إلى لوحة القيادة' : 'Accéder au tableau de bord')}
                 </Button>

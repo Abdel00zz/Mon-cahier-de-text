@@ -1,14 +1,11 @@
 // Traductions fr — dashboard.
 export const messages: Record<string, string> = {
-  'dashboard.classes': 'Mes classes',
+  'dashboard.classes': 'Classes',
   'dashboard.openEvaluations': 'Évaluations et activités',
   'dashboard.addClass': 'Ajouter une classe',
   'dashboard.emptyTitle': 'Créez votre première classe',
-  'dashboard.emptyDescription': 'Ajoutez une classe pour planifier vos séances et renseigner votre cahier.',
+  'dashboard.emptyDescription': 'Ajoutez une classe pour planifier vos séances et remplir votre cahier de textes.',
   'dashboard.classList': 'Liste des classes',
-  'dashboard.deleteNotebookTitle': 'Voulez-vous supprimer la classe « {name} » ?',
-  'dashboard.deleteNotebookDescription': 'Action irréversible. Les séances et données associées seront supprimées.',
-  'dashboard.deleteNotebookConfirmHint': 'Saisissez exactement « {name} » pour confirmer la suppression.',
   'dashboard.actions': 'Actions',
   'dashboard.display': 'Affichage',
   'dashboard.displaySwitch': 'Affichage : {current}. Passer à {next}.',
@@ -19,6 +16,9 @@ export const messages: Record<string, string> = {
   'dashboard.openClass': 'Ouvrir {className}',
   'dashboard.classActions': 'Actions pour {className}',
   'dashboard.classSettings': 'Paramètres',
-  'dashboard.delete': 'Supprimer la classe',
-  'dashboard.session.teaching': 'Vous enseignez actuellement à la classe {className}',
+  'dashboard.delete': 'Supprimer',
+  'dashboard.deleteNotebookTitle': 'Supprimer « {name} » ?',
+  'dashboard.deleteNotebookDescription': 'Action irréversible. Les séances et données associées seront supprimées.',
+  'dashboard.deleteNotebookConfirmHint': 'Tapez exactement « {name} » pour confirmer la suppression.',
+  'dashboard.session.teaching': 'Vous êtes en cours avec la classe {className}',
 };

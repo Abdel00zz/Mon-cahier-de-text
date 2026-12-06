@@ -7,7 +7,8 @@ import { ChevronDown, ChevronUp, Eye, FolderTree, Hash, Layers, TriangleAlert } 
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MathText } from '@/components/ui/math-text';
-import { TOP_LEVEL_TYPE_CONFIG } from '@/constants';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { TOP_LEVEL_TYPE_CONFIG } from '@/lib/constants/type-maps';
 import { DescriptionVisibilityControl, DescriptionMode } from '@/features/settings/components/DescriptionVisibilityControl';
 import { Switch } from '@/components/ui/switch';
 import { AnimatedTrashButton } from '@/components/ui/AnimatedTrashButton';
@@ -184,53 +185,39 @@ export const ManageLessonsModal: React.FC<ManageLessonsModalProps> = ({
             </div>
             {localNumbering.enabled && (
               <div className="grid gap-3.5 border-t border-border/60 bg-muted/20 px-4 py-4 sm:grid-cols-3">
-                <label className="grid gap-1.5 text-xs font-semibold text-foreground/90">
+                <div className="grid gap-1.5 text-xs font-semibold text-foreground/90">
                   <span>{t('manageLessons.numbering.structure')}</span>
-                  <div className="relative">
-                    <select
-                      className="h-10 w-full appearance-none rounded-xl border border-border/80 bg-background hover:bg-muted/30 pl-3 pr-8 text-xs font-medium text-foreground transition-colors focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer shadow-2xs"
-                      value={localNumbering.structureStyle ?? 'legacy'}
-                      onChange={event => setLocalNumbering(current => ({ ...current, structureStyle: event.target.value as ContentNumbering['structureStyle'] }))}
-                    >
-                      <option value="legacy">A · 1 · i</option>
-                      <option value="decimal">1 · 1.1 · 1.1.1</option>
-                      <option value="roman">I · I.1 · I.1.1</option>
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground stroke-[2.2]" aria-hidden />
-                  </div>
-                </label>
-
-                <label className="grid gap-1.5 text-xs font-semibold text-foreground/90">
+                  <Select value={localNumbering.structureStyle ?? 'legacy'} onValueChange={v => setLocalNumbering(current => ({ ...current, structureStyle: v as ContentNumbering['structureStyle'] }))}>
+                    <SelectTrigger className="h-11 text-xs" aria-label={t('manageLessons.numbering.structure')}><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="legacy">A · 1 · i</SelectItem>
+                      <SelectItem value="decimal">1 · 1.1 · 1.1.1</SelectItem>
+                      <SelectItem value="roman">I · I.1 · I.1.1</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-1.5 text-xs font-semibold text-foreground/90">
                   <span>{t('manageLessons.numbering.badges')}</span>
-                  <div className="relative">
-                    <select
-                      className="h-10 w-full appearance-none rounded-xl border border-border/80 bg-background hover:bg-muted/30 pl-3 pr-8 text-xs font-medium text-foreground transition-colors focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer shadow-2xs"
-                      value={localNumbering.badgeStyle ?? 'decimal'}
-                      onChange={event => setLocalNumbering(current => ({ ...current, badgeStyle: event.target.value as ContentNumbering['badgeStyle'] }))}
-                    >
-                      <option value="decimal">1, 2, 3…</option>
-                      <option value="roman">I, II, III…</option>
-                      <option value="hierarchical">1.1, 1.2, 2.1…</option>
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground stroke-[2.2]" aria-hidden />
-                  </div>
-                </label>
-
-                <label className="grid gap-1.5 text-xs font-semibold text-foreground/90">
+                  <Select value={localNumbering.badgeStyle ?? 'decimal'} onValueChange={v => setLocalNumbering(current => ({ ...current, badgeStyle: v as ContentNumbering['badgeStyle'] }))}>
+                    <SelectTrigger className="h-11 text-xs" aria-label={t('manageLessons.numbering.badges')}><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="decimal">1, 2, 3…</SelectItem>
+                      <SelectItem value="roman">I, II, III…</SelectItem>
+                      <SelectItem value="hierarchical">1.1, 1.2, 2.1…</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="grid gap-1.5 text-xs font-semibold text-foreground/90">
                   <span>{t('manageLessons.numbering.scope')}</span>
-                  <div className="relative">
-                    <select
-                      className="h-10 w-full appearance-none rounded-xl border border-border/80 bg-background hover:bg-muted/30 pl-3 pr-8 text-xs font-medium text-foreground transition-colors focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer shadow-2xs"
-                      value={localNumbering.scope ?? 'chapter'}
-                      onChange={event => setLocalNumbering(current => ({ ...current, scope: event.target.value as ContentNumbering['scope'] }))}
-                    >
-                      <option value="chapter">{t('manageLessons.numbering.chapter')}</option>
-                      <option value="section">{t('manageLessons.numbering.section')}</option>
-                      <option value="document">{t('manageLessons.numbering.document')}</option>
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground stroke-[2.2]" aria-hidden />
-                  </div>
-                </label>
+                  <Select value={localNumbering.scope ?? 'chapter'} onValueChange={v => setLocalNumbering(current => ({ ...current, scope: v as ContentNumbering['scope'] }))}>
+                    <SelectTrigger className="h-11 text-xs" aria-label={t('manageLessons.numbering.scope')}><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="chapter">{t('manageLessons.numbering.chapter')}</SelectItem>
+                      <SelectItem value="section">{t('manageLessons.numbering.section')}</SelectItem>
+                      <SelectItem value="document">{t('manageLessons.numbering.document')}</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             )}
           </section>
@@ -326,27 +313,17 @@ export const ManageLessonsModal: React.FC<ManageLessonsModalProps> = ({
                         </span>
                       </span>
                       <span className="flex w-full shrink-0 items-center justify-end gap-1.5 border-t border-border/50 pt-2 sm:w-auto sm:border-0 sm:pt-0">
-                        <div className="flex items-center rounded-xl border border-border/70 bg-muted/40 p-0.5 shadow-2xs">
-                          <button
-                            type="button"
-                            disabled={index === 0}
-                            onClick={() => moveUp(index)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-all hover:bg-background hover:text-foreground hover:shadow-2xs active:scale-90 disabled:pointer-events-none disabled:opacity-25"
-                            title={t('manageLessons.moveUp')}
-                            aria-label={t('manageLessons.moveUp')}
-                          >
+                        <div className="flex items-center rounded-lg border border-border bg-muted/40 p-0.5">
+                          <Button type="button" variant="ghost" size="icon" disabled={index === 0} onClick={() => moveUp(index)}
+                            className="h-9 w-9 min-h-9 min-w-9 text-muted-foreground hover:text-foreground"
+                            title={t('manageLessons.moveUp')} aria-label={t('manageLessons.moveUp')}>
                             <ChevronUp className="h-4 w-4 stroke-[2.4]" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={index === localLessons.length - 1}
-                            onClick={() => moveDown(index)}
-                            className="flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground transition-all hover:bg-background hover:text-foreground hover:shadow-2xs active:scale-90 disabled:pointer-events-none disabled:opacity-25"
-                            title={t('manageLessons.moveDown')}
-                            aria-label={t('manageLessons.moveDown')}
-                          >
+                          </Button>
+                          <Button type="button" variant="ghost" size="icon" disabled={index === localLessons.length - 1} onClick={() => moveDown(index)}
+                            className="h-9 w-9 min-h-9 min-w-9 text-muted-foreground hover:text-foreground"
+                            title={t('manageLessons.moveDown')} aria-label={t('manageLessons.moveDown')}>
                             <ChevronDown className="h-4 w-4 stroke-[2.4]" />
-                          </button>
+                          </Button>
                         </div>
                         <AnimatedTrashButton
                           iconOnly

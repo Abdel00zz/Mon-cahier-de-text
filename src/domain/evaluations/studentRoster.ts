@@ -1,4 +1,4 @@
-import type { ClassRoster, OralOutcome } from '../../types.js';
+import type { ClassRoster, OralOutcome } from '../../types/index.js';
 
 export const MAX_STUDENTS = 200;
 const MAX_STUDENT_NAME = 120;

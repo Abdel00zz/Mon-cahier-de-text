@@ -1,16 +1,18 @@
 import React, { useId, useMemo, useState } from 'react';
 import { uniq } from 'es-toolkit';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MathText } from '@/components/ui/math-text';
 import { CalendarDays, X, Plus } from '@/components/ui/icons';
 import { ContextualDescriptionEditor } from './ContextualDescriptionEditor';
-import { BADGE_TEXT_MAP, TYPE_MAP, contentBadgeClass, getContentTypesForSubject } from '@/constants';
+import { BADGE_TEXT_MAP, TYPE_MAP, contentBadgeClass } from '@/lib/constants/type-maps';
+import { getContentTypesForSubject } from '@/lib/constants/type-domains';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { translateLocaleMessage } from '@/i18n/messages';
 import { hasMathSyntax } from '@/lib/text/math';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
+import { renderDescriptionWithBold } from '@/components/ui/typography/textFormat';
 import type { ContentDirection } from '@/types';
 import type { ContentDraft, ContentField } from '@/domain/notebook/contentDraft';
 
@@ -52,7 +54,7 @@ export function ContentFields({ value, onChange, subject, contentDirection, titl
   const [showRange, setShowRange] = useState(Boolean(value.endDate || value.type === 'evaluation_diagnostic'));
   const isRange = Boolean(showRange || value.endDate || value.type === 'evaluation_diagnostic');
   const labelClass = 'mb-2 block text-[14px] font-medium text-foreground/90';
-  const fieldClass = 'h-11 rounded-[16px] border border-[#e0ded7] dark:border-stone-700 bg-background px-4 text-[14.5px] text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary/60 shadow-2xs';
+  const fieldClass = 'h-11 rounded-md border border-input bg-background px-3 text-sm text-foreground shadow-2xs';
   return <div className="content-fields space-y-4">
     {!titleOnly && !free && <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1.3fr_.45fr_.45fr]">
@@ -102,7 +104,7 @@ export function ContentFields({ value, onChange, subject, contentDirection, titl
                 type="date"
                 value={value.date ?? ''}
                 onChange={event => onChange({ ...value, date: event.target.value })}
-                className="h-11 w-full rounded-[16px] border border-[#e0ded7] dark:border-stone-700 bg-background px-3 text-[14.5px] text-foreground focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary/60 shadow-2xs"
+                className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground shadow-2xs"
               />
             </div>
           </div>
@@ -120,14 +122,14 @@ export function ContentFields({ value, onChange, subject, contentDirection, titl
                   min={value.date || undefined}
                   value={value.endDate ?? ''}
                   onChange={event => onChange({ ...value, endDate: event.target.value })}
-                  className="h-11 w-full rounded-[16px] border border-[#e0ded7] dark:border-stone-700 bg-background px-3 text-[14.5px] text-foreground focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary/60 shadow-2xs"
+                  className="h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground shadow-2xs"
                 />
               </div>
             </div>
           )}
         </div>
         <div className="content-date-actions">
-          <button type="button" className="content-date-action"
+          <Button type="button" variant="outline" size="sm" className="content-date-action"
             title={t(isRange ? 'editor.removeRange' : 'editor.defineRange')}
             aria-label={t(isRange ? 'editor.removeRange' : 'editor.defineRange')}
             onClick={() => {
@@ -140,7 +142,7 @@ export function ContentFields({ value, onChange, subject, contentDirection, titl
             }}>
             {isRange ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
             <span>{t(isRange ? 'editor.removeRange' : 'editor.defineRangeCompact')}</span>
-          </button>
+          </Button>
         </div>
       </div>
     )}

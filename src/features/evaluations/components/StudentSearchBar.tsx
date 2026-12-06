@@ -1,5 +1,6 @@
 import { Search, X } from 'lucide-react';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { numberFormat } from '@/lib/formatters';
@@ -50,15 +51,17 @@ export function StudentSearchBar({ query, onQueryChange, count, children }: {
                 </kbd>
             )}
             <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">{number.format(count)}</span>
-            <button
+            <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 disabled={!query}
                 onClick={() => { onQueryChange(''); input.current?.focus(); }}
                 aria-label={t('evaluations.students.clearSearch')}
-                className="student-search-bar__clear"
+                className="student-search-bar__clear h-8 w-8 min-h-8 min-w-8"
             >
                 <X className="h-3.5 w-3.5" aria-hidden="true"/>
-            </button>
+            </Button>
         </div>
         {children}
     </div>;

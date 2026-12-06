@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ChevronDown, LineChart } from 'lucide-react';
+import { Button } from '../../components/ui/button';
 import { fetchClassLessons } from '../api';
 import { formatDateTimeFr, formatLongDate } from '../formatAdminDate';
 import { MathText } from '../../components/ui/math-text';
@@ -81,17 +82,19 @@ export const ClassProgression: React.FC<{ phone: string; classId: string; snapsh
 
     return (
         <div className="mt-2 border-t border-border/80 pt-2">
-            <button
+            <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={toggle}
                 aria-expanded={open}
                 aria-controls={contentId}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary transition-all hover:bg-primary/10 active:scale-95"
+                className="h-8 gap-1.5 rounded-lg px-2 text-xs font-semibold text-primary hover:bg-primary/10 hover:text-primary"
             >
                 <LineChart className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Progression des séances</span>
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
-            </button>
+            </Button>
 
             {open && (
                 <div id={contentId} className="mt-1.5 space-y-3">

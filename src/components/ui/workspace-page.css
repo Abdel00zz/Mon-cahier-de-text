@@ -1,5 +1,5 @@
 .workspace-page {
-  --page-accent: var(--codex-enamel, hsl(var(--primary)));
+  --page-accent: hsl(var(--primary));
   width: 100%;
   max-width: 48rem;
   margin-inline: auto;

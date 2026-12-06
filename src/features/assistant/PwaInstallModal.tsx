@@ -1,10 +1,17 @@
 import { useEffect, useState } from 'react';
-import * as Dialog from '@radix-ui/react-dialog';
 import { Button } from '@/components/ui/button';
-import { Modal } from '@/components/ui/modal';
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { AppLocale } from '@/types';
-import type { PwaPlatform } from '@/platform/pwaInstall';
+import type { PwaPlatform } from '@/infrastructure/device/pwaInstall';
 
 interface PwaInstallModalProps {
   open: boolean;
@@ -86,72 +93,65 @@ export function PwaInstallModal({
 
   const copy = GUIDE_COPY[locale];
   const steps = activeTab === 'ios' ? copy.iosSteps : copy.androidSteps;
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={onClose}
-      title={
-        <span className="flex min-w-0 items-center gap-3">
-          <img
-            src="/icons/apple-touch-icon-180.png"
-            alt=""
-            width={40}
-            height={40}
-            className="size-10 shrink-0 rounded-xl border border-border/60 object-cover"
-          />
-          <span className="min-w-0">{copy.title}</span>
-        </span>
-      }
-      description={copy.subtitle}
-      maxWidth="sm"
-      mobilePresentation="dialog"
-      dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      footer={
-        <div className="flex w-full flex-col gap-2 sm:flex-row-reverse">
-          <Button
-            type="button"
-            onClick={onConfirmInstalled}
-            className="min-h-11 flex-1 rounded-xl text-xs font-semibold"
-          >
-            {copy.confirmInstalled}
-          </Button>
-          <Dialog.Close asChild>
-            <Button type="button" variant="outline" className="min-h-11 rounded-xl text-xs font-medium">
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
+      <DialogContent dir={dir} lang={locale} closeLabel={copy.close} className="max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-3">
+            <img
+              src="/icons/apple-touch-icon-180.png"
+              alt=""
+              width={40}
+              height={40}
+              className="size-10 shrink-0 rounded-md border border-border object-cover"
+            />
+            <span className="min-w-0">{copy.title}</span>
+          </DialogTitle>
+          <DialogDescription>{copy.subtitle}</DialogDescription>
+        </DialogHeader>
+
+        <Tabs
+          value={activeTab}
+          onValueChange={(val) => setActiveTab(val as 'ios' | 'android')}
+          dir={dir}
+        >
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="ios" className="text-xs">
+              {copy.iosTab}
+            </TabsTrigger>
+            <TabsTrigger value="android" className="text-xs">
+              {copy.androidTab}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <ol className="space-y-2.5">
+          {steps.map((step, index) => (
+            <li
+              key={index}
+              className="flex items-start gap-3 rounded-md border border-border bg-muted/40 p-3 text-xs leading-relaxed text-foreground"
+            >
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">
+                {index + 1}
+              </span>
+              <span className="pt-0.5">{step}</span>
+            </li>
+          ))}
+        </ol>
+
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
               {copy.close}
             </Button>
-          </Dialog.Close>
-        </div>
-      }
-    >
-      <Tabs
-        value={activeTab}
-        onValueChange={val => setActiveTab(val as 'ios' | 'android')}
-        dir={locale === 'ar' ? 'rtl' : 'ltr'}
-      >
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="ios" className="min-h-11 text-xs">
-            {copy.iosTab}
-          </TabsTrigger>
-          <TabsTrigger value="android" className="min-h-11 text-xs">
-            {copy.androidTab}
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
-
-      <ol className="mt-4 space-y-2.5">
-        {steps.map((step, index) => (
-          <li
-            key={index}
-            className="flex items-start gap-3 rounded-xl border border-border/60 bg-background/60 p-3 text-xs leading-relaxed text-foreground"
-          >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-bold text-primary">
-              {index + 1}
-            </span>
-            <span className="pt-0.5">{step}</span>
-          </li>
-        ))}
-      </ol>
-    </Modal>
+          </DialogClose>
+          <Button type="button" onClick={onConfirmInstalled}>
+            {copy.confirmInstalled}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

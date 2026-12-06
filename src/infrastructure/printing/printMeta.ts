@@ -1,338 +1,321 @@
-import { pickBy, uniq } from 'es-toolkit';
-import { decodePrinted, encodePrinted, mergePrintRecord, normalizePrintPrefs, sanitizePrintRecord, type PrintPrefs, type SyncedPrintRecord } from '../../domain/notebook/printHistory.js';
-import type { AbsenceSession } from '../../domain/notebook/absenceSessions';
-import { LessonsData } from '../../types.js';
-import { addDaysIso } from '../../domain/notebook/dataUtils.js';
-import { sessionDateKey, visibleNotebookRows } from '../../domain/evaluations/homeworkPlacement.js';
-import { buildContentNumbers, romanNumber } from '../../domain/notebook/contentNumbering.js';
-import { buildLessonRows } from '../../domain/notebook/lessonRows.js';
-import { chapterParts, sectionLetter, type ChapterPart } from '../../domain/notebook/chapterParts.js';
+import { uniq } from 'es-toolkit';
+import type { ContentNumbering, LessonItem, LessonsData, Section, SubSection, SubSubSection, TopLevelItem } from '@/types';
+import type { AbsenceSession } from '@/domain/notebook/absenceSessions';
+import { sessionDateKey, sessionDateKeys } from '@/domain/evaluations/homeworkPlacement';
+import { remarksForSessionDates } from '@/domain/evaluations/sessionActivityRemarks';
+import { buildLessonRows } from '@/domain/notebook/lessonRows';
+import { hasOnlyPristineStarterDiagnostic } from '@/domain/notebook/starterDiagnostic';
+import {
+  decodePrinted,
+  encodePrinted,
+  mergePrintRecord,
+  normalizePrintPrefs,
+  sanitizePrintRecord,
+  type PrintPrefs,
+  type SyncedPrintRecord,
+} from '@/domain/notebook/printHistory';
+import { writeDurably } from '../storage/safeStorage';
 
-/**
- * Mémoire d'impression par classe : quelles dates de séances ont déjà été
- * imprimées ? Permet de proposer intelligemment de n'imprimer que les
- * nouveautés (économie de papier, gain de temps).
- */
+export type { PrintPrefs };
 
-/**
- * Mémoire d'impression par classe : quelles séances ont déjà été imprimées,
- * avec quel contenu ? Permet de proposer de n'imprimer que les nouveautés.
- */
-const key = (classId: string) => `printMeta_v1_${classId}`;
-
-/**
- * Clé de séance d'une cellule date : la première date reconnue (« 14/09/2026 »,
- * « 2026-09-14 et 2026-09-21 », « Du … au … »), sinon le texte tel quel. Même
- * clé pour la liste de la modale, les signatures et le filtrage du tirage.
- */
-export const printDateKey = (raw: unknown): string => {
-    if (typeof raw !== 'string' || !raw.trim()) return '';
-    return sessionDateKey(raw) || addDaysIso(raw, 0) || raw.trim();
-};
-
-export type { PrintPrefs } from '../../domain/notebook/printHistory.js';
-
-export interface PrintMeta {
-    version: 2;
-    lastPrintedAt: string | null;
-    printedDates: string[];
-    confirmedContent: Record<string, string>;
-    /** instant de confirmation par séance (fusion entre appareils) */
-    confirmedAt?: Record<string, string>;
-    /** préférences d'impression mémorisées (taille, aération, pagination) */
-    prefs?: PrintPrefs;
-    prefsAt?: string;
+export interface LocalPrintMeta {
+  printed: Record<string, string>;
+  lastPrintedAt: string | null;
+  prefs?: PrintPrefs;
+  prefsAt?: string;
 }
 
-const EMPTY_META: PrintMeta = { version: 2, lastPrintedAt: null, printedDates: [], confirmedContent: {} };
+const PRINT_META_PREFIX = 'printMeta_v1_';
 
-const normalizeDateKeys = (value: unknown): string[] => {
-    if (!Array.isArray(value)) return [];
-    return uniq(
-        value
-            .filter((date): date is string => typeof date === 'string')
-            .map(date => date.trim())
-            .filter(Boolean)
-    ).sort();
-};
+export function printDateKey(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  return sessionDateKey(trimmed) || trimmed;
+}
 
-/** Forme compacte, synchronisée avec les réglages du compte. */
-export const toSyncedPrintRecord = (meta: PrintMeta): SyncedPrintRecord | undefined => sanitizePrintRecord({
-    printed: Object.fromEntries(Object.entries(meta.confirmedContent).map(([date, signature]) =>
-        [date, encodePrinted(signature, meta.confirmedAt?.[date] ?? meta.lastPrintedAt ?? 0)])),
-    lastPrintedAt: meta.lastPrintedAt ?? undefined,
-    prefs: meta.prefs,
-    prefsAt: meta.prefsAt,
-});
-
-const fromSyncedPrintRecord = (record: SyncedPrintRecord | undefined): PrintMeta => {
-    if (!record) return { ...EMPTY_META, confirmedContent: {} };
-    const confirmedContent: Record<string, string> = {};
-    const confirmedAt: Record<string, string> = {};
-    for (const [date, entry] of Object.entries(record.printed)) {
-        const decoded = decodePrinted(entry);
-        if (!decoded) continue;
-        confirmedContent[date] = decoded.signature;
-        if (decoded.at > 0) confirmedAt[date] = new Date(decoded.at).toISOString();
+export function collectSessionDates(
+  lessonsData: LessonsData,
+  absenceSessions: readonly AbsenceSession[] = [],
+): string[] {
+  const effective = hasOnlyPristineStarterDiagnostic(lessonsData) ? [] : lessonsData;
+  const dates: string[] = [];
+  for (const row of buildLessonRows(effective)) {
+    const raw = row.data.date;
+    if (typeof raw !== 'string' || !raw.trim()) continue;
+    const keys = sessionDateKeys(raw);
+    if (keys.length > 0) dates.push(...keys);
+    else {
+      const key = printDateKey(raw);
+      if (key) dates.push(key);
     }
-    return {
-        version: 2,
-        lastPrintedAt: record.lastPrintedAt ?? null,
-        printedDates: normalizeDateKeys(Object.keys(confirmedContent)),
-        confirmedContent,
-        confirmedAt,
-        ...(record.prefs ? { prefs: record.prefs } : {}),
-        ...(record.prefsAt ? { prefsAt: record.prefsAt } : {}),
-    };
-};
+  }
+  for (const absence of absenceSessions) {
+    const key = printDateKey(absence.date);
+    if (key) dates.push(key);
+  }
+  return uniq(dates).sort();
+}
 
-const readLocalPrintMeta = (classId: string): PrintMeta => {
-    try {
-        const raw = localStorage.getItem(key(classId));
-        if (raw) {
-            const parsed = JSON.parse(raw) as PrintMeta;
-            // v1 recorded opening the preview, including cancelled jobs. Keep
-            // layout preferences, but never treat those launches as a print.
-            const confirmedContent: Record<string, string> = parsed.version === 2 && parsed.confirmedContent && typeof parsed.confirmedContent === 'object'
-                ? pickBy(parsed.confirmedContent, (signature, date) => Boolean(date.trim()) && typeof signature === 'string' && /^[a-f0-9]{16}$/.test(signature)) as Record<string, string>
-                : {};
-            const printedDates = normalizeDateKeys(Object.keys(confirmedContent));
-            const lastPrintedAt = parsed.version === 2 && typeof parsed.lastPrintedAt === 'string' && !Number.isNaN(Date.parse(parsed.lastPrintedAt))
-                ? parsed.lastPrintedAt
-                : null;
-            const confirmedAt = parsed.confirmedAt && typeof parsed.confirmedAt === 'object'
-                ? pickBy(parsed.confirmedAt, (at, date) => date in confirmedContent && typeof at === 'string' && !Number.isNaN(Date.parse(at))) as Record<string, string>
-                : undefined;
-            const prefsAt = typeof parsed.prefsAt === 'string' && !Number.isNaN(Date.parse(parsed.prefsAt)) ? parsed.prefsAt : undefined;
-            return { version: 2, lastPrintedAt, printedDates, confirmedContent, prefs: normalizePrintPrefs(parsed.prefs),
-                ...(confirmedAt ? { confirmedAt } : {}), ...(prefsAt ? { prefsAt } : {}) };
-        }
-    } catch {
-        // corrompu : on repart de zéro
-    }
-    return { ...EMPTY_META, confirmedContent: {} };
-};
+function hash64Hex(input: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9e3779b9;
+  for (let i = 0; i < input.length; i++) {
+    const c = input.charCodeAt(i);
+    h1 ^= c;
+    h1 = Math.imul(h1, 0x01000193);
+    h2 ^= c + (i & 0xff);
+    h2 = Math.imul(h2, 0x85ebca6b);
+  }
+  return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+}
 
-/**
- * Mémoire d'impression de la classe : celle de l'appareil, enrichie de
- * l'historique synchronisé (`synced`, issu de `config.printHistory`).
- */
-export const readPrintMeta = (classId: string, synced?: SyncedPrintRecord): PrintMeta => {
-    const local = readLocalPrintMeta(classId);
-    if (!synced) return local;
-    const merged = fromSyncedPrintRecord(mergePrintRecord(toSyncedPrintRecord(local), synced));
-    // Les préférences sans horodatage restent celles de l'appareil.
-    if (!merged.prefs && local.prefs) merged.prefs = local.prefs;
-    return merged;
-};
+export function sessionPrintSignatures(
+  lessonsData: LessonsData,
+  absenceSessions: readonly AbsenceSession[] = [],
+  sessionAnnotationTexts?: ReadonlyMap<string, string>,
+): Record<string, string> {
+  const effective = hasOnlyPristineStarterDiagnostic(lessonsData) ? [] : lessonsData;
+  const buckets = new Map<string, string[]>();
+  const addChunk = (date: string, chunk: string) => {
+    const list = buckets.get(date) ?? [];
+    list.push(chunk);
+    buckets.set(date, list);
+  };
 
-const writeMeta = (classId: string, meta: PrintMeta): boolean => {
-    try {
-        localStorage.setItem(key(classId), JSON.stringify(meta satisfies PrintMeta));
-        return true;
-    } catch {
-        // stockage plein : l'impression fonctionne quand même
-        return false;
-    }
-};
-
-/** Call only after a completed native job or explicit confirmation on the web. */
-export const recordPrint = (classId: string, signatures: Record<string, string>, synced?: SyncedPrintRecord, now = new Date().toISOString()): boolean => {
-    const existing = readPrintMeta(classId, synced);
-    const confirmedContent = { ...existing.confirmedContent, ...signatures };
-    const confirmedAt = { ...(existing.confirmedAt ?? {}), ...Object.fromEntries(Object.keys(signatures).map(date => [date, now])) };
-    // préserve les préférences déjà mémorisées
-    return writeMeta(classId, { ...existing, version: 2, lastPrintedAt: now, printedDates: normalizeDateKeys(Object.keys(confirmedContent)), confirmedContent, confirmedAt });
-};
-
-/** Mémorise les préférences d'impression sans toucher à l'historique des dates imprimées. */
-export const savePrintPrefs = (classId: string, prefs: PrintPrefs, synced?: SyncedPrintRecord, now = new Date().toISOString()): void => {
-    writeMeta(classId, { ...readPrintMeta(classId, synced), prefs, prefsAt: now });
-};
-
-/** Toutes les dates de séances distinctes présentes dans le cahier. */
-export const collectSessionDates = (lessonsData: LessonsData, absences: readonly AbsenceSession[] = []): string[] => {
-    const dates = new Set<string>(absences.map(session => session.date));
-    for (const entry of visibleNotebookRows(lessonsData)) {
-        const date = printDateKey(entry.data.date);
-        if (date) dates.add(date);
-    }
-    return Array.from(dates).sort();
-};
-
-/** A content revision on the same date is new too. One traversal, bounded depth. */
-export const sessionPrintSignatures = (lessonsData: LessonsData, absences: readonly AbsenceSession[] = [], annotations?: ReadonlyMap<string, string>): Record<string, string> => {
-    const contextByKey = new Map<string, string>();
-    const contentByDate = new Map<string, string[]>();
-    for (const row of visibleNotebookRows(lessonsData)) {
-        const scalarFields = Object.entries(row.data)
-            .filter(([key, value]) => !key.startsWith('_') && key !== 'id' && key !== 'separatorAfter' && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'))
-            .sort(([a], [b]) => a.localeCompare(b));
-        const own = JSON.stringify(scalarFields);
-        contextByKey.set(row.key, own);
-        const date = printDateKey(row.data.date);
-        if (!date) continue;
-        const content = JSON.stringify([...row.ancestorKeys.map(key => contextByKey.get(key)), own]);
-        const pieces = contentByDate.get(date) ?? [];
-        pieces.push(content); contentByDate.set(date, pieces);
-    }
-    for (const [date, pieces] of contentByDate) {
-        const annotation = annotations?.get(date);
-        if (annotation) pieces.push(JSON.stringify(['activity', annotation]));
-    }
-    for (const session of absences) {
-        const pieces = contentByDate.get(session.date) ?? [];
-        pieces.push(JSON.stringify(['absence', session.reasons]));
-        contentByDate.set(session.date, pieces);
-    }
-    return Object.fromEntries([...contentByDate].sort(([a], [b]) => a.localeCompare(b)).map(([date, pieces]) => {
-        const content = JSON.stringify(pieces);
-        let a = 2166136261, b = 3339675911;
-        for (let index = 0; index < content.length; index++) {
-            const value = content.charCodeAt(index);
-            a = Math.imul(a ^ value, 16777619);
-            b = Math.imul(b ^ value, 2246822519);
-        }
-        return [date, (a >>> 0).toString(16).padStart(8, '0') + (b >>> 0).toString(16).padStart(8, '0')];
-    }));
-};
-
-export const getNewDates = (lessonsData: LessonsData, classId: string, meta = readPrintMeta(classId), absences: readonly AbsenceSession[] = [], annotations?: ReadonlyMap<string, string>): string[] =>
-    Object.entries(sessionPrintSignatures(lessonsData, absences, annotations)).filter(([date, signature]) => meta.confirmedContent[date] !== signature).map(([date]) => date);
-
-const CHILD_KEYS = ['sections', 'subsections', 'subsubsections', 'items'] as const;
-const ownDateOf = (node: any): string => printDateKey(node?.date);
-
-/**
- * Une branche est retenue si elle porte une séance choisie, ou si elle est un
- * contenu NON daté placé sous une séance choisie (même rangée de papier dans
- * le cahier complet : un exercice non daté sous une section datée l'accompagne).
- */
-const nodeHasKeptContent = (node: any, keep: Set<string>, inherited = false): boolean => {
-    if (typeof node !== 'object' || node === null) return false;
-    const date = ownDateOf(node);
-    if (date && keep.has(date)) return true;
-    if (!date && inherited) return true;
-    const childInherited = !date && inherited;
-    return CHILD_KEYS.some(childKey => Array.isArray(node[childKey]) && node[childKey].some((child: any) => nodeHasKeptContent(child, keep, childInherited)));
-};
-
-const pruneNode = <T extends Record<string, any>>(node: T, keep: Set<string>, inherited = false): T => {
-    const clone: any = { ...node };
-    const ownDate = ownDateOf(clone);
-    const ownKept = ownDate ? keep.has(ownDate) : inherited;
-    // Un parent peut rester pour donner le contexte d'une séance retenue,
-    // mais sa propre date ne doit jamais réapparaître dans un tirage filtré.
-    if (ownDate && !keep.has(ownDate)) delete clone.date;
-    // Gardé seulement pour ses descendants : il n'imprime que son titre,
-    // ou rien du tout si ce titre est déjà dans le classeur (voir headingOwners).
-    if (ownKept) delete clone._printContext;
-    else clone._printContext = true;
-    if (!ownKept && clone._printHeadingShown === false) clone._printHidden = true;
-    else delete clone._printHidden;
-    delete clone._printHeadingShown;
-    for (const childKey of CHILD_KEYS) {
-        const children = clone[childKey];
-        if (Array.isArray(children)) {
-            clone[childKey] = children
-                .filter((child: any) => nodeHasKeptContent(child, keep, ownKept))
-                .map((child: any) => pruneNode(child, keep, ownKept));
-        }
-    }
-    if (clone.separatorAfter) {
-        delete clone.separatorAfter;
-    }
-    return clone as T;
-};
-
-/**
- * Ne garde que les branches contenant au moins une séance dont la date fait
- * partie de `dates` (les titres de chapitres/sections parents sont conservés
- * pour le contexte).
- */
-export const filterLessonsByDates = (lessonsData: LessonsData, dates: string[]): LessonsData => {
-    const keep = new Set(dates.map(printDateKey).filter(Boolean));
-    return lessonsData
-        .filter(chapter => nodeHasKeptContent(chapter, keep))
-        .map(chapter => pruneNode(chapter, keep));
-};
-
-const structuralLabel = (elementType: string, indices: { sectionIndex?: number; subsectionIndex?: number; subsubsectionIndex?: number }, part?: ChapterPart): string => {
-    if (elementType === 'section' && indices.sectionIndex !== undefined) return sectionLetter(indices.sectionIndex, part);
-    if (elementType === 'subsection' && indices.subsectionIndex !== undefined) return String(indices.subsectionIndex + 1);
-    if (elementType === 'subsubsection' && indices.subsubsectionIndex !== undefined) return romanNumber(indices.subsubsectionIndex + 1).toLowerCase();
-    return '';
-};
-
-const HEADING_TYPES = new Set(['chapter', 'section', 'subsection', 'subsubsection']);
-
-/**
- * Séance « propriétaire » de chaque titre de plan, dans l'ordre de lecture du
- * cahier complet : sa propre date (ou celle héritée d'un parent daté), sinon
- * celle de la première ligne datée qui le suit — le titre tombe sur la même
- * feuille que cette séance et a été imprimé avec elle.
- */
-export const headingOwners = (lessons: LessonsData): Map<object, string> => {
-    const rows = buildLessonRows(lessons);
-    const effective = new Map<string, string>();
-    const dates = rows.map(row => {
-        const parent = row.ancestorKeys[row.ancestorKeys.length - 1];
-        const date = printDateKey((row.data as { date?: string }).date) || (parent ? effective.get(parent) ?? '' : '');
-        effective.set(row.key, date);
-        return date;
+  for (const row of buildLessonRows(effective)) {
+    const raw = row.data.date;
+    if (typeof raw !== 'string' || !raw.trim()) continue;
+    const keys = sessionDateKeys(raw);
+    const targets = keys.length > 0 ? keys : [printDateKey(raw)].filter(Boolean);
+    const payload = JSON.stringify({
+      type: row.elementType,
+      title: 'title' in row.data ? row.data.title : 'name' in row.data ? row.data.name : '',
+      description: 'description' in row.data ? row.data.description : '',
+      content: 'content' in row.data ? row.data.content : '',
+      remark: row.data.remark ?? '',
+      date: raw,
     });
-    const owners = new Map<object, string>();
-    let next = '';
-    for (let index = rows.length - 1; index >= 0; index -= 1) {
-        if (dates[index]) next = dates[index];
-        if (HEADING_TYPES.has(rows[index].elementType)) owners.set(rows[index].data, dates[index] || next);
-    }
-    return owners;
-};
+    for (const date of targets) addChunk(date, payload);
+  }
 
-/**
- * Freeze displayed numbers before filtering/reindexing, without modifying the notebook.
- *
- * Esprit « classeur continu » : un tirage partiel rejoint des feuilles déjà
- * posées dans le classeur. Un titre de chapitre ou de paragraphe n'y est
- * imprimé que s'il OUVRE une séance du tirage. S'il ouvre une séance
- * antérieure, il est déjà dans le classeur (imprimé, ou écrit à la main) : il
- * est tu, et ses sous-titres gardent leur numérotation d'origine. La suite d'un
- * chapitre repris (voir chapterParts) ouvre sa propre séance : elle s'imprime
- * avec elle, là où le cours revient au chapitre.
- */
-export const createPrintSelection = (
-    lessons: LessonsData,
-    dates: string[],
-    numberingEnabled: boolean | import('../../types').ContentNumbering = true,
-): LessonsData => {
-    const keep = new Set(dates.map(printDateKey).filter(Boolean));
-    const owners = headingOwners(lessons);
-    const parts = chapterParts(lessons);
-    const headingShown = (owner: string) => Boolean(owner) && keep.has(owner);
-    const numbers = buildContentNumbers(lessons, numberingEnabled);
-    const byNode = new Map<object, string>();
-    const labels = new Map<object, string>();
-    for (const row of buildLessonRows(lessons)) {
-        const number = numbers.get(row.key);
-        if (number) byNode.set(row.data, number);
-        // Repères de plan (A, B… / 1, 2… / i, ii…) : ils dérivent de la position
-        // dans le cahier complet et ne doivent pas repartir de « A » une fois filtrés.
-        const label = structuralLabel(row.elementType, row.indices, parts.get(row.indices.chapterIndex));
-        if (label) labels.set(row.data, label);
-    }
-    const clone = (node: any): any => {
-        const next = { ...node };
-        const number = byNode.get(node);
-        if (number) next.number = number;
-        const label = labels.get(node);
-        if (label) next._printLabel = label;
-        const owner = owners.get(node);
-        if (owner !== undefined) next._printHeadingShown = headingShown(owner);
-        for (const key of ['sections', 'subsections', 'subsubsections', 'items']) {
-            if (Array.isArray(node[key])) next[key] = node[key].map(clone);
+  for (const absence of absenceSessions) {
+    const date = printDateKey(absence.date);
+    if (date) addChunk(date, `absence:${absence.reasons.join('|')}`);
+  }
+
+  const out: Record<string, string> = {};
+  for (const date of collectSessionDates(effective, absenceSessions)) {
+    const annotation = sessionAnnotationTexts ? (remarksForSessionDates(sessionAnnotationTexts, date) ?? '') : '';
+    const chunks = buckets.get(date) ?? [];
+    out[date] = hash64Hex(`${chunks.join('\n')}\n@@${annotation}`);
+  }
+  return out;
+}
+
+export function readPrintMeta(
+  classId: string,
+  syncedRecord?: SyncedPrintRecord,
+): LocalPrintMeta {
+  let localRecord: SyncedPrintRecord | undefined;
+  if (typeof localStorage !== 'undefined') {
+    try {
+      const raw = localStorage.getItem(`${PRINT_META_PREFIX}${classId}`);
+      if (raw) {
+        const parsed: unknown = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          const obj = parsed as Record<string, unknown>;
+          if (obj.printed && typeof obj.printed === 'object') {
+            localRecord = sanitizePrintRecord(obj);
+          } else {
+            const prefs = normalizePrintPrefs(obj.prefs);
+            const lastPrintedAt = typeof obj.lastPrintedAt === 'string' ? obj.lastPrintedAt : undefined;
+            localRecord = sanitizePrintRecord({ printed: {}, lastPrintedAt, prefs, prefsAt: typeof obj.prefsAt === 'string' ? obj.prefsAt : undefined });
+          }
         }
-        return next;
+      }
+    } catch {
+      /* stockage corrompu : repli sur la mémoire cloud */
+    }
+  }
+  const merged = mergePrintRecord(localRecord, syncedRecord);
+  return {
+    printed: merged?.printed ?? {},
+    lastPrintedAt: merged?.lastPrintedAt ?? null,
+    ...(merged?.prefs ? { prefs: merged.prefs } : {}),
+    ...(merged?.prefsAt ? { prefsAt: merged.prefsAt } : {}),
+  };
+}
+
+export function getNewDates(
+  lessonsData: LessonsData,
+  _classId: string,
+  meta: LocalPrintMeta,
+  absenceSessions: readonly AbsenceSession[] = [],
+  sessionAnnotationTexts?: ReadonlyMap<string, string>,
+): string[] {
+  const signatures = sessionPrintSignatures(lessonsData, absenceSessions, sessionAnnotationTexts);
+  const allDates = collectSessionDates(lessonsData, absenceSessions);
+  return allDates.filter(date => {
+    const entry = meta.printed[date];
+    if (!entry) return true;
+    const decoded = decodePrinted(entry);
+    if (!decoded) return true;
+    return decoded.signature !== signatures[date];
+  });
+}
+
+function rowMatchesDates(rawDate: unknown, selected: ReadonlySet<string>): boolean {
+  if (typeof rawDate !== 'string' || !rawDate.trim()) return false;
+  const keys = sessionDateKeys(rawDate);
+  if (keys.length > 0) return keys.some(date => selected.has(date));
+  const single = printDateKey(rawDate);
+  return Boolean(single && selected.has(single));
+}
+
+function filterItems(
+  items: (LessonItem | TopLevelItem)[] | undefined,
+  selected: ReadonlySet<string>,
+): (LessonItem | TopLevelItem)[] {
+  if (!items) return [];
+  return items.filter(item => rowMatchesDates(item.date, selected));
+}
+
+function filterSubSubSections(
+  list: SubSubSection[] | undefined,
+  selected: ReadonlySet<string>,
+): SubSubSection[] {
+  if (!list) return [];
+  const out: SubSubSection[] = [];
+  for (const sss of list) {
+    const matchedOwn = rowMatchesDates(sss.date, selected);
+    const items = filterItems(sss.items, selected);
+    if (matchedOwn || items.length > 0) {
+      out.push({
+        ...sss,
+        ...(matchedOwn ? {} : { _printContext: true }),
+        items,
+      });
+    }
+  }
+  return out;
+}
+
+function filterSubSections(
+  list: SubSection[] | undefined,
+  selected: ReadonlySet<string>,
+): SubSection[] {
+  if (!list) return [];
+  const out: SubSection[] = [];
+  for (const ss of list) {
+    const matchedOwn = rowMatchesDates(ss.date, selected);
+    const items = filterItems(ss.items, selected);
+    const subsubsections = filterSubSubSections(ss.subsubsections, selected);
+    if (matchedOwn || items.length > 0 || subsubsections.length > 0) {
+      out.push({
+        ...ss,
+        ...(matchedOwn ? {} : { _printContext: true }),
+        items,
+        subsubsections,
+      });
+    }
+  }
+  return out;
+}
+
+function filterSections(
+  list: Section[] | undefined,
+  selected: ReadonlySet<string>,
+): Section[] {
+  if (!list) return [];
+  const out: Section[] = [];
+  for (const sec of list) {
+    const matchedOwn = rowMatchesDates(sec.date, selected);
+    const items = filterItems(sec.items, selected);
+    const subsections = filterSubSections(sec.subsections, selected);
+    if (matchedOwn || items.length > 0 || subsections.length > 0) {
+      out.push({
+        ...sec,
+        ...(matchedOwn ? {} : { _printContext: true }),
+        items,
+        subsections,
+      });
+    }
+  }
+  return out;
+}
+
+export function createPrintSelection(
+  lessonsData: LessonsData,
+  selectedDates: readonly string[],
+  _contentNumbering?: ContentNumbering | boolean,
+): LessonsData {
+  const selected = new Set(selectedDates);
+  const result: TopLevelItem[] = [];
+  for (const top of lessonsData) {
+    const matchedOwn = rowMatchesDates(top.date, selected);
+    const items = filterItems(top.items, selected);
+    const sections = filterSections(top.sections, selected);
+    if (matchedOwn || items.length > 0 || sections.length > 0) {
+      result.push({
+        ...top,
+        ...(matchedOwn ? {} : { _printContext: true }),
+        items,
+        sections,
+      });
+    }
+  }
+  return result;
+}
+
+export function savePrintPrefs(
+  classId: string,
+  prefs: PrintPrefs,
+  syncedRecord?: SyncedPrintRecord,
+): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    const current = readPrintMeta(classId, syncedRecord);
+    const next = {
+      printed: current.printed,
+      ...(current.lastPrintedAt ? { lastPrintedAt: current.lastPrintedAt } : {}),
+      prefs,
+      prefsAt: new Date().toISOString(),
     };
-    return filterLessonsByDates(lessons.map(clone), dates);
-};
+    writeDurably(`${PRINT_META_PREFIX}${classId}`, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function recordPrint(
+  classId: string,
+  signatures: Record<string, string>,
+  syncedRecord?: SyncedPrintRecord,
+): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    const now = new Date().toISOString();
+    const current = readPrintMeta(classId, syncedRecord);
+    const printed: Record<string, string> = { ...current.printed };
+    for (const [date, sig] of Object.entries(signatures)) {
+      if (!date || !sig) continue;
+      printed[date] = encodePrinted(sig, now);
+    }
+    const next = sanitizePrintRecord({
+      printed,
+      lastPrintedAt: now,
+      prefs: current.prefs,
+      prefsAt: current.prefsAt,
+    }) ?? { printed, lastPrintedAt: now };
+    writeDurably(`${PRINT_META_PREFIX}${classId}`, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function toSyncedPrintRecord(meta: LocalPrintMeta): SyncedPrintRecord | undefined {
+  return sanitizePrintRecord(meta);
+}

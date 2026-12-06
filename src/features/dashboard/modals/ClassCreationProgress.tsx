@@ -1,4 +1,5 @@
 import type { WizardStep } from './classCreationFlow';
+import { Button } from '@/components/ui/button';
 
 interface ClassCreationProgressProps {
   steps: WizardStep[];
@@ -71,15 +72,16 @@ export function ClassCreationProgress({ steps, currentIndex, label, stepLabel, o
             aria-current={current ? 'step' : undefined}
           >
             {complete ? (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={() => onReturn(step)}
-                className="flex flex-col items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer"
+                className="h-auto flex-col items-center gap-1.5 bg-transparent p-0 hover:bg-transparent"
                 title={stepLabel(step)}
                 aria-label={stepLabel(step)}
               >
                 {nodeContent}
-              </button>
+              </Button>
             ) : (
               <div className="flex flex-col items-center gap-1.5">
                 {nodeContent}

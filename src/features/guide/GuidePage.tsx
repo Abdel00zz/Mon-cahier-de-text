@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, FC } from 'react';
 import type { ReactNode } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { GuideModal } from './GuideModal';
-import type { GuideReference } from '@/constants/guide/model';
+import type { GuideReference } from '@/features/guide/content/model';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { BookOpen } from '@/components/ui/icons';
 import { WorkspacePage } from '@/components/ui/WorkspacePage';

@@ -214,20 +214,21 @@ export const ClassJsonImportModal: React.FC<ClassJsonImportModalProps> = ({
                         ['replace', 'Remplacer le cahier', 'Le contenu actuel est remplacé après confirmation.'],
                         ['append', 'Ajouter à la suite', 'Les nouveaux blocs sont ajoutés après le contenu actuel.'],
                     ] as const).map(([value, label, hint]) => (
-                        <button
+                        <Button
                             key={value}
                             type="button"
+                            variant={mode === value ? 'secondary' : 'outline'}
                             onClick={() => setMode(value)}
                             aria-pressed={mode === value}
-                            className={`min-h-16 rounded-xl border p-4 text-left transition-all cursor-pointer ${
+                            className={`h-auto min-h-16 flex-col items-start justify-start whitespace-normal rounded-xl p-4 text-left ${
                                 mode === value
                                     ? 'border-primary/50 bg-primary/10 text-foreground ring-2 ring-primary/20 shadow-xs'
                                     : 'border-border/80 bg-card text-muted-foreground hover:bg-muted/40'
                             }`}
                         >
                             <span className="block text-xs sm:text-sm font-bold text-foreground">{label}</span>
-                            <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">{hint}</span>
-                        </button>
+                            <span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{hint}</span>
+                        </Button>
                     ))}
                 </div>
 

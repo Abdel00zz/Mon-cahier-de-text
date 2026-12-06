@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { randomInt, range, shuffle } from 'es-toolkit';
 import type { AppLocale } from '../../types';
-import { PEDAGOGICAL_TIPS, pedagogicalTipForDay } from '../../constants/pedagogicalTips';
+import { PEDAGOGICAL_TIPS, pedagogicalTipForDay } from '../../lib/constants/pedagogicalTips';
 import { CompanionText } from './CompanionText';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 const DECK_STORAGE_KEY = 'cdt_pedagogical_tips_deck_v1';
 let memoryDeck: number[] = [];
@@ -65,6 +66,7 @@ function nextIntelligentOffset(currentOffset?: number): number {
 
 export function AssistantTips({ locale, day, initiallyOpen = false }: { locale: AppLocale; day: string; initiallyOpen?: boolean }) {
   const [offset, setOffset] = useState(0);
+  const [value, setValue] = useState<string>(initiallyOpen ? 'tip' : '');
 
   useEffect(() => {
     setOffset(current => nextIntelligentOffset(current));
@@ -74,21 +76,38 @@ export function AssistantTips({ locale, day, initiallyOpen = false }: { locale: 
   const copy = tip.copy[locale];
   const label = locale === 'ar' ? 'هل تعلم؟' : locale === 'en' ? 'Did you know?' : 'Le saviez-vous ?';
   const text = <CompanionText text={copy.text} highlights={[copy.keyword]} />;
+
   return (
-    <details
-      className="assistant-tips"
-      open={initiallyOpen || undefined}
-      onToggle={event => {
-        if ((event.currentTarget as HTMLDetailsElement).open) {
+    <Accordion
+      type="single"
+      collapsible
+      value={value}
+      onValueChange={next => {
+        setValue(next);
+        if (next === 'tip') {
           setOffset(current => nextIntelligentOffset(current));
         }
       }}
     >
-      <summary>{label}</summary>
-      <div className="assistant-tips__body">
-        <p className="assistant-panel__detail">{copy.quotation ? <q>{text}</q> : text}</p>
-        <a href={tip.source.url} target="_blank" rel="noopener noreferrer" className="assistant-tips__source" dir="auto">{tip.source.label}</a>
-      </div>
-    </details>
+      <AccordionItem value="tip" className="border-t border-b-0 border-border">
+        <AccordionTrigger className="text-xs text-muted-foreground hover:text-foreground">
+          {label}
+        </AccordionTrigger>
+        <AccordionContent className="space-y-2">
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {copy.quotation ? <q>{text}</q> : text}
+          </p>
+          <a
+            href={tip.source.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            dir="auto"
+          >
+            {tip.source.label}
+          </a>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }

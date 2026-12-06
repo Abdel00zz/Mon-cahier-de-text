@@ -1,42 +1,28 @@
 /* A quiet creation card on the same warm paper as the class cards. */
-.class-card--create {
+.class-card--create,
+[dir="ltr"] .class-card--create,
+[dir="rtl"] .class-card--create {
   --class-accent: hsl(var(--primary));
-  background: transparent;
-  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
+  padding: 0;
+  border: 1px dashed hsl(var(--border));
+  background: hsl(var(--card));
+  box-shadow: none;
+  transition:
+    transform 240ms cubic-bezier(.2,.8,.2,1),
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 220ms ease;
 }
 
-/* 1. Élimination complète des lignes de cahier, de la bordure épaisse et de la perforation */
+.dark .class-card--create {
+  background: hsl(var(--card));
+  border: 1px dashed hsl(var(--border));
+  box-shadow: none;
+}
+
+/* L'ancien calque feuille ne doit pas participer au flux flex de la carte */
 .class-card--create .class-card__sheet {
-  inset: 0;
-  border-radius: inherit;
-  overflow: hidden;
-  border: 1px dashed hsl(var(--border));
-  border-inline-end-width: 1px;
-  background: hsl(var(--card));
-  box-shadow: none;
-  mask: none !important;
-  -webkit-mask: none !important;
-  mask-image: none !important;
-  -webkit-mask-image: none !important;
-}
-
-/* Désactivation stricte des lignes réglées */
-.class-card--create .class-card__sheet::before {
-  content: none !important;
-  display: none !important;
-}
-
-/* Désactivation du coin plié pour un style épuré */
-.class-card--create .class-card__sheet::after {
-  content: none !important;
-  display: none !important;
-}
-
-/* Mode sombre : même surface que les autres cartes, filet discret. */
-.dark .class-card--create .class-card__sheet {
-  background: hsl(var(--card));
-  border: 1px dashed hsl(var(--border));
-  box-shadow: none;
+  display: none;
 }
 
 /* Contenu calé sur le bord de lecture, comme une ligne de liste système */
@@ -49,8 +35,8 @@
   justify-content: center;
   align-items: flex-start;
   gap: 14px;
-  padding-block: 20px;
-  padding-inline: 24px;
+  padding-block: 16px;
+  padding-inline: 20px;
   pointer-events: none;
 }
 
@@ -76,15 +62,9 @@
 }
 
 .dark .class-create-card__plus {
-  background: linear-gradient(
-    145deg,
-    hsl(var(--card) / 0.75) 0%,
-    color-mix(in srgb, hsl(var(--primary) / 0.32) 65%, hsl(var(--card))) 100%
-  );
-  border: 1.5px solid color-mix(in srgb, hsl(var(--primary) / 0.65) 60%, hsl(0 0% 100% / 0.16));
-  box-shadow:
-    inset 0 1px 0.5px 0 hsl(0 0% 100% / 0.35),
-    0 8px 22px -4px hsl(var(--background) / 0.3);
+  background: hsl(var(--secondary));
+  border: 1px solid hsl(var(--border));
+  box-shadow: none;
 }
 
 /* Libellé typographique raffiné */
@@ -111,22 +91,15 @@
 /* Survol & micro-interactions spring */
 @media (hover: hover) and (pointer: fine) and (min-width: 640px) and (prefers-reduced-motion: no-preference) {
   .class-card--create:has(.class-card__open:hover) {
-    transform: translateY(-3px);
-  }
-  .class-card--create:has(.class-card__open:hover) .class-card__sheet {
-    border-color: color-mix(in srgb, hsl(var(--primary) / 0.65) 65%, hsl(var(--border)));
-    box-shadow:
-      inset 0 1.5px 1.5px 0 hsl(0 0% 100% / 0.7),
-      0 14px 34px -8px hsl(var(--foreground) / 0.08);
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, hsl(var(--primary)) 45%, hsl(var(--border)));
+    box-shadow: 0 10px 24px -10px hsl(var(--foreground) / 0.1);
   }
   .class-card--create:has(.class-card__open:hover) .class-create-card__plus {
     transform: rotate(90deg) scale(1.06);
     border-radius: 12px;
     background: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
-    box-shadow:
-      inset 0 1.5px 1.5px 0 hsl(0 0% 100% / 0.9),
-      0 12px 24px -4px hsl(var(--foreground) / 0.12);
   }
   .class-card--create:has(.class-card__open:hover) .class-create-card__label {
     color: hsl(var(--primary));
@@ -142,8 +115,7 @@
 
 /* Variante rangée (mode liste ou tableau filtré) */
 .dashboard-class-create-row { margin-block-start: 14px; }
-.class-card--create[data-variant="row"] { min-height: 72px; }
-.class-card--create[data-variant="row"] .class-card__sheet { border-style: dashed; box-shadow: none; }
+.class-card--create[data-variant="row"] { min-height: 72px; border-style: dashed; box-shadow: none; }
 .class-card--create[data-variant="row"] .class-create-card__content {
   flex-direction: row;
   justify-content: center;
@@ -167,14 +139,21 @@
   .class-create-card__plus { width: 44px; height: 44px; border-radius: 12px; }
 }
 @container (min-width: 300px) {
-  .class-create-card__content { padding-inline: 28px; gap: 14px; }
+  .class-create-card__content { padding-inline: 24px; gap: 14px; }
   .class-create-card__plus { width: 52px; height: 52px; border-radius: 12px; }
   .class-create-card__label { font-size: 15.5px; }
 }
 @container (min-width: 420px) {
-  .class-create-card__content { padding-inline: 36px; gap: 16px; }
-  .class-create-card__plus { width: 56px; height: 56px; border-radius: 12px; }
-  .class-create-card__label { font-size: 17px; }
+  .class-create-card__content {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding-block: 16px;
+    padding-inline: 20px;
+    gap: 14px;
+  }
+  .class-create-card__plus { width: 44px; height: 44px; border-radius: 12px; }
+  .class-create-card__label { font-size: 15.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -182,14 +161,4 @@
   .class-card--create { transition: none; }
   .class-card--create:has(.class-card__open:hover) .class-create-card__plus,
   .class-card--create:has(.class-card__open:active) .class-create-card__plus { transform: none; }
-}
-
-/* The phone surface keeps its tint without sampling and blurring the backdrop. */
-@media (hover: none), (pointer: coarse), (max-width: 639px) {
-  .class-card--create .class-card__sheet,
-  .dark .class-card--create .class-card__sheet {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--class-paper);
-  }
 }

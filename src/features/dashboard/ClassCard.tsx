@@ -9,11 +9,14 @@ import { classCardLabelFor, classIdentityFor } from '@/domain/classes/classIdent
 import { useClassPress } from '@/features/dashboard/hooks/useClassPress';
 import { useCardSurface } from './hooks/useCardSurface';
 import { cn } from '@/lib/utils';
-import { classTitleStyle } from '@/constants/classTitleTypography';
+import { classTitleStyle } from '@/domain/classes/levels/classTitleTypography';
 import { ClassGroupWatermark } from './ClassGroupWatermark';
-import { formatWithOrdinals } from '@/components/typography/ordinalTypography';
+import { formatWithOrdinals } from '@/components/ui/typography/ordinalTypography';
 import { useDevice } from '@/hooks/useDevice';
+import { Button } from '@/components/ui/button';
 import type { DepartmentPalette } from './departmentPalette';
+import './classCardsBase.css';
+import './classCards.css';
 
 interface ClassCardProps {
     classInfo: ClassInfo;
@@ -78,11 +81,12 @@ const ClassCardComponent: FC<ClassCardProps> = ({
                 className={cn('class-card group', isActiveSession && 'class-card--active')}
             >
                 {/* Zone cliquable sur toute la carte */}
-                <button
+                <Button
                     type="button"
+                    variant="ghost"
                     {...pressHandlers}
                     aria-label={isActiveSession ? displayName : t('dashboard.openClass', { className: label.fullName })}
-                    className="class-card__open"
+                    className="class-card__open h-full w-full rounded-none p-0 hover:bg-transparent"
                 />
                 <span className="class-card__sheet" aria-hidden="true" />
                 <span className="class-card__feedback" aria-hidden="true">

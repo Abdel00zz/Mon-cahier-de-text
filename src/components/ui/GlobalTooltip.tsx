@@ -261,14 +261,13 @@ export const GlobalTooltip: React.FC = () => {
       id={GLOBAL_TOOLTIP_ID}
       ref={bubbleRef}
       role="tooltip"
-      className="global-ui-tooltip pointer-events-none fixed z-[200] w-max max-w-[min(20rem,calc(100vw-1rem))] rounded-lg border border-border/80 bg-card/95 backdrop-blur-md px-2.5 py-1.5 text-start text-[12px] font-medium leading-snug text-foreground shadow-md shadow-black/5"
+      className="global-ui-tooltip pointer-events-none fixed z-[200] w-max max-w-[min(20rem,calc(100vw-1rem))] rounded-md bg-primary px-3 py-1.5 text-start text-xs font-medium leading-snug text-primary-foreground shadow-md"
       style={{
         left: position?.x ?? tooltip.anchorX,
         top: position?.y ?? tooltip.anchorY,
         opacity: position ? 1 : 0,
-        fontFamily: 'var(--font-companion, var(--font-sans))',
         transform: position ? 'translateY(0)' : 'translateY(-2px)',
-        transition: 'opacity 160ms ease, transform 160ms ease',
+        transition: 'opacity 150ms ease, transform 150ms ease',
       }}
     >
       {tooltip.text}

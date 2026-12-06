@@ -1,0 +1,38 @@
+import { motion, useReducedMotion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
+import { CircleHelp, Settings, Users } from '@/components/ui/icons';
+import { preloadSettingsPage } from '@/app/preload';
+import { cn } from '@/lib/utils';
+import type { NavigationCopy, TabType } from './navigationConfig';
+
+export function NavigationButton({ tab, active, onSelect, copy, expanded = true, mobile = false }: {
+  tab: TabType; active: boolean; onSelect: (tab: TabType) => void; copy: NavigationCopy;
+  expanded?: boolean; mobile?: boolean;
+}) {
+  const reduced = useReducedMotion();
+  const Icon = tab === 'dashboard' ? Users : tab === 'settings' ? Settings : CircleHelp;
+  const prepare = tab === 'settings' ? preloadSettingsPage : undefined;
+  return <Button type="button" variant="ghost" onClick={() => onSelect(tab)} onPointerEnter={prepare} onFocus={prepare}
+    aria-label={copy[tab]} aria-current={active ? 'page' : undefined} title={copy[tab]}
+    className={cn('workspace-nav-button h-auto active:scale-[0.96] motion-reduce:active:scale-100', mobile ? 'workspace-nav-button--mobile' : 'workspace-nav-button--desktop',
+      !expanded && 'workspace-nav-button--compact')}>
+    {active && (
+      <motion.span
+        aria-hidden
+        className="workspace-nav-active"
+        layoutId={mobile ? 'mobile-navigation-active' : 'sidebar-navigation-active'}
+        transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 450, damping: 32 }}
+      />
+    )}
+    <span
+      aria-hidden
+      className={cn(
+        'relative z-10 grid shrink-0 place-items-center',
+        mobile ? 'size-[22px]' : (tab === 'help' ? 'size-7' : 'size-[22px]')
+      )}
+    >
+      <Icon strokeWidth={mobile ? 1.8 : 1.25} absoluteStrokeWidth className="size-full" />
+    </span>
+    {(mobile || expanded) && <span className={cn('workspace-nav-label relative z-10 min-w-0', mobile ? 'mobile-tab-label' : 'truncate text-sm')}>{copy[tab]}</span>}
+  </Button>;
+}

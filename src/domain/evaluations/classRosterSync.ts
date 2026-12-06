@@ -1,5 +1,5 @@
 import { uniq } from 'es-toolkit';
-import type { AppConfig, ClassRoster } from '../../types.js';
+import type { AppConfig, ClassRoster } from '../../types/index.js';
 import { MAX_STUDENTS, normalizeStudentNames, studentIdentityKey } from './studentRoster.js';
 import { dequal } from 'dequal';
 

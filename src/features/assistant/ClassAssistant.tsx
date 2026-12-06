@@ -1,17 +1,17 @@
 import type { SessionScheduleStatus } from '@/domain/calendar/sessionScheduleStatus';
-import { useTeacherMessaging } from '@/contexts/TeacherMessagingContext';
+import { useTeacherMessaging } from '@/app/providers/TeacherMessagingContext';
 import { conversationCopy } from '@/features/messages/conversationCopy';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { AppConfig, AppLocale, ClassEvaluationEntry, ClassInfo, LessonsData } from '@/types';
 import type { GuidanceConfig } from '@/domain/assistant/classGuidance';
 import { resolveNotificationPrompt } from '@/domain/assistant/companionDecision';
-import { defaultNotificationSettings } from '@/hooks/useConfigManager';
+import { defaultNotificationSettings } from '@/app/state/useConfigManager';
 import { AssistantPopover } from './AssistantPopover';
 import { PwaInstallModal } from './PwaInstallModal';
 import { useCompanionRevision } from './useCompanionRevision';
 import { useSyncProgress } from '@/hooks/useSyncProgress';
-import { useSync } from '@/contexts/SyncContext';
-import { isNetworkOnline } from '@/platform/networkStatus';
+import { useSync } from '@/app/providers/SyncContext';
+import { isNetworkOnline } from '@/infrastructure/device/networkStatus';
 import { useNetworkOnline } from '@/hooks/useNetworkOnline';
 import {
   getPwaInstallSnapshot,
@@ -19,15 +19,15 @@ import {
   setPwaGuideOpen,
   subscribePwaInstall,
   triggerPwaInstall,
-} from '@/platform/pwaInstall';
+} from '@/infrastructure/device/pwaInstall';
 import {
   getNotificationActivationSnapshot,
   openCompanionNotificationSettings,
   subscribeNotificationActivation,
   triggerCompanionNotificationActivation,
-} from '@/platform/notificationActivation';
+} from '@/infrastructure/device/notificationActivation';
 import { WhatsAppContact } from '@/features/messages/WhatsAppContact';
-import { hasSupportWhatsApp } from '@/constants/support';
+import { hasSupportWhatsApp } from '@/lib/constants/support';
 import { useMoroccoToday } from '@/hooks/useMoroccoToday';
 import { readNotebookActivity } from '@/infrastructure/storage/companionActivity';
 import { useCompanionGuide } from './useCompanionGuide';

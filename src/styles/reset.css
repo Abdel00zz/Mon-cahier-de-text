@@ -1,65 +1,37 @@
-/* Tailwind Preflight owns the structural reset: box sizing, zero margins,
- * borders, headings, lists, media, tables and native controls. These app-level
- * additions stay in base so component styles and accessibility overrides win. */
+/* Base element reset compatible with Tailwind CSS v4 preflight. */
 @layer base {
-  html {
-    -webkit-text-size-adjust: 100%;
-    text-size-adjust: 100%;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    font-kerning: normal;
-    font-optical-sizing: auto;
-    font-synthesis: none;
-    font-variant-ligatures: common-ligatures contextual;
-    font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1;
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
 
+  html,
   body {
-    min-inline-size: 0;
-    min-block-size: 100vh;
-    min-block-size: 100svh;
-    /* Une encre optiquement plus dense sur les écrans haute densité. */
-    font-synthesis-weight: none;
-    font-synthesis-style: none;
+    height: 100%;
   }
 
-  /* Les chiffres de tableau restent alignés d'une ligne à l'autre : la lecture
-     des dates, notes et totaux gagne en netteté sans changer la fonte. */
-  :where(table, .tabular-nums, [data-numeric]) {
-    font-variant-numeric: tabular-nums lining-nums;
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
   }
 
-  :where(p, li, dd, blockquote) {
-    text-wrap: pretty;
-  }
-
-  /* Native field metrics follow the surrounding bilingual typography. */
-  :where(button, input, optgroup, select, textarea), ::file-selector-button {
-    font-family: inherit;
-    font-size: inherit;
-    font-weight: inherit;
-    line-height: inherit;
-    letter-spacing: inherit;
-  }
-
-  :where(fieldset, input, select, textarea) { min-inline-size: 0; }
-  :where(fieldset, legend) { max-inline-size: 100%; }
-  :where(textarea) { resize: vertical; }
-  :where(button:enabled, summary, [role="button"]:not([aria-disabled="true"])) { cursor: pointer; }
-  :where(button:disabled, input:disabled, select:disabled, textarea:disabled) { cursor: default; }
-
-  /* Keep content and formulas accessible; no global overflow, outline,
-   * selection, appearance or animation reset. Native focus/zoom remain usable. */
-  :where(img, video) { max-inline-size: 100%; block-size: auto; }
-  :where(iframe, embed, object) { max-inline-size: 100%; }
-
-  @media (prefers-reduced-motion: reduce) {
-    html,
-    html:focus-within { scroll-behavior: auto; }
+  button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   @media (forced-colors: active) {
-    :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+    :focus-visible {
+      outline: 2px solid CanvasText;
+      outline-offset: 2px;
+    }
   }
+}
+
+[hidden] {
+  display: none !important;
 }

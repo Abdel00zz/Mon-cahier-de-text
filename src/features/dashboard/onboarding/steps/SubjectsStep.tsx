@@ -1,10 +1,9 @@
 import { memo, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { LessonSearchIllustration } from '@/components/ui/DynamicIllustration';
 import { Check } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
-import { formatLocalizedSubjectDisplayName } from '@/constants';
+import { formatLocalizedSubjectDisplayName } from '@/lib/constants/subjects';
 import { cn } from '@/lib/utils';
 import type { ModalLang, OnboardingCopy } from '../types';
 
@@ -72,16 +71,15 @@ export const SubjectsStep = memo<SubjectsStepProps>(
           {visibleSubjects.map((subject) => {
             const selected = selectedSubjects.includes(subject);
             return (
-              <motion.button
+              <Button
                 key={subject}
                 type="button"
+                variant={selected ? 'secondary' : 'outline'}
                 role="checkbox"
                 aria-checked={selected}
-                whileTap={{ scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 28 }}
                 onClick={() => onToggle(subject)}
                 className={cn(
-                  'keep-surface keep-interactive keep-choice group flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 text-start text-sm font-medium sm:text-base transition-colors duration-200',
+                  'keep-surface keep-interactive keep-choice group flex h-auto min-h-12 w-full justify-start cursor-pointer items-center gap-3 px-4 py-3 text-start text-sm font-medium sm:text-base transition-all duration-200 active:scale-[0.96] motion-reduce:active:scale-100',
                   selected && 'border-primary/40 bg-primary/10 shadow-sm'
                 )}
               >
@@ -97,10 +95,10 @@ export const SubjectsStep = memo<SubjectsStepProps>(
                     <Check className="h-3.5 w-3.5 stroke-[3]" aria-hidden="true" />
                   )}
                 </span>
-                <span className="min-w-0 flex-1">
+                <span className="min-w-0 flex-1 whitespace-normal">
                   {formatLocalizedSubjectDisplayName(subject, lang)}
                 </span>
-              </motion.button>
+              </Button>
             );
           })}
         </div>

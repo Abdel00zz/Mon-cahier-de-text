@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { range, uniq } from 'es-toolkit';
 import { cn } from '@/lib/utils';
-import { listViewport, visibleRange } from '@/platform/virtualGeometry';
-import { createScrollActivity } from '@/platform/scrollActivity';
+import { listViewport, visibleRange } from '@/infrastructure/device/virtualGeometry';
+import { createScrollActivity } from '@/infrastructure/device/scrollActivity';
 
 export interface VirtualItem {
   index: number;

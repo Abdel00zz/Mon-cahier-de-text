@@ -1,6 +1,6 @@
 import { uniq } from 'es-toolkit';
 import { GraduationCap, School, FlaskConical } from '@/components/ui/icons';
-import { SUBJECTS } from '@/constants';
+import { SUBJECTS } from '@/lib/constants/subjects';
 import type { CycleOption, ModalLang, OnboardingCopy } from './types';
 
 export const ONBOARDING_CYCLES: CycleOption[] = [

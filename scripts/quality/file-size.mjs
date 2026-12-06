@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const BASELINE = path.join(ROOT, 'quality', 'file-size-baseline.json');
+const BASELINE = path.join(ROOT, 'scripts', 'quality', 'baselines', 'file-size-baseline.json');
 const OUTPUT = path.join(ROOT, 'artifacts', 'quality', 'file-size.json');
 const MAX_LINES = 400;
 const EXTENSIONS = new Set(['.ts', '.tsx', '.css']);

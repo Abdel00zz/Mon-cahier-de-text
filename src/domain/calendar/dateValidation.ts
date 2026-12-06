@@ -1,5 +1,5 @@
-import { AppConfig, AppLocale, ClassInfo } from '../../types.js';
-import { formatLocalizedClassDisplayName } from '../../constants/class-levels.js';
+import { AppConfig, AppLocale, ClassInfo } from '../../types/index.js';
+import { formatLocalizedClassDisplayName } from '../classes/levels/class-levels.js';
 import {
     HolidayCalendar,
     getEffectiveSchoolYear,

@@ -1,4 +1,4 @@
-import type { LessonsData } from '../../types.js';
+import type { LessonsData } from '../../types/index.js';
 import { toDisplayText } from '../../lib/text/textValue.js';
 import { isRecord } from './notebookSchema.js';
 import { walkNotebook } from './notebookTraversal.js';

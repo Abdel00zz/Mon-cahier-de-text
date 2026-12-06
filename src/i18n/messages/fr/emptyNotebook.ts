@@ -1,7 +1,7 @@
 // Traductions fr — emptyNotebook.
 export const messages: Record<string, string> = {
-  'emptyNotebook.label': 'Démarrage',
-  'emptyNotebook.programAvailable': 'Programme officiel disponible.',
+  'emptyNotebook.label': 'Bien démarrer',
+  'emptyNotebook.programAvailable': 'Un programme officiel est disponible.',
   'emptyNotebook.importProgram': 'Importer le programme officiel',
-  'emptyNotebook.createChapter': 'Créez votre premier chapitre pour démarrer le suivi',
+  'emptyNotebook.createChapter': 'Créez votre premier chapitre pour commencer le suivi',
 };

@@ -41,8 +41,11 @@ export interface HapticFeedback {
   selection: () => void;
 }
 
-const canVibrate = (): boolean =>
-  typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+const canVibrate = (): boolean => {
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false;
+  const activation = (navigator as Navigator & { userActivation?: { hasBeenActive?: boolean } }).userActivation;
+  return activation ? Boolean(activation.hasBeenActive) : true;
+};
 
 let iosSwitch: HTMLLabelElement | null = null;
 

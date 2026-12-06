@@ -5,7 +5,7 @@ export const messages: Record<string, string> = {
   'selection.dateToday': 'Dater aujourd’hui',
   'selection.today': 'Aujourd’hui',
   'selection.chooseDate': 'Choisir une date…',
-  'selection.unassignDate': 'Dissocier la date',
+  'selection.unassignDate': 'Retirer la date',
   'selection.delete': 'Supprimer',
   'selection.actionsAria': 'Actions sur la sélection',
   'selection.moreActions': 'Autres actions',

@@ -3,8 +3,9 @@ const CHUNK_WARN_LIMIT_KB = 320;
 
 const vendorGroups: Array<{ chunk: string; test: RegExp }> = [
   { chunk: 'react', test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+  { chunk: 'radix', test: /[\\/]node_modules[\\/](@radix-ui|@floating-ui|react-remove-scroll|react-remove-scroll-bar|aria-hidden|react-style-singleton|use-callback-ref|use-sidecar|get-nonce)[\\/]/ },
   { chunk: 'math', test: /[\\/]node_modules[\\/]katex[\\/]/ },
-  { chunk: 'ui', test: /[\\/]node_modules[\\/](framer-motion|motion-dom|motion-utils|lucide-react)[\\/]/ },
+  { chunk: 'ui', test: /[\\/]node_modules[\\/](framer-motion|motion|motion-dom|motion-utils|lucide-react|react-modal-sheet)[\\/]/ },
 ];
 
 const manualChunks = (id: string): string | undefined => {

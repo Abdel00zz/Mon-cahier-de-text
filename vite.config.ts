@@ -1,66 +1,55 @@
-import path from 'path';
-import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { BUNDLE_OPTIMIZATION } from './scripts/vite/optimization';
+import { modernMathFonts, pruneLegacyMathFonts } from './scripts/vite/modern-math-fonts';
 import { premiumPerformancePlugin } from './scripts/vite/performance-plugin';
 import { pwaOfflineAssets } from './scripts/vite/pwa-offline-assets';
 import { versionFile } from './scripts/vite/version-file';
-import { modernMathFonts, pruneLegacyMathFonts } from './scripts/vite/modern-math-fonts';
 
-const PROJECT_ROOT = path.dirname(fileURLToPath(import.meta.url));
-const PACKAGE_VERSION = (JSON.parse(readFileSync(path.join(PROJECT_ROOT, 'package.json'), 'utf8')) as { version: string }).version;
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-export default defineConfig(({ mode }) => {
-    const entries: Record<string, string> = {
-        main: path.resolve(PROJECT_ROOT, 'index.html'),
-        admin: path.resolve(PROJECT_ROOT, 'admin.html'),
-    };
-    const env = loadEnv(mode, '.', '');
-    const port = Number(process.env.PORT || env.PORT) || 3000;
-    return {
-        define: {
-            // Version de la page utilisée par le contrôle de mise à jour.
-            __APP_VERSION__: JSON.stringify(PACKAGE_VERSION),
-        },
-        server: {
-            port,
-            host: true,
-            strictPort: false,
-            allowedHosts: true,
-            hmr: false,
-            watch: { ignored: ['**/tmp/**', '**/artifacts/**'] },
-        },
-        plugins: [
-            react(),
-            tailwindcss(),
-            pruneLegacyMathFonts(),
-            pwaOfflineAssets(),
-            versionFile(),
-            premiumPerformancePlugin({ report: mode === 'analyze', strict: mode === 'analyze' }),
-        ],
-        resolve: {
-            alias: {
-                '@': path.resolve(PROJECT_ROOT, 'src')
-            }
-        },
-        css: { postcss: { plugins: [modernMathFonts()] } },
-        build: {
-            minify: 'terser',
-            outDir: 'dist',
-            assetsDir: 'assets',
-            emptyOutDir: true,
-            // Un seul budget fait foi (build/optimization.ts) : le seuil de
-            // Rollup et celui du plugin ne peuvent plus diverger.
-            chunkSizeWarningLimit: BUNDLE_OPTIMIZATION.CHUNK_WARN_LIMIT_KB,
-            rollupOptions: {
-                input: entries,
-                output: {
-                    manualChunks: BUNDLE_OPTIMIZATION.MANUAL_CHUNKS
-                }
-            }
-        }
-    };
+export default defineConfig(({ command, mode }) => {
+  if (command === 'build' && mode === 'production') {
+    process.env.NODE_ENV = 'production';
+  }
+  return ({
+  plugins: [
+    react(),
+    tailwindcss(),
+    pruneLegacyMathFonts(),
+    premiumPerformancePlugin({ report: mode === 'analyze' }),
+    pwaOfflineAssets(),
+    versionFile(),
+  ],
+  css: {
+    postcss: {
+      plugins: [modernMathFonts()],
+    },
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, 'src'),
+    },
+  },
+  server: {
+    host: '0.0.0.0',
+    port: 3000,
+    allowedHosts: true,
+  },
+  build: {
+    chunkSizeWarningLimit: BUNDLE_OPTIMIZATION.CHUNK_WARN_LIMIT_KB,
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, 'index.html'),
+        admin: path.resolve(__dirname, 'admin.html'),
+      },
+      output: {
+        manualChunks: BUNDLE_OPTIMIZATION.MANUAL_CHUNKS,
+      },
+    },
+  },
+  });
 });

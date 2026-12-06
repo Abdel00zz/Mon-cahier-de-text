@@ -172,23 +172,27 @@ export const Toolbar: React.FC<ToolbarProps> = React.memo(({
               className="editor-toolbar__search-input min-w-0 flex-1 h-11 rounded-lg px-3 text-base"
             />
             {localSearch && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 onClick={clearSearch}
                 className="editor-toolbar__action"
                 aria-label={t('toolbar.clearSearch')}
               >
                 <X className="h-5 w-5" />
-              </button>
+              </Button>
             )}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={closeSearch}
               className="editor-toolbar__action"
               aria-label={t('toolbar.closeSearch')}
             >
               <ChevronUp className="h-5 w-5" />
-            </button>
+            </Button>
           </div>
         </div>
       )}

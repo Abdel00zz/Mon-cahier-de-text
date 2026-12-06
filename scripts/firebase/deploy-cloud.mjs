@@ -20,8 +20,8 @@ const releaseName = 'projects/cahier-text/releases/cloud.firestore';
 const rulesBase = 'https://firebaserules.googleapis.com/v1';
 const release = await request(`${rulesBase}/${releaseName}`);
 const currentRules = await request(`${rulesBase}/${release.rulesetName}`);
-const rules = await fs.readFile('firestore.rules', 'utf8');
-const config = JSON.parse(await fs.readFile('firestore.indexes.json', 'utf8'));
+const rules = await fs.readFile('api/_lib/firebase/firestore.rules', 'utf8');
+const config = JSON.parse(await fs.readFile('api/_lib/firebase/firestore.indexes.json', 'utf8'));
 if (config.indexes.length) throw new Error('Composite index deployment is not implemented by this script');
 const fields = [];
 for (const item of config.fieldOverrides) {

@@ -10,6 +10,7 @@ import {
   Underline,
   X,
 } from '@/components/ui/icons';
+import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { cn } from '@/lib/utils';
@@ -207,29 +208,29 @@ export const ContextualDescriptionEditor: React.FC<ContextualDescriptionEditorPr
       <div role="toolbar" aria-label={t('editContent.formatSelection')} className="content-composer__toolbar">
         <div role="group" aria-label={t('editContent.formatSelection')} className="content-composer__group">
           {TEXT_ACTIONS.map(({ action, icon: Icon, labelKey, shortcut }) => (
-            <button key={action} type="button" className="content-composer__tool"
+            <Button key={action} type="button" variant="ghost" size="icon" className="content-composer__tool"
               onMouseDown={event => event.preventDefault()} onClick={() => applyFormat(action)}
               aria-label={t(labelKey)} title={`${t(labelKey)} (${shortcut})`}>
               <Icon />
-            </button>
+            </Button>
           ))}
         </div>
         <span className="content-composer__separator" aria-hidden="true" />
         <div role="group" aria-label={t('editContent.formatBullets')} className="content-composer__group">
           {LIST_ACTIONS.map(({ action, icon: Icon, labelKey }) => (
-            <button key={action} type="button" className="content-composer__tool"
+            <Button key={action} type="button" variant="ghost" size="icon" className="content-composer__tool"
               onMouseDown={event => event.preventDefault()} onClick={() => applyFormat(action)}
-              aria-label={t(labelKey)} title={t(labelKey)}><Icon /></button>
+              aria-label={t(labelKey)} title={t(labelKey)}><Icon /></Button>
           ))}
         </div>
         <span className="content-composer__separator" aria-hidden="true" />
         <div className="content-composer__group">
-          <button type="button" className="content-composer__tool"
+          <Button type="button" variant="ghost" size="icon" className="content-composer__tool"
             onMouseDown={event => event.preventDefault()} onClick={() => applyFormat('math')}
-            aria-label={t('editContent.formatMath')} title={t('editContent.formatMath')}><Sigma /></button>
-          <button type="button" className="content-composer__tool content-composer__highlight"
+            aria-label={t('editContent.formatMath')} title={t('editContent.formatMath')}><Sigma /></Button>
+          <Button type="button" variant="ghost" size="icon" className="content-composer__tool content-composer__highlight"
             onMouseDown={event => event.preventDefault()} onClick={() => applyColor('highlight')}
-            aria-label={t('editContent.formatHighlight')} title={t('editContent.formatHighlight')}><Highlighter /></button>
+            aria-label={t('editContent.formatHighlight')} title={t('editContent.formatHighlight')}><Highlighter /></Button>
           <DropdownMenu modal={false} open={showColorMenu} onOpenChange={open => {
             if (open) {
               const textarea = textareaRef.current;
@@ -241,8 +242,8 @@ export const ContextualDescriptionEditor: React.FC<ContextualDescriptionEditorPr
             setShowColorMenu(open);
           }}>
             <DropdownMenuTrigger asChild>
-              <button type="button" className="content-composer__tool" aria-label={t('editContent.formatColor')}
-                title={t('editContent.formatColor')}><Palette /></button>
+              <Button type="button" variant="ghost" size="icon" className="content-composer__tool" aria-label={t('editContent.formatColor')}
+                title={t('editContent.formatColor')}><Palette /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={8} className="content-composer__palette"
               aria-label={t('editContent.formatColor')}

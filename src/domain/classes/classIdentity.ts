@@ -7,7 +7,7 @@ import {
     lookupClassLevelIdentity,
     tierForLevelCode,
     type ClassTierKey,
-} from '../../constants/class-levels.js';
+} from './levels/class-levels.js';
 import { parseClassName } from './classAbbreviation.js';
 import { toDisplayText } from '../../lib/text/textValue.js';
 

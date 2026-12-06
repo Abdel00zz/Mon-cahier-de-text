@@ -1,16 +1,9 @@
 import { memo, useMemo, useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import {
-  formatLocalizedClassDisplayName,
-  formatLocalizedSubjectDisplayName,
-  CLASS_LEVELS_BY_CYCLE,
-  classLevelGroupsForCycle,
-  formatClassLevelGroupLabel,
-  SUBJECTS,
-  type ClassLevelGroupKey,
-} from '@/constants';
+import { formatLocalizedClassDisplayName, CLASS_LEVELS_BY_CYCLE, classLevelGroupsForCycle, formatClassLevelGroupLabel, type ClassLevelGroupKey } from '@/domain/classes/levels/class-levels';
+import { formatLocalizedSubjectDisplayName, SUBJECTS } from '@/lib/constants/subjects';
 import {
   classNameForLevelAndGroup,
   normalizeGroupNumber,
@@ -145,21 +138,18 @@ export const ClassesStep = memo<ClassesStepProps>(
                 <span className="text-xs font-semibold text-neutral-600 dark:text-neutral-400 sm:text-sm">
                   {isAr ? 'السلك:' : 'Cycle :'}
                 </span>
-                <div className="flex rounded-xl bg-neutral-100 p-1 dark:bg-[hsl(var(--border))]">
+                <div className="flex rounded-md bg-muted p-1">
                   {availableCyclesList.map((cycle) => (
-                    <button
+                    <Button
                       key={cycle}
                       type="button"
+                      variant={selectedCycle === cycle ? 'default' : 'ghost'}
+                      size="sm"
                       aria-pressed={selectedCycle === cycle}
                       onClick={() => setSelectedCycle(cycle)}
-                      className={`min-h-11 touch-manipulation rounded-lg px-3 py-1.5 text-xs font-bold transition-all sm:px-4 sm:text-sm ${
-                        selectedCycle === cycle
-                          ? 'bg-[var(--workspace-active-ink)] text-card shadow-xs font-bold'
-                          : 'text-muted-foreground hover:text-foreground'
-                      }`}
                     >
                       {copy.cycleLabels[cycle]}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -176,32 +166,27 @@ export const ClassesStep = memo<ClassesStepProps>(
                   {CLASS_LEVELS_BY_CYCLE.college.map((level) => {
                     const isSelected = selectedLevel === level;
                     return (
-                      <button
+                      <Button
                         key={level}
                         type="button"
+                        variant={isSelected ? 'default' : 'outline'}
                         aria-pressed={isSelected}
-                      onClick={() => setSelectedLevel(level)}
-                        className={`group relative flex min-h-[58px] sm:min-h-[76px] touch-manipulation flex-col items-center justify-center rounded-xl sm:rounded-2xl border p-2 text-center transition-all duration-150 active:scale-95 cursor-pointer sm:p-3.5 ${
-                          isSelected
-                            ? 'border-2 border-[var(--workspace-active-ink)] bg-[var(--workspace-active-fill)] text-[var(--workspace-active-ink)] font-bold shadow-xs  dark:bg-[var(--workspace-active-ink)]/20 '
-                            : 'border-[hsl(var(--border))] bg-card text-foreground hover:border-neutral-400 hover:bg-muted/50'
-                        }`}
+                        onClick={() => setSelectedLevel(level)}
+                        className="h-auto min-h-[58px] sm:min-h-[76px] flex-col gap-0.5 p-2 sm:p-3.5"
                       >
                         <span className="text-sm font-bold sm:text-base">{level}</span>
-                        <span className="mt-0.5 text-[10.5px] opacity-80 sm:text-xs">
+                        <span className="text-[10.5px] opacity-80 sm:text-xs">
                           {formatLocalizedClassDisplayName(level, lang)}
                         </span>
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
               </div>
             ) : (
-              /* Lycée ou Prépa : Paliers (TC, 1BAC, 2BAC) en 3 colonnes optimisées mobile */
               <div className="space-y-4 sm:space-y-5">
-                {/* Paliers présentés en grille de 3 cartes tactiles */}
                 <div>
-                  <label className="mb-2 block text-xs font-semibold text-neutral-600 dark:text-neutral-400 sm:text-sm">
+                  <label className="mb-2 block text-xs font-semibold text-muted-foreground sm:text-sm">
                     {isAr ? 'المستوى:' : 'Niveau :'}
                   </label>
                   <div className="grid grid-cols-3 gap-2 sm:gap-3">
@@ -209,30 +194,26 @@ export const ClassesStep = memo<ClassesStepProps>(
                       const isSelected = selectedGroupKey === group.key;
                       const shortBadge = shortBadgeFor(group.key);
                       return (
-                        <button
+                        <Button
                           key={group.key}
                           type="button"
+                          variant={isSelected ? 'default' : 'outline'}
                           aria-pressed={isSelected}
-                      onClick={() => handleSelectPalier(group.key)}
-                          className={`group relative flex min-h-[58px] sm:min-h-[76px] touch-manipulation flex-col items-center justify-center rounded-xl sm:rounded-2xl border p-2 text-center transition-all duration-150 active:scale-95 cursor-pointer sm:p-3.5 ${
-                            isSelected
-                              ? 'border-2 border-[var(--workspace-active-ink)] bg-[var(--workspace-active-fill)] text-[var(--workspace-active-ink)] font-bold shadow-xs  dark:bg-[var(--workspace-active-ink)]/20 '
-                              : 'border-[hsl(var(--border))] bg-card text-foreground hover:border-neutral-400 hover:bg-muted/50'
-                          }`}
+                          onClick={() => handleSelectPalier(group.key)}
+                          className="h-auto min-h-[58px] sm:min-h-[76px] flex-col gap-0.5 p-2 sm:p-3.5"
                         >
-                          <span className="text-[11px] font-semibold tracking-wider text-muted-foreground sm:text-xs">
+                          <span className="text-[11px] font-semibold tracking-wider opacity-75 sm:text-xs">
                             {shortBadge}
                           </span>
-                          <span className="mt-0.5 text-xs font-bold leading-tight sm:text-sm md:text-base">
+                          <span className="text-xs font-bold leading-tight sm:text-sm md:text-base">
                             {formatClassLevelGroupLabel(group.key, isAr ? 'ar' : 'fr')}
                           </span>
-                        </button>
+                        </Button>
                       );
                     })}
                   </div>
                 </div>
 
-                {/* Branches / Filières du palier sélectionné */}
                 <div>
                   <label className="mb-2 block text-xs font-semibold text-muted-foreground sm:text-sm">
                     {isAr ? 'الشعبة / المسلك:' : 'Filière :'}
@@ -243,19 +224,16 @@ export const ClassesStep = memo<ClassesStepProps>(
                       ?.levels.map((level) => {
                         const isSelected = selectedLevel === level;
                         return (
-                          <button
+                          <Button
                             key={level}
                             type="button"
+                            variant={isSelected ? 'default' : 'outline'}
                             aria-pressed={isSelected}
-                      onClick={() => setSelectedLevel(level)}
-                            className={`min-h-[44px] touch-manipulation rounded-xl px-3.5 py-2 text-xs font-semibold transition-all duration-150 active:scale-95 cursor-pointer sm:px-4 sm:py-2.5 sm:text-sm ${
-                              isSelected
-                                ? 'border-2 border-[var(--workspace-active-ink)] bg-[var(--workspace-active-fill)] text-[var(--workspace-active-ink)] font-bold shadow-xs  dark:bg-[var(--workspace-active-ink)]/25 '
-                                : 'border border-[hsl(var(--border))] bg-card text-foreground hover:border-neutral-400 hover:text-foreground'
-                            }`}
+                            onClick={() => setSelectedLevel(level)}
+                            className="text-xs sm:text-sm"
                           >
                             {getShortBranchLabel(level, isAr)}
-                          </button>
+                          </Button>
                         );
                       })}
                   </div>
@@ -263,7 +241,6 @@ export const ClassesStep = memo<ClassesStepProps>(
               </div>
             )}
 
-            {/* 3. Numéro de groupe (Fauj) */}
             <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
               <span className="text-xs font-semibold text-muted-foreground sm:text-sm">
                 {isAr ? 'رقم الفوج:' : 'Groupe :'}
@@ -272,19 +249,17 @@ export const ClassesStep = memo<ClassesStepProps>(
                 {['1', '2', '3', '4'].map((num) => {
                   const isSelected = groupInput === num;
                   return (
-                    <button
+                    <Button
                       key={num}
                       type="button"
+                      variant={isSelected ? 'default' : 'outline'}
+                      size="icon"
                       aria-pressed={isSelected}
                       onClick={() => setGroupInput(num)}
-                      className={`flex h-11 w-11 touch-manipulation items-center justify-center rounded-xl text-sm font-bold transition-all duration-150 active:scale-95 cursor-pointer ${
-                        isSelected
-                          ? 'border-2 border-[var(--workspace-active-ink)] bg-[var(--workspace-active-ink)] text-card shadow-xs'
-                          : 'border border-[hsl(var(--border))] bg-card text-foreground hover:border-neutral-400 hover:bg-muted'
-                      }`}
+                      className="font-bold"
                     >
                       {num}
-                    </button>
+                    </Button>
                   );
                 })}
                 <Input
@@ -293,12 +268,11 @@ export const ClassesStep = memo<ClassesStepProps>(
                   value={groupInput}
                   onChange={(e) => setGroupInput(sanitizeGroupNumberInput(e.target.value))}
                   aria-label={isAr ? 'رقم مخصص' : 'Numéro libre'}
-                  className="h-11 w-14 touch-manipulation rounded-xl border border-[hsl(var(--border))] bg-card px-1 text-center text-sm font-bold text-foreground focus:border-[var(--workspace-active-ink)] focus:outline-none"
+                  className="h-11 w-14 px-1 text-center text-sm font-bold"
                 />
               </div>
             </div>
 
-            {/* 4. Matière (si plusieurs matières) */}
             {subjectsList.length > 1 && (
               <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
                 <span className="text-xs font-semibold text-muted-foreground sm:text-sm">
@@ -308,19 +282,16 @@ export const ClassesStep = memo<ClassesStepProps>(
                   {subjectsList.map((subject) => {
                     const isSelected = selectedSubject === subject;
                     return (
-                      <button
+                      <Button
                         key={subject}
                         type="button"
+                        variant={isSelected ? 'default' : 'outline'}
                         aria-pressed={isSelected}
-                      onClick={() => setSelectedSubject(subject)}
-                        className={`min-h-[44px] touch-manipulation rounded-xl px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer sm:px-4 sm:text-sm ${
-                          isSelected
-                            ? 'bg-[var(--workspace-active-ink)] text-card font-bold shadow-xs border border-[var(--workspace-active-ink)]'
-                            : 'border border-[hsl(var(--border))] bg-card text-foreground hover:border-neutral-400'
-                        }`}
+                        onClick={() => setSelectedSubject(subject)}
+                        className="text-xs sm:text-sm"
                       >
                         {formatLocalizedSubjectDisplayName(subject, lang)}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -343,45 +314,23 @@ export const ClassesStep = memo<ClassesStepProps>(
         {/* Barre de navigation directe avec boutons tactiles ergonomiques */}
         <div className="onboarding-navigation onboarding-class-navigation">
           {onBack ? (
-            <motion.button
-              type="button"
-              onClick={onBack}
-              disabled={isSubmitting}
-              whileTap={{ scale: isSubmitting ? 1 : 0.95 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-              aria-label={copy.back}
-              className="inline-flex min-h-12 w-full sm:w-auto items-center justify-center gap-1.5 rounded-2xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground/80 hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
-            >
+            <Button type="button" variant="outline" size="lg" onClick={onBack} disabled={isSubmitting} aria-label={copy.back} className="w-full sm:w-auto">
               <span className="onboarding-back-label">{copy.back}</span>
-            </motion.button>
+            </Button>
           ) : (
             <div />
           )}
 
           <div className="onboarding-class-next flex min-w-0 items-center gap-2.5 w-full sm:w-auto">
             {onSkip && (
-              <motion.button
-                type="button"
-                onClick={onSkip}
-                disabled={isSubmitting}
-                whileTap={{ scale: isSubmitting ? 1 : 0.95 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-                className="inline-flex min-h-12 flex-1 sm:flex-initial items-center justify-center rounded-2xl px-5 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors cursor-pointer"
-              >
+              <Button type="button" variant="ghost" size="lg" onClick={onSkip} disabled={isSubmitting} className="flex-1 sm:flex-initial">
                 <span>{isAr ? 'تخطي' : 'Passer'}</span>
-              </motion.button>
+              </Button>
             )}
 
-            <motion.button
-              type="button"
-              disabled={!isFormValid || isSubmitting}
-              onClick={handleCreateClass}
-              whileTap={{ scale: (!isFormValid || isSubmitting) ? 1 : 0.95 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-              className="artistic-cta-button group inline-flex min-h-12 flex-1 sm:flex-initial items-center justify-center gap-2 rounded-2xl px-8 py-2.5 text-[15px] font-bold text-white shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:brightness-110 active:brightness-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none cursor-pointer transition-all duration-200"
-            >
+            <Button type="button" size="lg" disabled={!isFormValid || isSubmitting} onClick={handleCreateClass} className="flex-1 sm:flex-initial">
               <span>{isSubmitting ? copy.addingClass : isAr ? 'إنشاء قسمي' : 'Créer ma classe'}</span>
-            </motion.button>
+            </Button>
           </div>
         </div>
 

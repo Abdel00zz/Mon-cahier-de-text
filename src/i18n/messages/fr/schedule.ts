@@ -2,6 +2,6 @@
 export const messages: Record<string, string> = {
   'schedule.toast.slotSaved': 'Créneau enregistré : {name}',
   'schedule.toast.slotCleared': 'Créneau libéré',
-  'schedule.toast.sessionSaved': 'Séance de {hours} h enregistrée : {name}',
+  'schedule.toast.sessionSaved': 'Séance enregistrée ({hours} h) : {name}',
   'schedule.toast.sessionCleared': 'Créneaux libérés',
 };

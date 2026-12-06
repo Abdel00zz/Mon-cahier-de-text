@@ -1,4 +1,4 @@
-import type { AdminMessage, ClassInfo, TeacherRequestDraft, TeacherSnapshot } from '../../src/types.js';
+import type { AdminMessage, ClassInfo, TeacherRequestDraft, TeacherSnapshot } from '../../src/types/index.js';
 import { pendingAdminMessages, pendingTeacherRequests } from '../../src/domain/messages/conversation.js';
 import { beginAccountWrite } from './atomicWrite.js';
 import { appendConversationMessage, normalizeAdminMessages } from './adminMessages.js';

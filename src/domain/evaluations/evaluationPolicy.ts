@@ -8,7 +8,7 @@ import type {
   EvaluationKindPolicy,
   EvaluationPolicy,
   EvaluationPolicyAssignment,
-} from '../../types.js';
+} from '../../types/index.js';
 
 /*
  * LA POLITIQUE DU CONTRÔLE CONTINU — ce que la direction décide, nature par nature.

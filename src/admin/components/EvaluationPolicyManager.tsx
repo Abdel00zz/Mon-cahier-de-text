@@ -37,20 +37,21 @@ interface ToggleProps {
 }
 
 const Toggle: React.FC<ToggleProps> = ({ label, sub, checked, disabled, onChange }) => (
-    <button
+    <Button
         type="button"
+        variant="ghost"
         role="switch"
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className="policy-toggle"
+        className="policy-toggle h-auto justify-start whitespace-normal"
     >
         <span className="policy-toggle__rail" aria-hidden="true" />
         <span className="policy-toggle__text">
             {label}
             {sub && <span className="policy-toggle__sub">{sub}</span>}
         </span>
-    </button>
+    </Button>
 );
 
 export const EvaluationPolicyManager: React.FC<EvaluationPolicyManagerProps> = ({ onBack, phone }) => {
@@ -179,14 +180,16 @@ export const EvaluationPolicyManager: React.FC<EvaluationPolicyManagerProps> = (
                     <h3 className="policy-card__name">{copy.name}</h3>
                     <span className="policy-card__note">{copy.note}</span>
                     {differs && !inheriting ? (
-                        <button
+                        <Button
                             type="button"
+                            variant="secondary"
+                            size="sm"
                             onClick={() => update(kind, reference[kind])}
                             className="policy-badge min-h-11 cursor-pointer"
                             title={phone ? 'Revenir à la politique générale pour cette nature' : 'Revenir aux valeurs par défaut pour cette nature'}
                         >
                             Rétablir
-                        </button>
+                        </Button>
                     ) : (
                         <span className="policy-badge" data-tone="muted">{phone ? 'Politique générale' : 'Par défaut'}</span>
                     )}
@@ -247,16 +250,18 @@ export const EvaluationPolicyManager: React.FC<EvaluationPolicyManagerProps> = (
                         <span className="policy-document__label" id={`policy-doc-${kind}`}>Contenu (sujet, corrigé)</span>
                         <div className="policy-seg" role="radiogroup" aria-labelledby={`policy-doc-${kind}`}>
                             {DOCUMENT_OPTIONS.map(option => (
-                                <button
+                                <Button
                                     key={option.value}
                                     type="button"
+                                    variant={policy.document === option.value ? 'secondary' : 'ghost'}
+                                    size="sm"
                                     role="radio"
                                     aria-checked={policy.document === option.value}
                                     disabled={locked}
                                     onClick={() => update(kind, { document: option.value })}
                                 >
                                     {option.label}
-                                </button>
+                                </Button>
                             ))}
                         </div>
                     </div>
@@ -299,14 +304,14 @@ export const EvaluationPolicyManager: React.FC<EvaluationPolicyManagerProps> = (
 
             {phone && (
                 <div className="grid grid-cols-2 gap-2 rounded-2xl bg-muted p-1.5" role="radiogroup" aria-label="Source de la politique">
-                    <button type="button" role="radio" aria-checked={!draftCustom} onClick={() => chooseSource(false)} disabled={isLoading || isSaving}
-                        className={`min-h-11 rounded-xl px-3 text-xs font-black transition-colors ${!draftCustom ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
+                    <Button type="button" variant={!draftCustom ? 'secondary' : 'ghost'} role="radio" aria-checked={!draftCustom} onClick={() => chooseSource(false)} disabled={isLoading || isSaving}
+                        className={`min-h-11 rounded-xl px-3 text-xs font-black ${!draftCustom ? 'bg-card text-primary shadow-sm hover:bg-card' : 'text-muted-foreground hover:text-foreground'}`}>
                         Politique générale
-                    </button>
-                    <button type="button" role="radio" aria-checked={draftCustom} onClick={() => chooseSource(true)} disabled={isLoading || isSaving}
-                        className={`min-h-11 rounded-xl px-3 text-xs font-black transition-colors ${draftCustom ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`}>
+                    </Button>
+                    <Button type="button" variant={draftCustom ? 'secondary' : 'ghost'} role="radio" aria-checked={draftCustom} onClick={() => chooseSource(true)} disabled={isLoading || isSaving}
+                        className={`min-h-11 rounded-xl px-3 text-xs font-black ${draftCustom ? 'bg-card text-primary shadow-sm hover:bg-card' : 'text-muted-foreground hover:text-foreground'}`}>
                         Personnalisée
-                    </button>
+                    </Button>
                 </div>
             )}
 

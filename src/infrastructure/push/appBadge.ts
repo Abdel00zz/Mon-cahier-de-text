@@ -1,43 +1,65 @@
-import { applyAppBadge, nextInboxBadge, type InboxBadgeState } from '../../domain/notifications/appBadge';
-import { readWorkspaceScope, captureWorkspaceLease } from '../storage/accountWorkspace';
+import { applyAppBadge, nextInboxBadge, type InboxBadgeState } from '@/domain/notifications/appBadge';
 
-type BadgingNavigator = Navigator & Parameters<typeof applyAppBadge>[0];
-let queue = Promise.resolve();
-let lastState: InboxBadgeState | null = null;
-let generation = 0;
-let blockedRevision: string | undefined;
-export function enableInboxBadge(): void { blockedRevision = undefined; }
+const BADGE_STORAGE_KEY = 'cdt_inbox_badge_v1';
+let badgeEnabled = false;
 
-/** Serialize clear/update so a delayed notification cannot restore a signed-out badge. */
-export function syncInboxBadge(owner: string, count: number, updatedAt: number): Promise<void> {
-  const current = captureWorkspaceLease();
-  const expected = generation;
-  queue = queue.catch(() => {}).then(async () => {
-    if (!current() || expected !== generation || readWorkspaceScope()?.owner !== owner
-      || readWorkspaceScope()?.revision === blockedRevision) return;
-    const state = nextInboxBadge(lastState, { owner, count, updatedAt });
-    if (!state) return;
-    lastState = state;
-    if (!current()) return;
-    const registration = await navigator.serviceWorker?.getRegistration();
-    if (!current()) return;
-    if (registration?.active) registration.active.postMessage({ type: 'INBOX_BADGE', ...state });
-    else await applyAppBadge(navigator as BadgingNavigator, state.count);
-  });
-  return queue.catch(() => {});
+function readStoredBadge(): InboxBadgeState | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(BADGE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    return nextInboxBadge(null, parsed);
+  } catch {
+    return null;
+  }
 }
 
-export function clearInboxBadge(): Promise<void> {
-  // Invalidate queued updates immediately, before any slow unsubscribe request.
-  lastState = null;
-  generation++;
-  blockedRevision = readWorkspaceScope()?.revision;
-  const current = captureWorkspaceLease();
-  queue = queue.catch(() => {}).then(async () => {
-    if (!current()) return;
-    await applyAppBadge(navigator as BadgingNavigator, 0);
-    const registration = await navigator.serviceWorker?.getRegistration();
-    if (current()) registration?.active?.postMessage({ type: 'CLEAR_INBOX_BADGE' });
-  });
-  return queue.catch(() => {});
+async function postBadgeToServiceWorker(message: { type: 'INBOX_BADGE'; count: number } | { type: 'CLEAR_INBOX_BADGE' }): Promise<void> {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  try {
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage(message);
+      return;
+    }
+    const reg = await navigator.serviceWorker.getRegistration?.();
+    reg?.active?.postMessage(message);
+  } catch {
+    /* service worker indisponible */
+  }
+}
+
+export async function clearInboxBadge(): Promise<void> {
+  badgeEnabled = false;
+  if (typeof localStorage !== 'undefined') {
+    try { localStorage.removeItem(BADGE_STORAGE_KEY); } catch { /* ignore */ }
+  }
+  if (typeof navigator !== 'undefined') {
+    await applyAppBadge(navigator as unknown as { clearAppBadge?: () => Promise<void> }, 0);
+  }
+  await postBadgeToServiceWorker({ type: 'CLEAR_INBOX_BADGE' });
+}
+
+export function enableInboxBadge(): void {
+  badgeEnabled = true;
+  const cached = readStoredBadge();
+  if (cached && typeof navigator !== 'undefined') {
+    void applyAppBadge(navigator as unknown as { setAppBadge?: (count?: number) => Promise<void>; clearAppBadge?: () => Promise<void> }, cached.count);
+  }
+}
+
+export async function syncInboxBadge(owner: string, count: number, updatedAt: number): Promise<void> {
+  if (!badgeEnabled) badgeEnabled = true;
+  const previous = readStoredBadge();
+  const next = nextInboxBadge(previous, { owner, count, updatedAt });
+  if (!next) return;
+  if (typeof localStorage !== 'undefined') {
+    try { localStorage.setItem(BADGE_STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+  }
+  if (typeof navigator !== 'undefined') {
+    await applyAppBadge(navigator as unknown as { setAppBadge?: (count?: number) => Promise<void>; clearAppBadge?: () => Promise<void> }, next.count);
+  }
+  await postBadgeToServiceWorker(
+    next.count > 0 ? { type: 'INBOX_BADGE', count: next.count } : { type: 'CLEAR_INBOX_BADGE' },
+  );
 }

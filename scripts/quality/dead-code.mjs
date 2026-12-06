@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const BASELINE = path.join(ROOT, 'quality', 'dead-code-baseline.json');
+const BASELINE = path.join(ROOT, 'scripts', 'quality', 'baselines', 'dead-code-baseline.json');
 const OUTPUT = path.join(ROOT, 'artifacts', 'quality', 'dead-code.json');
 const args = new Set(process.argv.slice(2));
 const update = args.has('--update');

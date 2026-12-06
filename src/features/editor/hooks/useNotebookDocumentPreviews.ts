@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { AppConfig, ClassInfo, LessonsData } from '../../../types';
-import { useClassAssessments } from '../../../hooks/useAssessments';
+import { useClassAssessments } from '../../evaluations/useAssessments';
 import { useMoroccoToday } from '../../../hooks/useMoroccoToday';
 import { findNotebookAssessments, linkAssessments, notebookDocumentPreviews, type NotebookDocumentPreview } from '../../../domain/evaluations/assessmentSync';
 import { activityDocumentPreviews } from '@/domain/evaluations/activityDocumentPreviews';

@@ -1,5 +1,5 @@
 import type { Cycle } from '../../types';
-import { normalizeOfficialClassName } from '../../constants/class-levels.js';
+import { normalizeOfficialClassName } from './levels/class-levels.js';
 
 /**
  * Décomposition d'un nom de classe officiel en identité structurée.

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SRC = path.join(ROOT, 'src');
-const BASELINE = path.join(ROOT, 'quality', 'cycles-baseline.json');
+const BASELINE = path.join(ROOT, 'scripts', 'quality', 'baselines', 'cycles-baseline.json');
 const OUTPUT = path.join(ROOT, 'artifacts', 'quality', 'cycles.json');
 const args = new Set(process.argv.slice(2));
 const update = args.has('--update');

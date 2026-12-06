@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
+import { Button } from '../../components/ui/button';
 import type { AppLocale, ClassInfo } from '../../types';
-import { useTeacherMessaging } from '../../contexts/TeacherMessagingContext';
+import { useTeacherMessaging } from '../../app/providers/TeacherMessagingContext';
 import { isClassMatureForContentOffer } from '../../domain/assistant/contentSuggestion';
 import { WhatsAppContact } from './WhatsAppContact';
 import { conversationCopy } from './conversationCopy';
@@ -24,7 +25,7 @@ export function NotebookSupport({ locale, target, hint, label }: {
     const [open, setOpen] = useState(false);
     return <div>
         <WhatsAppContact locale={locale} hint={contentHint} label={label} target={target} intent="create" />
-        {messaging?.enabled && <button type="button" className="mx-auto mb-4 flex min-h-11 items-center rounded-xl border border-border px-4 text-sm text-foreground hover:bg-secondary" onClick={() => { setStarted(true); setOpen(true); }}>{copy.contact}</button>}
+        {messaging?.enabled && <Button type="button" variant="outline" className="mx-auto mb-4 flex min-h-11 rounded-xl" onClick={() => { setStarted(true); setOpen(true); }}>{copy.contact}</Button>}
         {started && <Suspense fallback={<p role="status">{copy.loading}</p>}><TeacherConversation key={`${messaging?.owner}:${target?.id ?? ''}`} open={open} onClose={() => setOpen(false)} locale={locale} target={target} context={contentHint} /></Suspense>}
     </div>;
 }

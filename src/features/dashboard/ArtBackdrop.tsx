@@ -1,3 +1,5 @@
+import './artBackdrop.css';
+
 /**
  * Fond d'atelier du tableau de bord : taches d'aquarelle et trame de points,
  * teintées par la palette harmonique des classes (`computeDynamicCanvasStyle`).

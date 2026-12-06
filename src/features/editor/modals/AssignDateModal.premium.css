@@ -14,12 +14,12 @@
   --remark-green-text: #1a7a52;
   --remark-green-border: rgba(26, 122, 82, 0.2);
   --remark-green-glow: rgba(26, 122, 82, 0.1);
-  --remark-chip-default-bg: #f2f2ef;
-  --remark-chip-default-hover: #e8e8e4;
-  --remark-chip-default-border: #e4e4e0;
-  --remark-chip-default-text: #5e5e5a;
-  --remark-textarea-bg: #fafaf8;
-  --remark-textarea-border: #e4e4e0;
+  --remark-chip-default-bg: hsl(var(--muted));
+  --remark-chip-default-hover: hsl(var(--accent));
+  --remark-chip-default-border: hsl(var(--border));
+  --remark-chip-default-text: hsl(var(--muted-foreground));
+  --remark-textarea-bg: hsl(var(--card));
+  --remark-textarea-border: hsl(var(--border));
   --remark-textarea-focus-border: hsl(var(--primary));
   --remark-textarea-focus-ring: hsl(var(--primary) / 0.18);
 }
@@ -29,12 +29,12 @@
   --remark-green-text: #86efac;
   --remark-green-border: rgba(134, 239, 172, 0.3);
   --remark-green-glow: rgba(134, 239, 172, 0.15);
-  --remark-chip-default-bg: #242421;
-  --remark-chip-default-hover: #2c2c28;
-  --remark-chip-default-border: #32322e;
-  --remark-chip-default-text: #a8a8a2;
-  --remark-textarea-bg: #141412;
-  --remark-textarea-border: #2e2e28;
+  --remark-chip-default-bg: hsl(var(--muted));
+  --remark-chip-default-hover: hsl(var(--accent));
+  --remark-chip-default-border: hsl(var(--border));
+  --remark-chip-default-text: hsl(var(--muted-foreground));
+  --remark-textarea-bg: hsl(var(--background));
+  --remark-textarea-border: hsl(var(--border));
   --remark-textarea-focus-border: hsl(var(--primary));
   --remark-textarea-focus-ring: hsl(var(--primary) / 0.28);
 }

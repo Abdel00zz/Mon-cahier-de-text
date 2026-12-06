@@ -6,5 +6,5 @@ export const messages: Record<string, string> = {
   'common.close': 'Fermer',
   'common.save': 'Enregistrer',
   'common.loading': 'Chargement…',
-  'common.error': 'Une erreur est survenue. Réessayez.',
+  'common.error': 'Une erreur est survenue. Veuillez réessayer.',
 };

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { formatLocalizedClassDisplayName } from '@/constants';
+import { formatLocalizedClassDisplayName } from '@/domain/classes/levels/class-levels';
 import type { ClassInfo, Cycle } from '@/types';
 import { normalizeTeacherCycles } from '@/domain/classes/teacherCycles';
 import { OnboardingShell } from './onboarding/OnboardingShell';

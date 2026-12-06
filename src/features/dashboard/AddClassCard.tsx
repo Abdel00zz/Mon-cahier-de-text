@@ -1,8 +1,9 @@
 import { memo } from 'react';
 import { Plus } from '@/components/ui/icons';
+import { Button } from '@/components/ui/button';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { classTitleStyle } from '@/constants/classTitleTypography';
+import { classTitleStyle } from '@/domain/classes/levels/classTitleTypography';
 import { useCardSurface } from './hooks/useCardSurface';
 import './addClassCard.css';
 
@@ -22,9 +23,10 @@ export const AddClassCard = memo(({ onCreate, variant = 'card' }: {
             dir={isRtl ? 'rtl' : 'ltr'}
             data-variant={variant}
         >
-            <button
+            <Button
                 type="button"
-                className="class-card__open"
+                variant="ghost"
+                className="class-card__open h-full w-full rounded-none p-0 hover:bg-transparent"
                 aria-label={t('dashboard.addClass')}
                 aria-haspopup="dialog"
                 onClick={() => { impact('light'); onCreate(); }}

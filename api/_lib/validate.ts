@@ -3,7 +3,7 @@ import { HttpError } from './http.js';
 import { isClassColor } from '../../src/domain/classes/classColors.js';
 import { assertNotebookStructure } from '../../src/domain/notebook/notebookValidation.js';
 import { baseRevisionOf } from '../../src/domain/sync/revisions.js';
-import { MAX_CONTENT_DOCUMENT_CHARS } from '../../src/constants/contentDocument.js';
+import { MAX_CONTENT_DOCUMENT_CHARS } from '../../src/lib/constants/contentDocument.js';
 import {
   ISODateSchema,
   AppLocaleSchema,
@@ -28,7 +28,7 @@ import type {
   ScheduleSlot,
   TeacherSnapshot,
   TimetableEntry,
-} from '../../src/types.js';
+} from '../../src/types/index.js';
 
 const MAX_BODY_BYTES = 950_000; // marge sous la limite ~1 MB des requêtes Upstash
 const VALID_CYCLES = new Set<string>(CycleSchema.options);

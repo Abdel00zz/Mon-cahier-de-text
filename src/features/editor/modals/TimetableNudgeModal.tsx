@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { CalendarRange } from '@/components/ui/icons';
-import { formatLocalizedClassDisplayName } from '@/constants';
+import { formatLocalizedClassDisplayName } from '@/domain/classes/levels/class-levels';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 interface TimetableNudgeModalProps {

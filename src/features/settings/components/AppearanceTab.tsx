@@ -3,6 +3,7 @@ import { Sun, Moon, Laptop, Globe, Type } from '@/components/ui/icons';
 import { AppConfig, AppLocale, AppTextSize, ThemeMode } from '@/types';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { localeMetadata } from '@/i18n/messages';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { SettingsPanel, SettingsSection, settingsChoiceClass } from './SettingsPrimitives';
 
@@ -47,31 +48,34 @@ export const AppearanceTab: React.FC<AppearanceTabProps> = ({ config, onConfigCh
         title={t('settings.appearance.themeTitle')}
         icon={Sun}
         action={
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={() => onConfigChange({ theme: 'light', appTextSize: 'md' })}
             disabled={isDefault}
-            className="min-h-11 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-40"
+            className="text-muted-foreground hover:text-foreground"
           >
             {t('settings.appearance.resetDefaults')}
-          </button>
+          </Button>
         }
       >
         <div role="group" aria-label={t('settings.appearance.themeTitle')} className="grid grid-cols-2 gap-2.5 pt-0.5">
           {THEME_OPTIONS.map(({ id, icon: Icon, labelKey }) => (
-            <button
+            <Button
               key={id}
               type="button"
+              variant={currentTheme === id ? 'secondary' : 'outline'}
               aria-pressed={currentTheme === id}
               onClick={() => onConfigChange({ theme: id })}
               className={cn(
                 settingsChoiceClass(currentTheme === id),
-                'min-w-0 gap-2 whitespace-normal px-3 rounded-xl'
+                'h-auto min-w-0 gap-2 whitespace-normal px-3 rounded-lg'
               )}
             >
               <Icon className="size-4.5 shrink-0 stroke-[1.75]" />
               <span className="min-w-0 text-sm font-medium leading-snug">{t(labelKey)}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </SettingsSection>
@@ -84,12 +88,13 @@ export const AppearanceTab: React.FC<AppearanceTabProps> = ({ config, onConfigCh
       >
         <div role="group" aria-label={t('settings.appearance.textSizeTitle')} className="grid grid-cols-2 gap-2.5 pt-0.5">
           {TEXT_SIZES.map(size => (
-            <button
+            <Button
               key={size}
               type="button"
+              variant={currentTextSize === size ? 'secondary' : 'outline'}
               aria-pressed={currentTextSize === size}
               onClick={() => onConfigChange({ appTextSize: size })}
-              className={cn(settingsChoiceClass(currentTextSize === size), 'flex-col gap-1.5 py-3 rounded-xl')}
+              className={cn(settingsChoiceClass(currentTextSize === size), 'h-auto flex-col gap-1.5 py-3 rounded-lg')}
             >
               <span
                 aria-hidden="true"
@@ -100,7 +105,7 @@ export const AppearanceTab: React.FC<AppearanceTabProps> = ({ config, onConfigCh
                 <bdi lang="fr">Leçon</bdi>
               </span>
               <span className="text-xs text-muted-foreground font-medium">{t(`settings.appearance.textSize.${size}`)}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </SettingsSection>
@@ -110,18 +115,19 @@ export const AppearanceTab: React.FC<AppearanceTabProps> = ({ config, onConfigCh
       <SettingsSection title={t('language.settings.title')} icon={Globe}>
         <div role="group" aria-label={t('language.settings.title')} className="grid grid-cols-2 gap-2.5">
           {INTERFACE_LOCALES.map(option => (
-            <button
+            <Button
               key={option.value}
               type="button"
+              variant={currentLocale === option.value ? 'secondary' : 'outline'}
               aria-pressed={currentLocale === option.value}
               onClick={() => onConfigChange({ applicationLocale: option.value as AppLocale })}
               className={cn(
                 settingsChoiceClass(currentLocale === option.value),
-                'min-h-11 px-4 rounded-xl text-sm font-medium'
+                'min-h-11 px-4 rounded-lg text-sm font-medium'
               )}
             >
               <span lang={option.value}>{option.nativeName}</span>
-            </button>
+            </Button>
           ))}
         </div>
       </SettingsSection>

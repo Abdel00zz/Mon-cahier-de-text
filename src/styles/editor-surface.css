@@ -1,736 +1,137 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   2. EDITOR SURFACE, HIERARCHY, SELECTION BAR, MATH & CONTENT FRAMES
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* ── Échelle typographique du tableau de l’éditeur ───────────────────────
-   Les composants utilisent des rôles sémantiques plutôt que des tailles
-   dispersées. Les mêmes valeurs téléphone sont conservées à la rotation :
-   le paysage gagne en largeur sans faire regrossir brutalement le texte. */
-@layer components {
-  [data-editor-table] {
-    --editor-fs-chapter: 22px;
-    --editor-fs-top: 19px;
-    --editor-fs-section: 18px;
-    --editor-fs-subsection: 17px;
-    --editor-fs-subsubsection: 16px;
-    --editor-fs-item-title: 15px;
-    --editor-fs-description: 14px;
-    --editor-fs-remark: 13px;
-    --editor-fs-table-main: 12.5px;
-    --editor-fs-table-side: 11.5px;
-    --editor-fs-date: 13px;
-    --editor-fs-page: 11.5px;
-    --editor-fs-badge: 11px;
-    --editor-badge-min-width: 30px;
-    --editor-badge-padding-inline: 5px;
-    --editor-badge-padding-block: 1px;
-    --editor-lesson-gap: 6px;
-    --editor-lesson-indent: 0px;
-    --editor-description-indent: 6px;
-    --editor-description-padding: 8px;
-  }
-
-  .editor-type-chapter,
-  .editor-type-chapter > [dir],
-  .editor-type-chapter [dir]:not(.katex, .katex *) {
-    font-family: var(--font-display);
-    font-size: var(--editor-fs-chapter);
-    line-height: 1.25;
-    color: #2b6d73;
-  }
-  .dark .editor-type-chapter,
-  .dark .editor-type-chapter > [dir],
-  .dark .editor-type-chapter [dir]:not(.katex, .katex *) { color: #91cec8; }
-
-  .editor-type-top,
-  .editor-type-top [dir]:not(.katex, .katex *) {
-    font-family: var(--font-editor-title);
-    font-size: var(--editor-fs-top);
-    line-height: 1.3;
-  }
-  /*
-   * Titre d'un DEVOIR (maison / contrôle continu) : rouge profond, dans la voix
-   * éditoriale des titres de l’application (Readex Pro).
-   * arabe). C'est un repère de l'année, pas une action : la couleur situe le
-   * devoir dans le cahier, elle ne remplace aucune sémantique (le rouge d'alerte
-   * et de destruction vit ailleurs). Interligne plus ample que les autres blocs,
-   * car le titre d'un devoir se lit comme un titre de document.
-   */
-  .editor-type-evaluation {
-    font-family: var(--font-display);
-    line-height: 1.45;
-    color: #9f1239;
-  }
-  .editor-type-evaluation [dir]:not(.katex, .katex *) {
-    font-family: var(--font-display);
-  }
-  .dark .editor-type-evaluation { color: #f0a3b4; }
-  .editor-type-section,
-  .editor-type-section [dir]:not(.katex, .katex *) {
-    font-family: var(--font-editor-title);
-    font-size: var(--editor-fs-section);
-    line-height: 1.32;
-  }
-  .editor-type-subsection,
-  .editor-type-subsection [dir]:not(.katex, .katex *) {
-    font-family: var(--font-editor-title);
-    font-size: var(--editor-fs-subsection);
-    line-height: 1.35;
-  }
-  .editor-type-subsubsection,
-  .editor-type-subsubsection [dir]:not(.katex, .katex *) {
-    font-family: var(--font-editor-title);
-    font-size: var(--editor-fs-subsubsection);
-    line-height: 1.38;
-  }
-  .editor-type-item-title,
-  .editor-type-item-title [dir]:not(.katex, .katex *) {
-    font: 600 var(--editor-fs-item-title)/1.5 var(--font-editor-title);
-    font-style: normal;
-    letter-spacing: -0.005em;
-    text-wrap: pretty;
-  }
-  .editor-type-description {
-    font-family: var(--font-content);
-    font-size: var(--editor-fs-description);
-    line-height: 1.6;
-  }
-  .editor-type-page {
-    font-family: var(--font-content);
-    font-size: var(--editor-fs-page);
-    line-height: 1.25;
-  }
-  .editor-type-badge {
-    font-family: var(--font-secondary);
-    font-size: var(--editor-fs-badge) !important;
-    line-height: 1.1 !important;
-  }
-  .editor-type-table-side {
-    font-family: var(--font-sans);
-    font-size: var(--editor-fs-table-side);
-    line-height: 1.2;
-  }
-  [data-editor-table] .editor-date-value {
-    font-size: var(--editor-fs-date);
-  }
-  /* Une date est un jeton court : elle se centre dans sa colonne, quel que
-     soit le conteneur (rangée simple, séance fusionnée, absence). La règle vit
-     ici pour qu’aucune classe utilitaire oubliée ne puisse la décaler. */
-  [data-editor-table] .editor-date-value { justify-content: center; text-align: center; }
-  [data-editor-table] [data-session-cell='date'] { justify-content: center; text-align: center; }
-  .editor-type-table-main {
-    font-family: var(--font-sans);
-    font-size: var(--editor-fs-table-main);
-    line-height: 1.2;
-  }
-  .editor-type-remark {
-    font-family: var(--font-content);
-    font-size: var(--editor-fs-remark);
-    line-height: 1.45;
-  }
-  .editor-type-remark[dir='rtl'],
-  .editor-type-remark[dir='rtl'] :not(.katex, .katex *),
-  .editor-type-remark [dir='rtl']:not(.katex, .katex *),
-  .editor-session-note[dir='rtl'],
-  .editor-session-note[dir='rtl'] :not(.katex, .katex *),
-  .editor-session-note [dir='rtl']:not(.katex, .katex *),
-  [data-remark-cell='true'] [dir='rtl']:not(.katex, .katex *) {
-    font-family: var(--font-feedback);
-    letter-spacing: normal;
-  }
-  .editor-type-remark[dir='ltr'],
-  .editor-type-remark [dir='ltr']:not(.katex, .katex *),
-  .editor-session-note[dir='ltr'],
-  .editor-session-note [dir='ltr']:not(.katex, .katex *) {
-    font-family: var(--font-content);
-  }
-  .editor-free-content,
-  .editor-session-note:not([dir='rtl']),
-  .editor-list[dir],
-  .editor-item-body > bdi[dir],
-  :where(.editor-type-description, .editor-item-description, .editor-free-content) [dir]:not(.katex, .katex *) {
-    font-family: var(--font-content);
-  }
-
-  /*
-   * Pastille « Document » : un devoir maison / contrôle continu qui a un sujet
-   * rédigé le dit sur sa propre ligne et l'ouvre en un geste. Teinte d'accent
-   * discrète (l'accent reste réservé aux actions), icône héritée du texte, donc
-   * aucun nouveau rôle couleur dans le cahier. Cible compacte mais franche
-   * (≈ 24 px de haut dans une rangée de 52 px) et `touch-action: manipulation`
-   * pour supprimer le délai de double-tap sur téléphone.
-   */
-  .editor-doc-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0.1rem 0.45rem;
-    border: 1px solid color-mix(in srgb, hsl(var(--primary)) 22%, transparent);
-    border-radius: 0.4rem;
-    background: color-mix(in srgb, hsl(var(--primary)) 8%, transparent);
-    color: hsl(var(--primary));
-    font-size: var(--editor-fs-badge);
-    font-weight: 700;
-    line-height: 1.1;
-    letter-spacing: 0.01em;
-    white-space: nowrap;
-    cursor: pointer;
-    touch-action: manipulation;
-    transition: background-color 150ms ease, filter 150ms ease, transform 150ms ease;
-  }
-  .editor-doc-chip:hover {
-    background: color-mix(in srgb, hsl(var(--primary)) 14%, transparent);
-    filter: brightness(1.06);
-  }
-  .editor-doc-chip:active {
-    filter: brightness(0.92);
-    transform: scale(0.97);
-  }
-  .editor-doc-chip:focus-visible {
-    outline: 2px solid hsl(var(--primary));
-    outline-offset: 2px;
-  }
-  html[lang='ar'] .editor-doc-chip { font-size: 0.75rem; }
-  @media (prefers-reduced-motion: reduce) {
-    .editor-doc-chip { transition: none; }
-    .editor-doc-chip:active { transform: none; }
-  }
-
-  /*
-   * Badge cadre moderne, sobre et élégant pour les éléments avec document.
-   * Typographie sans-serif propre (sans italique), cadre fin délicat sans aplat de couleur vif (sans couleur),
-   * rendu calme, lisible et épuré avec micro-interactions tactiles fluides.
-   */
-  .editor-document-highlight {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    padding: 0.18rem 0.55rem;
-    min-height: 28px;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent) !important;
-    border-radius: 0.375rem;
-    background: color-mix(in srgb, currentColor 2.5%, transparent);
-    color: inherit;
-    font-family: var(--font-sans);
-    font-style: normal !important;
-    font-size: 0.95em;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.005em;
-    text-align: start;
-    text-decoration: none;
-    cursor: pointer;
-    touch-action: manipulation;
-    box-shadow: 0 1px 2px 0 color-mix(in srgb, currentColor 4%, transparent);
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-    transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms cubic-bezier(0.16, 1, 0.3, 1), filter 160ms ease;
-  }
-  @media (min-width: 640px) {
-    .editor-document-highlight {
-      padding: 0.22rem 0.65rem;
-    }
-  }
-  .editor-document-highlight:hover {
-    background: color-mix(in srgb, currentColor 6.5%, transparent);
-    border-color: color-mix(in srgb, currentColor 34%, transparent) !important;
-    box-shadow: 0 2px 5px -1px color-mix(in srgb, currentColor 7%, transparent);
-    filter: brightness(1.02);
-    transform: translateY(-0.5px);
-  }
-  .editor-document-highlight:active {
-    background: color-mix(in srgb, currentColor 10%, transparent);
-    border-color: color-mix(in srgb, currentColor 42%, transparent) !important;
-    filter: brightness(0.95);
-    transform: scale(0.985);
-  }
-  .editor-document-highlight:focus-visible {
-    outline: 2px solid color-mix(in srgb, currentColor 45%, transparent);
-    outline-offset: 2px;
-  }
-  .editor-document-highlight[dir='rtl'],
-  [dir='rtl'] .editor-document-highlight:not([dir='ltr']),
-  html[lang='ar'] .editor-document-highlight:not([dir='ltr']) {
-    font-family: var(--font-sans);
-    font-style: normal !important;
-    font-weight: 700;
-    font-size: 0.95em;
-    letter-spacing: 0;
-  }
-  .editor-document-highlight[dir='ltr'],
-  .editor-document-highlight[dir='ltr'] > [dir='ltr'] {
-    font-family: var(--font-sans);
-    font-style: normal !important;
-    font-weight: 600;
-    font-size: 0.95em;
-    letter-spacing: -0.005em;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .editor-document-highlight { transition: none; }
-    .editor-document-highlight:active { transform: none; }
-  }
-
-  .editor-kind-badge { min-width: 0 !important; padding-inline: var(--editor-badge-padding-inline) !important; padding-block: var(--editor-badge-padding-block, 1px) !important; border-radius: 5px; font-weight: 650; letter-spacing: 0.01em; vertical-align: baseline; }
-
-  .editor-lesson-row {
-    gap: var(--editor-lesson-gap);
-    padding-inline-start: var(--editor-lesson-indent);
-  }
-
-  .editor-item-description {
-    margin-inline-start: var(--editor-description-indent);
-    padding-inline-start: var(--editor-description-padding);
-  }
-
-  .editor-type-item-title[dir="rtl"],
-  .editor-type-description[dir="rtl"],
-  [data-editor-table][dir="rtl"] .editor-type-item-title:not([dir="ltr"]),
-  [data-editor-table][dir="rtl"] .editor-type-description:not([dir="ltr"]) {
-    line-height: 1.5;
-  }
-  .editor-type-description[dir="ltr"] {
-    line-height: 1.6;
-  }
-
-  /* Échelle typographique strictement proportionnelle selon la hiérarchie pédagogique
-     (base réduite de ~5 % — textes plus compacts) :
-     Chapitre (1.38) > Bloc/Évaluation (1.19) > Section (1.10) > Sous-section (1.03)
-     > Sous-sous-section (0.97) > Titre de contenu Déf/Prop/Exo (0.93)
-     > Description/Corps (0.86) > Remarque (0.80) > En-tête/Page (0.71) > Badge (0.65). */
-  [data-editor-table] {
-    --editor-scale: max(0.875rem, calc(clamp(0.9375rem, calc(0.875rem + 0.2vw), 1rem) * var(--app-text-scale, 1)));
-    --cdt-table-cols: minmax(5rem, 17%) minmax(0, 1fr) minmax(3.5rem, 19%);
-    --editor-fs-chapter: calc(var(--editor-scale) * 1.38);
-    --editor-fs-top: calc(var(--editor-scale) * 1.19);
-    --editor-fs-section: calc(var(--editor-scale) * 1.10);
-    --editor-fs-subsection: calc(var(--editor-scale) * 1.03);
-    --editor-fs-subsubsection: calc(var(--editor-scale) * 0.97);
-    --editor-fs-item-title: calc(var(--editor-scale) * 0.93);
-    --editor-fs-description: calc(var(--editor-scale) * 0.86);
-    --editor-fs-remark: calc(var(--editor-scale) * 0.80);
-    --editor-fs-table-main: calc(var(--editor-scale) * 0.77);
-    --editor-fs-table-side: calc(var(--editor-scale) * 0.71);
-    --editor-fs-date: calc(var(--editor-scale) * 0.88);
-    --editor-fs-page: calc(var(--editor-scale) * 0.71);
-    --editor-fs-badge: calc(var(--editor-scale) * 0.65);
-    --editor-badge-min-width: 0px;
-    --editor-badge-padding-inline: 4px;
-    --editor-lesson-gap: clamp(5px, 1vw, 10px);
-    --editor-lesson-indent: clamp(0px, calc(2vw - 14px), 6px);
-    /* Retrait hiérarchique resserré : le chapitre tient la marge, chaque
-       niveau imbriqué s'enfonce d'un cran régulier (section, sous-section,
-       sous-sous-section). Le cran de marge suffit : aucun filet vertical,
-       à l'écran comme sur le papier. */
-    --editor-indent-1: 4px;
-    --editor-indent-2: 8px;
-    --editor-indent-3: 14px;
-  }
-
-  /* Une grille partagée par l'en-tête, les lignes et les cellules fusionnées.
-     Le contenu peut rétrécir sans repousser la colonne des remarques. */
-  .editor-table-grid { grid-template-columns: var(--cdt-table-cols); }
-  [data-editor-table] [data-row-content],
-  [data-editor-table] .editor-type-remark,
-  [data-editor-table] .editor-type-table-side {
-    overflow-wrap: anywhere;
-  }
-
-  /* Grille compacte jusqu'à 767px : 640-767px héritait de la grille large
-     (20% de date, 19% de remarque) qui mangeait la moitié de la largeur utile. */
-  @media (max-width: 767px) {
-    [data-editor-table] {
-      --cdt-table-cols: minmax(3.5rem, 12.3%) minmax(0, 1fr) minmax(3rem, 13.5%);
-      --editor-description-indent: 0px;
-      --editor-description-padding: 6px;
-      --editor-scale: max(0.73rem, calc(clamp(0.725rem, calc(0.725rem + 0.12vmin), 0.78rem) * var(--app-text-scale, 1)));
-      --editor-fs-chapter: calc(var(--editor-scale) * 1.38);
-      --editor-fs-top: calc(var(--editor-scale) * 1.24);
-      --editor-fs-section: calc(var(--editor-scale) * 1.13);
-      --editor-fs-subsection: calc(var(--editor-scale) * 1.05);
-      --editor-fs-subsubsection: calc(var(--editor-scale) * 0.98);
-      --editor-fs-item-title: calc(var(--editor-scale) * 0.92);
-      --editor-fs-description: calc(var(--editor-scale) * 0.86);
-      --editor-fs-remark: calc(var(--editor-scale) * 0.83);
-      --editor-fs-table-main: calc(var(--editor-scale) * 0.82);
-      --editor-fs-table-side: calc(var(--editor-scale) * 0.81);
-      --editor-fs-date: calc(var(--editor-scale) * 0.95);
-      --editor-fs-page: calc(var(--editor-scale) * 0.81);
-      --editor-fs-badge: calc(var(--editor-scale) * 0.80);
-    }
-    [data-editor-table] .editor-type-remark {
-      word-break: normal;
-      overflow-wrap: normal;
-      text-wrap: balance;
-    }
-  }
-
-  @media (min-width: 768px) {
-    [data-editor-table] {
-      --cdt-table-cols: minmax(9rem, 13.6%) minmax(0, 1fr) minmax(9.5rem, 16%);
-    }
-  }
-  /* Esprit éditeur de livre : la marge raconte la profondeur. */
-  .editor-indent-1 { margin-inline-start: var(--editor-indent-1); }
-  .editor-indent-2 { margin-inline-start: var(--editor-indent-2); }
-  .editor-indent-3 { margin-inline-start: var(--editor-indent-3); }
-
-  @media (min-width: 640px) {
-    [data-editor-table] {
-      --editor-indent-1: 10px;
-      --editor-indent-2: 20px;
-      --editor-indent-3: 30px;
-    }
-  }
-
-  /* Téléphone ou tablette tenu à l'horizontale : la largeur est abondante
-     et la hauteur comptée. On creuse donc les niveaux horizontalement
-     pour que la hiérarchie du cahier se lise d'un seul regard. */
-  @media (pointer: coarse) and (orientation: landscape) {
-    [data-editor-table] {
-      --editor-indent-1: 22px;
-      --editor-indent-2: 42px;
-      --editor-indent-3: 62px;
-      --editor-lesson-indent: 16px;
-    }
-  }
-
-  @media (pointer: coarse) {
-    [data-editor-table] {
-      /* vmin garde l’échelle stable lors d’une rotation du téléphone. */
-      --editor-scale: max(0.875rem, calc(clamp(0.9375rem, calc(0.875rem + 0.2vmin), 1rem) * var(--app-text-scale, 1)));
-    }
-  }
-
-  /* Remarque : aperçu borné sur téléphone, le tap ouvre la saisie complète. */
-  @media (max-width: 639px) and (pointer: coarse) {
-    [data-editor-cell="remark"] :is(.editor-session-note, .editor-type-remark) {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
-    }
-    [data-editor-table] {
-      /* Téléphone : le cahier se resserre d’un cran, mais la hiérarchie garde
-         des écarts francs — chaque niveau vaut au moins 6 % de plus que le
-         suivant, soit un minimum de 0,7 px à l’écran (jamais le glissement
-         d’un pixel qui rendait les niveaux indiscernables). Le réglage de
-         taille de l’application reste appliqué par-dessus. */
-      --editor-scale: max(0.73rem, calc(clamp(0.725rem, calc(0.725rem + 0.12vmin), 0.78rem) * var(--app-text-scale, 1)));
-      --editor-fs-chapter: calc(var(--editor-scale) * 1.38);
-      --editor-fs-top: calc(var(--editor-scale) * 1.24);
-      --editor-fs-section: calc(var(--editor-scale) * 1.13);
-      --editor-fs-subsection: calc(var(--editor-scale) * 1.05);
-      --editor-fs-subsubsection: calc(var(--editor-scale) * 0.98);
-      --editor-fs-item-title: calc(var(--editor-scale) * 0.92);
-      --editor-fs-description: calc(var(--editor-scale) * 0.86);
-      --editor-fs-remark: calc(var(--editor-scale) * 0.83);
-      --editor-fs-table-main: calc(var(--editor-scale) * 0.82);
-      --editor-fs-table-side: calc(var(--editor-scale) * 0.81);
-      --editor-fs-date: calc(var(--editor-scale) * 0.95);
-      --editor-fs-page: calc(var(--editor-scale) * 0.81);
-      --editor-fs-badge: calc(var(--editor-scale) * 0.80);
-    }
-  }
+/* Editor notebook surface typography scale, row hierarchy, and shared badges. */
+[data-editor-table] {
+  --editor-scale: 1;
+  --editor-fs-chapter: calc(1.375rem * var(--editor-scale));
+  --editor-fs-top: calc(1.1875rem * var(--editor-scale));
+  --editor-fs-section: calc(1.125rem * var(--editor-scale));
+  --editor-fs-subsection: calc(1.0625rem * var(--editor-scale));
+  --editor-fs-subsubsection: calc(1rem * var(--editor-scale));
+  --editor-fs-item-title: calc(0.9375rem * var(--editor-scale));
+  --editor-fs-description: calc(0.875rem * var(--editor-scale));
+  --editor-fs-remark: calc(0.8125rem * var(--editor-scale));
+  --editor-fs-table-main: calc(0.78125rem * var(--editor-scale));
+  --editor-fs-date: calc(0.8125rem * var(--editor-scale));
+  --editor-fs-side: calc(0.71875rem * var(--editor-scale));
+  --editor-fs-badge: calc(0.6875rem * var(--editor-scale));
+  --editor-indent-1: 0.25rem;
+  --editor-indent-2: 0.75rem;
+  --editor-indent-3: 1.35rem;
+  --editor-badge-padding-inline: 0.4rem;
+  --editor-badge-padding-block: 0.12rem;
 }
 
-.selection-bar-anchor {
-  position: fixed;
-  inset-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
-  z-index: 60;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
+.editor-table-grid {
+  --cdt-table-cols: minmax(4.75rem, 15%) minmax(0, 1fr) minmax(5rem, 18%);
+  grid-template-columns: var(--cdt-table-cols);
 }
-.selection-bar {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  width: max-content;
-  max-width: calc(100vw - 24px);
-  padding: 5px 7px;
-  border: 1px solid hsl(var(--border) / 0.7);
-  border-radius: 14px;
-  background: hsl(var(--card) / 0.90);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  color: hsl(var(--card-foreground));
-  box-shadow: 0 16px 36px -4px rgb(0 0 0 / 0.16), 0 4px 12px -2px rgb(0 0 0 / 0.08), inset 0 1px 0.5px 0 rgb(255 255 255 / 0.45);
-  pointer-events: auto;
-  position: relative;
-}
-@media (max-width: 639px) {
-  .selection-bar { border-radius: 12px; flex-wrap: nowrap; }
-  /* Ces règles dépassent les utilitaires de colonnes et de taille des champs. */
-  [data-editor-table] .editor-item-description { grid-column: 1 / -1; }
-  :is(input, textarea, select):not([type='checkbox']):not([type='radio']):not([type='range']) {
-    font-size: max(16px, 1em);
-    min-height: 44px;
-  }
-}
-.dark .selection-bar {
-  box-shadow: 0 16px 36px -4px rgb(0 0 0 / 0.45), 0 4px 12px -2px rgb(0 0 0 / 0.25), inset 0 1px 0.5px 0 rgb(255 255 255 / 0.15);
-  border-color: hsl(var(--border) / 0.85);
-  background: hsl(var(--card) / 0.88);
-}
-.selection-action {
-  min-width: 44px;
-  min-height: 44px;
-  transition: background-color 150ms ease, color 150ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.selection-action:active:not(:disabled) { transform: scale(0.92); }
-@media (hover: hover) {
-  .selection-action:hover:not(:disabled) { transform: scale(1.04); }
-}
-/* Entrée et sortie en CSS pur (transform + opacity seulement, 220 / 180 ms). */
-.selection-bar[data-state='open'] { animation: selection-bar-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
-.selection-bar[data-state='closed'] { animation: selection-bar-out 180ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
-@keyframes selection-bar-in {
-  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes selection-bar-out {
-  to { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.97); }
-}
-.selection-bar { touch-action: pan-x; }
+
 @media (min-width: 640px) {
-  .selection-bar-anchor { bottom: calc(env(safe-area-inset-bottom, 0px) + 2rem); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .selection-bar, .selection-bar[data-state] { animation: none; }
-  .selection-action, .selection-action:active:not(:disabled) { transition: none; transform: none; }
-}
-/* Aucune barre contextuelle par-dessus le champ et le clavier virtuel. */
-html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
-@media (pointer: coarse) {
-  input:focus, select:focus, textarea:focus { font-size: max(16px, 1em) !important; }
-}
-@media print {
-  .editor-type-chapter, .dark .editor-type-chapter { color: inherit; }
+  .editor-table-grid {
+    --cdt-table-cols: minmax(6.25rem, 13%) minmax(0, 1fr) minmax(8.5rem, 22%);
+  }
 }
 
-/* Entrée de la barre de sélection de l'éditeur. Définie hors @theme car
-   consomme par un `style={{ animation }}` inline, sans variable --animate-*.
-   `backwards` (voir SelectionBar) évite un flash au premier rendu. */
-@keyframes slide-in-up {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+@media (min-width: 1024px) {
+  .editor-table-grid {
+    --cdt-table-cols: minmax(7rem, 12%) minmax(0, 1fr) minmax(11rem, 24%);
+  }
 }
 
-/* ═════════════════════════════════════════════════════════════════════
-   POLICE MAGHRIBI - FALLBACK LOCAL
-   ══════════════════════════════════════════════════════════════════════
-
-   Police locale "maghribi-font 3" (المغربي المبسوط) disponible dans /public
-
-   Deux polices embarquées, aucune dépendance distante :
-         Les polices latines sont également embarquées (styles/fonts.css).
-   ═══════════════════════════════════════════════════════════════════════ */
-
-/* Déclaration @font-face pour la police locale Maghribi Font 3 */
-
-/* Déclaration @font-face pour la police locale Arabswell 3 */
-
-/* Une ligne libre n'appartient PAS à la structure du cours : encadré en
-   pointillés, fond très légèrement teinté, sans couleur d'accent ni filet
-   vertical. Elle peut être déplacée n'importe où : son cadre la suit. */
-.editor-free-content {
-  border: 1px dashed rgba(120, 120, 110, 0.45);
-  border-radius: 10px;
-  padding-inline: 10px;
-  padding-block: 6px;
+@media (max-width: 639px) {
+  [data-editor-table] {
+    --editor-scale: 0.85;
+    --editor-indent-1: 0.15rem;
+    --editor-indent-2: 0.45rem;
+    --editor-indent-3: 0.8rem;
+  }
 }
 
-.dark .editor-free-content {
-  border-color: rgba(200, 200, 190, 0.35);
+.editor-indent-1 {
+  padding-inline-start: var(--editor-indent-1);
 }
 
-/* ---------------------------------------------------------------------------
-   Formules (KaTeX, embarqué : aucune requête réseau, donc hors ligne inclus).
-   Option retenue : une formule d'affichage plus large que sa colonne devient
-   défilable horizontalement — et seulement dans ce cas — car KaTeX ne sait pas
-   couper une ligne de formule automatiquement. Rien d'autre ne défile.
-   --------------------------------------------------------------------------- */
-.math-text .katex { font-size: 1.06em; }
-/* Une formule se lit toujours de gauche à droite : dans un texte arabe (dir=rtl), sans cela
-   KaTeX inverse l'ordre des symboles ("2 + 3x" devant "f(x)"). */
-.katex, .katex-display { direction: ltr; unicode-bidi: isolate; }
-
-.editor-item-description .katex-display,
-.editor-free-content .katex-display,
-.print-document .katex-display {
-  margin: 0.35em 0;
-  padding: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
+.editor-indent-2 {
+  padding-inline-start: var(--editor-indent-2);
 }
 
-/* Le premier bloc d'affichage d'une cellule ne pousse pas la ligne vers le bas. */
-.editor-item-body > .math-text > .katex-display:first-child,
-.editor-free-content > .math-text > .katex-display:first-child {
-  margin-top: 0;
+.editor-indent-3 {
+  padding-inline-start: var(--editor-indent-3);
 }
 
-/* Une commande non reconnue s'affiche en rouge, sans casser la formule. */
-.math-text .katex-error { color: #b91c1c; }
+.editor-type-chapter {
+  font-size: var(--editor-fs-chapter);
+  color: #2b6d73;
+}
 
-/* ---------------------------------------------------------------------------
-   Pastilles de type (DÉF, THM, EXO, ACT…) — géométrie PARTAGÉE.
-   Une seule boîte pour l'éditeur, la modale de séance et les réglages : 10 px
-   de corps, 6 px de rembourrage en ligne, 34 px de largeur au minimum pour que
-   les sigles s'alignent d'une surface à l'autre. La règle est volontairement
-   NON layerisée : les utilitaires Tailwind des modales ne peuvent pas
-   l'emporter par accident. Dans le tableau, les jetons `--editor-badge-*`
-   (déclarés `!important`) restent maîtres, car la colonne de pastilles y garde
-   une largeur calculée à partir de l'échelle de lecture.
-   --------------------------------------------------------------------------- */
-.content-badge {
-  min-width: 30px;
-  padding: 2px 5px;
-  border-radius: 0 !important;
-  /* Sigle académique : la fonte de composition (Latin Modern Sans) donne au
-     jeton la voix d'un ouvrage, pas celle d'un bouton. Chiffres à chasse fixe
-     pour que « EXO 1 » et « EXO 11 » s'alignent d'une ligne à l'autre. */
-  font-family: var(--font-document);
-  font-size: 10px;
-  line-height: 1;
-  letter-spacing: 0.04em;
+.dark .editor-type-chapter {
+  color: #91cec8;
+}
+
+.editor-type-top {
+  font-size: var(--editor-fs-top);
+}
+
+.editor-type-evaluation {
+  color: #9f1239;
+}
+
+.dark .editor-type-evaluation {
+  color: #fda4af;
+}
+
+.editor-type-section {
+  font-size: var(--editor-fs-section);
+}
+
+.editor-type-subsection {
+  font-size: var(--editor-fs-subsection);
+}
+
+.editor-type-subsubsection {
+  font-size: var(--editor-fs-subsubsection);
+}
+
+.editor-type-item-title {
+  font-size: var(--editor-fs-item-title);
+}
+
+.editor-type-description {
+  font-size: var(--editor-fs-description);
+}
+
+.editor-type-remark {
+  font-size: var(--editor-fs-remark);
+}
+
+.editor-type-table-main {
+  font-size: var(--editor-fs-table-main);
+}
+
+.editor-type-table-side,
+.editor-type-page {
+  font-size: var(--editor-fs-side);
+}
+
+.editor-date-value {
+  text-align: center;
+  font-size: var(--editor-fs-date);
   font-variant-numeric: tabular-nums;
 }
 
-/* Cadres de contenu : contour fin continu sur les 4 côtés, rayon doux, texte romain par défaut. */
-.editor-item-description {
-  --frame-tone: hsl(var(--primary));
-  border: 1px solid color-mix(in srgb, var(--frame-tone) 26%, hsl(var(--border)));
-  border-radius: 12px !important;
-  background: color-mix(in srgb, var(--frame-tone) 2%, hsl(var(--card)));
-  padding: .55rem .8rem;
-  font-style: normal;
-  line-height: 1.65;
-  text-wrap: pretty;
-  box-shadow: inset 0 1px 0 hsl(var(--foreground) / .035), 0 8px 20px -18px color-mix(in srgb, var(--frame-tone) 36%, transparent);
+.editor-column-icon {
+  display: none;
 }
 
-/* Définitions & introduction : bleu ardoise. */
-.editor-item-description:is([data-content-type='définition'], [data-content-type='introduction']) { --frame-tone: #3b6fa0; }
-.dark .editor-item-description:is([data-content-type='définition'], [data-content-type='introduction']) { --frame-tone: #8fc3ff; }
-
-/* Théorèmes & règles : brique douce. */
-.editor-item-description:is(
-  [data-content-type='théorème'], [data-content-type='proposition'], [data-content-type='propriété'],
-  [data-content-type='lemme'], [data-content-type='corollaire'], [data-content-type='conséquence'],
-  [data-content-type='règle'], [data-content-type='loi'], [data-content-type='principe'], [data-content-type='sécurité']
-) { --frame-tone: #a34b40; }
-.dark .editor-item-description:is(
-  [data-content-type='théorème'], [data-content-type='proposition'], [data-content-type='propriété'],
-  [data-content-type='lemme'], [data-content-type='corollaire'], [data-content-type='conséquence'],
-  [data-content-type='règle'], [data-content-type='loi'], [data-content-type='principe'], [data-content-type='sécurité']
-) { --frame-tone: #f0a096; }
-
-/* Activités & exercices : sauge profonde, plus calme que l'ancien vert. */
-.editor-item-description:is(
-  [data-content-type='activité'], [data-content-type='application'], [data-content-type='exemple'],
-  [data-content-type='exercice'], [data-content-type='expérience'], [data-content-type='observation']
-) { --frame-tone: #4f7d69; font-style: italic; }
-.dark .editor-item-description:is(
-  [data-content-type='activité'], [data-content-type='application'], [data-content-type='exemple'],
-  [data-content-type='exercice'], [data-content-type='expérience'], [data-content-type='observation']
-) { --frame-tone: #9cc7b3; font-style: italic; }
-
-/* Remarques, preuves & méthodes : gris chaud. */
-.editor-item-description:is(
-  [data-content-type='remarque'], [data-content-type='preuve'], [data-content-type='méthode'], [data-content-type='protocole']
-) { --frame-tone: #5b6068; }
-.dark .editor-item-description:is(
-  [data-content-type='remarque'], [data-content-type='preuve'], [data-content-type='méthode'], [data-content-type='protocole']
-) { --frame-tone: #cbd5e1; }
-
-/* Pastilles : petit rayon, jamais un rectangle massif. */
-.editor-kind-badge,
-.editor-type-badge,
-.content-badge,
-[data-content-type].editor-kind-badge,
-[data-content-type].content-badge {
-  border-radius: 4px !important;
+.editor-lesson-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.45rem;
 }
 
-/* Les champs conservent une taille lisible et évitent le zoom iOS. */
-@media screen {
-  .content-fields :is(input, textarea, [role="combobox"]) { font-size: 1rem; line-height: 1.5; }
-}
-
-/* Feuille éditoriale : fontes embarquées et marge de date continue. */
-@media screen {
-  [data-editor-table] {
-    border: 1px solid hsl(var(--border) / .8) !important;
-    border-radius: 8px;
-    box-shadow: 0 18px 48px -24px hsl(var(--foreground) / .22);
-    --editor-badge-min-width: 0px;
-    --editor-lesson-gap: clamp(8px, 1.5vw, 20px);
-  }
-  [data-editor-table] .editor-kind-badge {
-    min-width: 0 !important;
-    border-radius: 4px !important;
-    padding: 3px 6px;
-  }
-  html:not(.dark) [data-editor-table] :is(.editor-type-top, .editor-type-evaluation) { color: #8c2f39; }
-  html:not(.dark) [data-editor-table] .editor-type-chapter,
-  html:not(.dark) [data-editor-table] .editor-type-chapter [dir]:not(.katex, .katex *) { color: #2b5961; }
-  html:not(.dark) [data-editor-table] .editor-date-value:not(.text-alert-strong) { color: #8c2f39; }
-  html:not(.dark) [data-editor-table] :is(.editor-type-item-title, .editor-type-description) { color: #333; }
-  .dark [data-editor-table] :is(.editor-type-top, .editor-type-evaluation),
-  .dark [data-editor-table] .editor-date-value:not(.text-alert-strong) { color: #efaab2; }
-  /* Badge spécial arrondi, clean, coloré et moderne pour contrôles et devoirs */
-  .editor-assessment-pill {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 9999px !important;
-    font-family: var(--notebook-heading, var(--font-display, system-ui));
-    font-size: 0.85rem;
-    font-weight: 650;
-    line-height: 1.35;
-    letter-spacing: -0.01em;
-    padding: 0.35rem 1.15rem !important;
-    border-width: 1px !important;
-    border-style: solid !important;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 0 0 1px inset rgb(255 255 255 / 0.3);
-    transition: transform 150ms cubic-bezier(0.25, 1, 0.5, 1), box-shadow 150ms ease;
-  }
-  .editor-assessment-pill:hover {
-    transform: translateY(-0.5px);
-    box-shadow: 0 3px 8px -1px rgb(0 0 0 / 0.08), 0 0 0 1px inset rgb(255 255 255 / 0.5);
-  }
-  /* Élimination TOTALE de tout cadre intérieur et respect absolu de la couleur chic */
-  [data-editor-table] .editor-assessment-pill,
-  [data-editor-table] .editor-assessment-pill * {
-    color: inherit !important;
-  }
-  [data-editor-table] .editor-assessment-pill :is(button, .editor-document-highlight) {
-    border: none !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    min-height: auto !important;
-    border-radius: 0 !important;
-    outline: none !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    cursor: pointer !important;
-  }
-  [data-editor-table] .editor-assessment-pill button:hover {
-    text-decoration: underline;
-    text-underline-offset: 2px;
-  }
-  .dark .editor-assessment-pill {
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35), 0 0 0 1px inset rgb(255 255 255 / 0.05);
-  }
-  [data-editor-table] :is(.editor-table-grid > :first-child, [data-session-cell='date']) {
-    border-inline-end: 2px solid hsl(var(--border));
+@layer components {
+  .editor-kind-badge {
+    padding-inline: var(--editor-badge-padding-inline, 0.4rem) !important;
+    padding-block: var(--editor-badge-padding-block, 0.12rem) !important;
   }
 }

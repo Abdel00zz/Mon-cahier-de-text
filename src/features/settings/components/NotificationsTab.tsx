@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppConfig, NotificationSettings } from '@/types';
-import { defaultNotificationSettings } from '@/hooks/useConfigManager';
+import { defaultNotificationSettings } from '@/app/state/useConfigManager';
 import {
     activateNativeNotifications,
     getPushNotificationState,

@@ -1,4 +1,4 @@
-import type { AppLocale } from '../../types.js';
+import type { AppLocale } from '../../types/index.js';
 
 /*
  * CATALOGUE DES ACTIVITÉS PÉDAGOGIQUES — SOURCE UNIQUE.

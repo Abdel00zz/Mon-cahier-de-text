@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { createStore } from 'zustand/vanilla';
 import { todayInMorocco } from '../domain/calendar/calendar';
-import { millisecondsUntilNextMoroccoDay } from '../platform/mobileScheduling';
+import { millisecondsUntilNextMoroccoDay } from '../infrastructure/device/mobileScheduling';
 
 const todayStore = createStore<{ today: string }>(() => ({ today: todayInMorocco() }));
 let subscribers = 0;

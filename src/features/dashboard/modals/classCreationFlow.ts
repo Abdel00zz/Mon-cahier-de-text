@@ -1,7 +1,8 @@
 import { uniq } from 'es-toolkit';
 import type { ClassInfo, Cycle } from '@/types';
-import { CLASS_LEVELS_BY_CYCLE, SUBJECTS, classLevelGroupsForCycle, normalizeOfficialClassName } from '@/constants';
-import type { ClassLevelGroupKey } from '@/constants';
+import { CLASS_LEVELS_BY_CYCLE, classLevelGroupsForCycle, normalizeOfficialClassName } from '@/domain/classes/levels/class-levels';
+import { SUBJECTS } from '@/lib/constants/subjects';
+import type { ClassLevelGroupKey } from '@/domain/classes/levels/class-levels';
 import { isSameClassGroup, normalizeGroupNumber } from '@/domain/classes/classGroup';
 import { normalizeTeacherCycles, TEACHING_CYCLES } from '@/domain/classes/teacherCycles';
 import { isTeachingSubject, subjectFromStreamMistake } from '@/domain/classes/subjectPolicy';

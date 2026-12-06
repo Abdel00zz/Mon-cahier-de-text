@@ -3,6 +3,7 @@ import { Columns2, Columns3, Square, Rows3 } from 'lucide-react';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { nextClassDisplayMode, type ClassDisplayMode } from './classDisplayMode';
+import { Button } from '@/components/ui/button';
 import './dashboardActions.css';
 
 interface DashboardActionsProps {
@@ -27,9 +28,11 @@ export const DashboardActions = memo(({ mode, onModeChange, showDisplayModes = t
         <div className="dashboard-actions-bar" dir={locale === 'ar' ? 'rtl' : 'ltr'} aria-label={t('dashboard.actions')}>
             {children}
             {showDisplayModes && (
-                <button
+                <Button
                     type="button"
-                    className="dashboard-actions-bar__mode"
+                    variant="outline"
+                    size="icon"
+                    className="dashboard-actions-bar__mode rounded-full"
                     data-mode={mode}
                     aria-label={switchLabel}
                     title={switchLabel}
@@ -41,7 +44,7 @@ export const DashboardActions = memo(({ mode, onModeChange, showDisplayModes = t
                     <span key={mode} className="dashboard-actions-bar__mode-glyph" aria-hidden="true">
                         <DisplayIcon size={19} strokeWidth={1.8} aria-hidden="true" />
                     </span>
-                </button>
+                </Button>
             )}
             {showDisplayModes && <span className="sr-only" role="status" aria-live="polite">{t('dashboard.display')} : {t(`dashboard.display.${mode}`)}</span>}
 

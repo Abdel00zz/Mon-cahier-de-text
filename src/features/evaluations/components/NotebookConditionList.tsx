@@ -1,6 +1,7 @@
 import { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { CircleAlert, CircleCheck, CircleHelp, CircleMinus, CircleX } from '@/components/ui/icons';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { numberFormat } from '@/lib/formatters';
@@ -82,9 +83,9 @@ function StudentRowView<T extends string>({ name, value, options, pendingLabel, 
                     appearance={appearance}
                 />
             </div>
-            <button type="button" onClick={() => onRemove(name)} aria-label={removeLabel} className="notebook-student__remove btn-delete-row">
+            <Button type="button" variant="ghost" size="icon" onClick={() => onRemove(name)} aria-label={removeLabel} className="notebook-student__remove btn-delete-row">
                 <X className="h-4 w-4" aria-hidden="true"/>
-            </button>
+            </Button>
         </div>
     </fieldset>;
 }
@@ -165,7 +166,7 @@ export function StudentReviewList<T extends string>({ names, conditions, onChang
                     {entry}
                     {(filter || query) && <div className="notebook-filter-info">
                         <span>{filter ? t(`${copy}.${filter}`) : t('evaluations.notebook.search')} · {number.format(shownNames.length)}</span>
-                        <button type="button" onClick={() => { setFilter(null); setQuery(''); }}>{t('evaluations.notebook.showAll')}</button>
+                        <Button type="button" variant="ghost" size="sm" className="h-auto min-h-8 px-2 py-1 text-xs" onClick={() => { setFilter(null); setQuery(''); }}>{t('evaluations.notebook.showAll')}</Button>
                     </div>}
                     {shownNames.length === 0 && <p className="notebook-empty empty-state-text">{t(query ? 'evaluations.notebook.noResult' : filter === 'pending' && reviewed === names.length ? `${copy}.allReviewed` : 'evaluations.notebook.emptyFilter')}</p>}
                 </>

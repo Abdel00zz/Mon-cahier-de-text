@@ -5,10 +5,9 @@ import { subscribeNativeDevice, unsubscribeNativeDevice, nativeDeviceStatus, sen
 import { webPushConfigured, webPushPublicKey } from './_lib/webPush.js';
 
 /*
- * Push serveur : Web Push standard pour la PWA (actions `web*`), FCM pour les
- * anciennes installations Android encore inscrites (actions `native*`).
- * Les deux partagent le même registre d'appareils (cinq par compte) et la
- * même liaison compte ↔ appareil. Les rappels de séance restent locaux.
+ * Push serveur : actions canoniques (`config`, `subscribe`, `unsubscribe`, `status`, `test`).
+ * Les anciens alias `web*` et `native*` restent acceptés pour la rétrocompatibilité
+ * des clients déjà installés. Les rappels de séance restent locaux.
  */
 interface NotifyBody {
     action?: string;
@@ -20,6 +19,34 @@ interface NotifyBody {
     keys?: unknown;
 }
 
+export type CanonicalNotifyAction = 'config' | 'subscribe' | 'unsubscribe' | 'status' | 'test';
+
+export function resolveNotifyAction(action: unknown): CanonicalNotifyAction | null {
+    switch (action) {
+        case 'config':
+        case 'webConfig':
+            return 'config';
+        case 'subscribe':
+        case 'webSubscribe':
+        case 'nativeSubscribe':
+            return 'subscribe';
+        case 'unsubscribe':
+        case 'webUnsubscribe':
+        case 'nativeUnsubscribe':
+            return 'unsubscribe';
+        case 'status':
+        case 'webStatus':
+        case 'nativeStatus':
+            return 'status';
+        case 'test':
+        case 'webTest':
+        case 'nativeTest':
+            return 'test';
+        default:
+            return null;
+    }
+}
+
 export default async function handler(req: ApiRequest, res: ApiResponse) {
     res.setHeader('Cache-Control', 'no-store');
     try {
@@ -27,13 +54,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         const { phone } = await requireUser(req);
         if (req.headers['x-workspace-owner'] !== undefined) assertWorkspaceOwner(req.headers['x-workspace-owner'], phone);
         const body = parseBody<NotifyBody>(req.body);
+        const action = resolveNotifyAction(body.action);
         // Clé publique VAPID : nécessaire au navigateur pour s'abonner (aucun secret).
-        if (body.action === 'webConfig') return res.status(200).json({ ok: true, configured: webPushConfigured(), publicKey: webPushPublicKey() });
-        if (body.action === 'webSubscribe') return res.status(200).json(await subscribeNativeDevice(phone, body.token, body.locale, body.installationId, body.keys ?? null));
-        if (body.action === 'nativeSubscribe') return res.status(200).json(await subscribeNativeDevice(phone, body.token, body.locale, body.installationId));
-        if (body.action === 'nativeUnsubscribe' || body.action === 'webUnsubscribe') return res.status(200).json(await unsubscribeNativeDevice(phone, body.token, body.binding));
-        if (body.action === 'nativeStatus' || body.action === 'webStatus') return res.status(200).json(await nativeDeviceStatus(phone, body.token, body.binding));
-        if (body.action === 'nativeTest' || body.action === 'webTest') {
+        if (action === 'config') return res.status(200).json({ ok: true, configured: webPushConfigured(), publicKey: webPushPublicKey() });
+        if (action === 'subscribe') {
+            const isWeb = body.action === 'webSubscribe' || (body.action === 'subscribe' && body.keys !== undefined);
+            return res.status(200).json(
+                isWeb
+                    ? await subscribeNativeDevice(phone, body.token, body.locale, body.installationId, body.keys ?? null)
+                    : await subscribeNativeDevice(phone, body.token, body.locale, body.installationId),
+            );
+        }
+        if (action === 'unsubscribe') return res.status(200).json(await unsubscribeNativeDevice(phone, body.token, body.binding));
+        if (action === 'status') return res.status(200).json(await nativeDeviceStatus(phone, body.token, body.binding));
+        if (action === 'test') {
             const status = await nativeDeviceStatus(phone, body.token, body.binding);
             const sent = status.registered ? await sendNativeToOwner(phone, { kind: 'test', timestamp: Date.now() }, validateNativeToken(body.token)) : 0;
             return res.status(200).json({ ok: sent > 0, sent });

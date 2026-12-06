@@ -6,7 +6,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/app/providers/AuthContext";
 import type { AppLocale } from "@/types";
 import { AUTH_COPY, type AuthLocale } from "./authCopy";
 import { RegistrationOnboarding } from "./RegistrationOnboarding";
@@ -14,10 +14,11 @@ import { AuthHeader } from "./AuthHeader";
 import { AUTH_FIELD_IDS, AuthMainForm, type AuthFieldName, type AuthFieldValues } from "./AuthForms";
 import { ResetForm } from "./ResetForm";
 import { GoogleSignInButton } from "./GoogleSignInButton";
+import { Button } from "@/components/ui/button";
 import { CircleCheck, ShieldCheck } from "@/components/ui/icons";
 import { ProudTeacherIllustration } from "@/components/ui/DynamicIllustration";
-import { prepareGoogleAuth } from "@/platform/googleAuth";
-import { apiFetch } from "@/platform/apiFetch";
+import { prepareGoogleAuth } from "@/infrastructure/device/googleAuth";
+import { apiFetch } from "@/infrastructure/device/apiFetch";
 import { authErrorMessage } from "./authErrors";
 import {
   EMAIL_PATTERN,
@@ -303,14 +304,15 @@ export const AuthPage: React.FC<{
                     : copy.welcomeDetail}
               </p>
               {isRegister && setup && (
-                <button
+                <Button
                   type="button"
+                  variant="link"
                   disabled={isSubmitting}
                   onClick={() => navigateTo("onboarding")}
-                  className="mt-2 min-h-11 rounded-lg text-sm font-medium underline underline-offset-4 focus-visible:outline-2"
+                  className="mt-2 h-auto min-h-11 px-0 text-sm font-medium underline underline-offset-4"
                 >
                   {copy.returnToPreparation}
-                </button>
+                </Button>
               )}
               {!resetMode && <>
                 <GoogleSignInButton label={copy.google} busy={googleBusy} disabled={isSubmitting} onClick={() => void handleGoogle()} />
@@ -348,20 +350,20 @@ export const AuthPage: React.FC<{
                     onForgot={() => navigateTo("auth", "reset")}
                   />
                   {!isRegister && (
-                    <button type="button" disabled={isSubmitting} className="auth-link auth-legacy"
+                    <Button type="button" variant="link" size="sm" disabled={isSubmitting} className="auth-link auth-legacy h-auto px-0"
                       onClick={() => { setLoginMethod((method) => (method === "email" ? "phone" : "email")); setError(null); }}>
                       {loginMethod === "email" ? copy.legacyPhone : copy.useEmail}
-                    </button>
+                    </Button>
                   )}
                 </>
               )}
               {!resetMode && (
                 <p className="auth-account-switch">
                   <span>{isRegister ? copy.hasAccount : copy.firstVisit}</span>
-                  <button type="button" disabled={isSubmitting} className="auth-link"
+                  <Button type="button" variant="link" size="sm" disabled={isSubmitting} className="auth-link h-auto px-1"
                     onClick={() => navigateTo("auth", isRegister ? "login" : "register")}>
                     {isRegister ? copy.login : copy.createAccount}
-                  </button>
+                  </Button>
                 </p>
               )}
               <footer className="auth-footer">

@@ -1,6 +1,0 @@
-/* Carved details use semantic ink, so destructive and disabled states stay legible. */
-.app-icon { display: inline-block; flex-shrink: 0; vertical-align: middle; }
-.app-icon .icon-wash { fill: currentColor; fill-opacity: .22; }
-@media (forced-colors: active) {
-  .app-icon .icon-wash { fill: Canvas; fill-opacity: 1; stroke: currentColor; stroke-width: 1; }
-}

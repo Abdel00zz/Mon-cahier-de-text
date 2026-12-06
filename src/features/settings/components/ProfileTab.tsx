@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import type { AppConfig, Cycle } from '@/types';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { getProvincesForAcademy, MOROCCO_EDUCATION_ACADEMIES } from '@/domain/classes/moroccoEducation';
-import { SUBJECTS, formatLocalizedSubjectDisplayName } from '@/constants';
+import { SUBJECTS, formatLocalizedSubjectDisplayName } from '@/lib/constants/subjects';
 import { User, School, GraduationCap, FlaskConical, Check, ChevronDown, ChevronUp } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { SettingsPanel, SettingsRow, SettingsSection, settingsChoiceClass, settingsFieldClass } from './SettingsPrimitives';
@@ -76,16 +78,18 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ config, onDraft, onToggl
                 {t('settings.subjects')} :
               </span>
               {SUBJECTS.length > VISIBLE_SUBJECTS && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   aria-expanded={expanded}
                   aria-controls={`${subjectsId}-choices`}
                   onClick={() => setExpanded(value => !value)}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="text-xs font-semibold text-primary"
                 >
                   <span>{expanded ? t('settings.subjectsSeeLess') : t('settings.subjectsSeeMore')}</span>
                   {expanded ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
-                </button>
+                </Button>
               )}
             </div>
           }
@@ -94,19 +98,20 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ config, onDraft, onToggl
             {visibleSubjects.map(subject => {
               const active = selectedSubjects.includes(subject);
               return (
-                <button
+                <Button
                   key={subject}
                   type="button"
+                  variant={active ? 'secondary' : 'outline'}
                   aria-pressed={active}
                   onClick={() => onToggleSubject(subject)}
                   className={cn(
                     settingsChoiceClass(active),
-                    'min-h-11 text-xs sm:text-sm py-2 px-3.5 rounded-xl border transition-all'
+                    'h-auto min-h-11 text-xs sm:text-sm py-2 px-3.5 rounded-lg'
                   )}
                 >
                   {active && <Check className="size-3.5 stroke-[2.5] text-primary" />}
                   <span>{formatLocalizedSubjectDisplayName(subject, locale)}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -120,20 +125,21 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ config, onDraft, onToggl
             {CYCLES.map(({ key, icon: Icon }) => {
               const active = selectedCycles.includes(key);
               return (
-                <button
+                <Button
                   key={key}
                   type="button"
+                  variant={active ? 'secondary' : 'outline'}
                   aria-pressed={active}
                   onClick={() => onToggleCycle(key)}
                   className={cn(
                     settingsChoiceClass(active),
-                    'h-12 w-full justify-start sm:justify-center px-4 rounded-xl transition-all'
+                    'h-12 w-full justify-start sm:justify-center px-4 rounded-lg'
                   )}
                 >
                   <Icon className="size-4.5 stroke-[1.75] shrink-0" />
                   <span className="font-medium text-sm">{t(`settings.cycle.${key}`)}</span>
                   {active && <Check className="size-4 stroke-[2.5] ms-auto sm:ms-1.5 text-primary" />}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -153,37 +159,43 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({ config, onDraft, onToggl
         {/* Cadre administratif : académie et province dans une grille 2 colonnes harmonieuse */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
           <SettingsRow stacked label={t('settings.academyRegion')} htmlFor="settings-academy">
-            <select
-              id="settings-academy"
-              value={selectedAcademy}
-              onChange={event => onDraft({ academyRegion: event.target.value, educationProvince: '' })}
-              className={`${settingsFieldClass} cursor-pointer`}
+            <Select
+              value={selectedAcademy || '__none__'}
+              onValueChange={value => onDraft({ academyRegion: value === '__none__' ? '' : value, educationProvince: '' })}
             >
-              <option value="">{t('settings.chooseAcademy')}</option>
-              {MOROCCO_EDUCATION_ACADEMIES.map(academy => (
-                <option key={academy.id} value={academy.id}>
-                  {locale === 'ar' ? academy.arabicLabel : academy.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="settings-academy">
+                <SelectValue placeholder={t('settings.chooseAcademy')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">{t('settings.chooseAcademy')}</SelectItem>
+                {MOROCCO_EDUCATION_ACADEMIES.map(academy => (
+                  <SelectItem key={academy.id} value={academy.id}>
+                    {locale === 'ar' ? academy.arabicLabel : academy.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </SettingsRow>
 
           <SettingsRow stacked label={t('settings.educationProvince')} htmlFor="settings-province">
-            <select
-              id="settings-province"
-              value={config.educationProvince ?? ''}
+            <Select
+              value={config.educationProvince || '__none__'}
               disabled={!selectedAcademy || provinces.length === 0}
-              onChange={event => onDraft({ educationProvince: event.target.value })}
-              className={`${settingsFieldClass} cursor-pointer`}
+              onValueChange={value => onDraft({ educationProvince: value === '__none__' ? '' : value })}
             >
-              <option value="">{selectedAcademy ? t('settings.chooseProvince') : t('settings.chooseAcademyFirst')}</option>
-              {provinces.map(province => (
-                <option key={province.id} value={province.id}>
-                  {locale === 'ar' ? province.arabicLabel : province.label}
-                  {province.kind === 'prefecture' ? ` · ${t('settings.prefecture')}` : ''}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger id="settings-province">
+                <SelectValue placeholder={selectedAcademy ? t('settings.chooseProvince') : t('settings.chooseAcademyFirst')} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">{selectedAcademy ? t('settings.chooseProvince') : t('settings.chooseAcademyFirst')}</SelectItem>
+                {provinces.map(province => (
+                  <SelectItem key={province.id} value={province.id}>
+                    {locale === 'ar' ? province.arabicLabel : province.label}
+                    {province.kind === 'prefecture' ? ` · ${t('settings.prefecture')}` : ''}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </SettingsRow>
         </div>
       </SettingsSection>

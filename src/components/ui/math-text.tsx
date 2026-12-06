@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderKatexHtml } from '@/config/katex';
+import { renderKatexHtml } from '@/lib/config/katex';
 import { hasMathSyntax, splitMathText } from '@/lib/text/math';
 
 interface MathTextProps {

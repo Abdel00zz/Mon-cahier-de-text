@@ -1,8 +1,9 @@
 import React from 'react';
 import { Bell } from '@/components/ui/icons';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { SettingsRow, settingsFieldClass } from './SettingsPrimitives';
+import { SettingsRow } from './SettingsPrimitives';
 
 export const Toggle: React.FC<{
     checked: boolean;
@@ -55,15 +56,14 @@ export const SelectRow: React.FC<{
     const id = React.useId();
     return (
         <SettingsRow label={label} htmlFor={id} className={disabled ? 'opacity-60' : undefined}>
-            <select
-                id={id}
-                value={value}
-                disabled={disabled}
-                onChange={event => onChange(Number(event.target.value))}
-                className={`${settingsFieldClass} w-auto min-w-[6.5rem] cursor-pointer`}
-            >
-                {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
+            <Select value={String(value)} disabled={disabled} onValueChange={next => onChange(Number(next))}>
+                <SelectTrigger id={id} className="w-auto min-w-[6.5rem]">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    {options.map(option => <SelectItem key={option.value} value={String(option.value)}>{option.label}</SelectItem>)}
+                </SelectContent>
+            </Select>
         </SettingsRow>
     );
 };

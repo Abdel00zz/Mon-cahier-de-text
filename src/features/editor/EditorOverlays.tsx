@@ -5,7 +5,7 @@ import { EditorModals } from './EditorModals';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DateReviewModal } from './modals/DateReviewModal';
 import { TimetableNudgeModal } from './modals/TimetableNudgeModal';
-import { DocumentPreview } from '@/components/documents/DocumentPreview';
+import { DocumentPreview } from '@/features/editor/documents/DocumentPreview';
 import { AppBootSkeleton } from '@/components/ui/PageSkeleton';
 import { useLocale } from '@/i18n/LocaleProvider';
 

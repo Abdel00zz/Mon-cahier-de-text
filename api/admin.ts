@@ -5,7 +5,7 @@ import { assertBodySize } from './_lib/validate.js';
 import { enforceAdminActionLimit } from './_lib/adminLoginLimit.js';
 import { recordAdminAudit } from './_lib/adminAudit.js';
 import { ADMIN_COOKIE, clearCookie, requireAdmin } from './_lib/auth.js';
-import { handleAdminLogin, handleAudit, handleOverview } from './_admin/overview.js';
+import { handleAdminLogin, handleAudit, handleOverview } from './_lib/admin/overview.js';
 import {
     handleGetCalendar,
     handleGetEvaluationPolicy,
@@ -15,7 +15,7 @@ import {
     handleSaveEvaluationPolicy,
     handleSaveOfficialEvents,
     handleSaveTimetableClock,
-} from './_admin/calendarPolicy.js';
+} from './_lib/admin/calendarPolicy.js';
 import {
     handleBlockTeacher,
     handleClassLessons,
@@ -28,8 +28,8 @@ import {
     handleTeacherDetail,
     handleTeacherMessages,
     handleUpsertTeacherClass,
-} from './_admin/teachers.js';
-import type { AdminBody } from './_admin/shared.js';
+} from './_lib/admin/teachers.js';
+import type { AdminBody } from './_lib/admin/shared.js';
 
 /** Console d'administration : répartiteur unique, modules par domaine. */
 

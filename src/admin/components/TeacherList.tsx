@@ -9,10 +9,13 @@ import {
     useTable,
 } from '@tanstack/react-table';
 import { meanBy, range, uniq } from 'es-toolkit';
+import { Badge } from '../../components/ui/badge';
+import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Skeleton } from '../../components/ui/skeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../../components/ui/table';
 import { ClassroomWelcomeIllustration } from '../../components/ui/DynamicIllustration';
-import { BookOpen } from '../../components/ui/icons';
 import {
     AlertCircle,
     ArrowUpRight,
@@ -174,66 +177,71 @@ const teacherColumns = teacherColumnHelper.columns([
     }),
 ]);
 
-interface TeacherCardProps {
+interface TeacherRowProps {
     teacher: AdminTeacherSummary;
     severity: LatenessSeverity;
     inactive: boolean;
     completion: number;
-    /** Minute courante (ms) : « il y a 3 min » se corrige sans redessiner les cartes à chaque frappe. */
     minute: number;
     onSelect: (phone: string) => void;
 }
 
-/**
- * Une carte d'enseignant. Mémorisée : taper dans la recherche ou changer de tri ne redessine que les
- * cartes dont les données ont réellement changé (et non toute la grille à chaque frappe).
- */
-const TeacherCard = memo(function TeacherCard({ teacher, severity, inactive, completion, minute, onSelect }: TeacherCardProps) {
+const TeacherTableRow = memo(function TeacherTableRow({ teacher, severity, inactive, completion, minute, onSelect }: TeacherRowProps) {
     const name = teacherNameOf(teacher);
     const cycles = uniq((teacher.classes ?? []).map(c => c.cycle).filter(Boolean)).map(c => CYCLE_LABEL[c as string] ?? c).join(' · ');
     return (
-        <button
-            type="button"
-            onClick={() => onSelect(teacher.phone)}
-            className="group admin-teacher-card rounded-2xl border border-border bg-card p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md active:scale-[0.99] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-            style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 190px' }}
-        >
-            <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                        <span className={`h-2 w-2 shrink-0 rounded-full ${teacher.blocked ? 'bg-foreground' : SEVERITY_META[severity].dot}`} title={teacher.blocked ? 'Compte bloqué' : SEVERITY_META[severity].label} />
-                        <span className="truncate text-sm tracking-tight">{name}</span>
-                    </div>
-                    <div dir="auto" className="truncate text-xs text-muted-foreground">{teacher.email || teacher.contactPhone || (!teacher.phone.startsWith('acct_') ? teacher.phone : 'Compte Google')}</div>
-                    <div dir="auto" className="mt-1 flex items-center gap-1 text-xs text-muted-foreground break-words">
-                        <Building2 className="h-3 w-3 shrink-0 opacity-60" />
-                        <span className="truncate">{establishmentLabel(teacher.establishmentName)}</span>
-                    </div>
+        <TableRow className="group cursor-pointer" onClick={() => onSelect(teacher.phone)}>
+            <TableCell className="min-w-[14rem]">
+                <div className="flex items-center gap-2 font-semibold text-foreground">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${teacher.blocked ? 'bg-foreground' : SEVERITY_META[severity].dot}`} title={teacher.blocked ? 'Compte bloqué' : SEVERITY_META[severity].label} />
+                    <span className="truncate text-sm">{name}</span>
                 </div>
-                <div className="shrink-0 text-right">
-                    <span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${SEVERITY_META[severity].chip}`}>
+                <div dir="auto" className="truncate text-xs text-muted-foreground">{teacher.email || teacher.contactPhone || (!teacher.phone.startsWith('acct_') ? teacher.phone : 'Compte Google')}</div>
+                <div dir="auto" className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                    <Building2 className="h-3 w-3 shrink-0 opacity-60" />
+                    <span className="truncate">{establishmentLabel(teacher.establishmentName)}</span>
+                </div>
+            </TableCell>
+            <TableCell>
+                <div className="flex flex-wrap items-center gap-1">
+                    <Badge variant="outline" className={`gap-1 text-[11px] ${SEVERITY_META[severity].chip}`}>
                         <span className={`h-1.5 w-1.5 rounded-full ${teacher.blocked ? 'bg-foreground' : SEVERITY_META[severity].dot}`} />
                         {teacher.blocked ? 'Bloqué' : SEVERITY_META[severity].label}
-                    </span>
-                    <div className="mt-1 text-right text-base font-bold text-foreground tabular-nums">{completion}%</div>
+                    </Badge>
+                    {teacher.blocked && <Badge variant="secondary" className="gap-1 text-[10px]"><ShieldAlert className="h-3 w-3" />Suspendu</Badge>}
+                    {(teacher.pendingRequests ?? 0) > 0 && <Badge variant="secondary" className="gap-1 text-[10px]"><AlertCircle className="h-3 w-3" />{teacher.pendingRequests} dem.</Badge>}
+                    {teacher.pendingMessages > 0 && <Badge variant="outline" className="gap-1 border-warning/30 bg-warning/10 text-[10px] text-warning-strong"><Mail className="h-3 w-3" />{teacher.pendingMessages}</Badge>}
+                    {teacher.pendingMessages === 0 && !teacher.pendingRequests && teacher.lastMessageAt && <CheckCircle2 className="h-3.5 w-3.5 text-success" aria-label="Messages confirmés" />}
                 </div>
-            </div>
-            <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-muted/70">
-                <div className={`h-full rounded-full transition-all duration-300 ${completionColor(completion)}`} style={{ width: `${completion}%` }} />
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                <span className="notion-prop-tag"><GraduationCap className="h-3 w-3" /><span>{cycles || 'Non renseigné'}</span></span>
-                <span className="notion-prop-tag"><Layers className="h-3 w-3" /><span>{teacher.classes.length} classe(s)</span></span>
-                <span className={`notion-prop-tag ${inactive ? 'border-destructive/30 bg-destructive/5 font-bold text-destructive' : ''}`}><Clock3 className="h-3 w-3" /><span>{timeAgo(teacher.lastSyncAt, minute)}</span></span>
-            </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-border/50 pt-2 text-[10px]">
-                {teacher.blocked && <span className="inline-flex items-center gap-1 rounded-md bg-foreground/10 px-2 py-0.5 font-bold text-foreground"><ShieldAlert className="h-3 w-3" />Accès bloqué</span>}
-                {(teacher.pendingRequests ?? 0) > 0 && <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 px-2 py-0.5 font-bold text-primary"><AlertCircle className="h-3 w-3" />{teacher.pendingRequests} demande(s) à traiter</span>}
-                {teacher.pendingMessages > 0 && <span className="inline-flex items-center gap-1 rounded-md bg-warning/10 px-2 py-0.5 font-bold text-warning-strong"><Mail className="h-3 w-3" />{teacher.pendingMessages} lecture{teacher.pendingMessages > 1 ? 's' : ''} attendue{teacher.pendingMessages > 1 ? 's' : ''}</span>}
-                {teacher.pendingMessages === 0 && !teacher.pendingRequests && teacher.lastMessageAt && <span className="inline-flex items-center gap-1 rounded-md bg-success/10 px-2 py-0.5 font-bold text-success"><CheckCircle2 className="h-3 w-3" />Messages confirmés</span>}
-                <span className="ms-auto inline-flex items-center gap-0.5 text-[11px] font-semibold text-primary group-hover:translate-x-0.5 transition-transform">Ouvrir la fiche <ArrowUpRight className="h-3 w-3" /></span>
-            </div>
-        </button>
+            </TableCell>
+            <TableCell className="min-w-[8rem]">
+                <div className="text-sm font-bold tabular-nums text-foreground">{completion}%</div>
+                <div className="mt-1 h-1.5 w-24 overflow-hidden rounded-full bg-muted">
+                    <div className={`h-full rounded-full transition-all duration-300 ${completionColor(completion)}`} style={{ width: `${completion}%` }} />
+                </div>
+            </TableCell>
+            <TableCell className="text-xs text-muted-foreground">
+                <div className="flex items-center gap-1"><Layers className="h-3 w-3" /><span>{teacher.classes.length} classe(s)</span></div>
+                <div className="mt-0.5 flex items-center gap-1"><GraduationCap className="h-3 w-3" /><span>{cycles || 'Non renseigné'}</span></div>
+            </TableCell>
+            <TableCell>
+                <span className={`inline-flex items-center gap-1 text-xs ${inactive ? 'font-bold text-destructive' : 'text-muted-foreground'}`}>
+                    <Clock3 className="h-3 w-3" /><span>{timeAgo(teacher.lastSyncAt, minute)}</span>
+                </span>
+            </TableCell>
+            <TableCell className="text-right">
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={e => { e.stopPropagation(); onSelect(teacher.phone); }}
+                    aria-label={`Ouvrir la fiche de ${name}`}
+                >
+                    <span>Ouvrir</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Button>
+            </TableCell>
+        </TableRow>
     );
 });
 
@@ -399,8 +407,8 @@ export const TeacherList: React.FC<TeacherListProps> = ({ teachers: teachersProp
         setSeverityFilter(current => (current === value ? 'all' : value));
 
     return (
-        <div className="admin-overview mx-auto max-w-6xl p-4 sm:p-8">
-            <header className="admin-overview__header mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="admin-overview mx-auto max-w-6xl p-4 sm:px-8 sm:py-6">
+            <header className="admin-overview__header mb-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <p className="text-[11px] font-black uppercase tracking-[0.18em] text-primary">
                         Direction administrative
@@ -421,154 +429,112 @@ export const TeacherList: React.FC<TeacherListProps> = ({ teachers: teachersProp
                     </p>
                 </div>
                 <div className="admin-overview__header-actions flex flex-wrap gap-2">
-                    <a
-                        href="/"
-                        className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
-                        title="Basculer vers la session utilisateur (Mon cahier de textes)"
-                    >
-                        <BookOpen className="h-4 w-4" aria-hidden="true" />
-                        <span>Session enseignant</span>
-                        <ArrowUpRight className="h-3 w-3 opacity-60" aria-hidden="true" />
-                    </a>
-                    <button
-                        type="button"
-                        onClick={exportCsv}
-                        disabled={filtered.length === 0}
-                        title="Exporter la liste affichée (CSV, ouvrable dans un tableur)"
-                        className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
-                    >
+                    <Button type="button" variant="outline" size="sm" onClick={exportCsv} disabled={filtered.length === 0} title="Exporter la liste affichée (CSV, ouvrable dans un tableur)" className="h-10 gap-1.5 text-xs font-semibold">
                         <Download className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
                         <span>Exporter</span>
-                    </button>
-                    <button
-                        onClick={onRefresh}
-                        disabled={isLoading}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted disabled:opacity-50"
-                    >
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={onRefresh} disabled={isLoading} className="h-10 gap-1.5 text-xs font-semibold">
                         <RotateCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin text-primary' : 'text-muted-foreground'}`} aria-hidden="true" />
                         <span>{isLoading ? 'Actualisation…' : 'Actualiser'}</span>
-                    </button>
-                    <button
-                        onClick={onLogout}
-                        className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-muted"
-                    >
-                        <LogOut className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={onLogout} className="h-10 gap-1.5 text-xs font-semibold text-muted-foreground">
+                        <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Se déconnecter</span>
-                    </button>
+                    </Button>
                 </div>
             </header>
 
             <section aria-label="Indicateurs de pilotage" className="admin-metric-grid mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <button type="button" onClick={() => setSeverityFilter('all')} className={`admin-metric-card rounded-2xl border p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${severityFilter === 'all' ? 'border-primary bg-primary/5 ring-2 ring-primary/15' : 'border-border bg-card'}`}>
-                    <div className="flex items-center justify-between">
+                <Button type="button" variant="outline" onClick={() => setSeverityFilter('all')} className={`admin-metric-card h-auto flex-col items-stretch justify-start whitespace-normal rounded-xl p-4 text-left shadow-sm ${severityFilter === 'all' ? 'border-primary bg-primary/5 ring-2 ring-primary/15' : 'bg-card'}`}>
+                    <div className="flex w-full items-center justify-between">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Enseignants suivis</span>
                         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary"><Users className="h-4 w-4" /></div>
                     </div>
                     <span className="mt-2 block text-3xl font-black text-foreground tabular-nums">{teachers.length}</span>
-                    <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-success" /><span>{distribution.counts.ok} à jour</span></div>
-                </button>
-                <button type="button" onClick={() => setSeverityFilter('critical')} className={`admin-metric-card rounded-2xl border p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${severityFilter === 'critical' ? 'border-destructive bg-destructive/5 ring-2 ring-destructive/15' : 'border-border bg-card'}`}>
-                    <div className="flex items-center justify-between">
+                    <div className="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-success" /><span>{distribution.counts.ok} à jour</span></div>
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setSeverityFilter('critical')} className={`admin-metric-card h-auto flex-col items-stretch justify-start whitespace-normal rounded-xl p-4 text-left shadow-sm ${severityFilter === 'critical' ? 'border-destructive bg-destructive/5 ring-2 ring-destructive/15' : 'bg-card'}`}>
+                    <div className="flex w-full items-center justify-between">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">À traiter</span>
                         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-destructive/10 text-destructive"><AlertCircle className="h-4 w-4" /></div>
                     </div>
                     <span className="mt-2 block text-3xl font-black text-destructive tabular-nums">{distribution.needsFollowUp}</span>
-                    <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-destructive" /><span>retard critique, inactivité ou relance</span></div>
-                </button>
-                <button type="button" onClick={() => setSeverityFilter('messages')} className={`admin-metric-card rounded-2xl border p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${severityFilter === 'messages' ? 'border-warning bg-warning/5 ring-2 ring-warning/15' : 'border-border bg-card'}`}>
-                    <div className="flex items-center justify-between">
+                    <div className="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-destructive" /><span>retard critique, inactivité ou relance</span></div>
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setSeverityFilter('messages')} className={`admin-metric-card h-auto flex-col items-stretch justify-start whitespace-normal rounded-xl p-4 text-left shadow-sm ${severityFilter === 'messages' ? 'border-warning bg-warning/5 ring-2 ring-warning/15' : 'bg-card'}`}>
+                    <div className="flex w-full items-center justify-between">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Messages à suivre</span>
                         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-warning/10 text-warning-strong"><Mail className="h-4 w-4" /></div>
                     </div>
                     <span className="mt-2 block text-3xl font-black text-warning-strong tabular-nums">{distribution.pendingMessages}</span>
-                    <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-warning" /><span>demande(s) et lecture(s) en attente</span></div>
-                </button>
-                <button type="button" onClick={() => setSeverityFilter('blocked')} className={`admin-metric-card rounded-2xl border p-4 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md ${severityFilter === 'blocked' ? 'border-foreground bg-foreground/5 ring-2 ring-foreground/10' : 'border-border bg-card'}`}>
-                    <div className="flex items-center justify-between">
+                    <div className="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-warning" /><span>demande(s) et lecture(s) en attente</span></div>
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setSeverityFilter('blocked')} className={`admin-metric-card h-auto flex-col items-stretch justify-start whitespace-normal rounded-xl p-4 text-left shadow-sm ${severityFilter === 'blocked' ? 'border-foreground bg-foreground/5 ring-2 ring-foreground/10' : 'bg-card'}`}>
+                    <div className="flex w-full items-center justify-between">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">Comptes bloqués</span>
                         <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground/10 text-foreground"><ShieldAlert className="h-4 w-4" /></div>
                     </div>
                     <span className="mt-2 block text-3xl font-black text-foreground tabular-nums">{distribution.blocked}</span>
-                    <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-foreground" /><span>accès immédiatement suspendu</span></div>
-                </button>
+                    <div className="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground"><span className="h-1.5 w-1.5 rounded-full bg-foreground" /><span>accès immédiatement suspendu</span></div>
+                </Button>
             </section>
 
             {priorities.length > 0 && (
-                <section className="admin-priority-panel mb-5 rounded-2xl border border-warning/25 bg-warning/5 p-4">
+                <section className="admin-priority-panel mb-5 rounded-xl border border-warning/25 bg-warning/5 p-4">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                         <div>
                             <h2 className="text-sm font-black text-foreground">File de priorités</h2>
                             <p className="text-[11px] text-muted-foreground">Ouvrez une fiche pour relancer, envoyer un message ou ajuster les classes.</p>
                         </div>
-                        <button type="button" onClick={() => setSeverityFilter('all')} className="text-xs font-bold text-primary hover:underline">Voir tous les enseignants</button>
+                        <Button type="button" variant="link" size="sm" onClick={() => setSeverityFilter('all')} className="h-auto px-0 text-xs font-bold">Voir tous les enseignants</Button>
                     </div>
                     <div className="grid gap-2 lg:grid-cols-2">
                         {priorities.map(({ teacher, severity, inactive }) => (
-                            <button
+                            <Button
                                 key={teacher.phone}
                                 type="button"
+                                variant="outline"
                                 onClick={() => onSelect(teacher.phone)}
-                                className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-card px-3 py-2.5 text-left transition-colors hover:border-primary/35 hover:bg-primary/5"
+                                className="h-auto justify-between gap-3 rounded-lg bg-card px-3 py-2.5 text-left hover:border-primary/35"
                             >
                                 <span className="min-w-0">
                                     <span className="block truncate text-xs font-bold text-foreground">{teacherNameOf(teacher)}</span>
-                                    <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
+                                    <span className="mt-0.5 block truncate text-[11px] font-normal text-muted-foreground">
                                         {teacher.blocked ? 'Compte bloqué' : teacher.pendingRequests ? `${teacher.pendingRequests} demande(s) à traiter` : teacher.pendingMessages > 0 ? `${teacher.pendingMessages} accusé(s) attendu(s)` : inactive ? 'Aucune synchronisation récente' : SEVERITY_META[severity].label}
                                     </span>
                                 </span>
                                 <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${teacher.blocked ? 'bg-foreground' : (teacher.pendingMessages > 0 || (teacher.pendingRequests ?? 0) > 0) || inactive ? 'bg-warning' : SEVERITY_META[severity].dot}`} aria-hidden />
-                            </button>
+                            </Button>
                         ))}
                     </div>
                 </section>
             )}
 
-            {/* Vue d'ensemble agrégée : distribution des sévérités (cliquable = filtre) */}
             <div className="admin-filter-chips mb-4 flex flex-wrap gap-2" aria-label="Filtres de suivi">
                 {(Object.keys(SEVERITY_META) as LatenessSeverity[]).map(sev => (
-                    <button
+                    <Button
                         key={sev}
+                        type="button"
+                        variant="outline"
+                        size="sm"
                         onClick={() => toggleSeverityFilter(sev)}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-all ${SEVERITY_META[sev].chip} ${
-                            severityFilter === sev ? 'ring-2 ring-offset-1 ring-primary/40' : 'opacity-90 hover:opacity-100'
-                        }`}
+                        className={`h-9 gap-1.5 rounded-full px-3 text-xs font-semibold ${SEVERITY_META[sev].chip} ${severityFilter === sev ? 'ring-2 ring-offset-1 ring-primary/40' : 'opacity-90 hover:opacity-100'}`}
                         title={`Filtrer : ${SEVERITY_META[sev].label}`}
                     >
                         <span className={`h-2 w-2 rounded-full ${SEVERITY_META[sev].dot}`} />
                         {SEVERITY_META[sev].label}
                         <span className="font-black">{distribution.counts[sev]}</span>
-                    </button>
+                    </Button>
                 ))}
-                <button
-                    onClick={() => toggleSeverityFilter('inactive')}
-                    className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-secondary/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-all ${
-                        severityFilter === 'inactive' ? 'ring-2 ring-offset-1 ring-primary/40' : 'opacity-90 hover:opacity-100'
-                    }`}
-                    title={`Aucune synchronisation depuis ${INACTIVE_DAYS} jours`}
-                >
-                    <span className="h-2 w-2 rounded-full bg-muted-foreground/50" />
-                    Inactifs <span className="font-black">{distribution.inactive}</span>
-                </button>
-                <button
-                    onClick={() => toggleSeverityFilter('messages')}
-                    className={`inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning/10 px-3 py-1.5 text-xs font-semibold text-warning-strong transition-all ${
-                        severityFilter === 'messages' ? 'ring-2 ring-offset-1 ring-warning/40' : 'opacity-90 hover:opacity-100'
-                    }`}
-                    title="Demandes à traiter et messages à confirmer"
-                >
-                    <span className="h-2 w-2 rounded-full bg-warning" />
-                    Messages à suivre <span className="font-black">{distribution.pendingMessages}</span>
-                </button>
-                <button
-                    onClick={() => toggleSeverityFilter('blocked')}
-                    className={`inline-flex items-center gap-1.5 rounded-full border border-foreground/20 bg-foreground/5 px-3 py-1.5 text-xs font-semibold text-foreground transition-all ${
-                        severityFilter === 'blocked' ? 'ring-2 ring-offset-1 ring-foreground/25' : 'opacity-90 hover:opacity-100'
-                    }`}
-                    title="Comptes dont l'accès est suspendu"
-                >
-                    <span className="h-2 w-2 rounded-full bg-foreground" />
-                    Bloqués <span className="font-black">{distribution.blocked}</span>
-                </button>
+                <Button type="button" variant="outline" size="sm" onClick={() => toggleSeverityFilter('inactive')} className={`h-9 gap-1.5 rounded-full bg-secondary/50 px-3 text-xs font-semibold text-muted-foreground ${severityFilter === 'inactive' ? 'ring-2 ring-offset-1 ring-primary/40' : 'opacity-90 hover:opacity-100'}`} title={`Aucune synchronisation depuis ${INACTIVE_DAYS} jours`}>
+                    <span className="h-2 w-2 rounded-full bg-muted-foreground/50" />Inactifs <span className="font-black">{distribution.inactive}</span>
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => toggleSeverityFilter('messages')} className={`h-9 gap-1.5 rounded-full border-warning/30 bg-warning/10 px-3 text-xs font-semibold text-warning-strong ${severityFilter === 'messages' ? 'ring-2 ring-offset-1 ring-warning/40' : 'opacity-90 hover:opacity-100'}`} title="Demandes à traiter et messages à confirmer">
+                    <span className="h-2 w-2 rounded-full bg-warning" />Messages à suivre <span className="font-black">{distribution.pendingMessages}</span>
+                </Button>
+                <Button type="button" variant="outline" size="sm" onClick={() => toggleSeverityFilter('blocked')} className={`h-9 gap-1.5 rounded-full border-foreground/20 bg-foreground/5 px-3 text-xs font-semibold text-foreground ${severityFilter === 'blocked' ? 'ring-2 ring-offset-1 ring-foreground/25' : 'opacity-90 hover:opacity-100'}`} title="Comptes dont l'accès est suspendu">
+                    <span className="h-2 w-2 rounded-full bg-foreground" />Bloqués <span className="font-black">{distribution.blocked}</span>
+                </Button>
             </div>
 
             <div className="admin-filter-bar mb-5 flex flex-wrap gap-2">
@@ -583,51 +549,43 @@ export const TeacherList: React.FC<TeacherListProps> = ({ teachers: teachersProp
                         aria-label="Rechercher un enseignant ou un établissement"
                         aria-keyshortcuts="/"
                         placeholder="Nom, établissement, téléphone…   ( / )"
-                        className="h-10 w-full rounded-md border border-border bg-background ps-9 pe-8 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="h-10 w-full ps-9 pe-8 text-sm"
                     />
                     <kbd className="admin-kbd pointer-events-none absolute right-2.5 hidden sm:inline-flex">/</kbd>
                 </div>
-                <select
-                    aria-label="Établissement"
-                    value={schoolFilter === null ? 'all' : `school:${schoolFilter}`}
-                    onChange={e => setSchoolFilter(e.target.value === 'all' ? null : e.target.value.slice(6))}
-                    className="h-11 min-w-0 max-w-full rounded-md border border-border bg-background px-3 text-sm"
-                >
-                    <option value="all">Tous les établissements</option>
-                    {schools.map(([key, label]) => <option key={key} value={`school:${key}`}>{label}</option>)}
-                </select>
-                <select
-                    value={cycleFilter}
-                    onChange={e => setCycleFilter(e.target.value)}
-                    className="h-10 rounded-md border border-border bg-background px-3 text-sm"
-                >
-                    <option value="all">Tous les cycles</option>
-                    <option value="college">Collège</option>
-                    <option value="lycee">Lycée</option>
-                    <option value="prepa">Prépa</option>
-                </select>
-                <select
-                    value={subjectFilter}
-                    onChange={e => setSubjectFilter(e.target.value)}
-                    className="h-10 rounded-md border border-border bg-background px-3 text-sm"
-                >
-                    <option value="all">Toutes les matières</option>
-                    {subjects.map(s => (
-                        <option key={s} value={s}>{s}</option>
-                    ))}
-                </select>
-                <select
-                    value={sortKey}
-                    onChange={e => setSortKey(e.target.value as SortKey)}
-                    className="h-10 rounded-md border border-border bg-background px-3 text-sm"
-                    title="Ordre d'affichage"
-                >
-                    <option value="severity">Tri : retard d'abord</option>
-                    <option value="completion">Tri : complétion croissante</option>
-                    <option value="activity">Tri : activité récente</option>
-                    <option value="name">Tri : nom A→Z</option>
-                    <option value="establishment">Regrouper par établissement</option>
-                </select>
+                <Select value={schoolFilter === null ? 'all' : `school:${schoolFilter}`} onValueChange={v => setSchoolFilter(v === 'all' ? null : v.slice(6))}>
+                    <SelectTrigger aria-label="Établissement" className="h-10 w-full whitespace-nowrap sm:w-52"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Tous les établissements</SelectItem>
+                        {schools.map(([key, label]) => <SelectItem key={key} value={`school:${key}`}>{label}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                <Select value={cycleFilter} onValueChange={setCycleFilter}>
+                    <SelectTrigger aria-label="Cycle" className="h-10 w-full whitespace-nowrap sm:w-40"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Tous les cycles</SelectItem>
+                        <SelectItem value="college">Collège</SelectItem>
+                        <SelectItem value="lycee">Lycée</SelectItem>
+                        <SelectItem value="prepa">Prépa</SelectItem>
+                    </SelectContent>
+                </Select>
+                <Select value={subjectFilter} onValueChange={setSubjectFilter}>
+                    <SelectTrigger aria-label="Matière" className="h-10 w-full whitespace-nowrap sm:w-48"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="all">Toutes les matières</SelectItem>
+                        {subjects.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                <Select value={sortKey} onValueChange={v => setSortKey(v as SortKey)}>
+                    <SelectTrigger aria-label="Ordre d'affichage" className="h-10 w-full whitespace-nowrap sm:w-52"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="severity">Tri : retard d'abord</SelectItem>
+                        <SelectItem value="completion">Tri : complétion croissante</SelectItem>
+                        <SelectItem value="activity">Tri : activité récente</SelectItem>
+                        <SelectItem value="name">Tri : nom A→Z</SelectItem>
+                        <SelectItem value="establishment">Regrouper par établissement</SelectItem>
+                    </SelectContent>
+                </Select>
             </div>
 
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -636,18 +594,18 @@ export const TeacherList: React.FC<TeacherListProps> = ({ teachers: teachersProp
                     <p className="text-[11px] text-muted-foreground">{filtered.length} résultat(s) selon les filtres actifs.</p>
                 </div>
                 {severityFilter !== 'all' && (
-                    <button type="button" onClick={() => setSeverityFilter('all')} className="text-xs font-bold text-primary hover:underline">Réinitialiser le suivi</button>
+                    <Button type="button" variant="link" size="sm" onClick={() => setSeverityFilter('all')} className="h-auto px-0 text-xs font-bold">Réinitialiser le suivi</Button>
                 )}
             </div>
 
             {isLoading && teachers.length === 0 ? (
-                <div className="admin-teacher-grid grid grid-cols-1 gap-3 sm:grid-cols-2" role="status" aria-busy="true" aria-label="Chargement des enseignants">
+                <div className="space-y-2" role="status" aria-busy="true" aria-label="Chargement des enseignants">
                     {range(6).map(index => (
-                        <Skeleton key={index} className="h-[11.5rem] w-full rounded-2xl" />
+                        <Skeleton key={index} className="h-16 w-full rounded-xl" />
                     ))}
                 </div>
             ) : filtered.length === 0 ? (
-                <div className="admin-empty-state flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center">
+                <div className="admin-empty-state flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
                     <ClassroomWelcomeIllustration size={120} />
                     <p className="text-base font-extrabold text-foreground">
                         {teachers.length === 0 ? 'Aucun enseignant inscrit pour le moment' : 'Aucun enseignant ne correspond à ces filtres'}
@@ -657,24 +615,40 @@ export const TeacherList: React.FC<TeacherListProps> = ({ teachers: teachersProp
                             ? 'Dès qu’un enseignant se connecte et synchronise son cahier, il apparaît ici avec son avancement.'
                             : 'Élargissez la recherche ou retirez un filtre pour retrouver la liste complète.'}
                     </p>
-                    <button
-                        type="button"
-                        onClick={teachers.length === 0 ? onRefresh : resetFilters}
-                        className="min-h-11 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground shadow-sm transition-[filter,transform] hover:brightness-110 active:scale-[0.98] active:brightness-90"
-                    >
+                    <Button type="button" onClick={teachers.length === 0 ? onRefresh : resetFilters} className="min-h-11 px-5">
                         {teachers.length === 0 ? 'Actualiser' : filtersActive ? 'Réinitialiser les filtres' : 'Actualiser'}
-                    </button>
+                    </Button>
                 </div>
             ) : (
-                <div className="admin-teacher-grid grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    {filtered.map(({ teacher, severity, inactive, completion }, index) => (
-                        <React.Fragment key={teacher.phone}>
-                            {sortKey === 'establishment' && (index === 0 || establishmentKey(filtered[index - 1].teacher.establishmentName) !== establishmentKey(teacher.establishmentName)) &&
-                                <h3 dir="auto" className="col-span-full mt-3 text-sm font-semibold text-muted-foreground">{establishmentLabel(teacher.establishmentName)}</h3>}
-                            <TeacherCard teacher={teacher} severity={severity} inactive={inactive} completion={completion} minute={minute} onSelect={onSelect} />
-                        </React.Fragment>
-                    ))}
+                <div className="rounded-xl border border-border bg-card shadow-xs">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Enseignant</TableHead>
+                                <TableHead>Suivi</TableHead>
+                                <TableHead>Complétion</TableHead>
+                                <TableHead>Classes</TableHead>
+                                <TableHead>Activité</TableHead>
+                                <TableHead className="text-right">Action</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {filtered.map(({ teacher, severity, inactive, completion }, index) => (
+                                <React.Fragment key={teacher.phone}>
+                                    {sortKey === 'establishment' && (index === 0 || establishmentKey(filtered[index - 1].teacher.establishmentName) !== establishmentKey(teacher.establishmentName)) && (
+                                        <TableRow className="bg-muted/50 hover:bg-muted/50">
+                                            <TableCell colSpan={6} dir="auto" className="py-2 text-xs font-semibold text-muted-foreground">
+                                                {establishmentLabel(teacher.establishmentName)}
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                    <TeacherTableRow teacher={teacher} severity={severity} inactive={inactive} completion={completion} minute={minute} onSelect={onSelect} />
+                                </React.Fragment>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </div>
-            )}        </div>
+            )}
+        </div>
     );
 };

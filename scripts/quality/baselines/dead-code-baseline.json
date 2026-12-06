@@ -1,0 +1,644 @@
+{
+  "items": [
+    {
+      "kind": "export",
+      "file": "src/admin/overviewTools.ts",
+      "name": "csvCell"
+    },
+    {
+      "kind": "export",
+      "file": "src/app/prefetch.ts",
+      "name": "PREFETCH_ORDER"
+    },
+    {
+      "kind": "type",
+      "file": "src/app/prefetch.ts",
+      "name": "PrefetchEnvironment"
+    },
+    {
+      "kind": "type",
+      "file": "src/app/prefetch.ts",
+      "name": "PrefetchTarget"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/AppErrorBoundary.tsx",
+      "name": "AppErrorScreen"
+    },
+    {
+      "kind": "type",
+      "file": "src/components/ui/AppErrorBoundary.tsx",
+      "name": "AppErrorScreenProps"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/badge.tsx",
+      "name": "badgeVariants"
+    },
+    {
+      "kind": "type",
+      "file": "src/components/ui/badge.tsx",
+      "name": "BadgeProps"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/BloubAvatar.tsx",
+      "name": "toRobotAction"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/button.tsx",
+      "name": "buttonVariants"
+    },
+    {
+      "kind": "type",
+      "file": "src/components/ui/button.tsx",
+      "name": "ButtonProps"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/card.tsx",
+      "name": "CardDescription"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/card.tsx",
+      "name": "CardFooter"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/card.tsx",
+      "name": "CardHeader"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/card.tsx",
+      "name": "CardTitle"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/dialog.tsx",
+      "name": "DialogOverlay"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/dialog.tsx",
+      "name": "DialogPortal"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/dialog.tsx",
+      "name": "DialogTrigger"
+    },
+    {
+      "kind": "type",
+      "file": "src/components/ui/input.tsx",
+      "name": "InputProps"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/motionSurfaceController.ts",
+      "name": "motionLerp"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/popover.tsx",
+      "name": "PopoverAnchor"
+    },
+    {
+      "kind": "type",
+      "file": "src/components/ui/select.tsx",
+      "name": "SelectTriggerProps"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/table.tsx",
+      "name": "TableCaption"
+    },
+    {
+      "kind": "export",
+      "file": "src/components/ui/table.tsx",
+      "name": "TableFooter"
+    },
+    {
+      "kind": "type",
+      "file": "src/components/ui/textarea.tsx",
+      "name": "TextareaProps"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/admin/auditLog.ts",
+      "name": "isAuditedAction"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/admin/auditLog.ts",
+      "name": "MAX_AUDIT_ENTRIES"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/assistant/classGuidance.ts",
+      "name": "guidanceKey"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/assistant/classGuidance.ts",
+      "name": "resolveClassGuidance"
+    },
+    {
+      "kind": "type",
+      "file": "src/domain/assistant/classGuidance.ts",
+      "name": "GuidanceBrainContext"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/assistant/companionBrain.ts",
+      "name": "evaluateCompanion"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/assistant/companionMemory.ts",
+      "name": "ALL_OFFERS_KEY"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/assistant/companionPedagogicalBehavior.ts",
+      "name": "companionMood"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/assistant/contentSuggestion.ts",
+      "name": "notebookContentEvidence"
+    },
+    {
+      "kind": "type",
+      "file": "src/domain/assistant/contentSuggestion.ts",
+      "name": "NotebookContentEvidence"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/auth/profilePhone.ts",
+      "name": "needsProfilePhoneSync"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/calendar/calendarData.ts",
+      "name": "resetHolidayCalendarCacheForTests"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/calendar/lateness.ts",
+      "name": "summarizeForTeacher"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/classes/classAbbreviation.ts",
+      "name": "abbreviateClassName"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/classes/classColors.ts",
+      "name": "classColorFamily"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/classes/subjectPolicy.ts",
+      "name": "normalizeSubjectKey"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/assessmentResolution.ts",
+      "name": "nextAssessmentNumber"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/classRosterSync.ts",
+      "name": "editClassRoster"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/classRosterSync.ts",
+      "name": "mergeRosterNames"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/documentSheet.ts",
+      "name": "classLabelFor"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/documentSheet.ts",
+      "name": "headerTitleFor"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/documentSync.ts",
+      "name": "pedagogicalDocumentsEqual"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/evaluationConflicts.ts",
+      "name": "assessmentSlot"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/evaluationConflicts.ts",
+      "name": "eventSlot"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/evaluationIdentity.ts",
+      "name": "EVENT_BLOCK_TYPES"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/evaluationPolicy.ts",
+      "name": "continuousKinds"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/evaluationPolicy.ts",
+      "name": "defaultKindPolicy"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/homeworkCorrectionContent.ts",
+      "name": "syncHomeworkCorrectionContent"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/homeworkCycle.ts",
+      "name": "pendingCorrections"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/homeworkNumbering.ts",
+      "name": "collectKnownHomeworkNumbers"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/homeworkNumbering.ts",
+      "name": "getNextHomeworkNumber"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/homeworkNumbering.ts",
+      "name": "removeCorrectionFromRemark"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/homeworkNumbering.ts",
+      "name": "replaceOrInsertCorrectionInRemark"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/homeworkPlacement.ts",
+      "name": "getLastNotebookDate"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/homeworkPlacement.ts",
+      "name": "lastCourseSessionDate"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/homeworkSubmissions.ts",
+      "name": "homeworkSubmissionRate"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/notebookCheckRemarks.ts",
+      "name": "REMARK_NAME_LIMIT"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/notebookReconciliation.ts",
+      "name": "reconcileClassesEvaluationConfig"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/notebookReconciliation.ts",
+      "name": "syncNotebookSessionToEvaluations"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/notebookSyncBridge.ts",
+      "name": "extractEarliestDate"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/notebookSyncBridge.ts",
+      "name": "syncEventToNotebook"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/notebookSyncBridge.ts",
+      "name": "syncNotebookSessionToEvaluations"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/officialStudentEvents.ts",
+      "name": "getOfficialStudentEventsForClass"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/sessionRemarkChanges.ts",
+      "name": "homeworkAssessmentId"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/evaluations/sessionRemarkChanges.ts",
+      "name": "withoutActivityCopies"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/intelligence/progressionForecast.ts",
+      "name": "theilSen"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/absenceInjection.ts",
+      "name": "injectAbsenceLine"
+    },
+    {
+      "kind": "type",
+      "file": "src/domain/notebook/absenceInjection.ts",
+      "name": "AbsenceLine"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/chapterLifecycle.ts",
+      "name": "detectChapterLifecycles"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/contentEditing.ts",
+      "name": "applyRemarkEdit"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/contentEditing.ts",
+      "name": "buildSessionTargets"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/contentReorderApply.ts",
+      "name": "applyContentMove"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/contentReorderApply.ts",
+      "name": "applyContentRelocation"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/contentReorderApply.ts",
+      "name": "applyContentTransfer"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/contentReorderModel.ts",
+      "name": "planContentMove"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/contentReorderModel.ts",
+      "name": "planContentRelocation"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/contentReorderModel.ts",
+      "name": "planContentTransfer"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/dataUtilsTree.ts",
+      "name": "canMoveWithinParent"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/dataUtilsTree.ts",
+      "name": "countOccurrencesOfType"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/dataUtilsTree.ts",
+      "name": "moveItemAfter"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/dataUtilsTree.ts",
+      "name": "moveItemInto"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/dataUtilsTree.ts",
+      "name": "moveWithinParent"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/predefinedContent.ts",
+      "name": "setManifestCache"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/progression.ts",
+      "name": "computeProgressionStats"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/progression.ts",
+      "name": "countLoggedSessions"
+    },
+    {
+      "kind": "type",
+      "file": "src/domain/notebook/progression.ts",
+      "name": "LoggedSessionOptions"
+    },
+    {
+      "kind": "type",
+      "file": "src/domain/notebook/progression.ts",
+      "name": "ProgressionStats"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notebook/starterDiagnostic.ts",
+      "name": "createStarterDiagnostic"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notifications/notificationPresentation.ts",
+      "name": "NOTIFICATION_BADGE"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notifications/notificationPresentation.ts",
+      "name": "notificationPresentation"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notifications/notificationPresentation.ts",
+      "name": "notificationTarget"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/notifications/notificationPresentation.ts",
+      "name": "serializePushNotification"
+    },
+    {
+      "kind": "fichier",
+      "file": "src/domain/notifications/sessionReminderPlan.ts",
+      "name": "src/domain/notifications/sessionReminderPlan.ts"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/sync/bootstrapProgress.ts",
+      "name": "BOOTSTRAP_STEPS"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/sync/threeWayMerge.ts",
+      "name": "notebookFromLines"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/sync/threeWayMerge.ts",
+      "name": "notebookLines"
+    },
+    {
+      "kind": "export",
+      "file": "src/domain/sync/threeWayMerge.ts",
+      "name": "stableJson"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/assistant/CompanionText.tsx",
+      "name": "companionTextParts"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/assistant/useCompanionRevision.ts",
+      "name": "subscribeCompanionChanges"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/assistant/welcomeSession.ts",
+      "name": "createWelcomeSession"
+    },
+    {
+      "kind": "fichier",
+      "file": "src/features/auth/LandingPage.tsx",
+      "name": "src/features/auth/LandingPage.tsx"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/auth/registrationSetup.ts",
+      "name": "normalizeRegistrationSetup"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/dashboard/classDisplayMode.ts",
+      "name": "CLASS_DISPLAY_MODES"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/dashboard/dashboardCanvas.ts",
+      "name": "angularDistance"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/dashboard/dashboardCanvas.ts",
+      "name": "computeHarmonicCanvasPalette"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/dashboard/dashboardCanvas.ts",
+      "name": "DASHBOARD_CANVAS_STYLE"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/dashboard/dashboardCanvas.ts",
+      "name": "resolveClassColorPoint"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/dashboard/modals/classCreationFlow.ts",
+      "name": "availableCycles"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/evaluations/hooks/useEvaluationNotebook.ts",
+      "name": "commitEvaluationChange"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/settings/components/SettingsPrimitives.tsx",
+      "name": "settingsButtonClass"
+    },
+    {
+      "kind": "export",
+      "file": "src/features/settings/settingsSections.ts",
+      "name": "readSettingsTarget"
+    },
+    {
+      "kind": "export",
+      "file": "src/infrastructure/device/longPress.ts",
+      "name": "CLASS_HOLD_MS"
+    },
+    {
+      "kind": "export",
+      "file": "src/infrastructure/device/longPress.ts",
+      "name": "LONG_PRESS_TOLERANCE_PX"
+    },
+    {
+      "kind": "export",
+      "file": "src/infrastructure/device/webPush.ts",
+      "name": "sendWebPushTest"
+    },
+    {
+      "kind": "export",
+      "file": "src/infrastructure/notifications/currentSessionNavigation.ts",
+      "name": "isCurrentSessionHandled"
+    },
+    {
+      "kind": "type",
+      "file": "src/infrastructure/sync/syncBus.ts",
+      "name": "DeletedClassTombstone"
+    },
+    {
+      "kind": "type",
+      "file": "src/infrastructure/sync/syncSettings.ts",
+      "name": "SyncableSettingKey"
+    },
+    {
+      "kind": "export",
+      "file": "src/lib/text/highlightMarkers.ts",
+      "name": "highlightCloseAt"
+    },
+    {
+      "kind": "type",
+      "file": "src/types/index.ts",
+      "name": "AssessmentAbsenceRecord"
+    },
+    {
+      "kind": "type",
+      "file": "src/types/index.ts",
+      "name": "AssessmentParticipantsRecord"
+    },
+    {
+      "kind": "type",
+      "file": "src/types/index.ts",
+      "name": "PedagogicalEventStudents"
+    },
+    {
+      "kind": "type",
+      "file": "src/types/index.ts",
+      "name": "PrintHistoryRecord"
+    },
+    {
+      "kind": "type",
+      "file": "src/types/index.ts",
+      "name": "SessionRemarkOverride"
+    }
+  ]
+}

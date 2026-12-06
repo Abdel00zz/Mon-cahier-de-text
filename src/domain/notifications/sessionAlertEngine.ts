@@ -1,9 +1,9 @@
 import { clamp } from 'es-toolkit';
-import type { AppConfig, ClassInfo } from '../../types.js';
+import type { AppConfig, ClassInfo } from '../../types/index.js';
 import { getDaySessionBlocks, getDayTeachingBlocks, type SessionBlock } from '../calendar/timetable.js';
 import { deviceClockMinutes, getEffectiveSchoolYear, isHoliday, isVacation, isWeeklyRestDay, todayInMorocco, type HolidayCalendar } from '../calendar/calendar.js';
 import { dateTimeFormat } from '../../lib/formatters.js';
-import { millisecondsUntilNextMoroccoDay } from '../../platform/mobileScheduling.js';
+import { millisecondsUntilNextMoroccoDay } from '../../infrastructure/device/mobileScheduling.js';
 import { sessionReminderMinutes } from './sessionReminderTiming.js';
 
 interface SessionAlert { id: string; kind: 'end' | 'missing'; classIds: string[]; date: string; minute: number; remainingMinutes?: number }

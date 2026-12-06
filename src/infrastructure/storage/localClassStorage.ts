@@ -1,27 +1,31 @@
-import type { ClassInfo } from '../../types';
-import { normalizeOfficialClassName } from '../../constants';
-import { assignClassColors } from '../../domain/classes/classColors';
-import { subjectFromStreamMistake } from '../../domain/classes/subjectPolicy';
-import { LocalSyncDataError, readLocalJson } from './localJson';
+import type { ClassInfo } from '@/types';
+import { assignClassColors } from '@/domain/classes/classColors';
+import { LocalSyncDataError } from './localJson';
 
 export const CLASS_STORAGE_KEY = 'classManager_v1';
 
-export const readStoredClasses = (storage?: Pick<Storage, 'getItem'>): ClassInfo[] => {
-  const store = storage ?? (typeof localStorage !== 'undefined' ? localStorage : null);
-  if (!store) return [];
-  const stored = readLocalJson(CLASS_STORAGE_KEY, [], store);
-  if (!Array.isArray(stored) || stored.some(c => !c || typeof c.id !== 'string' || typeof c.name !== 'string')) {
+export function readStoredClasses(storage: Storage = localStorage): ClassInfo[] {
+  if (typeof storage === 'undefined') return [];
+  const raw = storage.getItem(CLASS_STORAGE_KEY);
+  if (raw === null) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
     throw new LocalSyncDataError(CLASS_STORAGE_KEY);
   }
-  return assignClassColors(
-    stored.map((classInfo: ClassInfo) => {
-      const repairedSubject = subjectFromStreamMistake(classInfo.subject);
-      return {
-        ...classInfo,
-        name: normalizeOfficialClassName(classInfo.name),
-        subject: repairedSubject ?? classInfo.subject,
-      };
-    })
+  if (!Array.isArray(parsed)) {
+    throw new LocalSyncDataError(CLASS_STORAGE_KEY, 'Liste des classes locale invalide.');
+  }
+  const valid = parsed.filter(
+    (item): item is ClassInfo =>
+      Boolean(item) &&
+      typeof item === 'object' &&
+      typeof (item as ClassInfo).id === 'string' &&
+      typeof (item as ClassInfo).name === 'string',
   );
-};
-
+  if (valid.length !== parsed.length) {
+    throw new LocalSyncDataError(CLASS_STORAGE_KEY, 'Entrée de classe locale corrompue.');
+  }
+  return assignClassColors(valid);
+}

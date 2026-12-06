@@ -1,10 +1,7 @@
 import type { AppConfig, ClassInfo, Cycle } from "@/types";
 import { readWorkspaceScope } from "@/infrastructure/storage/accountWorkspace";
-import {
-  CLASS_LEVELS_BY_CYCLE,
-  SUBJECTS,
-  classLevelGroupsForCycle,
-} from "@/constants";
+import { CLASS_LEVELS_BY_CYCLE, classLevelGroupsForCycle } from "@/domain/classes/levels/class-levels";
+import { SUBJECTS } from "@/lib/constants/subjects";
 import {
   classNameForLevelAndGroup,
   normalizeGroupNumber,

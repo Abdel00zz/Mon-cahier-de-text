@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { motion } from 'framer-motion';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { BookOpen, Check, GraduationCap, School } from '@/components/ui/icons';
 import { ONBOARDING_CYCLES } from '../content';
@@ -39,12 +39,11 @@ export const ProfileStep = memo<ProfileStepProps>(
           const isSelected = cycles.includes(key);
           const Icon = key === 'college' ? School : key === 'lycee' ? BookOpen : GraduationCap;
           return (
-            <motion.button
+            <Button
               key={key}
               type="button"
+              variant={isSelected ? 'secondary' : 'outline'}
               aria-pressed={isSelected}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
               onClick={() =>
                 onCyclesChange(
                   isSelected
@@ -52,23 +51,27 @@ export const ProfileStep = memo<ProfileStepProps>(
                     : [...cycles, key],
                 )
               }
-              className={`onboarding-cycle-card keep-choice group relative rounded-2xl border transition-colors duration-200 cursor-pointer ${
+              className={`onboarding-cycle-card keep-choice group relative flex h-auto flex-col items-start justify-start gap-2.5 whitespace-normal rounded-2xl border p-4 text-start transition-all duration-200 active:scale-[0.98] motion-reduce:active:scale-100 cursor-pointer ${
                 isSelected
                   ? 'border-primary bg-primary/10 shadow-sm'
                   : 'border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted/60'
               }`}
             >
-              <span className="onboarding-cycle-symbol"><Icon size={24} /></span>
-              <span className="onboarding-cycle-copy">
-              <span className="block text-sm font-bold text-foreground sm:text-lg leading-snug">
-                {copy.cycleLabels[key]}
+              <span className="onboarding-cycle-symbol inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted/50 text-foreground"><Icon size={20} /></span>
+              <span className="onboarding-cycle-copy block w-full">
+                <span className="block text-sm font-bold text-foreground sm:text-base leading-snug">
+                  {copy.cycleLabels[key]}
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-muted-foreground sm:text-[13px]">
+                  {copy.cycleDescriptions[key]}
+                </span>
               </span>
-              <span className="mt-1 sm:mt-2 block text-xs leading-relaxed text-muted-foreground sm:text-[13px] max-w-[230px]">
-                {copy.cycleDescriptions[key]}
-              </span>
-              </span>
-              <span className="onboarding-cycle-check" aria-hidden="true">{isSelected && <Check size={15} />}</span>
-            </motion.button>
+              {isSelected && (
+                <span className="onboarding-cycle-check absolute end-3 top-3 inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden="true">
+                  <Check size={14} />
+                </span>
+              )}
+            </Button>
           );
         })}
       </div>

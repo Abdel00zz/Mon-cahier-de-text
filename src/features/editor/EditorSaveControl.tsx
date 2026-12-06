@@ -1,5 +1,6 @@
 import React from 'react';
-import { useSync } from '@/contexts/SyncContext';
+import { Button } from '@/components/ui/button';
+import { useSync } from '@/app/providers/SyncContext';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { editorSyncTone } from '@/domain/sync/editorSyncTone';
 import './editor-save.css';
@@ -18,11 +19,11 @@ export const EditorSaveControl: React.FC<{
     const caption = actionable ? t(action) : status === 'saving' ? local : cloud;
     const description = [...new Set([caption, local, cloud])].join('. ');
     return (
-        <button type="button" disabled={!actionable} onClick={onSync} className="editor-sync-status" data-save-state={status} data-cloud-state={syncStatus}
+        <Button type="button" variant="ghost" size="sm" disabled={!actionable} onClick={onSync} className="editor-sync-status h-auto px-2 py-1" data-save-state={status} data-cloud-state={syncStatus}
             data-sync-tone={tone} aria-live="polite" aria-atomic="true"
             title={description} aria-label={description}>
             <span className="editor-sync-label" aria-hidden="true">{caption}</span>
             <span className="editor-sync-dot" aria-hidden="true" />
-        </button>
+        </Button>
     );
 };

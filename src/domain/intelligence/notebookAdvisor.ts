@@ -1,4 +1,4 @@
-import { isNonCourseActivity, validChapterDate } from '../curriculum/chapterLifecycle.js';
+import { isNonCourseActivity, validChapterDate } from '../notebook/chapterLifecycle.js';
 import { NOTEBOOK_CONTAINERS } from '../notebook/notebookSchema.js';
 import { walkNotebook } from '../notebook/notebookTraversal.js';
 import { hasControlCharacters, hasUnclosedFormula } from '../notebook/textSignals.js';

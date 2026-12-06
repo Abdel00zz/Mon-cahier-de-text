@@ -3,7 +3,7 @@ import type { AppConfig, ClassInfo, LessonsData, ScheduleSlot } from '../../type
 import { getEffectiveSchoolYear, isHoliday, isVacation, isWeeklyRestDay, listExpectedSessionDates, todayInMorocco, type HolidayCalendar } from '../calendar/calendar';
 import { DEFAULT_INACTIVITY_DAYS } from '../calendar/lateness';
 import { getClassTeachingEnd } from '../evaluations/officialStudentEvents';
-import { validChapterDate } from '../curriculum/chapterLifecycle';
+import { validChapterDate } from '../notebook/chapterLifecycle';
 import { walkNotebook } from '../notebook/notebookTraversal';
 import { sessionDateKeys } from '../evaluations/homeworkPlacement';
 

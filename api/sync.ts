@@ -1,5 +1,5 @@
 import { acceptRosterEdits } from '../src/domain/evaluations/classRosterSync.js';
-import type { ClassRoster } from '../src/types.js';
+import type { ClassRoster } from '../src/types/index.js';
 import { ApiRequest, ApiResponse, HttpError, getQueryParam, sendError } from './_lib/http.js';
 import { getRedis, KEYS } from './_lib/redis.js';
 import { beginAccountWrite, readAccountRevision } from './_lib/atomicWrite.js';
@@ -9,7 +9,7 @@ import { decodeSyncPayload } from './_lib/syncPayload.js';
 import { MAX_SYNC_EXPANDED_BYTES, SYNC_ENCODING } from '../src/infrastructure/sync/syncProtocol.js';
 import { requireUser } from './_lib/auth.js';
 import { assertWorkspaceOwner } from './_lib/workspaceOwner.js';
-import type { ClassInfo, ClassSchedule, ContentDirection, EvaluationPolicy, EvaluationPolicyAssignment, LessonsData, TeacherSnapshot, TimetableClockAssignment, TimetableClockPolicy, TimetableEntry } from '../src/types.js';
+import type { ClassInfo, ClassSchedule, ContentDirection, EvaluationPolicy, EvaluationPolicyAssignment, LessonsData, TeacherSnapshot, TimetableClockAssignment, TimetableClockPolicy, TimetableEntry } from '../src/types/index.js';
 import { normalizeEvaluationAssignment, normalizeEvaluationPolicy, resolveEvaluationPolicy } from '../src/domain/evaluations/evaluationPolicy.js';
 import { mergeClassMetadata } from '../src/domain/classes/classMetadata.js';
 import { assignClassColors } from '../src/domain/classes/classColors.js';

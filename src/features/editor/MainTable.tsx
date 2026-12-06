@@ -21,11 +21,12 @@ import { SessionGroupRow } from './SessionGroupRow';
 import { NotebookEmptyState } from './NotebookEmptyState';
 import { sortAttributes } from './tableSortAttributes';
 import { TABLE_GRID_CLASS } from './editorConstants';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
+import { renderDescriptionWithBold } from '@/components/ui/typography/textFormat';
 import './editorRowReorder.css';
 import './editorReading.css';
 import './editorRefinements.css';
-
+import './editorSections.css';
+import './editorTypography.css';
 interface MainTableProps {
   supportClass?: Pick<ClassInfo, 'id' | 'name'> & Partial<Pick<ClassInfo, 'createdAt' | 'subject'>>;
   lessonsData: LessonsData;
@@ -291,7 +292,7 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
     >
       <TableHeader />
       <span className="sr-only" role="status" aria-live="polite" aria-atomic="true"><span key={sort.announcement.sequence}>{sort.announcement.text}</span></span>
-      {(sort.announcement.text === t('editor.reorderStarted') || sort.announcement.text === t('editor.reorderChoose')) && <div className="editor-reorder-notice"><span role="status">{t('editor.reorderChoose')}</span><button type="button" onClick={sort.cancelReorder}>{t('common.cancel')}</button></div>}
+      {(sort.announcement.text === t('editor.reorderStarted') || sort.announcement.text === t('editor.reorderChoose')) && <div className="editor-reorder-notice"><span role="status">{t('editor.reorderChoose')}</span><Button type="button" variant="outline" size="sm" onClick={sort.cancelReorder}>{t('common.cancel')}</Button></div>}
       <CardContent className="!p-0">
         <div ref={element => { scrollRef.current = element; sortRootRef.current = element; }} className="relative" style={shouldVirtualize ? { height: totalSize, overflowAnchor: 'none' } : undefined}
           onPointerDown={sort.onPointerDown} onTouchStart={sort.onTouchStart} onClickCapture={sort.onClickCapture} onDoubleClickCapture={sort.onClickCapture}
@@ -324,16 +325,14 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
                               <div title={dates.map(date => formatDateDDMMYYYY(date) ?? date).join(' · ')} className="flex min-w-0 items-center justify-center border-e border-border px-1 py-3 text-center editor-type-table-side"><MultiDateCard dates={dates} /></div>
                               <div dir={textDirectionAttribute(t('notifications.absenceCertificate'))} className="flex items-center justify-start text-start border-e border-border px-3 py-3 font-medium editor-type-table-main">{t('notifications.absenceCertificate')}</div>
                               <div className="flex min-w-0 p-1 md:p-1.5 transition-colors items-center justify-start">
-                                <button
+                                <Button
                                   type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    onOpenAbsenceRemark?.(absenceDate);
-                                  }}
+                                  variant="ghost"
+                                  onClick={(e) => { e.stopPropagation(); onOpenAbsenceRemark?.(absenceDate); }}
                                   data-remark-cell="true"
                                   title={t('remark.editTitle')}
                                   aria-label={t('remark.editTitle')}
-                                  className="flex min-h-[44px] h-full flex-1 w-full flex-col justify-center items-start text-start cursor-pointer touch-manipulation rounded-lg transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 p-2 editor-type-remark"
+                                  className="flex min-h-[44px] h-full flex-1 w-full flex-col justify-center items-start text-start rounded-lg font-normal hover:bg-accent/60 p-2 editor-type-remark"
                                 >
                                   {groupedTeacherRemarks.length > 0 ? (
                                     groupedTeacherRemarks.map(item => (
@@ -351,7 +350,7 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
                                       </div>
                                     ))
                                   ) : null}
-                                </button>
+                                </Button>
                               </div>
                           </div>
                       </VirtualListRow>

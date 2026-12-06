@@ -1,201 +1,244 @@
-import { translateLocaleMessage } from '../../i18n/messages';
-/*
- * Notifications de la PWA :
- *  - rappels de séance LOCAUX, affichés par le service worker tant que la page vit ;
- *  - messages de la direction par Web Push standard (VAPID), application
- *    fermée comprise, sur Android, ordinateur et iPhone/iPad installés
- *    (voir platform/webPush.ts).
- */
-
-import type { PushNotificationKind } from '../../domain/notifications/notificationTypes';
-import type { AppLocale } from '../../types';
-import { notificationPresentation } from '../../domain/notifications/notificationPresentation';
-import { readWorkspaceScope } from '../storage/accountWorkspace';
-import { clearInboxBadge, enableInboxBadge } from './appBadge';
-import { pendingNativePushCleanup } from './nativePushCleanup';
-
-export const NOTIFICATION_STATE_EVENT = 'cdt-notification-state-change';
-
-function emitNotificationStateChange(): void {
-    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-        try {
-            window.dispatchEvent(new Event(NOTIFICATION_STATE_EVENT));
-        } catch {
-            // Ignore in synthetic test environments
-        }
-    }
-}
-
-export const pushSupported = (): boolean =>
-    (typeof window !== 'undefined' &&
-    (window.isSecureContext || window.location?.hostname === 'localhost' || window.location?.hostname === '127.0.0.1') &&
-    'Notification' in window &&
-    'serviceWorker' in navigator);
-
-/** iOS n'expose les notifications que depuis une page installée sur l'écran d'accueil. */
-export const isStandalone = (): boolean =>
-    typeof window !== 'undefined' &&
-    (window.matchMedia?.('(display-mode: standalone)').matches ||
-        window.matchMedia?.('(display-mode: fullscreen)').matches ||
-        (navigator as unknown as { standalone?: boolean }).standalone === true);
-
-/** Inclut iPadOS lorsqu'il se présente comme un Mac avec écran tactile. */
-export const isIOSDevice = (): boolean =>
-    typeof navigator !== 'undefined' &&
-    (/iphone|ipad|ipod/i.test(navigator.userAgent) ||
-        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+import { apiFetch } from '@/infrastructure/device/apiFetch';
+import {
+  activateWebPush,
+  getWebPushState,
+  readStoredPushBinding,
+  unsubscribeWebPush,
+  webPushSupported,
+  writeStoredPushBinding,
+  type WebPushState,
+} from '@/infrastructure/device/webPush';
+import { readNotificationVibration } from './notificationDevicePreferences';
 
 export interface PushNotificationState {
-    permission: NotificationPermission | 'unsupported';
-    /** Abonnement Web Push présent sur cet appareil (messages application fermée). */
-    subscribed: boolean;
-    /** null signifie que le serveur n'a pas pu être interrogé avec certitude. */
-    serverRegistered: boolean | null;
-    /** true = le serveur et le navigateur permettent la livraison application fermée. */
-    remoteAvailable?: boolean;
-    reason?: NotificationActivationReason;
+  permission: NotificationPermission | 'unsupported';
+  subscribed: boolean;
+  serverRegistered: boolean | null;
+  remoteAvailable: boolean;
+  reason?: WebPushState['reason'] | 'nativeUnavailable';
 }
 
-export type NativeNotificationActivation = PushNotificationState;
+const PENDING_CLEANUP_KEY = 'cdt_push_cleanup_pending_v1';
 
-type NotificationActivationReason =
-    | 'unsupported'
-    | 'iosInstallRequired'
-    | 'permissionDenied'
-    | 'permissionDismissed'
-    | 'nativeUnavailable';
-
-export interface PushUnsubscribeResult {
-    ok: boolean;
-    hadSubscription: boolean;
-    serverUnregistered: boolean;
-    localUnsubscribed: boolean;
+export function pushSupported(): boolean {
+  return typeof window !== 'undefined' && typeof Notification !== 'undefined';
 }
 
-export interface PushTestResult {
-    ok: boolean;
-    sent: number;
-    error?: string;
+export function isIOSDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
-/** Rappels locaux actifs : la permission système suffit, le push distant s'y ajoute. */
-export const notificationsActive = (state: Pick<PushNotificationState, 'permission'>): boolean => state.permission === 'granted';
+export function isStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  const nav = navigator as Navigator & { standalone?: boolean };
+  return (
+    nav.standalone === true ||
+    window.matchMedia?.('(display-mode: standalone)').matches === true
+  );
+}
 
-const readLocale = (): AppLocale => {
-    try {
-        const raw = localStorage.getItem('appConfig_v1');
-        const locale = raw ? JSON.parse(raw).applicationLocale : undefined;
-        return locale === 'fr' || locale === 'en' ? locale : 'ar';
-    } catch { return 'ar'; }
-};
+export function notificationsActive(state: PushNotificationState): boolean {
+  return state.permission === 'granted';
+}
 
-/** Ne reste pas bloqué sur \`serviceWorker.ready\` lorsqu'aucun SW n'existe (DEV). */
-const currentServiceWorkerRegistration = async (): Promise<ServiceWorkerRegistration | null> => {
-    if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return null;
-    return (await navigator.serviceWorker.getRegistration()) ?? null;
-};
+export function hasPendingPushCleanup(): boolean {
+  if (typeof localStorage === 'undefined') return false;
+  try {
+    return localStorage.getItem(PENDING_CLEANUP_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
 
-/**
- * Demande l'autorisation système. Indispensable aux rappels locaux : ce sont
- * eux qui affichent la notification dans le volet du téléphone.
- */
-const requestNotificationPermission = async (): Promise<PushNotificationState> => {
-    if (typeof window === 'undefined' || !('Notification' in window) || !('serviceWorker' in navigator)) {
-        return { permission: 'unsupported', subscribed: false, serverRegistered: false, reason: 'unsupported' };
+function setPendingPushCleanup(pending: boolean): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    if (pending) localStorage.setItem(PENDING_CLEANUP_KEY, '1');
+    else localStorage.removeItem(PENDING_CLEANUP_KEY);
+  } catch {
+    /* ignore storage limits */
+  }
+}
+
+export async function getPushNotificationState(): Promise<PushNotificationState> {
+  if (!pushSupported()) {
+    return {
+      permission: 'unsupported',
+      subscribed: false,
+      serverRegistered: null,
+      remoteAvailable: false,
+      reason: 'unsupported',
+    };
+  }
+  const state = await getWebPushState();
+  return {
+    permission: state.permission,
+    subscribed: state.subscribed,
+    serverRegistered: state.serverRegistered,
+    remoteAvailable: state.remoteAvailable,
+    reason: state.reason,
+  };
+}
+
+export async function activateNativeNotifications(locale?: string): Promise<PushNotificationState> {
+  if (!pushSupported()) return getPushNotificationState();
+  const resolvedLocale =
+    locale ?? (typeof document !== 'undefined' ? document.documentElement.lang || 'fr' : 'fr');
+  if (!webPushSupported()) {
+    let permission = Notification.permission;
+    if (permission === 'default') {
+      permission = await Notification.requestPermission();
     }
-    if (isIOSDevice() && !isStandalone()) {
-        return { permission: Notification.permission, subscribed: false, serverRegistered: false, reason: 'iosInstallRequired' };
-    }
+    return {
+      permission,
+      subscribed: false,
+      serverRegistered: null,
+      remoteAvailable: false,
+      reason: permission === 'denied' ? 'permissionDenied' : permission === 'default' ? 'permissionDismissed' : 'unsupported',
+    };
+  }
+  const state = await activateWebPush(resolvedLocale);
+  if (state.serverRegistered) setPendingPushCleanup(false);
+  return {
+    permission: state.permission,
+    subscribed: state.subscribed,
+    serverRegistered: state.serverRegistered,
+    remoteAvailable: state.remoteAvailable,
+    reason: state.reason,
+  };
+}
+
+export async function unsubscribeFromPush(): Promise<{
+  ok: boolean;
+  localUnsubscribed: boolean;
+  serverUnregistered: boolean;
+}> {
+  const stored = readStoredPushBinding();
+  let token = stored?.token;
+  let subscription: PushSubscription | null = null;
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
     try {
-        const permission = Notification.permission === 'default'
-            ? await Notification.requestPermission()
-            : Notification.permission;
-        return {
-            permission,
-            subscribed: false,
-            serverRegistered: null,
-            remoteAvailable: false,
-            reason: permission === 'granted' ? undefined : permission === 'denied' ? 'permissionDenied' : 'permissionDismissed',
-        };
+      const reg = await navigator.serviceWorker.getRegistration();
+      subscription = reg ? await reg.pushManager.getSubscription().catch(() => null) : null;
+      if (subscription?.endpoint) token = subscription.endpoint;
     } catch {
-        return { permission: 'unsupported', subscribed: false, serverRegistered: false, reason: 'nativeUnavailable' };
+      /* ignore */
     }
-};
+  }
 
-/** Autorisation système (geste explicite), puis abonnement Web Push si le serveur le permet. */
-export const activateNativeNotifications = async (): Promise<NativeNotificationActivation> => {
-    const permissionPromise = requestNotificationPermission();
-    enableInboxBadge();
-    const state = await permissionPromise;
-    if (state.permission === 'granted') {
-        const remote = await (await import('../../platform/webPush')).connectWebPush(readLocale(), { force: true });
-        Object.assign(state, { subscribed: remote.registered === true, serverRegistered: remote.registered, remoteAvailable: remote.configured !== false && remote.available });
-    }
-    emitNotificationStateChange();
-    return state;
-};
-
-/** Lit l'état réel sans jamais déclencher de demande d'autorisation. */
-export const getPushNotificationState = async (): Promise<PushNotificationState> => {
-    if (!pushSupported()) {
-        return { permission: 'unsupported', subscribed: false, serverRegistered: false, reason: 'unsupported' };
-    }
-    const permission = Notification.permission;
-    if (isIOSDevice() && !isStandalone()) {
-        return { permission, subscribed: false, serverRegistered: false, reason: 'iosInstallRequired' };
-    }
-    if (permission !== 'granted') return { permission, subscribed: false, serverRegistered: false };
-    const remote = await (await import('../../platform/webPush')).webRemoteState();
-    return { permission, subscribed: remote.registered === true, serverRegistered: remote.registered, remoteAvailable: remote.configured !== false && remote.available };
-};
-
-export const unsubscribeFromPush = async (): Promise<PushUnsubscribeResult> => {
-    const serverUnregistered = await (await import('../../platform/webPush')).disconnectWebPush().catch(() => false);
-    await clearInboxBadge();
-    emitNotificationStateChange();
-    return { ok: serverUnregistered, hadSubscription: true, serverUnregistered, localUnsubscribed: true };
-};
-
-export const hasPendingPushCleanup = (): boolean =>
-    pendingNativePushCleanup(readWorkspaceScope()?.owner ?? null).length > 0;
-
-/**
- * Notification système LOCALE (sans serveur) via le service worker : visible
- * dans le volet de notifications du téléphone, même app en arrière-plan ou
- * écran verrouillé, tant que la page vit (rappels de fin de séance).
- * Silencieuse si la permission n'a pas été accordée : les couches vibration
- * et toast restent le signal de base.
- */
-export const showLocalNotification = async (
-    title: string,
-    body: string,
-    tag: string,
-    url = '/',
-    kind: PushNotificationKind = tag.includes('missing') ? 'missing-date' : 'session-reminder',
-    vibration = true,
-    isCurrent: () => boolean = () => true,
-    locale?: AppLocale,
-): Promise<boolean> => {
+  let serverUnregistered = !token;
+  if (token) {
     try {
-        if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return false;
-        if (!('serviceWorker' in navigator)) return false;
-        const registration = await currentServiceWorkerRegistration();
-        if (!registration || !isCurrent()) return false;
-        const presentation = notificationPresentation({ title, body, tag, url, kind, locale }, vibration);
-        await registration.showNotification(presentation.title, presentation.options);
+      const res = await apiFetch('/api/notify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'unsubscribe',
+          token,
+          binding: stored?.binding ?? '',
+        }),
+        signal: AbortSignal.timeout(8_000),
+      });
+      serverUnregistered = res.ok;
+    } catch {
+      serverUnregistered = false;
+    }
+  }
+
+  let localUnsubscribed = true;
+  if (subscription) {
+    localUnsubscribed = await subscription.unsubscribe().catch(() => false);
+  }
+  await unsubscribeWebPush().catch(() => {});
+  if (localUnsubscribed) writeStoredPushBinding(null);
+  setPendingPushCleanup(localUnsubscribed && !serverUnregistered);
+
+  return {
+    ok: localUnsubscribed && serverUnregistered,
+    localUnsubscribed,
+    serverUnregistered,
+  };
+}
+
+export async function sendTestNotification(): Promise<{ ok: boolean; sent: number }> {
+  const stored = readStoredPushBinding();
+  let token = stored?.token;
+  if (!token && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const sub = reg ? await reg.pushManager.getSubscription().catch(() => null) : null;
+      token = sub?.endpoint;
+    } catch {
+      /* ignore */
+    }
+  }
+  if (!token) return { ok: false, sent: 0 };
+  try {
+    const res = await apiFetch('/api/notify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'test',
+        token,
+        binding: stored?.binding ?? '',
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return { ok: false, sent: 0 };
+    const data = (await res.json().catch(() => null)) as { ok?: boolean; sent?: number } | null;
+    const sent = typeof data?.sent === 'number' ? data.sent : data?.ok ? 1 : 0;
+    return { ok: Boolean(data?.ok), sent };
+  } catch {
+    return { ok: false, sent: 0 };
+  }
+}
+
+export async function showLocalNotification(
+  title: string,
+  body: string,
+  id: string,
+  url: string,
+  tag: string,
+  vibrate: boolean,
+  isFresh: () => boolean,
+  _locale?: string,
+): Promise<boolean> {
+  if (!pushSupported() || Notification.permission !== 'granted' || !isFresh()) return false;
+  const shouldVibrate = vibrate || readNotificationVibration();
+  const options: NotificationOptions & { vibrate?: number[]; renotify?: boolean } = {
+    body,
+    tag: `${tag}:${id}`,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    data: { url },
+    renotify: true,
+    ...(shouldVibrate ? { vibrate: [180, 90, 180] } : {}),
+  };
+
+  try {
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg?.showNotification && isFresh()) {
+        await reg.showNotification(title, options);
         return true;
-    } catch {
-        return false;
+      }
     }
-};
-
-/** Test : un vrai push du serveur si l'appareil est inscrit, sinon une notification locale. */
-export const sendTestNotification = async (): Promise<PushTestResult> => {
-    const locale = readLocale();
-    const remote = await (await import('../../platform/webPush')).testWebPush();
-    if (remote?.ok) return remote;
-    const title = translateLocaleMessage(locale, 'notifications.remindersTitle');
-    const body = translateLocaleMessage(locale, 'notifications.nativeTestBody');
-    const ok = await showLocalNotification(title, body, 'local-test', '/#/', 'test' as PushNotificationKind, true, () => true, locale);
-    return { ok, sent: ok ? 1 : 0 };
-};
+    if (isFresh()) {
+      const notification = new Notification(title, options);
+      notification.onclick = () => {
+        try {
+          window.focus();
+          if (url.startsWith('/#')) window.location.hash = url.slice(1);
+        } catch {
+          /* ignore */
+        }
+      };
+      return true;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}

@@ -1,5 +1,5 @@
-import { apiFetch } from '../../platform/apiFetch.js';
-import type { AppLocale } from '../../types.js';
+import { apiFetch } from '../../infrastructure/device/apiFetch.js';
+import type { AppLocale } from '../../types/index.js';
 // Attribut d'import obligatoire côté Node/ESM (fonctions Vercel) : sans lui,
 // le runtime lève ERR_IMPORT_ATTRIBUTE_MISSING et la fonction plante au
 // chargement. Vite inline le JSON côté navigateur en le respectant aussi.

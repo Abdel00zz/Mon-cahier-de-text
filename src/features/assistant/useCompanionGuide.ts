@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { GuideNavigationContext } from '@/app/navigation/GuideNavigationContext';
-import type { GuideReference } from '../../constants/guide/model';
+import type { GuideReference } from '../guide/content/model';
 
 type GuideModule = typeof import('../guide/GuideModal');
 interface OpenGuide { Component: GuideModule['GuideModal']; reference: GuideReference }

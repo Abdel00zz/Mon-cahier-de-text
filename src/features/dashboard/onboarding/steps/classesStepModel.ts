@@ -1,4 +1,4 @@
-import { formatLocalizedClassDisplayName, type ClassLevelGroupKey } from '@/constants';
+import { formatLocalizedClassDisplayName, type ClassLevelGroupKey } from '@/domain/classes/levels/class-levels';
 import type { ClassInfo, Cycle } from '@/types';
 import type { ModalLang, OnboardingCopy } from '../types';
 

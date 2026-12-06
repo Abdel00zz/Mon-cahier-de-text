@@ -1,8 +1,8 @@
 import { classRosterPatch, historicalStudentNames } from '@/domain/evaluations/classRosterSync';
 import React, { lazy, Suspense, useState, useCallback, useEffect, useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { useClassManager } from '@/hooks/useClassManager';
-import { useConfigManager } from '@/hooks/useConfigManager';
+import { useClassManager } from '@/app/state/useClassManager';
+import { useConfigManager } from '@/app/state/useConfigManager';
 import { useOptimizedLocalStorage } from '@/hooks/useOptimizedLocalStorage';
 import { useDevice } from '@/hooks/useDevice';
 import { Plus } from 'lucide-react';
@@ -15,16 +15,17 @@ import { isClassDisplayMode, type ClassDisplayMode } from './classDisplayMode';
 import { buildUnifiedClassPaletteMap } from './departmentPalette';
 import { groupDashboardClasses } from './dashboardClassGroups';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Button } from '@/components/ui/button';
 import { CreateClassModal } from './modals/CreateClassModal';
 import { OnboardingPage } from './OnboardingPage';
 import { hasCompletedOnboarding } from '../../domain/auth/onboardingCompletion';
 import { ClassInfo, ClassIdentityDraft, ClassEvaluationEntry, Cycle } from '@/types';
-import { formatLocalizedClassDisplayName } from '@/constants';
-import { dashboardTitleStyle } from '@/constants/classTitleTypography';
+import { formatLocalizedClassDisplayName } from '@/domain/classes/levels/class-levels';
+import { dashboardTitleStyle } from '@/domain/classes/levels/classTitleTypography';
 import { deriveSchedules } from '@/domain/calendar/timetable';
 import { collectTeacherSubjects, subjectKey } from '@/domain/classes/subjectScope';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/app/providers/AuthContext';
 import { prioritizeActiveClasses, resolveDashboardClassOrder } from '@/domain/classes/classOrder';
 import './dashboardCanvas.css';
 import { ClassroomWelcomeIllustration, LessonSearchIllustration } from '@/components/ui/DynamicIllustration';
@@ -433,15 +434,17 @@ export const Dashboard: React.FC<DashboardProps> = ({
                             showDisplayModes={false}
                         >
                             <div className="dashboard-header-actions flex items-center gap-2">
-                                <button
+                                <Button
                                     type="button"
+                                    variant="outline"
+                                    size="icon"
                                     onClick={() => setCreateModalOpen(true)}
-                                    className="dashboard-header-plus-btn"
+                                    className="dashboard-header-plus-btn rounded-full"
                                     aria-label={locale === 'ar' ? 'إضافة قسم' : 'Ajouter une classe'}
                                     title={locale === 'ar' ? 'إضافة قسم' : 'Ajouter une classe'}
                                 >
                                     <Plus size={18} strokeWidth={2} aria-hidden="true" />
-                                </button>
+                                </Button>
                                 {/* Même empreinte de 46 px pendant le chargement : aucun décalage de mise en page. */}
                                 {assistantReady ? <Suspense fallback={<span aria-hidden="true" className="inline-block size-[46px] shrink-0 rounded-full bg-muted/50" />}>
                                 <ClassAssistant
@@ -511,16 +514,9 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                     <p className="mt-1 text-xs text-muted-foreground max-w-xs">
                                         {locale === 'ar' ? 'اعرض جميع المواد أو أضف قسماً جديداً' : 'Affichez toutes les matières ou créez une classe.'}
                                     </p>
-                                    <motion.button
-                                        type="button"
-                                        whileHover={reduceMotion ? undefined : { y: -2 }}
-                                        whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-                                        transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-                                        onClick={() => setSubjectFilter('all')}
-                                        className="mt-4 inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-primary-foreground hover:brightness-110 active:brightness-95 transition-colors cursor-pointer shadow-xs"
-                                    >
+                                    <Button type="button" onClick={() => setSubjectFilter('all')} className="mt-4">
                                         {locale === 'ar' ? 'جميع الأقسام' : 'Toutes les classes'}
-                                    </motion.button>
+                                    </Button>
                                 </div>
                             ) : (
                                 <div className="dashboard-classes-container flex flex-col w-full" data-display={currentDisplay} role="list" aria-label={t('dashboard.classList')}>

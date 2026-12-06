@@ -10,7 +10,6 @@ import { type HomeworkMoment } from '@/domain/evaluations/homeworkCycle';
 import { findItem } from '@/domain/notebook/dataUtils';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from '@/components/ui/modal';
-import { motion, AnimatePresence } from 'framer-motion';
 import { hapticFeedback } from '@/hooks/useHapticFeedback';
 import {
   CalendarDays,
@@ -54,7 +53,7 @@ import { resolveClassSessionDatesInRange } from '@/domain/notebook/classSessionD
 import { useLocale } from '@/i18n/LocaleProvider';
 import { cn } from '@/lib/utils';
 import { ContextualDescriptionEditor } from './ContextualDescriptionEditor';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
+import { renderDescriptionWithBold } from '@/components/ui/typography/textFormat';
 import { MathText } from '@/components/ui/math-text';
 import './AssignDateModal.premium.css';
 import './paperFormModal.css';
@@ -154,12 +153,13 @@ const RemarqueSimplifiee: FC<RemarqueSimplifieeProps> = ({
             {resolvedDocs && resolvedDocs.length > 0 && onOpenDocumentPreview && (
               <div className="flex items-center gap-1.5 flex-wrap">
                 {resolvedDocs.map(preview => (
-                  <motion.button
+                  <Button
                     key={preview.assessmentId}
                     type="button"
-                    whileTap={{ scale: 0.95 }}
+                    variant="outline"
+                    size="sm"
                     onClick={() => { triggerHaptic(); onOpenDocumentPreview(preview); }}
-                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border border-border/80 bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition-all cursor-pointer shadow-2xs"
+                    className="h-auto min-h-8 gap-1.5 rounded-md px-2 py-1 text-xs font-medium"
                     title={t('documentPreview.openAria', { title: preview.title })}
                   >
                     <Eye className="size-3 text-muted-foreground" />
@@ -167,36 +167,33 @@ const RemarqueSimplifiee: FC<RemarqueSimplifieeProps> = ({
                     <span className="text-[10px] text-muted-foreground">
                       ({isRtl ? 'معاينة' : 'Aperçu'})
                     </span>
-                  </motion.button>
+                  </Button>
                 ))}
               </div>
             )}
-            <AnimatePresence>
-              {remark ? (
-                <motion.button
-                  type="button"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={handleClear}
-                  className="remark-clear-btn"
-                  title={t('common.delete')}
-                >
-                  <span>{locale === 'ar' ? 'مسح' : locale === 'en' ? 'Clear' : 'Effacer'}</span>
-                </motion.button>
-              ) : null}
-            </AnimatePresence>
+            {remark ? (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={handleClear}
+                className="remark-clear-btn h-auto min-h-8 px-2 py-1 text-xs"
+                title={t('common.delete')}
+              >
+                <span>{locale === 'ar' ? 'مسح' : locale === 'en' ? 'Clear' : 'Effacer'}</span>
+              </Button>
+            ) : null}
           </div>
         </div>
 
-        {/* Action Dock : Puces sans bordures agressives, beige doux par défaut, sans icône de validation */}
+        {/* Action Dock : Puces activités */}
         <div className="remark-chips-grid">
           {/* Devoir maison avec numérotation chronologique (toggle simple) */}
-          <motion.button
+          <Button
             type="button"
+            variant={hasHomework ? 'default' : 'outline'}
+            size="sm"
             data-selected={hasHomework}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 28 }}
             onClick={() => {
               triggerHaptic();
               if (hasHomework) {
@@ -211,7 +208,7 @@ const RemarqueSimplifiee: FC<RemarqueSimplifieeProps> = ({
           >
             <FileText className="remark-chip-icon" />
             <span>{t('remark.devoirMaisonGivenSimple')}</span>
-          </motion.button>
+          </Button>
 
           {/* Les activités pédagogiques filtrées selon le cycle (isKindOffered) : une activité déjà présente reste visible */}
           {PEDAGOGICAL_ACTIVITIES.filter(act => isKindOffered(act.type, { cycle, level: classLevel }) || remarkHasActivity(remark, act)).map(act => {
@@ -221,12 +218,12 @@ const RemarqueSimplifiee: FC<RemarqueSimplifieeProps> = ({
             const Icon = ACTIVITY_ICONS[act.type];
 
             return (
-              <motion.button
+              <Button
                 key={act.type}
                 type="button"
+                variant={active ? 'default' : 'outline'}
+                size="sm"
                 data-selected={active}
-                whileTap={{ scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 28 }}
                 onClick={() => {
                   triggerHaptic();
                   if (active) {
@@ -240,7 +237,7 @@ const RemarqueSimplifiee: FC<RemarqueSimplifieeProps> = ({
               >
                 <Icon className="remark-chip-icon" />
                 <span>{chipLabel}</span>
-              </motion.button>
+              </Button>
             );
           })}
         </div>
@@ -525,10 +522,13 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
           <div className="flex items-center gap-2 shrink-0">
             {selectedDate && (
               <div className="relative inline-flex items-center">
-                <button
+                <Button
                   type="button"
-                  className="remark-date-badge"
+                  variant="outline"
+                  size="sm"
+                  className="remark-date-badge h-9 min-h-9 px-2.5 text-xs"
                   dir="ltr"
+                  tabIndex={-1}
                 >
                   <span>
                     {(() => {
@@ -536,7 +536,7 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
                       return y && m && d ? `${d}/${m}/${y}` : selectedDate;
                     })()}
                   </span>
-                </button>
+                </Button>
                 <Input
                   type="date"
                   value={selectedDate}
@@ -551,33 +551,33 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
                 />
               </div>
             )}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="icon"
               onClick={onClose}
               className="remark-close-btn"
               title={t('common.close')}
               aria-label={t('common.close')}
             >
               <X className="size-4 stroke-[2.2]" />
-            </button>
+            </Button>
           </div>
         </div>
       }
       maxWidth="lg"
       className="paper-form-modal sm:max-w-xl"
-      headerClassName="py-3 px-5 sm:px-6 min-h-0 border-b border-border/30 bg-background/95 backdrop-blur-md"
+      headerClassName="py-3 px-5 sm:px-6 min-h-0 border-b border-border/50 bg-background/95 backdrop-blur-md"
       bodyClassName="px-5 py-4 sm:px-6 sm:py-5"
-      footerClassName="py-3 px-5 sm:px-6 border-t border-border/30 bg-background/95 backdrop-blur-md"
+      footerClassName="py-3 px-5 sm:px-6 border-t border-border/50 bg-background/95 backdrop-blur-md"
       footer={
         intent === 'remark' ? (
           <div className="flex w-full items-center justify-center gap-3">
-            <motion.button
+            <Button
               type="button"
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
               onClick={handleApplyWithFeedback}
               disabled={isSuccessSaved}
-              className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-7 h-11 text-sm shadow-sm min-w-[120px] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="px-7 min-w-[120px]"
             >
               {isSuccessSaved ? (
                 <span className="inline-flex items-center gap-1.5 animate-in fade-in duration-150">
@@ -589,21 +589,16 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
               ) : (
                 <span>{t('common.save')}</span>
               )}
-            </motion.button>
+            </Button>
           </div>
         ) : (
           <div className="flex w-full items-center justify-end">
-            <motion.button
+            <Button
               type="button"
-              whileTap={{ scale: 0.94 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
+              variant={actionType === 'associate' ? 'default' : 'destructive'}
               onClick={handleApplyWithFeedback}
               disabled={invalidDate || isSuccessSaved}
-              className={`rounded-xl h-10 flex-1 text-xs sm:text-sm font-bold shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 ${
-                actionType === 'associate'
-                  ? 'bg-primary hover:bg-primary/90 text-primary-foreground'
-                  : 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'
-              }`}
+              className="flex-1"
             >
               {isSuccessSaved ? (
                 <span className="inline-flex items-center gap-1.5 animate-in fade-in duration-150">
@@ -617,7 +612,7 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
               ) : (
                 <span>{t('assignDate.removeDates')}</span>
               )}
-            </motion.button>
+            </Button>
           </div>
         )
       }
@@ -712,32 +707,36 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
                     {isRangeOpen ? t('editor.dateRange') : `${t('assignDate.chooseDate')} :`}
                   </label>
                   {!isRangeOpen ? (
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
+                      size="sm"
                       onClick={() => {
                         setIsRangeOpen(true);
                         setEndDate(selectedDate);
                         setDateChanged(true);
                       }}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline cursor-pointer"
+                      className="h-auto min-h-8 gap-1.5 px-1 text-xs font-semibold"
                     >
                       <Plus className="size-3.5" />
                       <span>{t('editor.defineRange')}</span>
-                    </button>
+                    </Button>
                   ) : (
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => {
                         setIsRangeOpen(false);
                         setEndDate('');
                         setDateChanged(true);
                       }}
-                      className="text-xs text-muted-foreground hover:text-destructive inline-flex items-center gap-1 cursor-pointer"
+                      className="h-auto min-h-8 gap-1 px-2 text-xs text-muted-foreground hover:text-destructive"
                       title={t('editor.removeRange')}
                     >
                       <X className="size-3.5" />
                       <span>{t('editor.removeRange')}</span>
-                    </button>
+                    </Button>
                   )}
                 </div>
 

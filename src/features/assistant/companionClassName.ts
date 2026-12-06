@@ -1,5 +1,5 @@
 import type { AppLocale } from '../../types';
-import { formatLocalizedClassDisplayName } from '../../constants/class-levels';
+import { formatLocalizedClassDisplayName } from '../../domain/classes/levels/class-levels';
 
 // Match a standalone prefix, including vocalized Arabic and repeated legacy prefixes.
 const ARABIC_CLASS_PREFIX = /^(?:ق[\u064b-\u065f]*س[\u064b-\u065f]*م[\u064b-\u065f]*\s+)+(?=\S)/u;

@@ -1,52 +1,49 @@
-import { ContentDirection, LessonsData } from '../../types.js';
-import { migrateLessonsData } from '../../domain/notebook/dataUtils.js';
-import { assertNotebookStructure } from '../../domain/notebook/notebookValidation.js';
-import { isContentDirection } from '../../domain/notebook/contentDirection.js';
-import { LocalSyncDataError } from './localJson.js';
+import type { ContentDirection, LessonsData } from '@/types';
+import { migrateLessonsData } from '@/domain/notebook/dataUtils';
+import { isContentDirection } from '@/domain/notebook/contentDirection';
+import { LocalSyncDataError } from './localJson';
 
-interface CachedNotebook {
-    raw: string | null;
-    notebook: { lessonsData: LessonsData; contentDirection?: ContentDirection };
+const DATA_PREFIX = 'classData_v1_';
+
+export interface StoredNotebook {
+  lessonsData: LessonsData;
+  contentDirection?: ContentDirection;
 }
 
-const cache = new Map<string, CachedNotebook>();
-const MAX_CACHED_NOTEBOOKS = 24;
-
-/**
- * Lecture partagée du cahier local. Plusieurs moteurs (carte, alertes,
- * progression) obtiennent la même référence tant que le JSON n'a pas changé,
- * ce qui évite les JSON.parse et migrations répétés.
- */
-export const readStoredNotebook = (classId: string, storage: Pick<Storage, 'getItem'> = localStorage) => {
-    const key = `classData_v1_${classId}`;
-    try {
-        const raw = storage.getItem(key);
-        const cached = cache.get(classId);
-        if (cached?.raw === raw) {
-            cache.delete(classId);
-            cache.set(classId, cached);
-            return cached.notebook;
-        }
-        const parsed = raw === null ? [] : JSON.parse(raw);
-        const record = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : null;
-        const lessons = Array.isArray(parsed) ? parsed : record?.lessonsData;
-        const direction = record?.contentDirection;
-        if (direction !== undefined && !isContentDirection(direction)) throw new Error('Sens du contenu invalide.');
-        assertNotebookStructure(lessons);
-        const notebook = { lessonsData: migrateLessonsData(lessons), ...(isContentDirection(direction) ? { contentDirection: direction } : {}) };
-        cache.delete(classId);
-        cache.set(classId, { raw, notebook });
-        if (cache.size > MAX_CACHED_NOTEBOOKS) cache.delete(cache.keys().next().value!);
-        return notebook;
-    } catch (cause) {
-        throw new LocalSyncDataError(key, cause);
+function parseNotebookPayload(classId: string, raw: string | null): StoredNotebook {
+  if (raw === null) return { lessonsData: [] };
+  const key = `${DATA_PREFIX}${classId}`;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new LocalSyncDataError(key);
+  }
+  if (Array.isArray(parsed)) {
+    return { lessonsData: migrateLessonsData(parsed) };
+  }
+  if (parsed && typeof parsed === 'object') {
+    const obj = parsed as { lessonsData?: unknown; contentDirection?: unknown };
+    if (!Array.isArray(obj.lessonsData)) {
+      throw new LocalSyncDataError(key, 'Format de cahier local invalide.');
     }
-};
+    return {
+      lessonsData: migrateLessonsData(obj.lessonsData),
+      ...(isContentDirection(obj.contentDirection) ? { contentDirection: obj.contentDirection } : {}),
+    };
+  }
+  throw new LocalSyncDataError(key);
+}
 
-/** Rendering may degrade to an empty view; a sync/write path must use the strict reader. */
-export const readCachedLessons = (classId: string): LessonsData => {
-    try { return readStoredNotebook(classId).lessonsData; }
-    catch {
-        return [];
-    }
-};
+export function readStoredNotebook(classId: string, storage: Storage = localStorage): StoredNotebook {
+  if (typeof storage === 'undefined') return { lessonsData: [] };
+  return parseNotebookPayload(classId, storage.getItem(`${DATA_PREFIX}${classId}`));
+}
+
+export function readCachedLessons(classId: string, storage: Storage = localStorage): LessonsData {
+  try {
+    return readStoredNotebook(classId, storage).lessonsData;
+  } catch {
+    return [];
+  }
+}

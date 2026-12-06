@@ -1,6 +1,6 @@
 import { uniq } from 'es-toolkit';
 import type { AppLocale, ClassInfo } from '../../types';
-import { formatLocalizedClassDisplayName } from '../../constants/class-levels';
+import { formatLocalizedClassDisplayName } from '../classes/levels/class-levels';
 import { classIdentityFor } from '../classes/classIdentity';
 import { scheduleClassLabel } from '../classes/classAbbreviation';
 import { bidiIsolate } from '../../lib/text/textDirection';

@@ -3,15 +3,18 @@ import * as AccordionPrimitive from '@radix-ui/react-accordion';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { AnimatedTrashButton } from '@/components/ui/AnimatedTrashButton';
+import { Button } from '@/components/ui/button';
 import { AppConfig, ClassInfo, ClassEvaluationEntry, LessonsData, PedagogicalEvent } from '@/types';
-import { formatLocalizedClassDisplayName } from '@/constants';
-import { useClassAssessments } from '@/hooks/useAssessments';
+import { formatLocalizedClassDisplayName } from '@/domain/classes/levels/class-levels';
+import { useClassAssessments } from '@/features/evaluations/useAssessments';
 import { getBundledCalendar, todayInMorocco } from '@/domain/calendar/calendar';
 import { AssessmentLink, findNotebookAssessments, linkAssessments } from '@/domain/evaluations/assessmentSync';
 import { documentIndicator, documentRequirementForAssessment, documentRequirementForHomeworkCorrection } from '@/domain/evaluations/documentRequirement';
 import { homeworkCorrectionDocumentId } from '@/domain/evaluations/homeworkIds';
 import { resolveKindPolicy } from '@/domain/evaluations/evaluationPolicy';
 import { localizedActivityTitle } from '@/domain/evaluations/activityTitle';
+import './evaluationsBoard.css';
+import './evaluationsBoardAccordion.css';
 import './evaluationsResponsive.css';
 import './evaluationReferenceBase.css';
 import './evaluationReferenceCore.css';
@@ -274,52 +277,37 @@ export const DevoirsView: React.FC<DevoirsViewProps> = ({
             <div className="ev-row__date"><EvaluationDate date={rawDate} /></div>
             <div className="ev-row__actions flex items-center justify-end gap-1.5 flex-nowrap shrink-0">
               {a.type !== 'colle' && docIndicator !== 'none' && (
-                <button
-                  type="button"
-                  onClick={() => setDocumentFor({ kind: 'assessment', link })}
-                  className="ev-action shrink-0"
+                <Button type="button" variant="ghost" size="icon" onClick={() => setDocumentFor({ kind: 'assessment', link })} className="ev-action shrink-0"
                   data-filled={docIndicator === 'attached' ? 'ok' : docIndicator === 'missing' ? 'missing' : undefined}
-                  data-doc-state={docIndicator}
-                  data-tippy-content={docTooltip}
-                  aria-label={`${t('evaluations.doc.title', { activity: displayName })}${docStateSuffix}`}
-                >
+                  data-doc-state={docIndicator} data-tippy-content={docTooltip}
+                  aria-label={`${t('evaluations.doc.title', { activity: displayName })}${docStateSuffix}`}>
                   {/* Le nom reste accessible ; la teinte indique l'état du document. */}
                   <ActionIcon name="document" />
                   <span className="sr-only">{t(docIndicator === 'attached' ? 'evaluations.doc.open' : 'evaluations.action.addContent')}</span>
-                </button>
+                </Button>
               )}
 
               {kindPolicy.absences && a.type !== 'maison' && (
-                <button
-                  type="button"
-                  onClick={() => setAbsencesFor(link)}
-                  className="ev-action shrink-0"
+                <Button type="button" variant="ghost" size={absents.length > 0 ? 'sm' : 'icon'} onClick={() => setAbsencesFor(link)} className="ev-action shrink-0"
                   data-filled={absents.length > 0 ? 'danger' : hasVerifiedZeroAbsences ? 'ok' : undefined}
                   data-tippy-content={absentsTooltip}
                   aria-label={absents.length > 0
                     ? t(absents.length === 1 ? 'evaluations.absentOne' : 'evaluations.absentMany', { count: number.format(absents.length) })
-                    : t('evaluations.absentees')}
-                >
+                    : t('evaluations.absentees')}>
                   <ActionIcon name="absents" />
                   <span className="sr-only">{t('evaluations.action.absent')}</span>
-                  {absents.length > 0 && (
-                    <span className="ev-action__count">{number.format(absents.length)}</span>
-                  )}
-                </button>
+                  {absents.length > 0 && <span className="ev-action__count">{number.format(absents.length)}</span>}
+                </Button>
               )}
 
               {/* Élèves : la même commande pour tout devoir, son habillage suit la nature. */}
               {kindPolicy.students && a.type !== 'maison' && (
-                <button
-                  type="button"
-                  onClick={() => setOralFor(link)}
-                  className="ev-action shrink-0"
+                <Button type="button" variant="ghost" size="icon" onClick={() => setOralFor(link)} className="ev-action shrink-0"
                   data-tippy-content={oralTooltip}
-                  aria-label={`${t(a.type === 'colle' ? 'evaluations.colle.title' : a.type === 'oral' ? 'evaluations.oral.title' : 'evaluations.track.title')} — ${displayName}`}
-                >
+                  aria-label={`${t(a.type === 'colle' ? 'evaluations.colle.title' : a.type === 'oral' ? 'evaluations.oral.title' : 'evaluations.track.title')} — ${displayName}`}>
                   <ActionIcon name="students" />
                   <span className="sr-only">{t(a.type === 'oral' ? 'evaluations.action.track' : 'evaluations.action.students')}</span>
-                </button>
+                </Button>
               )}
 
               <AnimatedTrashButton
@@ -350,33 +338,22 @@ export const DevoirsView: React.FC<DevoirsViewProps> = ({
         </div>
         <div className="ev-row__date"><EvaluationDate date={correctionDateISO} /></div>
         <div className="ev-row__actions flex items-center justify-end gap-1.5 flex-nowrap shrink-0">
-          {(
-            <button
-              type="button"
-              onClick={() => setDocumentFor({ kind: 'assessment', link, part: 'correction' })}
-              className="ev-action shrink-0"
-              data-filled={correctionIndicator === 'attached' ? 'ok' : correctionIndicator === 'missing' ? 'missing' : undefined}
-              data-doc-state={correctionIndicator}
-              data-tippy-content={correctionTooltip}
-              aria-label={`${t('evaluations.doc.title', { activity: correctionName })}${correctionIndicator === 'attached' ? ` — ${t('evaluations.doc.stateAttached')}` : ''}`}
-            >
-              <ActionIcon name="document" />
-              <span className="sr-only">{t('evaluations.action.correctionContent')}</span>
-            </button>
-          )}
+          <Button type="button" variant="ghost" size="icon" onClick={() => setDocumentFor({ kind: 'assessment', link, part: 'correction' })} className="ev-action shrink-0"
+            data-filled={correctionIndicator === 'attached' ? 'ok' : correctionIndicator === 'missing' ? 'missing' : undefined}
+            data-doc-state={correctionIndicator} data-tippy-content={correctionTooltip}
+            aria-label={`${t('evaluations.doc.title', { activity: correctionName })}${correctionIndicator === 'attached' ? ` — ${t('evaluations.doc.stateAttached')}` : ''}`}>
+            <ActionIcon name="document" />
+            <span className="sr-only">{t('evaluations.action.correctionContent')}</span>
+          </Button>
           {kindPolicy.students && (
-            <button
-              type="button"
-              onClick={() => setSubmissionsFor(link)}
-              className="ev-action shrink-0"
+            <Button type="button" variant="ghost" size={notReturned > 0 ? 'sm' : 'icon'} onClick={() => setSubmissionsFor(link)} className="ev-action shrink-0"
               data-filled={notReturned > 0 ? 'danger' : observedSubmissions ? 'tone' : undefined}
               data-tippy-content={t('evaluations.tip.notReturned')}
-              aria-label={`${t('evaluations.homework.notReturnedTitle')} — ${correctionName}${notReturned > 0 ? ` · ${number.format(notReturned)}` : ''}`}
-            >
+              aria-label={`${t('evaluations.homework.notReturnedTitle')} — ${correctionName}${notReturned > 0 ? ` · ${number.format(notReturned)}` : ''}`}>
               <ActionIcon name="students" />
               <span className="sr-only">{t('evaluations.action.notReturned')}</span>
               {notReturned > 0 && <span className="ev-action__count">{number.format(notReturned)}</span>}
-            </button>
+            </Button>
           )}
           <AnimatedTrashButton
             iconOnly

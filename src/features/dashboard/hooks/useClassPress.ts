@@ -6,7 +6,7 @@ import {
   type MouseEvent,
   type KeyboardEvent,
 } from "react";
-import { createLongPress } from "@/platform/longPress";
+import { createLongPress } from "@/infrastructure/device/longPress";
 
 export function useClassPress(onSelect: () => void, onConfigure: () => void) {
   const callbacks = useRef({ onSelect, onConfigure });

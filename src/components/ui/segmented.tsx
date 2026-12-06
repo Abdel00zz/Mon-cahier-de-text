@@ -11,9 +11,6 @@ interface SegmentedProps<T extends string> {
   ariaLabel?: string;
 }
 
-/**
- * Contrôle segmenté générique (onglets / sélecteurs compacts) avec auto-centrage fluide.
- */
 export function Segmented<T extends string>({ value, onChange, options, className, ariaLabel }: SegmentedProps<T>) {
   const { isRtl } = useLocale();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -27,10 +24,11 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
       const activeRect = activeEl.getBoundingClientRect();
       const diff = (activeRect.left + activeRect.width / 2) - (containerRect.left + containerRect.width / 2);
       if (Math.abs(diff) > 2) {
+        const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
         try {
-          container.scrollBy({ left: diff, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+          container.scrollBy({ left: diff, behavior });
         } catch {
-          activeEl.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline: 'center', block: 'nearest' });
+          activeEl.scrollIntoView({ behavior, inline: 'center', block: 'nearest' });
         }
       }
     }
@@ -44,7 +42,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
       onValueChange={next => { if (next) onChange(next as T); }}
       ref={containerRef}
       aria-label={ariaLabel}
-      className={cn('paper-segments inline-flex max-w-full items-center overflow-x-auto no-scrollbar rounded-xl border border-border/70 bg-muted/60 p-1', className)}
+      className={cn('inline-flex max-w-full items-center overflow-x-auto no-scrollbar rounded-md bg-muted p-1 text-muted-foreground', className)}
     >
       {options.map(option => {
         const active = value === option.value;
@@ -57,11 +55,12 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
             disabled={option.disabled}
             onFocus={() => { if (!active && !option.disabled) onChange(option.value as T); }}
             className={cn(
-              'flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-200 motion-reduce:transition-none active:scale-[0.98] cursor-pointer',
+              'inline-flex min-h-11 shrink-0 whitespace-nowrap cursor-pointer items-center justify-center gap-1.5 rounded-sm px-3 text-xs font-medium ring-offset-background transition-colors duration-150 motion-reduce:transition-none',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
               active
-                ? 'border border-border/80 bg-card text-foreground shadow-xs font-semibold'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/40',
-              option.disabled && 'cursor-not-allowed opacity-40'
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground',
+              option.disabled && 'cursor-not-allowed opacity-50'
             )}
           >
             {option.label}

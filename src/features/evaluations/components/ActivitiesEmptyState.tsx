@@ -1,5 +1,6 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { SchedulePlanningIllustration } from '@/components/ui/DynamicIllustration';
 
@@ -21,14 +22,10 @@ export const ActivitiesEmptyState: React.FC<{ onCreate?: () => void; compact?: b
         {t('evaluations.activitiesEmptyHint')}
       </p>
       {onCreate && (
-        <button
-          type="button"
-          onClick={onCreate}
-          className="mt-3.5 inline-flex min-h-10 items-center gap-2 rounded-lg bg-zinc-800 px-3.5 text-xs font-bold text-zinc-100 shadow-xs transition-all hover:bg-zinc-900 active:scale-[0.97] dark:bg-zinc-700 dark:hover:bg-zinc-600 dark:text-white cursor-pointer"
-        >
+        <Button type="button" size="sm" onClick={onCreate} className="mt-3.5">
           <Plus className="h-4 w-4 stroke-[2.2]" />
           {t('evaluations.addActivity')}
-        </button>
+        </Button>
       )}
     </div>
   );

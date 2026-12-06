@@ -311,9 +311,9 @@ export const AuthMainForm = ({
           </details>
         )}
         {!isRegister && loginMethod === "email" && (
-          <button type="button" className="auth-link auth-forgot" onClick={onForgot}>
+          <Button type="button" variant="link" size="sm" className="auth-link auth-forgot h-auto px-0" onClick={onForgot}>
             {copy.forgotPassword}
-          </button>
+          </Button>
         )}
         {error && (
           <p

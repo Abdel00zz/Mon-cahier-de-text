@@ -2,10 +2,10 @@
 export const messages: Record<string, string> = {
   'editContent.title': 'Modifier l’élément',
   'editContent.titleOnlyTitle': 'Modifier le titre',
-  'editContent.sharedDescription': 'Contenu commun à {count} séances. Les modifications s’appliquent à toutes ; leurs dates et remarques sont conservées.',
+  'editContent.sharedDescription': 'Contenu partagé sur {count} séances. La modification s’applique à toutes ; leurs dates et remarques sont conservées.',
   'editContent.reset': 'Annuler les modifications',
   'editContent.preview': 'Aperçu du contenu',
-  'editContent.formatSelection': 'Mettre en forme le texte sélectionné',
+  'editContent.formatSelection': 'Mettre en forme la sélection',
   'editContent.formatBold': 'Gras',
   'editContent.formatItalic': 'Italique',
   'editContent.formatUnderline': 'Souligné',

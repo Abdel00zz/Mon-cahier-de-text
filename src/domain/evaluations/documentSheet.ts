@@ -1,4 +1,4 @@
-import { formatLocalizedClassDisplayName, lookupClassLevelIdentity } from '../../constants/class-levels';
+import { formatLocalizedClassDisplayName, lookupClassLevelIdentity } from '../classes/levels/class-levels';
 import { detectTextDirection } from '../../lib/text/textDirection';
 import { extractOrdinal, sheetTitleOf, TITLE_PATTERNS } from './documentSheetTitles';
 

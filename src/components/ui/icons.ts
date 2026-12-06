@@ -39,10 +39,24 @@ export const TRASH_PATHS = {
 } as const;
 export const Trash2 = createIcon('Trash2', [
   ['path', { d: TRASH_PATHS.wash, className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: TRASH_PATHS.wash, fill: 'none', stroke: 'currentColor' }],
   ['path', { d: TRASH_PATHS.lid + TRASH_PATHS.slits }],
 ]);
-export const LayoutGrid = createIcon('LayoutGrid', [["rect",{"x":2,"y":2,"width":9,"height":9,"rx":3,"className":"icon-wash","stroke":"none"}],["rect",{"x":13,"y":2,"width":9,"height":9,"rx":3,"className":"icon-wash","stroke":"none"}],["rect",{"x":2,"y":13,"width":9,"height":9,"rx":3,"className":"icon-wash","stroke":"none"}],["rect",{"x":13,"y":13,"width":9,"height":9,"rx":3,"className":"icon-wash","stroke":"none"}],["path",{"d":"M5 6H8M16 6H19M5 17H8M16 17H19"}]]);
-export const Clock = createIcon('Clock', [["circle",{"cx":12,"cy":12,"r":10,"className":"icon-wash","stroke":"none"}],["path",{"d":"M12 6V12L16 15"}],["circle",{"cx":12,"cy":3,"r":0.65,"fill":"currentColor","stroke":"none"}],["circle",{"cx":21,"cy":12,"r":0.65,"fill":"currentColor","stroke":"none"}],["circle",{"cx":12,"cy":21,"r":0.65,"fill":"currentColor","stroke":"none"}],["circle",{"cx":3,"cy":12,"r":0.65,"fill":"currentColor","stroke":"none"}]]);
+export const LayoutGrid = createIcon('LayoutGrid', [
+  ['rect', { x: 3, y: 3, width: 7.5, height: 7.5, rx: 2, className: 'icon-wash', stroke: 'none' }],
+  ['rect', { x: 13.5, y: 3, width: 7.5, height: 7.5, rx: 2, className: 'icon-wash', stroke: 'none' }],
+  ['rect', { x: 3, y: 13.5, width: 7.5, height: 7.5, rx: 2, className: 'icon-wash', stroke: 'none' }],
+  ['rect', { x: 13.5, y: 13.5, width: 7.5, height: 7.5, rx: 2, className: 'icon-wash', stroke: 'none' }],
+  ['rect', { x: 3, y: 3, width: 7.5, height: 7.5, rx: 2, fill: 'none', stroke: 'currentColor' }],
+  ['rect', { x: 13.5, y: 3, width: 7.5, height: 7.5, rx: 2, fill: 'none', stroke: 'currentColor' }],
+  ['rect', { x: 3, y: 13.5, width: 7.5, height: 7.5, rx: 2, fill: 'none', stroke: 'currentColor' }],
+  ['rect', { x: 13.5, y: 13.5, width: 7.5, height: 7.5, rx: 2, fill: 'none', stroke: 'currentColor' }],
+]);
+export const Clock = createIcon('Clock', [
+  ['circle', { cx: 12, cy: 12, r: 9.25, className: 'icon-wash', stroke: 'none' }],
+  ['circle', { cx: 12, cy: 12, r: 9.25, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M12 6.75V12L15.75 14.5' }],
+]);
 export const ArrowLeft = createIcon('ArrowLeft', [["path",{"d":"M11.438 18.75L4.688 12l6.75-6.75M5.625 12h13.688","fill":"none","stroke":"currentColor"}]]);
 export const ArrowRight = createIcon('ArrowRight', [["path",{"d":"M12.563 5.25l6.749 6.75-6.75 6.75M18.375 12H4.688","fill":"none","stroke":"currentColor"}]]);
 export const ArrowUp = createIcon('ArrowUp', [["path",{"d":"M5.25 11.438l6.75-6.751 6.75 6.75M12 5.625v13.688","fill":"none","stroke":"currentColor"}]]);
@@ -65,7 +79,11 @@ export const Save = createIcon('Save', [
   ['path', { d: 'M7.75 21.5v-6h8.5v6', fill: 'none', stroke: 'currentColor' }],
 ]);
 export const History = createIcon('History', [["path",{"d":"M3.6 9A8.6 8.6 0 1 1 4.8 18M3.6 3.8V9H8.8M12 7.3V12L15.4 14"}]]);
-export const Search = createIcon('Search', [["circle",{"cx":10,"cy":10,"r":8,"className":"icon-wash","stroke":"none"}],["path",{"d":"M16 16L21 21M6 10Q6 6 10 6"}]]);
+export const Search = createIcon('Search', [
+  ['circle', { cx: 10.5, cy: 10.5, r: 7.25, className: 'icon-wash', stroke: 'none' }],
+  ['circle', { cx: 10.5, cy: 10.5, r: 7.25, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M16 16L21 21' }],
+]);
 export const ChevronUp = createIcon('ChevronUp', [["path",{"d":"M5.25 15.375l6.75-6.75 6.75 6.75","fill":"none","stroke":"currentColor"}]]);
 export const ChevronDown = createIcon('ChevronDown', [["path",{"d":"M5.25 8.625l6.75 6.75 6.75-6.75","fill":"none","stroke":"currentColor"}]]);
 export const ChevronLeft = createIcon('ChevronLeft', [["path",{"d":"M15.375 5.25L8.625 12l6.75 6.75","fill":"none","stroke":"currentColor"}]]);
@@ -79,13 +97,30 @@ export const PieChart = createIcon('PieChart', [["path",{"d":"M12.002 3.78Q12.37
    sortie en trois tracés équilibrés sur la grille 24. */
 export const Printer = createIcon('Printer', [["path",{"d":"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"}],["path",{"d":"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"}],["rect",{"x":6,"y":14,"width":12,"height":8,"rx":1,"ry":1}]]);
 export const Bell = createIcon('Bell', [["path",{"d":"M20.047 16.473C18.844 15 17.994 14.25 17.994 10.188 17.994 6.469 16.095 5.144 14.531 4.5c-0.208-0.085-0.403-0.281-0.466-0.495C13.791 3.072 13.022 2.25 12 2.25s-1.791 0.823-2.063 1.756c-0.063 0.216-0.259 0.408-0.466 0.494-1.565 0.645-3.463 1.965-3.463 5.688C6.006 14.25 5.156 15 3.952 16.473 3.454 17.084 3.891 18 4.763 18h14.479c0.868 0 1.302-0.919 0.805-1.527Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M20.047 16.473C18.844 15 17.994 14.25 17.994 10.188 17.994 6.469 16.095 5.144 14.531 4.5c-0.208-0.085-0.403-0.281-0.466-0.495C13.791 3.072 13.022 2.25 12 2.25s-1.791 0.823-2.063 1.756c-0.063 0.216-0.259 0.408-0.466 0.494-1.565 0.645-3.463 1.965-3.463 5.688C6.006 14.25 5.156 15 3.952 16.473 3.454 17.084 3.891 18 4.763 18h14.479c0.868 0 1.302-0.919 0.805-1.527M15 18v0.75a3 3 0 0 1-6 0v-0.75","fill":"none","stroke":"currentColor"}]]);
-export const BookOpen = createIcon('BookOpen', [["path",{"d":"M2 4Q7 2 12 5Q17 2 22 4V19Q17 17 12 21Q7 17 2 19Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M12 6V20M5 8Q7 7.5 9 8.5M5 12Q7 11.5 9 12.5M15 8.5Q17 7.5 19 8M15 12.5Q17 11.5 19 12"}]]);
-export const Book = createIcon('Book', [["path",{"d":"M7 2H19Q21 2 21 4V19Q21 22 18 22H7Q3 22 3 18V6Q3 2 7 2Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M7 3V18M8 18H18M11 7H17M11 10H15"}]]);
-export const Pencil = createIcon('Pencil', [["path",{"d":"M3 16L15 3Q18 0 21 3Q23 6 20 9L8 21L2 22Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M5 17L16 6M14 5L19 10"}],["path",{"d":"M2 22L3 17L7 21Z","fill":"currentColor","stroke":"none"}]]);
+export const BookOpen = createIcon('BookOpen', [
+  ['path', { d: 'M2.5 5Q7.25 3 12 6Q16.75 3 21.5 5V19Q16.75 17 12 20.5Q7.25 17 2.5 19Z', className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M2.5 5Q7.25 3 12 6Q16.75 3 21.5 5V19Q16.75 17 12 20.5Q7.25 17 2.5 19ZM12 6V20.5', fill: 'none', stroke: 'currentColor' }],
+]);
+export const Book = createIcon('Book', [
+  ['path', { d: 'M6.5 2.75H19Q20.5 2.75 20.5 4.25V19.75Q20.5 21.25 19 21.25H6.5Q3.75 21.25 3.75 18.5V5.5Q3.75 2.75 6.5 2.75Z', className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M6.5 2.75H19Q20.5 2.75 20.5 4.25V19.75Q20.5 21.25 19 21.25H6.5Q3.75 21.25 3.75 18.5V5.5Q3.75 2.75 6.5 2.75ZM7.5 2.75V21.25M11 8H17M11 11.5H15.5', fill: 'none', stroke: 'currentColor' }],
+]);
+export const Pencil = createIcon('Pencil', [
+  ['path', { d: 'M4 16.5L15.5 5Q17.5 3 19.5 5Q21.5 7 19.5 9L8 20.5L3 21.5Z', className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M4 16.5L15.5 5Q17.5 3 19.5 5Q21.5 7 19.5 9L8 20.5L3 21.5ZM13.5 7L17.5 11', fill: 'none', stroke: 'currentColor' }],
+]);
 export const PenLine = createIcon('PenLine', [["path",{"d":"M18 10.5v8.625a1.875 1.875 0 0 1-1.875 1.875H4.875a1.875 1.875 0 0 1-1.875-1.875V7.875a1.875 1.875 0 0 1 1.875-1.875h7.851","fill":"none","stroke":"currentColor"}],["path",{"d":"M21.56 2.496a0.753 0.753 0 0 0-1.089-0.026L19.891 3.047a0.375 0.375 0 0 0 0 0.53l0.532 0.531a0.375 0.375 0 0 0 0.532 0l0.565-0.563c0.286-0.285 0.313-0.75 0.04-1.049M18.719 4.219L10.257 12.666a0.422 0.422 0 0 0-0.108 0.184L9.758 14.016a0.183 0.183 0 0 0 0.227 0.227l1.165-0.391a0.422 0.422 0 0 0 0.184-0.108L19.781 5.281a0.422 0.422 0 0 0 0-0.593l-0.466-0.469a0.422 0.422 0 0 0-0.596 0","fill":"currentColor","stroke":"none"}]]);
 export const Cloud = createIcon('Cloud', [["path",{"d":"M18.75 11.25c-0.417-4.197-3.328-6.75-6.75-6.75-3.234 0-5.317 2.259-6 4.5-2.813 0.281-5.25 2.043-5.25 5.25 0 3.094 2.531 5.25 5.625 5.25h12.188c2.578 0 4.688-1.286 4.687-4.125 0-2.804-2.484-4.02-4.5-4.125Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M18.75 11.25c-0.417-4.197-3.328-6.75-6.75-6.75-3.234 0-5.317 2.259-6 4.5-2.813 0.281-5.25 2.043-5.25 5.25 0 3.094 2.531 5.25 5.625 5.25h12.188c2.578 0 4.688-1.286 4.687-4.125 0-2.804-2.484-4.02-4.5-4.125Z","fill":"none","stroke":"currentColor"}]]);
-export const School = createIcon('School', [["path",{"d":"M3 9L12 2L21 9V20Q21 22 19 22H5Q3 22 3 20Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M2 10L12 3L22 10M9.5 21V16Q12 13 14.5 16V21"}],["circle",{"cx":7,"cy":12,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":17,"cy":12,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":12,"cy":8,"r":1.8,"className":"icon-wash","stroke":"none"}]]);
-export const GraduationCap = createIcon('GraduationCap', [["path",{"d":"M5 11V18Q12 24 19 18V11Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M1 8L12 2L23 8L12 14Z","fill":"currentColor","stroke":"none"}],["path",{"d":"M22 10V17M6 17Q12 21 18 17"}]]);
+export const School = createIcon('School', [
+  ['path', { d: 'M4 9.5L12 3.25L20 9.5V19.75Q20 21 18.75 21H5.25Q4 21 4 19.75Z', className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M2.5 10.5L12 3.25L21.5 10.5M4.5 9.25V19.75Q4.5 21 5.75 21H18.25Q19.5 21 19.5 19.75V9.25M9.5 21V15.5Q12 13.5 14.5 15.5V21', fill: 'none', stroke: 'currentColor' }],
+  ['circle', { cx: 12, cy: 9.5, r: 1.25, fill: 'currentColor', stroke: 'none' }],
+]);
+export const GraduationCap = createIcon('GraduationCap', [
+  ['path', { d: 'M6 11.5V17Q12 21.5 18 17V11.5Z', className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M2 9L12 4L22 9L12 14Z', className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M2 9L12 4L22 9L12 14ZM6 11.5V17Q12 21 18 17V11.5M21 9.5V16', fill: 'none', stroke: 'currentColor' }],
+]);
 export const FlaskConical = createIcon('FlaskConical', [["path",{"d":"M8.25 2.25h7.5M5.531 14.25h12.938M9.75 2.25v4.382a3.005 3.005 0 0 1-0.463 1.602L3.432 17.507C2.269 19.349 3.592 21.75 5.769 21.75h12.462c2.177 0 3.501-2.401 2.337-4.243L14.713 8.234a3.005 3.005 0 0 1-0.463-1.602V2.25","fill":"none","stroke":"currentColor"}]]);
 export const GripHorizontal = createIcon('GripHorizontal', [["circle",{"cx":6,"cy":9,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":12,"cy":9,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":18,"cy":9,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":6,"cy":15,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":12,"cy":15,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":18,"cy":15,"r":1.1,"fill":"currentColor","stroke":"none"}]]);
 export const Download = createIcon('Download', [["path",{"d":"M15.75 8.25h1.875a1.875 1.875 0 0 1 1.875 1.875v9.75a1.875 1.875 0 0 1-1.875 1.875H6.375a1.875 1.875 0 0 1-1.875-1.875V10.125a1.875 1.875 0 0 1 1.875-1.875h1.875","fill":"none","stroke":"currentColor"}],["path",{"d":"M8.25 12.75l3.75 3.75 3.75-3.75M12 2.25v13.5","fill":"none","stroke":"currentColor"}]]);
@@ -97,7 +132,12 @@ export const Sigma = createIcon('Sigma', [["path",{"d":"M19 4.5H5.5L12 12L5.5 19
 export const Eye = createIcon('Eye', [["path",{"d":"M11.984 5.25c-3.653 0-7.401 2.115-10.351 6.344a0.75 0.75 0 0 0-0.013 0.833C3.887 15.975 7.584 18.75 11.984 18.75c4.352 0 8.125-2.783 10.396-6.34a0.757 0.757 0 0 0 0-0.819C20.104 8.076 16.303 5.25 11.984 5.25","fill":"none","stroke":"currentColor"}],["circle",{"cx":12,"cy":12,"r":3.75,"fill":"none","stroke":"currentColor"}]]);
 export const EyeOff = createIcon('EyeOff', [["path",{"d":"M20.25 21a0.746 0.746 0 0 1-0.53-0.22l-16.5-16.5a0.75 0.75 0 0 1 1.06-1.06l16.5 16.5A0.75 0.75 0 0 1 20.25 21M11.984 18c-1.945 0-3.82-0.576-5.574-1.711-1.597-1.031-3.035-2.508-4.158-4.266v-0.003c0.935-1.339 1.958-2.472 3.058-3.385a0.094 0.094 0 0 0 0.007-0.138L4.383 7.565a0.094 0.094 0 0 0-0.127-0.006c-1.168 0.984-2.252 2.192-3.238 3.606a1.496 1.496 0 0 0-0.03 1.666c1.238 1.937 2.831 3.569 4.607 4.718C7.594 18.844 9.745 19.5 11.984 19.5a11.208 11.208 0 0 0 3.553-0.59 0.094 0.094 0 0 0 0.036-0.155l-1.011-1.011a0.188 0.188 0 0 0-0.18-0.047 9.6 9.6 0 0 1-2.398 0.303M23.008 11.184c-1.24-1.918-2.85-3.548-4.653-4.712C16.359 5.182 14.156 4.5 11.984 4.5a10.655 10.655 0 0 0-3.51 0.601 0.094 0.094 0 0 0-0.036 0.156l1.011 1.01a0.188 0.188 0 0 0 0.181 0.047 9.038 9.038 0 0 1 2.354-0.314c1.907 0 3.777 0.583 5.557 1.734 1.627 1.05 3.082 2.526 4.208 4.266a0.006 0.006 0 0 1 0 0.007 14.564 14.564 0 0 1-3.006 3.41 0.094 0.094 0 0 0-0.007 0.138l0.933 0.932a0.094 0.094 0 0 0 0.126 0.006 16.102 16.102 0 0 0 3.218-3.678 1.509 1.509 0 0 0-0.005-1.631","fill":"currentColor","stroke":"none"}],["path",{"d":"M12 7.5a4.5 4.5 0 0 0-1.002 0.112 0.094 0.094 0 0 0-0.047 0.159l5.278 5.276a0.094 0.094 0 0 0 0.159-0.047A4.5 4.5 0 0 0 12 7.5M7.771 10.953a0.094 0.094 0 0 0-0.158 0.047 4.5 4.5 0 0 0 5.39 5.39 0.094 0.094 0 0 0 0.047-0.158Z","fill":"currentColor","stroke":"none"}]]);
 export const Database = createIcon('Database', [['ellipse', { cx: 12, cy: 5.5, rx: 8, ry: 3 }], ['path', { d: 'M4 5.5v13c0 1.66 3.58 3 8 3s8-1.34 8-3v-13M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3' }]]);
-export const User = createIcon('User', [["circle",{"cx":12,"cy":7,"r":4.5,"className":"icon-wash","stroke":"none"}],["path",{"d":"M2 22Q2 14 12 14Q22 14 22 22Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M7 19Q12 16 17 19"}]]);
+export const User = createIcon('User', [
+  ['circle', { cx: 12, cy: 7.5, r: 4, className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M4 20.5Q4 14.5 12 14.5Q20 14.5 20 20.5Z', className: 'icon-wash', stroke: 'none' }],
+  ['circle', { cx: 12, cy: 7.5, r: 4, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M4 20.5Q4 14.5 12 14.5Q20 14.5 20 20.5', fill: 'none', stroke: 'currentColor' }],
+]);
 export const Users = createIcon('Users', [
   ['circle', { cx: 8.5, cy: 6.5, r: 3.75, fill: 'currentColor', stroke: 'none' }],
   ['circle', { cx: 18, cy: 8, r: 3, fill: 'currentColor', stroke: 'none', 'fillOpacity': .65 }],
@@ -119,19 +159,64 @@ export const Underline = createIcon('Underline', [["path",{"d":"M6 3.5V11.5A6 6 
 export const Highlighter = createIcon('Highlighter', [["path",{"d":"M21.205 2.795a1.898 1.898 0 0 0-2.684 0L8.625 13.816c1.082 0.22 2.162 1.279 2.309 2.309l10.271-10.646a1.898 1.898 0 0 0 0-2.684M6.469 15.75c-1.401 0-2.531 1.148-2.532 2.572 0 1.123-0.979 1.714-1.687 1.714C3.026 21.082 4.351 21.75 5.625 21.75c1.865 0 3.375-1.534 3.375-3.428 0-1.423-1.131-2.572-2.531-2.572","fill":"none","stroke":"currentColor"}]]);
 export const Sparkles = createIcon('Sparkles', [["path",{"fill":"none","stroke":"currentColor","d":"M12.184 12.324L10.144 7.02a0.422 0.422 0 0 0-0.788 0l-2.04 5.304a0.422 0.422 0 0 1-0.242 0.242L1.77 14.606a0.422 0.422 0 0 0 0 0.788l5.304 2.04a0.422 0.422 0 0 1 0.242 0.242l2.04 5.304a0.422 0.422 0 0 0 0.788 0l2.04-5.304a0.422 0.422 0 0 1 0.242-0.242l5.304-2.04a0.422 0.422 0 0 0 0-0.788l-5.304-2.04a0.422 0.422 0 0 1-0.242-0.242M5.063 3.188L4.125 0.75 3.188 3.188 0.75 4.125l2.438 0.938 0.937 2.437 0.937-2.437 2.438-0.938zM20 5.5L18.75 2.25l-1.25 3.25L14.25 6.75l3.25 1.25L18.75 11.25l1.25-3.25L23.25 6.75z"}]]);
 export const Copy = createIcon('Copy', [["rect",{"width":15.75,"height":15.75,"x":6,"y":6,"rx":2.672,"ry":2.672,"fill":"none","stroke":"currentColor"}],["path",{"d":"M17.977 6l0.023-1.125a2.632 2.632 0 0 0-2.625-2.625H5.25a3.009 3.009 0 0 0-3 3v10.125a2.632 2.632 0 0 0 2.625 2.625h1.125","fill":"none","stroke":"currentColor"}]]);
-export const Sun = createIcon('Sun', [["circle",{"cx":12,"cy":12,"r":5,"className":"icon-wash","stroke":"none"}],["path",{"d":"M12 2V4M12 20V22M2 12H4M20 12H22M5 5L6.5 6.5M17.5 17.5L19 19M19 5L17.5 6.5M6.5 17.5L5 19"}]]);
-export const Moon = createIcon('Moon', [["path",{"d":"M10 2Q5 13 17 16Q20 17 22 14Q19 23 10 22Q0 21 2 11Q3 4 10 2Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M15 5H19M17 3V7"}]]);
-export const Laptop = createIcon('Laptop', [["path",{"d":"M5 3H19Q22 3 22 6V17H2V6Q2 3 5 3Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M6 7H18M1 20H23M9 17H15"}]]);
+export const Sun = createIcon('Sun', [
+  ['circle', { cx: 12, cy: 12, r: 4.5, className: 'icon-wash', stroke: 'none' }],
+  ['circle', { cx: 12, cy: 12, r: 4.5, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M12 2.5V4.5M12 19.5V21.5M2.5 12H4.5M19.5 12H21.5M5.3 5.3L6.7 6.7M17.3 17.3L18.7 18.7M18.7 5.3L17.3 6.7M6.7 17.3L5.3 18.7' }],
+]);
+export const Moon = createIcon('Moon', [
+  ['path', { d: 'M12 3.25a8.75 8.75 0 1 0 8.75 10.5A6.75 6.75 0 0 1 12 3.25Z', className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M12 3.25a8.75 8.75 0 1 0 8.75 10.5A6.75 6.75 0 0 1 12 3.25Z', fill: 'none', stroke: 'currentColor' }],
+]);
+export const Laptop = createIcon('Laptop', [
+  ['rect', { x: 3.5, y: 4.5, width: 17, height: 12, rx: 2, className: 'icon-wash', stroke: 'none' }],
+  ['rect', { x: 3.5, y: 4.5, width: 17, height: 12, rx: 2, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M2 19.5H22' }],
+]);
 export const Type = createIcon('Type', [["path",{"d":"M1.5 19.477l5.625-15 5.625 15M10.781 14.227H3.469M15.281 11.227c0.571-1.345 1.922-2.25 3.469-2.25h0c2.156 0 3.75 1.5 3.75 3.75v6.75","fill":"none","stroke":"currentColor"}],["path",{"d":"M15 16.805c0 1.688 1.259 2.719 2.813 2.718 2.531 0 4.688-1.266 4.687-4.968v-0.703c-0.938 0-2.719 0.047-4.313 0.234-1.536 0.181-3.188 0.891-3.187 2.719","fill":"none","stroke":"currentColor"}]]);
 export const Command = createIcon('Command', [["path",{"d":"M8.5 8.5H5.5A3 3 0 1 1 8.5 5.5V18.5A3 3 0 1 1 5.5 15.5H18.5A3 3 0 1 1 15.5 18.5V5.5A3 3 0 1 1 18.5 8.5Z"}]]);
 export const Signal = createIcon('Signal', [["rect",{"width":3,"height":15,"x":19.5,"y":4.5,"rx":0.375,"ry":0.375,"fill":"none","stroke":"currentColor"}],["rect",{"width":3,"height":11.25,"x":13.5,"y":8.25,"rx":0.375,"ry":0.375,"fill":"none","stroke":"currentColor"}],["rect",{"width":3,"height":8.25,"x":7.5,"y":11.25,"rx":0.375,"ry":0.375,"fill":"none","stroke":"currentColor"}],["rect",{"width":3,"height":5.25,"x":1.5,"y":14.25,"rx":0.375,"ry":0.375,"fill":"none","stroke":"currentColor"}]]);
-export const Calendar = createIcon('Calendar', [["path",{"d":"M5 4H19Q22 4 22 7V18Q22 22 18 22H6Q2 22 2 18V7Q2 4 5 4Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M7 2.5V6M17 2.5V6M5 9H19"}]]);
-export const CalendarDays = createIcon('CalendarDays', [["path",{"d":"M5 4H19Q22 4 22 7V18Q22 22 18 22H6Q2 22 2 18V7Q2 4 5 4Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M7 2.5V6M17 2.5V6M5 9H19"}],["circle",{"cx":7,"cy":13,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":12,"cy":13,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":17,"cy":13,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":7,"cy":18,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":12,"cy":18,"r":1.1,"fill":"currentColor","stroke":"none"}]]);
-export const CalendarRange = createIcon('CalendarRange', [["path",{"d":"M5 4H19Q22 4 22 7V18Q22 22 18 22H6Q2 22 2 18V7Q2 4 5 4Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M7 2.5V6M17 2.5V6M5 9H19"}],["path",{"d":"M7 15H17"}],["circle",{"cx":7,"cy":15,"r":1.1,"fill":"currentColor","stroke":"none"}],["circle",{"cx":17,"cy":15,"r":1.1,"fill":"currentColor","stroke":"none"}]]);
-export const CalendarCheck = createIcon('CalendarCheck', [["path",{"d":"M5 4H19Q22 4 22 7V18Q22 22 18 22H6Q2 22 2 18V7Q2 4 5 4Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M7 2.5V6M17 2.5V6M5 9H19"}],["path",{"d":"M7.5 15L10.5 18L17 12"}]]);
-export const CalendarX = createIcon('CalendarX', [["path",{"d":"M5 4H19Q22 4 22 7V18Q22 22 18 22H6Q2 22 2 18V7Q2 4 5 4Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M7 2.5V6M17 2.5V6M5 9H19"}],["path",{"d":"M9 12L15 18M15 12L9 18"}]]);
-export const FileText = createIcon('FileText', [["path",{"d":"M6 2H14L21 9V19Q21 22 18 22H6Q3 22 3 19V5Q3 2 6 2Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M14 3V9H20M7 13H16M7 17H13"}]]);
-export const FileInput = createIcon('FileInput', [["path",{"d":"M10 2H15L22 9V19Q22 22 19 22H10Q7 22 7 19V5Q7 2 10 2Z","className":"icon-wash","stroke":"none"}],["path",{"d":"M15 3V9H21M2 13H13M9 9L13 13L9 17"}]]);
+const CAL_BODY = 'M5.5 4.5H18.5Q21 4.5 21 7V18.5Q21 21 18.5 21H5.5Q3 21 3 18.5V7Q3 4.5 5.5 4.5Z';
+export const Calendar = createIcon('Calendar', [
+  ['path', { d: CAL_BODY, className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: CAL_BODY, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M8 2.5V6M16 2.5V6M3 9.5H21' }],
+]);
+export const CalendarDays = createIcon('CalendarDays', [
+  ['path', { d: CAL_BODY, className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: CAL_BODY, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M8 2.5V6M16 2.5V6M3 9.5H21' }],
+  ['circle', { cx: 8, cy: 13.5, r: 1, fill: 'currentColor', stroke: 'none' }],
+  ['circle', { cx: 12, cy: 13.5, r: 1, fill: 'currentColor', stroke: 'none' }],
+  ['circle', { cx: 16, cy: 13.5, r: 1, fill: 'currentColor', stroke: 'none' }],
+  ['circle', { cx: 8, cy: 17.5, r: 1, fill: 'currentColor', stroke: 'none' }],
+  ['circle', { cx: 12, cy: 17.5, r: 1, fill: 'currentColor', stroke: 'none' }],
+]);
+export const CalendarRange = createIcon('CalendarRange', [
+  ['path', { d: CAL_BODY, className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: CAL_BODY, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M8 2.5V6M16 2.5V6M3 9.5H21M8 15H16' }],
+  ['circle', { cx: 8, cy: 15, r: 1, fill: 'currentColor', stroke: 'none' }],
+  ['circle', { cx: 16, cy: 15, r: 1, fill: 'currentColor', stroke: 'none' }],
+]);
+export const CalendarCheck = createIcon('CalendarCheck', [
+  ['path', { d: CAL_BODY, className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: CAL_BODY, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M8 2.5V6M16 2.5V6M3 9.5H21M8.5 15L11 17.5L16 12.5' }],
+]);
+export const CalendarX = createIcon('CalendarX', [
+  ['path', { d: CAL_BODY, className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: CAL_BODY, fill: 'none', stroke: 'currentColor' }],
+  ['path', { d: 'M8 2.5V6M16 2.5V6M3 9.5H21M9.5 13L14.5 18M14.5 13L9.5 18' }],
+]);
+export const FileText = createIcon('FileText', [
+  ['path', { d: 'M6 2.75H14L19.75 8.5V19.25Q19.75 21.25 17.75 21.25H6Q4 21.25 4 19.25V4.75Q4 2.75 6 2.75Z', className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M6 2.75H14L19.75 8.5V19.25Q19.75 21.25 17.75 21.25H6Q4 21.25 4 19.25V4.75Q4 2.75 6 2.75ZM14 3V8.75H19.5M8 13H15.5M8 16.75H13', fill: 'none', stroke: 'currentColor' }],
+]);
+export const FileInput = createIcon('FileInput', [
+  ['path', { d: 'M10 2.75H14.5L20.25 8.5V19.25Q20.25 21.25 18.25 21.25H10Q8 21.25 8 19.25V4.75Q8 2.75 10 2.75Z', className: 'icon-wash', stroke: 'none' }],
+  ['path', { d: 'M8 9.25V4.75Q8 2.75 10 2.75H14.5L20.25 8.5V19.25Q20.25 21.25 18.25 21.25H10Q8 21.25 8 19.25V17M14.5 3V8.75H20M2.5 13.25H13M9.5 9.75L13 13.25L9.5 16.75', fill: 'none', stroke: 'currentColor' }],
+]);
 export const FileUp = createIcon('FileUp', [["path",{"d":"M19.5 10.371V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75a2.25 2.25 0 0 1-2.25-2.25V4.5a2.25 2.25 0 0 1 2.25-2.25h4.629a1.5 1.5 0 0 1 1.06 0.439l6.622 6.622a1.5 1.5 0 0 1 0.439 1.06Z","fill":"none","stroke":"currentColor"}],["path",{"d":"M12 2.625v5.625a1.5 1.5 0 0 0 1.5 1.5h5.625","fill":"none","stroke":"currentColor"}],["path",{"d":"M12 18V10.5M9.2 13.3L12 10.5L14.8 13.3"}]]);
 export const FileDown = createIcon('FileDown', [["path",{"d":"M19.5 10.371V19.5a2.25 2.25 0 0 1-2.25 2.25H6.75a2.25 2.25 0 0 1-2.25-2.25V4.5a2.25 2.25 0 0 1 2.25-2.25h4.629a1.5 1.5 0 0 1 1.06 0.439l6.622 6.622a1.5 1.5 0 0 1 0.439 1.06Z","fill":"none","stroke":"currentColor"}],["path",{"d":"M12 2.625v5.625a1.5 1.5 0 0 0 1.5 1.5h5.625","fill":"none","stroke":"currentColor"}],["path",{"d":"M12 10.5V18M9.2 15.2L12 18L14.8 15.2"}]]);
 export const FileSignature = createIcon('FileSignature', [["path",{"d":"M12.5 21H6Q4 21 4 19V5Q4 3 6 3H13L18 8V10M13 3V8H18M11 18.5L18.8 10.7Q19.8 9.7 20.8 10.7L21.3 11.2Q22.3 12.2 21.3 13.2L13.5 21H10.5Z"}]]);

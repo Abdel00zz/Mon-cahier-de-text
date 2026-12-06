@@ -116,7 +116,7 @@ for (const [file, size] of Object.entries({ 'favicon-32.png': 32, 'favicon-16.pn
 }
 await save(await icon(180, 'plain', { fraction: 0.7 }), 'public/icons/apple-touch-icon-180.png');
 await save(await icon(512, 'plain', { safe: true }), 'public/icons/icon-maskable-512.png');
-await save(await icon(1024, 'round', { fraction: 0.74 }), 'assets/branding/app-icon-source.png');
+await save(await icon(1024, 'round', { fraction: 0.74 }), 'scripts/assets/sources/branding/app-icon-source.png');
 
 const faviconPng = await (await icon(32, 'round', { fraction: 0.9 })).toBuffer();
 const head = Buffer.alloc(22);
@@ -126,7 +126,7 @@ write('public/icons/favicon.ico', Buffer.concat([head, faviconPng]));
 
 // SVG de référence : fond ivoire vectoriel + cahier détouré (512 × 512).
 const svgLayer = await layer(512, { fraction: 0.74 });
-write('assets/branding/app-icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="${GROUND}"/><image x="${svgLayer.left}" y="${svgLayer.top}" width="${svgLayer.w}" height="${svgLayer.h}" href="data:image/png;base64,${svgLayer.input.toString('base64')}"/></svg>\n`);
+write('scripts/assets/sources/branding/app-icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="${GROUND}"/><image x="${svgLayer.left}" y="${svgLayer.top}" width="${svgLayer.w}" height="${svgLayer.h}" href="data:image/png;base64,${svgLayer.input.toString('base64')}"/></svg>\n`);
 
 // Pictogramme blanc des notifications (badge Android de la PWA).
 const symbol = 'M6 3.5H18Q20 3.5 20 5.5V18.5Q20 20.5 18 20.5H6Q4 20.5 4 18.5V5.5Q4 3.5 6 3.5ZM8 3.5V20.5M11 8H17M11 12H17M11 16H15';

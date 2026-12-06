@@ -1,4 +1,4 @@
-import type { ContentNumbering, LessonsData } from '../../types.js';
+import type { ContentNumbering, LessonsData } from '../../types/index.js';
 import { buildLessonRows, type LessonRow } from './lessonRows.js';
 import { isFreeContent } from './freeLineType.js';
 import { STRUCTURAL_TYPES } from './notebookSchema.js';

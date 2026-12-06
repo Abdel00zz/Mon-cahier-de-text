@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { GUIDE_AR, GUIDE_FR, createGuideSearch } from '@/constants/guides';
-import type { GuideReference } from '@/constants/guide/model';
-import { GUIDE_GROUPS } from '@/constants/guide/groups';
+import { GUIDE_AR, GUIDE_FR, createGuideSearch } from '@/features/guide/content/guides';
+import type { GuideReference } from '@/features/guide/content/model';
+import { GUIDE_GROUPS } from '@/features/guide/content/groups';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Search, X, ChevronDown, BookOpen, Settings, CheckSquare, LayoutGrid } from '@/components/ui/icons';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { GuideText } from './GuideText';
@@ -68,7 +70,8 @@ export function GuideContent({ reference = null }: GuideContentProps) {
     <>
       <div className="guide-search">
         <Search size={18} aria-hidden="true" />
-        <input ref={searchRef} type="search" value={query}
+        <Input ref={searchRef} type="search" value={query}
+          className="h-auto border-0 bg-transparent p-0 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
           onChange={event => {
             if (contentRef.current) contentRef.current.scrollTop = 0;
             setQuery(event.target.value);
@@ -76,16 +79,16 @@ export function GuideContent({ reference = null }: GuideContentProps) {
           }}
           placeholder={isAr ? 'ابحث عن سؤال…' : 'Rechercher une question…'}
           aria-label={isAr ? 'البحث في المساعدة' : 'Rechercher dans l’aide'} />
-        {query && <button type="button" onClick={clearSearch}
-          aria-label={isAr ? 'مسح البحث' : 'Effacer la recherche'}><X size={17} aria-hidden="true" /></button>}
+        {query && <Button type="button" variant="ghost" size="icon" className="h-9 w-9 shrink-0" onClick={clearSearch}
+          aria-label={isAr ? 'مسح البحث' : 'Effacer la recherche'}><X size={17} aria-hidden="true" /></Button>}
       </div>
       <div className="guide-layout" data-searching={Boolean(query.trim())}>
         {!query.trim() && <nav className="guide-directory" aria-label={isAr ? 'مواضيع المساعدة' : 'Rubriques de l’aide'}>
           {GUIDE_GROUPS.map(group => {
             const Icon = GROUP_ICONS[group.id as keyof typeof GROUP_ICONS];
-            return <button key={group.id} type="button" onClick={() => goToGroup(group.id)}>
+            return <Button key={group.id} type="button" variant="ghost" className="justify-start font-normal" onClick={() => goToGroup(group.id)}>
               <Icon size={18} aria-hidden="true" /><span>{isAr ? group.ar : group.fr}</span>
-            </button>;
+            </Button>;
           })}
         </nav>}
       <div ref={contentRef} className="guide-main">
@@ -97,7 +100,7 @@ export function GuideContent({ reference = null }: GuideContentProps) {
         {results.length === 0 ? <div className="guide-empty" role="status">
           <Search size={28} aria-hidden="true" />
           <p>{isAr ? 'لا توجد نتائج مطابقة لبحثك.' : 'Aucune réponse pour cette recherche.'}</p>
-          <button type="button" onClick={clearSearch}>{isAr ? 'عرض جميع الأسئلة' : 'Voir toutes les questions'}</button>
+          <Button type="button" variant="outline" size="sm" onClick={clearSearch}>{isAr ? 'عرض جميع الأسئلة' : 'Voir toutes les questions'}</Button>
         </div> : <div className="guide-groups">
           {GUIDE_GROUPS.map(group => {
             const groupEntries = results.filter(entry => group.chapters.includes(entry.id));
@@ -128,7 +131,7 @@ export function GuideContent({ reference = null }: GuideContentProps) {
                 <span>{isAr ? 'مواضيع ذات صلة' : 'Voir aussi'}</span>
                 {entry.related.map(id => {
                   const related = entriesById.get(id);
-                  return related && <button key={id} type="button" onClick={() => openChapter(id)}>{related.title}</button>;
+                  return related && <Button key={id} type="button" variant="secondary" size="sm" onClick={() => openChapter(id)}>{related.title}</Button>;
                 })}
               </div>}
             </div>}

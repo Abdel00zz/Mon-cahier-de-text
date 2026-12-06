@@ -9,21 +9,20 @@ import { parseStudentNames } from '@/domain/evaluations/studentRoster';
 import { ClassRosterFields } from './ClassRosterFields';
 import { ClassColorField } from './ClassColorField';
 import { ClassCreationProgress } from './ClassCreationProgress';
-import type { ClassRoster } from '@/types';
-import type { ClassInfo, Cycle } from '@/types';
+import type { ClassIdentityDraft, ClassInfo, ClassRoster, Cycle } from '@/types';
 import { Modal } from '@/components/ui/modal';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Check } from '@/components/ui/icons';
-import { CLASS_LEVELS_BY_CYCLE, SUBJECTS, classLevelGroupsForCycle, formatClassLevelGroupLabel, formatLocalizedClassDisplayName, formatLocalizedBranchForLevel, formatLocalizedSubjectDisplayName } from '@/constants';
-import type { ClassLevelGroupKey } from '@/constants';
+import { CLASS_LEVELS_BY_CYCLE, classLevelGroupsForCycle, formatClassLevelGroupLabel, formatLocalizedClassDisplayName, formatLocalizedBranchForLevel, type ClassLevelGroupKey } from '@/domain/classes/levels/class-levels';
+import { SUBJECTS, formatLocalizedSubjectDisplayName } from '@/lib/constants/subjects';
 import { cn } from '@/lib/utils';
 import { classNameForLevelAndGroup, normalizeGroupNumber, sanitizeGroupNumberInput } from '@/domain/classes/classGroup';
 import { classLevelPartsFor } from '@/domain/classes/classLevelParts';
 import { useLocale, type AppLocale } from '@/i18n/LocaleProvider';
 import { classCyclePolicy, existingClassCycle, firstFreeGroup, initialClassDraft, reconcileClassCycle, usedGroupsForLevel, type WizardStep } from './classCreationFlow';
-import type { ClassIdentityDraft } from '@/types';
 import { useModalHaptics } from '@/hooks/useModalHaptics';
 import { isTeachingSubject, isClassStream, streamLabelForMistake } from '@/domain/classes/subjectPolicy';
 import './createClassModal.css';
@@ -107,12 +106,13 @@ const CLASS_COLOR_OPTIONS: ReadonlyArray<{ value: string; background: string; in
 ];
 
 const ChoiceCard: React.FC<{ children: React.ReactNode; onClick: () => void; selected?: boolean }> = ({ children, onClick, selected }) => (
-  <button
+  <Button
     type="button"
+    variant={selected ? 'secondary' : 'outline'}
     onClick={onClick}
     data-selected={selected ? 'true' : undefined}
     aria-pressed={selected}
-    className="claude-choice-card"
+    className="claude-choice-card h-auto w-full justify-between px-4 py-3 text-start font-normal"
   >
     <span className="font-medium text-[15px] sm:text-[16px]">{children}</span>
     {selected && (
@@ -120,7 +120,7 @@ const ChoiceCard: React.FC<{ children: React.ReactNode; onClick: () => void; sel
         <Check className="h-3.5 w-3.5 stroke-[2.5]" />
       </span>
     )}
-  </button>
+  </Button>
 );
 
 export const CreateClassModal: React.FC<CreateClassModalProps> = props => (
@@ -386,17 +386,9 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
 
   const groupControl = (
     <div className="flex items-center justify-center py-2">
-      <div className="claude-stepper">
-        <button
-          type="button"
-          onClick={() => changeGroup(-1)}
-          disabled={!adjacentFreeGroup(-1)}
-          aria-label={copy.decrementGroup}
-          className="claude-stepper-btn"
-        >
-          −
-        </button>
-        <input
+      <div className="inline-flex items-center gap-1 rounded-md border border-input bg-background p-1">
+        <Button type="button" variant="ghost" size="icon" onClick={() => changeGroup(-1)} disabled={!adjacentFreeGroup(-1)} aria-label={copy.decrementGroup}>−</Button>
+        <Input
           id="class-group"
           value={group}
           onChange={event => { setGroupTouched(true); setGroup(sanitizeGroupNumberInput(event.target.value)); }}
@@ -407,17 +399,10 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
           maxLength={2}
           aria-describedby="group-help"
           aria-invalid={Boolean(groupError)}
-          className="claude-stepper-value bg-transparent border-0 outline-none p-0 w-12 text-center"
+          variant="ghost"
+          className="w-12 px-0 text-center font-semibold tabular-nums"
         />
-        <button
-          type="button"
-          onClick={() => changeGroup(1)}
-          disabled={!adjacentFreeGroup(1)}
-          aria-label={copy.incrementGroup}
-          className="claude-stepper-btn"
-        >
-          +
-        </button>
+        <Button type="button" variant="ghost" size="icon" onClick={() => changeGroup(1)} disabled={!adjacentFreeGroup(1)} aria-label={copy.incrementGroup}>+</Button>
       </div>
     </div>
   );
@@ -446,28 +431,26 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
       <div className="space-y-1">
         <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
           <label htmlFor="edit-class-level">{copy.level} :</label>
-          <button type="button" onClick={() => setCustomMode(value => !value)} className="text-[13px] text-[var(--cm-accent)] hover:underline">
+          <Button type="button" variant="link" size="sm" onClick={() => setCustomMode(value => !value)} className="h-auto px-1 py-0 text-xs">
             {customMode ? copy.switchToOfficial : copy.createCustom}
-          </button>
+          </Button>
         </div>
         {customMode ? (
-          <Input id="edit-class-level" value={customLevel} dir={fieldDir(customLevel)} onChange={event => setCustomLevel(event.target.value)} placeholder={copy.customLevelPlaceholder} className="h-[52px] rounded-[14px] border border-border bg-card" />
+          <Input id="edit-class-level" value={customLevel} dir={fieldDir(customLevel)} onChange={event => setCustomLevel(event.target.value)} placeholder={copy.customLevelPlaceholder} />
         ) : (
           <Select value={level} onValueChange={value => { setLevel(value); setLevelGroupKey(levelGroups.find(item => item.levels.includes(value))?.key ?? ''); }}>
-            <SelectTrigger id="edit-class-level" className="h-[52px] rounded-[14px] border border-border bg-card">
-              <SelectValue placeholder={copy.level} />
-            </SelectTrigger>
-            <SelectContent className="rounded-2xl">{editingLevelOptions.map(item => <SelectItem key={item} value={item}>{formatLocalizedClassDisplayName(item, locale, { includeClassPrefix: false })}</SelectItem>)}</SelectContent>
+            <SelectTrigger id="edit-class-level"><SelectValue placeholder={copy.level} /></SelectTrigger>
+            <SelectContent>{editingLevelOptions.map(item => <SelectItem key={item} value={item}>{formatLocalizedClassDisplayName(item, locale, { includeClassPrefix: false })}</SelectItem>)}</SelectContent>
           </Select>
         )}
       </div>
 
       <div className="flex items-center justify-between gap-4 pt-1">
         <label htmlFor="edit-class-group" className="text-sm font-medium text-foreground">{copy.group} :</label>
-        <div className="claude-stepper">
-          <button type="button" onClick={() => changeGroup(-1)} disabled={!adjacentFreeGroup(-1)} aria-label={copy.decrementGroup} className="claude-stepper-btn">−</button>
-          <input id="edit-class-group" value={group} onChange={event => { setGroupTouched(true); setGroup(sanitizeGroupNumberInput(event.target.value)); }} onBlur={() => { const value = normalizeGroupNumber(group); if (value) setGroup(value); }} inputMode="numeric" enterKeyHint="done" maxLength={2} aria-invalid={Boolean(groupError)} aria-describedby={groupError ? 'edit-class-group-error' : undefined} className="claude-stepper-value bg-transparent border-0 outline-none p-0 w-12 text-center" />
-          <button type="button" onClick={() => changeGroup(1)} disabled={!adjacentFreeGroup(1)} aria-label={copy.incrementGroup} className="claude-stepper-btn">+</button>
+        <div className="inline-flex items-center gap-1 rounded-md border border-input bg-background p-1">
+          <Button type="button" variant="ghost" size="icon" onClick={() => changeGroup(-1)} disabled={!adjacentFreeGroup(-1)} aria-label={copy.decrementGroup}>−</Button>
+          <Input id="edit-class-group" value={group} onChange={event => { setGroupTouched(true); setGroup(sanitizeGroupNumberInput(event.target.value)); }} onBlur={() => { const value = normalizeGroupNumber(group); if (value) setGroup(value); }} inputMode="numeric" enterKeyHint="done" maxLength={2} aria-invalid={Boolean(groupError)} aria-describedby={groupError ? 'edit-class-group-error' : undefined} variant="ghost" className="w-12 px-0 text-center font-semibold tabular-nums" />
+          <Button type="button" variant="ghost" size="icon" onClick={() => changeGroup(1)} disabled={!adjacentFreeGroup(1)} aria-label={copy.incrementGroup}>+</Button>
         </div>
       </div>
 
@@ -526,8 +509,9 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
         footer={(editingClass || stepIndex > 0 || (step === 'level' && customMode)) && (
           <fieldset disabled={submitting} className="flex w-full items-center justify-between gap-2.5">
             {editingClass && onDelete && !rosterSection && (
-              <button
+              <Button
                 type="button"
+                variant="destructive"
                 onClick={() => {
                   if (!deletePending) {
                     setDeletePending(true);
@@ -536,52 +520,44 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
                     onDelete();
                   }
                 }}
-                className="claude-btn-danger"
               >
                 <span>{deletePending ? (locale === 'ar' ? 'تأكيد الحذف ؟' : 'Confirmer ?') : (locale === 'ar' ? 'حذف القسم' : t('dashboard.delete'))}</span>
-              </button>
+              </Button>
             )}
 
             {!editingClass && stepIndex > 0 && (
-              <button
-                type="button"
-                onClick={goBack}
-                className="claude-btn-secondary flex-1"
-              >
+              <Button type="button" variant="outline" onClick={goBack} className="flex-1">
                 {copy.back}
-              </button>
+              </Button>
             )}
 
             {step === 'level' && customMode && (
-              <button
-                type="button"
-                onClick={continueCustomLevel}
-                disabled={!customLevel.trim()}
-                className="claude-btn-primary flex-1"
-              >
+              <Button type="button" onClick={continueCustomLevel} disabled={!customLevel.trim()} className="flex-1">
                 {copy.next}
-              </button>
+              </Button>
             )}
 
             {(editingClass || step === 'details') && (
-              <button
+              <Button
                 type="submit"
                 form={formId}
                 disabled={submitting || (rosterSection ? !rosterDirty || parsedRoster.invalid : !isFormValid || (rosterDirty && parsedRoster.invalid))}
-                className="claude-btn-primary flex-1"
+                className="flex-1"
               >
                 {submitting ? copy.saving : editingClass ? copy.save : copy.create}
-              </button>
+              </Button>
             )}
           </fieldset>
         )}
       >
         {editingClass && onRosterSave && (
-          <div className="claude-tabs mx-0 mb-3" role="tablist" aria-label={copy.editTitle} onKeyDown={handleTabKeyDown}>
+          <div className="mb-3 grid grid-cols-2 rounded-md bg-muted p-1" role="tablist" aria-label={copy.editTitle} onKeyDown={handleTabKeyDown}>
             {(['identity', 'students'] as const).map(item => (
-              <button
+              <Button
                 key={item}
                 type="button"
+                variant={section === item ? 'secondary' : 'ghost'}
+                size="sm"
                 role="tab"
                 id={`class-tab-${item}`}
                 aria-controls={`class-panel-${item}`}
@@ -589,15 +565,15 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
                 tabIndex={section === item ? 0 : -1}
                 data-active={section === item ? 'true' : 'false'}
                 onClick={() => setSection(item)}
-                className="claude-tab-btn"
+                className={cn(section === item ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground')}
               >
                 <span>{t(item === 'identity' ? 'classRoster.identity' : 'classRoster.title')}</span>
                 {item === 'students' && (
-                  <span className="claude-tab-badge">
+                  <span className="rounded-sm bg-muted px-1.5 py-0.5 text-[11px] tabular-nums">
                     {parsedRoster.names.length}
                   </span>
                 )}
-              </button>
+              </Button>
             ))}
           </div>
         )}
@@ -635,23 +611,21 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
                   <div className="flex items-center justify-end gap-2">
                     <h3 className="sr-only">{copy.level}</h3>
                     {!editingClass && (
-                      <button
-                        type="button"
-                        onClick={() => setCustomMode(value => !value)}
-                        className="text-xs font-medium text-[var(--cm-accent)] hover:underline"
-                      >
+                      <Button type="button" variant="link" size="sm" onClick={() => setCustomMode(value => !value)} className="h-auto px-1 py-0 text-xs">
                         {customMode ? copy.switchToOfficial : copy.createCustom}
-                      </button>
+                      </Button>
                     )}
                   </div>
                   {!customMode && !hasCycleChoice && (
-                    <button
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="sm"
                       onClick={() => { setShowAllCycles(true); setStep('cycle'); }}
-                      className="w-full text-center py-2 px-3 rounded-xl border border-dashed border-border text-xs text-muted-foreground hover:text-foreground transition-colors"
+                      className="w-full border-dashed text-xs text-muted-foreground"
                     >
                       <span>{copy.otherCycle} · {cycleOptions.map(item => copy.cycleLabels[item]).join(' / ')}</span>
-                    </button>
+                    </Button>
                   )}
                   {customMode ? (
                     <div className="space-y-2">

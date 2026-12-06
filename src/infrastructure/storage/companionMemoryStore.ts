@@ -1,20 +1,31 @@
-import { parseMemory, pruneMemory, type CompanionMemory } from '../../domain/assistant/companionMemory';
+import { parseMemory, pruneMemory, type CompanionMemory } from '@/domain/assistant/companionMemory';
 
-const PREFIX = 'cdt_companion_memory_v1:';
+const MEMORY_KEY_PREFIX = 'cdt_companion_memory_v1_';
 
-/** Mémoire locale à l'appareil, par compte : aucun texte de cahier, seulement des clés et des dates. */
+function storageKey(owner: string | undefined): string {
+  return `${MEMORY_KEY_PREFIX}${owner ?? 'local'}`;
+}
+
 export function readCompanionMemory(owner: string | undefined, now: number): CompanionMemory {
+  if (typeof localStorage === 'undefined') return {};
   try {
-    return pruneMemory(parseMemory(localStorage.getItem(PREFIX + (owner ?? 'local'))), now);
+    const raw = localStorage.getItem(storageKey(owner));
+    return pruneMemory(parseMemory(raw), now);
   } catch {
     return {};
   }
 }
 
 export function writeCompanionMemory(owner: string | undefined, memory: CompanionMemory): void {
+  if (typeof localStorage === 'undefined') return;
   try {
-    const key = PREFIX + (owner ?? 'local');
-    if (Object.keys(memory).length === 0) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(memory));
-  } catch { /* Stockage plein ou privé : le robot garde sa mémoire de session. */ }
+    const pruned = pruneMemory(memory, Date.now());
+    if (Object.keys(pruned).length === 0) {
+      localStorage.removeItem(storageKey(owner));
+    } else {
+      localStorage.setItem(storageKey(owner), JSON.stringify(pruned));
+    }
+  } catch {
+    /* stockage indisponible */
+  }
 }

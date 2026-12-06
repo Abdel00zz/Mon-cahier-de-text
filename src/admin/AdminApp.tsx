@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { startForegroundPolling } from '../platform/mobileScheduling';
+import { startForegroundPolling } from '../infrastructure/device/mobileScheduling';
 import { StatusNotice } from '../components/ui/status-notice';
 import { Skeleton } from '../components/ui/skeleton';
 import { Button } from '../components/ui/button';
@@ -25,7 +25,7 @@ const AuditLog = lazy(() => import('./components/AuditLog').then(module => ({ de
 
 /** Gabarit de chargement d'un écran : même colonne et mêmes blocs que la page qui arrive (aucun saut). */
 const AdminViewFallback: React.FC = () => (
-    <div className="admin-shell mx-auto min-h-dvh max-w-5xl space-y-4 p-4 sm:p-8" style={{ backgroundColor: 'var(--clr-bg)' }} role="status" aria-busy="true">
+    <div className="admin-shell mx-auto min-h-dvh max-w-5xl space-y-4 bg-background p-4 sm:p-8" role="status" aria-busy="true">
         <Skeleton className="h-11 w-28 rounded-xl" />
         <Skeleton className="h-36 w-full rounded-2xl" />
         <Skeleton className="h-64 w-full rounded-2xl" />
@@ -144,7 +144,7 @@ export const AdminApp: React.FC = () => {
 
     if (!bootChecked) {
         return (
-            <div className="admin-shell admin-loading flex min-h-dvh items-center justify-center text-muted-foreground" style={{ backgroundColor: 'var(--clr-bg)' }}>
+            <div className="admin-shell admin-loading flex min-h-dvh items-center justify-center bg-background text-muted-foreground">
                 Chargement…
             </div>
         );
@@ -180,11 +180,11 @@ export const AdminApp: React.FC = () => {
     if (view.name === 'journal') return <Suspense fallback={<AdminViewFallback />}><AuditLog onBack={toOverview} onOpenTeacher={openTeacher} /></Suspense>;
 
     return (
-        <div className="admin-shell min-h-dvh" style={{ backgroundColor: 'var(--clr-bg)' }}>
-            <nav aria-label="Outils administratifs" className="admin-commandbar mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 px-4 pt-3 pb-3 sm:px-8">
-                <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="gap-1.5 border-primary/25 bg-primary/10 px-2.5 py-1 text-primary">
-                        <ShieldCheck data-icon="inline-start" aria-hidden="true" />
+        <div className="admin-shell min-h-dvh bg-background text-foreground">
+            <nav aria-label="Outils administratifs" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 border-b border-border bg-card px-4 py-3 sm:px-8">
+                <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className="gap-1.5 px-2.5 py-1">
+                        <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         Dashboard Direction
                     </Badge>
                     <Badge variant="secondary" className="hidden gap-1.5 text-xs sm:inline-flex">
@@ -193,31 +193,31 @@ export const AdminApp: React.FC = () => {
                     </Badge>
                     <Button asChild variant="outline" size="sm" title="Basculer vers la session utilisateur (Mon cahier de textes)">
                         <a href="/">
-                            <BookOpen data-icon="inline-start" className="text-primary" aria-hidden="true" />
+                            <BookOpen aria-hidden="true" />
                             <span>Session enseignant</span>
-                            <ArrowUpRight data-icon="inline-end" className="text-muted-foreground opacity-60" aria-hidden="true" />
+                            <ArrowUpRight className="text-muted-foreground" aria-hidden="true" />
                         </a>
                     </Button>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button onClick={() => go({ name: 'timetableClock' })} variant="outline" size="sm" className="admin-commandbar__action--schedule">
-                        <Clock data-icon="inline-start" aria-hidden />
+                    <Button onClick={() => go({ name: 'timetableClock' })} variant="outline" size="sm">
+                        <Clock aria-hidden="true" />
                         Horaires des séances
                     </Button>
-                    <Button onClick={() => go({ name: 'journal' })} variant="outline" size="sm" className="admin-commandbar__action--journal">
-                        <History data-icon="inline-start" aria-hidden />
+                    <Button onClick={() => go({ name: 'journal' })} variant="outline" size="sm">
+                        <History aria-hidden="true" />
                         Journal
                     </Button>
-                    <Button onClick={() => go({ name: 'evaluationPolicy' })} variant="outline" size="sm" className="admin-commandbar__action--policy">
-                        <SlidersHorizontal data-icon="inline-start" aria-hidden />
+                    <Button onClick={() => go({ name: 'evaluationPolicy' })} variant="outline" size="sm">
+                        <SlidersHorizontal aria-hidden="true" />
                         Contrôle continu
                     </Button>
-                    <Button onClick={() => go({ name: 'bulletin' })} variant="accent" size="sm">
-                        <FileText data-icon="inline-start" aria-hidden />
+                    <Button onClick={() => go({ name: 'bulletin' })} variant="secondary" size="sm">
+                        <FileText aria-hidden="true" />
                         Bulletin officiel JSON
                     </Button>
-                    <Button onClick={() => go({ name: 'calendar' })} variant="charcoal" size="sm">
-                        <CalendarDays data-icon="inline-start" aria-hidden />
+                    <Button onClick={() => go({ name: 'calendar' })} variant="default" size="sm">
+                        <CalendarDays aria-hidden="true" />
                         Gérer les vacances
                     </Button>
                 </div>

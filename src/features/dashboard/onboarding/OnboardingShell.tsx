@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { motion } from 'framer-motion';
 import { Check, Loader2, Sun, Moon, Laptop } from '@/components/ui/icons';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { ThemeMode } from '@/types';
 import type { ModalLang, OnboardingCopy, OnboardingStep } from './types';
@@ -74,46 +74,37 @@ export function OnboardingShell({
             <span className="text-sm font-bold tracking-tight truncate">{copy.brand}</span>
           </div>
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            {/* 1. Language Smart Selection Pill */}
             <div
-              className="onboarding-pill-rail flex items-center p-0.5 rounded-full border border-border/70 bg-muted/50 dark:bg-zinc-900/60 shadow-2xs"
+              className="flex items-center rounded-md bg-muted p-1"
               role="radiogroup"
               aria-label={copy.sectionLanguage}
             >
               {(['fr', 'ar'] as const).map((value) => {
                 const active = value === lang;
                 return (
-                  <button
+                  <Button
                     key={value}
                     type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
                     role="radio"
                     aria-checked={active}
                     lang={value}
                     disabled={finishing}
                     onClick={() => onLanguageChange(value)}
                     className={cn(
-                      'relative z-10 min-h-8 sm:min-h-9 px-3 sm:px-3.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-200 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2',
-                      active
-                        ? 'text-foreground font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
+                      'relative z-10',
+                      active ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
                     )}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="onboarding-lang-active-pill"
-                        className="absolute inset-0 -z-10 rounded-full bg-background border border-border/70 shadow-xs"
-                        transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                      />
-                    )}
                     {value === 'fr' ? 'FR' : 'العربية'}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
 
-            {/* 2. Theme Smart Selection Pill */}
             <div
-              className="onboarding-pill-rail flex items-center p-0.5 rounded-full border border-border/70 bg-muted/50 dark:bg-zinc-900/60 shadow-2xs"
+              className="flex items-center rounded-md bg-muted p-1"
               role="radiogroup"
               aria-label={rtl ? 'المظهر' : 'Thème'}
             >
@@ -122,9 +113,11 @@ export function OnboardingShell({
                 const Icon = mode === 'dark' ? Moon : mode === 'light' ? Sun : Laptop;
                 const label = mode === 'light' ? (rtl ? 'فاتح' : 'Clair') : mode === 'dark' ? (rtl ? 'داكن' : 'Sombre') : (rtl ? 'النظام' : 'Système');
                 return (
-                  <button
+                  <Button
                     key={mode}
                     type="button"
+                    variant={active ? 'secondary' : 'ghost'}
+                    size="sm"
                     role="radio"
                     aria-checked={active}
                     disabled={finishing}
@@ -132,22 +125,12 @@ export function OnboardingShell({
                     title={label}
                     aria-label={label}
                     className={cn(
-                      'relative z-10 flex min-h-8 sm:min-h-9 items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2',
-                      active
-                        ? 'text-foreground font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
+                      active ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
                     )}
                   >
-                    {active && (
-                      <motion.span
-                        layoutId="onboarding-theme-active-pill"
-                        className="absolute inset-0 -z-10 rounded-full bg-background border border-border/70 shadow-xs"
-                        transition={{ type: 'spring', stiffness: 500, damping: 32 }}
-                      />
-                    )}
                     <Icon size={15} />
                     <span className="hidden md:inline">{label}</span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -175,14 +158,9 @@ export function OnboardingShell({
         <section className="onboarding-workspace min-w-0 flex-1">
         <div className="onboarding-progress-caption flex items-center justify-between gap-3 text-sm text-muted-foreground">
           <span className="font-medium">{copy.step(step, ONBOARDING_TOTAL_STEPS)}</span>
-          <button
-            type="button"
-            disabled={finishing}
-            onClick={onSkip}
-            className="min-h-11 rounded-lg px-2 text-xs sm:text-sm underline underline-offset-4 hover:bg-black/5 focus-visible:outline-2 dark:hover:bg-white/5 cursor-pointer"
-          >
+          <Button type="button" variant="link" size="sm" disabled={finishing} onClick={onSkip} className="text-xs sm:text-sm text-muted-foreground">
             {rtl ? 'الإعداد لاحقاً' : 'Configurer plus tard'}
-          </button>
+          </Button>
         </div>
         <ol
           aria-label={copy.step(step, ONBOARDING_TOTAL_STEPS)}
@@ -240,33 +218,32 @@ export function OnboardingShell({
         </fieldset>
         {step !== 3 && (
           <footer className="onboarding-navigation" data-first-step={step === 1 || undefined}>
-            <motion.button
+            <Button
               type="button"
+              variant="outline"
+              size="lg"
               disabled={step === 1 || finishing}
               onClick={onBack}
-              whileTap={{ scale: (step === 1 || finishing) ? 1 : 0.95 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
               aria-label={copy.back}
-              className="inline-flex min-h-12 sm:min-h-13 w-full sm:w-auto items-center justify-center gap-1.5 rounded-2xl border border-border/80 bg-card px-6 py-3 text-sm font-semibold text-foreground/80 shadow-sm hover:bg-muted hover:text-foreground focus-visible:outline-2 disabled:invisible cursor-pointer transition-colors duration-200"
+              className="w-full sm:w-auto disabled:invisible"
             >
               <span className="onboarding-back-label">{copy.back}</span>
-            </motion.button>
-            <motion.button
+            </Button>
+            <Button
               type="button"
+              size="lg"
               disabled={!canContinue || finishing}
               onClick={onNext}
-              whileTap={{ scale: (!canContinue || finishing) ? 1 : 0.95 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-              className="artistic-cta-button inline-flex min-h-12 sm:min-h-13 w-full sm:w-auto items-center justify-center gap-2 rounded-2xl px-8 py-3 text-[15px] font-bold shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:brightness-110 active:brightness-90 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none cursor-pointer transition-all duration-200"
+              className="w-full sm:w-auto"
             >
               {finishing && (
                 <Loader2
-                  className="h-4.5 w-4.5 animate-spin motion-reduce:animate-none"
+                  className="h-4 w-4 animate-spin motion-reduce:animate-none"
                   aria-hidden="true"
                 />
               )}
               <span>{finishing ? copy.finishing : primaryLabel}</span>
-            </motion.button>
+            </Button>
           </footer>
         )}
         </section>

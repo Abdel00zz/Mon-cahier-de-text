@@ -1,6 +1,6 @@
 import type { AppLocale, ClassInfo } from '../../types';
-import type { GuideChapter, GuideReference } from '../../constants/guide/model';
-import { normalizeGuideSearch } from '../../constants/guide/searchText';
+import type { GuideChapter, GuideReference } from '../guide/content/model';
+import { normalizeGuideSearch } from '../guide/content/searchText';
 import { guidanceAction, type GuidanceAction } from '../../domain/assistant/classGuidance';
 import type { PedagogicalTask } from '../../domain/assistant/pedagogicalTasks';
 import { companionClassName } from './companionClassName';

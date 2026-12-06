@@ -1,139 +1,208 @@
-import { clamp } from 'es-toolkit';
-import { apiFetch } from '../../platform/apiFetch';
-import { MAX_SYNC_EXPANDED_BYTES, MAX_SYNC_WIRE_BYTES, SYNC_ENCODING } from './syncProtocol';
-export const syncJsonBytes = (value: unknown): number => new TextEncoder().encode(JSON.stringify(value)).byteLength;
+import { apiFetch } from '@/infrastructure/device/apiFetch';
+import { SYNC_ENCODING } from './syncProtocol';
 
-/** Transport partagé : délais bornés, erreurs typées et budgets en octets UTF-8. */
 export class SyncRequestError extends Error {
-  constructor(message: string, public status = 0, public code?: string, public retryAfter?: string | null) {
+  status: number;
+  code?: string;
+  retryAfter?: string | null;
+
+  constructor(message: string, status = 0, code?: string, retryAfter?: string | null) {
     super(message);
     this.name = 'SyncRequestError';
+    this.status = status;
+    this.code = code;
+    this.retryAfter = retryAfter ?? null;
   }
 }
 
-/** Ce qu'une entrée de push doit dire pour être planifiable : qui, et combien d'octets. */
-export interface PushPlanEntry {
-  classId: string;
-  /** Taille JSON de la classe SEULE, en octets UTF-8 (`syncJsonBytes`). */
-  bytes: number;
+export function isRetryableSyncError(error: unknown): boolean {
+  if (error instanceof SyncRequestError) {
+    return (
+      error.status === 0 ||
+      error.status === 408 ||
+      error.status === 429 ||
+      error.status >= 500 ||
+      error.code === 'WRITE_CONFLICT'
+    );
+  }
+  return error instanceof TypeError || (error instanceof Error && error.name === 'AbortError');
 }
 
-export interface PushPlan<T extends PushPlanEntry> {
-  /** Lots envoyés dans cet ordre ; un lot VIDE en tête = liste, réglages et suppressions seuls. */
-  batches: T[][];
-  /**
-   * Classes qui dépassent À ELLES SEULES le budget d'un lot. Elles partent
-   * seules (on ne coupe pas un cahier en deux requêtes : son horodatage et son
-   * verrou de conflit portent sur la classe entière) et elles sont NOMMÉES pour
-   * que l'appelant n'arrête pas la file sur leur échec.
-   */
-  oversized: T[];
+export function retryDelayMs(attempt: number, retryAfter?: string | null): number {
+  if (retryAfter) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds >= 0) {
+      return Math.min(60_000, Math.max(500, Math.round(seconds * 1_000)));
+    }
+    const targetMs = Date.parse(retryAfter);
+    if (Number.isFinite(targetMs)) {
+      return Math.min(60_000, Math.max(500, targetMs - Date.now()));
+    }
+  }
+  const base = Math.min(45_000, 1_000 * Math.pow(2, Math.min(Math.max(0, attempt), 5)));
+  const jitter = Math.round(Math.random() * 400);
+  return base + jitter;
 }
 
-/**
- * Découpe un envoi en lots qui tiennent sous `maxBytes`.
- *
- * Règle née d'un défaut réel : le serveur refuse un corps au-delà d'environ
- * 950 Ko (413). Un cahier officiel volumineux partait seul dans son lot, était
- * refusé, et l'échec INTERROMPAIT la file — donc AUCUNE autre classe ne montait
- * plus au cloud tant que ce cahier restait en attente. La planification sépare
- * les deux questions : ce qui tient ensemble, et ce qui, trop gros, doit être
- * envoyé seul en sachant que son échec ne concerne que lui.
- */
-export const planPushBatches = <T extends PushPlanEntry>(entries: readonly T[], maxBytes: number): PushPlan<T> => {
+const textEncoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+
+export function syncJsonBytes(value: unknown): number {
+  const json = JSON.stringify(value) ?? '';
+  return textEncoder ? textEncoder.encode(json).byteLength : json.length;
+}
+
+export async function requestSyncJson<T = unknown>(
+  url: string,
+  init: RequestInit = {},
+  timeoutMs = 20_000,
+): Promise<T> {
+  const controller = new AbortController();
+  const externalSignal = init.signal;
+  let abortedByTimeout = false;
+
+  const onExternalAbort = () => controller.abort();
+  if (externalSignal) {
+    if (externalSignal.aborted) {
+      controller.abort();
+    } else {
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+  }
+
+  const timer =
+    typeof setTimeout === 'function' && timeoutMs > 0
+      ? setTimeout(() => {
+          abortedByTimeout = true;
+          controller.abort();
+        }, timeoutMs)
+      : undefined;
+
+  try {
+    const response = await apiFetch(url, { ...init, signal: controller.signal });
+    const text = await response.text();
+    let parsed: Record<string, unknown> | undefined;
+    if (text) {
+      try {
+        parsed = JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        if (!response.ok) {
+          throw new SyncRequestError(response.statusText || 'Réponse serveur invalide.', response.status);
+        }
+        throw new SyntaxError('Invalid JSON response');
+      }
+    }
+
+    if (!response.ok) {
+      const message =
+        (parsed && typeof parsed.error === 'string' && parsed.error) ||
+        response.statusText ||
+        'Erreur réseau.';
+      const code = parsed && typeof parsed.code === 'string' ? parsed.code : undefined;
+      const retryAfter = response.headers.get('Retry-After');
+      throw new SyncRequestError(message, response.status, code, retryAfter);
+    }
+
+    return (parsed ?? {}) as T;
+  } catch (error) {
+    if (error instanceof SyncRequestError) throw error;
+    if (abortedByTimeout) {
+      throw new SyncRequestError('Délai de synchronisation dépassé.', 0, 'TIMEOUT');
+    }
+    throw error;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    externalSignal?.removeEventListener('abort', onExternalAbort);
+  }
+}
+
+let cachedCompressionSupport: boolean | null = null;
+
+async function supportsCompressedSync(headers: HeadersInit | undefined, signal?: AbortSignal | null): Promise<boolean> {
+  if (cachedCompressionSupport !== null) return cachedCompressionSupport;
+  if (typeof CompressionStream === 'undefined') {
+    cachedCompressionSupport = false;
+    return false;
+  }
+  try {
+    const caps = await requestSyncJson<{ encoding?: string }>(
+      '/api/sync?scope=capabilities',
+      { credentials: 'same-origin', headers, signal },
+      8_000,
+    );
+    cachedCompressionSupport = caps.encoding === SYNC_ENCODING;
+    return cachedCompressionSupport;
+  } catch {
+    return false;
+  }
+}
+
+async function gzipBase64(text: string): Promise<string> {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
+  const buffer = await new Response(stream).arrayBuffer();
+  const bytes = new Uint8Array(buffer);
+  let binary = '';
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
+  return btoa(binary);
+}
+
+const COMPRESS_THRESHOLD_BYTES = 500 * 1024;
+
+export async function requestSyncPush<T = unknown>(payload: unknown, init: RequestInit): Promise<T> {
+  const json = JSON.stringify(payload);
+  const byteLength = textEncoder ? textEncoder.encode(json).byteLength : json.length;
+  let body = json;
+
+  if (byteLength > COMPRESS_THRESHOLD_BYTES && init.keepalive !== true) {
+    if (await supportsCompressedSync(init.headers, init.signal)) {
+      const encoded = await gzipBase64(json);
+      body = JSON.stringify({ encoding: SYNC_ENCODING, data: encoded });
+    }
+  }
+
+  return requestSyncJson<T>('/api/sync', { ...init, body }, 30_000);
+}
+
+export function planPushBatches<T extends { classId: string; bytes: number }>(
+  entries: readonly T[],
+  budgetBytes: number,
+): { batches: T[][]; oversized: T[] } {
+  if (entries.length === 0) {
+    return { batches: [[]], oversized: [] };
+  }
+
   const batches: T[][] = [];
   const oversized: T[] = [];
   let current: T[] = [];
   let currentBytes = 0;
+
   for (const entry of entries) {
-    if (entry.bytes > maxBytes) oversized.push(entry);
-    if (current.length > 0 && currentBytes + entry.bytes > maxBytes) {
-      batches.push(current);
-      current = [];
-      currentBytes = 0;
+    if (entry.bytes > budgetBytes) {
+      if (current.length > 0) {
+        batches.push(current);
+        current = [];
+        currentBytes = 0;
+      }
+      oversized.push(entry);
+      batches.push([entry]);
+      continue;
     }
-    current.push(entry);
-    currentBytes += entry.bytes;
+
+    if (current.length > 0 && currentBytes + entry.bytes > budgetBytes) {
+      batches.push(current);
+      current = [entry];
+      currentBytes = entry.bytes;
+    } else {
+      current.push(entry);
+      currentBytes += entry.bytes;
+    }
   }
-  if (current.length > 0) batches.push(current);
-  // Aucune classe en attente : les métadonnées (liste, réglages, suppressions)
-  // partent quand même, dans un lot vide.
-  if (batches.length === 0) batches.push([]);
+
+  if (current.length > 0) {
+    batches.push(current);
+  }
+
   return { batches, oversized };
-};
-
-export const retryDelayMs = (attempt: number, retryAfter?: string | null, now = Date.now(), random = Math.random()): number => {
-  const seconds = Number(retryAfter);
-  const requested = retryAfter
-    ? (Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter) - now)
-    : 0;
-  const backoff = Math.min(120_000, 5_000 * 2 ** clamp(attempt, 0, 5));
-  return Math.min(600_000, Math.max(backoff * (0.8 + random * 0.4), Number.isFinite(requested) ? requested : 0));
-};
-
-export const isRetryableSyncError = (error: unknown): boolean =>
-  error instanceof SyncRequestError
-    ? error.status === 0 || error.status === 408 || error.status === 429 || error.status >= 500 || error.code === 'WRITE_CONFLICT'
-    : error instanceof TypeError || error instanceof SyntaxError;
-
-/** Le délai couvre également la lecture du corps, pas seulement les headers. */
-export const requestSyncJson = async <T>(
-  url: string, options: RequestInit = {}, timeoutMs = 30_000,
-): Promise<T> => {
-  const controller = new AbortController();
-  const abort = () => controller.abort();
-  options.signal?.addEventListener('abort', abort, { once: true });
-  if (options.signal?.aborted) controller.abort();
-  const timeout = setTimeout(abort, timeoutMs);
-  try {
-    const response = await apiFetch(url, { ...options, cache: 'no-store', signal: controller.signal });
-    const data = await response.json().catch(error => {
-      if (response.ok) throw error;
-      return {};
-    });
-    if (!response.ok) throw new SyncRequestError(
-      typeof data?.error === 'string' ? data.error : `HTTP ${response.status}`,
-      response.status, data?.code, response.headers.get('Retry-After'),
-    );
-    // Also reject a mock/proxy that resolves after cancellation.
-    if (controller.signal.aborted) throw new SyncRequestError('Délai réseau dépassé');
-    return data as T;
-  } catch (error) {
-    if (controller.signal.aborted && !options.signal?.aborted) throw new SyncRequestError('Délai réseau dépassé');
-    throw error;
-  } finally {
-    clearTimeout(timeout);
-    options.signal?.removeEventListener('abort', abort);
-  }
-};
-
-/** Large imported notebooks use the browser's native gzip stream, without a bundled codec. */
-export async function encodeSyncPayload(value: unknown): Promise<string> {
-  const json = JSON.stringify(value);
-  const bytes = new TextEncoder().encode(json);
-  if (bytes.byteLength <= MAX_SYNC_WIRE_BYTES) return json;
-  if (bytes.byteLength > MAX_SYNC_EXPANDED_BYTES) throw new SyncRequestError('Le cahier dépasse la capacité de synchronisation de 3 Mio. Les données restent sur cet appareil.', 413);
-  if (typeof CompressionStream === 'undefined') throw new SyncRequestError('Mettez à jour Android System WebView pour envoyer ce cahier volumineux. Les données restent sur cet appareil.', 413);
-  const compressed = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
-  // Chunk conversion avoids the argument limit of String.fromCharCode on large buffers.
-  let binary = '';
-  for (let i = 0; i < compressed.length; i += 8192) binary += String.fromCharCode(...compressed.subarray(i, i + 8192));
-  const envelope = JSON.stringify({ encoding: SYNC_ENCODING, data: btoa(binary) });
-  if (new TextEncoder().encode(envelope).byteLength > MAX_SYNC_WIRE_BYTES) throw new SyncRequestError('Ce cahier reste trop volumineux après compression. Répartissez le contenu entre plusieurs cahiers ; la copie locale est conservée.', 413);
-  return envelope;
-}
-
-export async function requestSyncPush<T>(value: unknown, options: RequestInit): Promise<T> {
-  const bytes = syncJsonBytes(value);
-  // A pagehide request cannot wait for gzip or negotiate an upload. Keep it queued.
-  if (options.keepalive && bytes > 60_000) throw new SyncRequestError('Envoi repris à la prochaine ouverture.');
-  if (bytes > MAX_SYNC_WIRE_BYTES) {
-    const capabilities = await requestSyncJson<{ encoding?: string }>('/api/sync?scope=capabilities', {
-      headers: options.headers, credentials: options.credentials, signal: options.signal,
-    });
-    if (capabilities.encoding !== SYNC_ENCODING) throw new SyncRequestError('Le serveur doit être mis à jour pour synchroniser ce cahier volumineux. La copie locale est conservée.', 413);
-  }
-  const body = await encodeSyncPayload(value);
-  options.signal?.throwIfAborted();
-  return requestSyncJson<T>('/api/sync', { ...options, method: 'POST', body });
 }

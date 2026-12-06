@@ -1,276 +1,69 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   1. THEME TOKENS, FLUID TYPOGRAPHY, SPRING UTILITIES & BASE LAYER
-   ═══════════════════════════════════════════════════════════════════════════ */
-
-/* Shared navigation palette: readable ink, a quiet accent wash, one focus ring.
-   Mixing with foreground keeps even yellow custom accents legible as text. */
+/* Fluid spacing, text density scaling, motion springs, and shared utility classes. */
 :root {
-  --ui-action-bg: #29282d;
-  --ui-action-ink: #f8f7f5;
-  --font-companion: 'SamsungOne Arabic', 'SamsungOne', 'Samsung Sans', 'One UI Sans', system-ui, -apple-system, sans-serif;
-  --control-ink: hsl(27 25% 35%);
-  --control-ink-hover: hsl(25 32% 27%);
-  --control-wash: hsl(30 25% 90%);
-  --workspace-active-ink: color-mix(in srgb, hsl(var(--primary)) 28%, hsl(var(--foreground)));
-  --workspace-active-fill: color-mix(in srgb, hsl(var(--primary)) 11%, hsl(var(--card)));
-  --workspace-focus: color-mix(in srgb, hsl(var(--primary)) 55%, hsl(var(--foreground)));
-  /* System UI : une surface de carte, un filet, un verre. Aucune carte ne
-     porte sa propre teinte ; la couleur reste au contenu et aux badges. */
-  --ui-hairline: hsl(var(--border));
-  --ui-hairline-soft: color-mix(in srgb, hsl(var(--border)) 72%, transparent);
-  --ui-hairline-strong: color-mix(in srgb, hsl(var(--border)) 74%, hsl(var(--foreground)));
-  --ui-card-surface: hsl(var(--card));
-  --ui-card-shadow: 0 1px 2px hsl(var(--foreground) / 0.045), 0 8px 24px -20px hsl(var(--foreground) / 0.16);
-  --ui-card-shadow-raised: 0 2px 6px -2px hsl(var(--foreground) / 0.06), 0 12px 28px -24px hsl(var(--foreground) / 0.22);
-  --ui-glass-bg: color-mix(in srgb, hsl(var(--card)) 84%, transparent);
-  --ui-glass-border: color-mix(in srgb, hsl(var(--border)) 88%, transparent);
-  --ui-glass-filter: blur(20px) saturate(150%);
-  /* Mouvement : une seule grammaire temporelle, calée sur la charte 150–300 ms. */
-  --motion-fast: 160ms;
-  --motion-base: 220ms;
-  --motion-slow: 300ms;
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  /* Densité de texte : base contextuelle (réduite sur téléphone) × choix du
-     professeur. Seules les tailles de police en dépendent. */
   --app-text-scale-base: 1;
   --app-text-density: 1;
-}
-.dark {
-  --ui-action-bg: #d7d1e7;
-  --ui-action-ink: #24212c;
-  --control-ink: hsl(30 28% 74%);
-  --control-ink-hover: hsl(30 36% 84%);
-  --control-wash: hsl(25 12% 24%);
-  --workspace-active-ink: color-mix(in srgb, hsl(var(--primary)) 24%, hsl(var(--foreground)));
-  --workspace-active-fill: color-mix(in srgb, hsl(var(--primary)) 13%, hsl(var(--card)));
-}
-/* The application theme controller owns .dark (including system mode). */
-@custom-variant dark (&:where(.dark, .dark *));
-/* ── shadcn/ui · Modern Clean Academic Theme ────────────────────────────── */
+  --app-text-scale: calc(var(--app-text-scale-base) * var(--app-text-density));
+  --app-viewport-height: 100dvh;
+  --app-viewport-offset-top: 0px;
 
-@theme inline {
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-  --color-success: hsl(var(--success));
-  --color-warning: hsl(var(--warning));
-  --color-success-strong: hsl(var(--success-strong));
-  --color-warning-strong: hsl(var(--warning-strong));
-  --color-destructive-strong: hsl(var(--destructive-strong));
-  --color-alert: hsl(var(--alert));
-  --color-alert-strong: hsl(var(--alert-strong));
-  --color-scheduled: hsl(var(--scheduled));
-  --color-scheduled-foreground: hsl(var(--scheduled-foreground));
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-chart-1: hsl(var(--chart-1));
-  --color-chart-2: hsl(var(--chart-2));
-  --color-chart-3: hsl(var(--chart-3));
-  --color-chart-4: hsl(var(--chart-4));
-  --color-chart-5: hsl(var(--chart-5));
+  --radius: 0.5rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --ui-radius-control: var(--radius);
+  --ui-radius-surface: var(--radius-xl);
 
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-2xl: 24px;
-  --radius-3xl: 28px;
-
-  /* Les rôles et les langues sont centralisés dans typography.css.
-     La composition des documents garde sa pile dédiée. */
-  --font-document: 'Latin Modern Sans', 'Source Sans 3', var(--font-latin-body), var(--font-arabic-body), sans-serif;
-  --font-mono: var(--font-mono);
-
-  /* La densité de texte ne redimensionne jamais les espacements ou les cibles. */
-  --text-xs: calc(0.75rem * var(--app-text-scale, 1));
-  --text-sm: calc(0.875rem * var(--app-text-scale, 1));
-  --text-base: calc(1rem * var(--app-text-scale, 1));
-  --text-lg: calc(1.125rem * var(--app-text-scale, 1));
-  --text-xl: calc(1.25rem * var(--app-text-scale, 1));
-  --text-2xl: calc(1.5rem * var(--app-text-scale, 1));
-  --text-3xl: calc(1.875rem * var(--app-text-scale, 1));
-  --text-4xl: calc(2.25rem * var(--app-text-scale, 1));
-  --text-5xl: calc(3rem * var(--app-text-scale, 1));
-
-  /* ── 1. Dynamic Fluid Typography Tokens (clamp) ─────────────────────────── */
-  --text-fluid-xs: clamp(0.6875rem, 0.64rem + 0.2vw, 0.75rem);
-  --text-fluid-sm: clamp(0.8125rem, 0.76rem + 0.25vw, 0.875rem);
-  --text-fluid-base: clamp(0.9375rem, 0.88rem + 0.3vw, 1rem);
-  --text-fluid-lg: clamp(1.0625rem, 0.98rem + 0.4vw, 1.1875rem);
-  --text-fluid-xl: clamp(1.2rem, 1.08rem + 0.6vw, 1.375rem);
-  --text-fluid-2xl: clamp(1.35rem, 1.18rem + 0.85vw, 1.625rem);
-  --text-fluid-3xl: clamp(1.55rem, 1.3rem + 1.25vw, 2rem);
-  --text-fluid-4xl: clamp(1.85rem, 1.5rem + 1.75vw, 2.5rem);
-
-  /* ── 2. Spring Physics Curve Tokens (Harmoniques & Longues) ────────────── */
-  /* `--ease-spring` = courbe à rebond de la charte (--sp) ; `--ease-spring-smooth`
-     = décélération native iOS (--ios) : les panneaux ralentissent en fin de
-     course au lieu de démarrer doucement. */
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-spring-smooth: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-spring-golden: cubic-bezier(0.19, 1, 0.22, 1);
-  --ease-spring-snappy: cubic-bezier(0.2, 1.4, 0.5, 1);
-
-  /* Design system mobile : une seule échelle, une seule profondeur, une seule voix fonctionnelle. */
-  --ui-radius-control: 0.75rem;
-  --ui-radius-surface: 1.25rem;
-  --ui-shadow-surface: 0 14px 34px -26px hsl(var(--foreground) / 0.32);
-  --ui-focus-ring: 0 0 0 2px hsl(var(--ring) / 0.92), 0 0 0 4px hsl(var(--ring) / 0.16);
-  --ui-space-page: clamp(1rem, 3vw, 1.5rem);
-  --ui-space-section: clamp(1rem, 2.5vw, 1.5rem);
+  --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --ease-spring-smooth: cubic-bezier(0.18, 1.01, 0.24, 1);
+  --ios: cubic-bezier(0.32, 0.72, 0, 1);
+  --sp: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ── 1. Dynamic Fluid Typography Utility Classes ───────────────────────── */
-@media screen and (max-width: 639px),
-       screen and (pointer: coarse) and (max-width: 767px) and (orientation: portrait),
-       screen and (pointer: coarse) and (max-width: 960px) and (max-height: 540px) and (orientation: landscape) {
-  :root { --app-text-scale-base: 0.92; }
-}
-
-/* ── Taille du texte : un seul curseur, quatre crans ─────────────────────
-   `--app-text-density` est posé par le contrôleur de thème (1 = normal) et
-   multiplie la base contextuelle. Espacements, rayons et cibles tactiles
-   restent en pixels : agrandir le texte ne casse jamais la mise en page. */
-html {
-  --app-text-scale: calc(var(--app-text-scale-base, 1) * var(--app-text-density, 1));
-}
-
-/* Hauteur de ligne de la liste des classes (3e affichage) : une seule valeur,
-   partagée, pour que les lignes restent alignées entre elles. La géométrie
-   des CARTES, elle, vit dans `features/dashboard/classCards.css`. */
-:root {
-  --class-list-row-h: 60px;
-}
-
-@media (min-width: 640px) {
-  :root {
-    --class-list-row-h: 72px;
-  }
-}
-
-/* ── 2. Spring Physics Micro-Interactions ───────────────────────────────── */
-/* Le survol est déclaré plus bas dans un `@media (hover: hover)` : sur un
-   écran tactile, `:hover` reste « collé » après le tap et fige l'élément dans
-   une position élevée. Seul l'état pressé est donc inconditionnel ici. */
-@utility spring-interactive {
-  transition: transform 260ms var(--ease-spring), box-shadow 260ms ease, background-color 180ms ease, border-color 180ms ease;
-  &:active {
-    transform: translateY(0) scale(0.975);
-    transition-duration: 120ms;
-  }
-}
-
-@utility spring-press {
-  transition: transform 180ms var(--ease-spring), opacity 180ms ease;
-  &:active {
-    transform: scale(0.96);
-  }
-}
-
-/* ── 3. Color States & Accessibility Tokens (Kole Jain Rules) ─────────── */
-@utility state-interactive {
-  transition: filter 160ms ease, transform 160ms var(--ease-spring), background-color 160ms ease;
-  &:active:not(:disabled) {
-    filter: brightness(0.90);
-    transform: scale(0.98);
-  }
-  &:disabled {
-    opacity: 0.5;
-    filter: grayscale(40%);
-    pointer-events: none;
-  }
-}
-
-/* ── Cibles tactiles des menus ──────────────────────────────────────────
-   Les entrées Radix (DropdownMenu, Select) mesurent ~36px : sous le seuil de
-   44px recommandé par la ligne directrice iOS/Android. */
-@media (pointer: coarse) {
-  [role="menuitem"],
-  [role="menuitemradio"],
-  [role="menuitemcheckbox"],
-  [role="option"] {
-    min-height: 44px;
-  }
-}
-
-/* ── 4. GPU-Accelerated Structural Shimmer Skeletons (CLS = 0) ─────────── */
-@keyframes skeleton-shimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-.skeleton-shimmer {
-  position: relative;
-  overflow: hidden;
-  background-color: hsl(var(--muted) / 0.6);
-  border-radius: var(--radius-md, 0.5rem);
-}
-
-.skeleton-shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    hsl(var(--card) / 0.45) 50%,
-    transparent 100%
-  );
-  animation: skeleton-shimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-  will-change: transform;
-}
-
-.dark .skeleton-shimmer::after {
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.08) 50%,
-    transparent 100%
-  );
-}
-
-/* Accessibilité motrice : un squelette reste un signal de chargement, mais il
-   cesse de bouger si l'appareil demande moins d'animation (WCAG 2.3.3). */
-@media (prefers-reduced-motion: reduce) {
-  .skeleton-shimmer::after { animation: none; opacity: 0.45; }
-}
-
-@utility no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-/* La famille du titre suit la langue du panneau. */
-html[lang="ar"] .keep-class-title {
-  font-family: var(--font-display);
+.content-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding-inline: 6px;
+  padding-block: 1px;
+  border-radius: 4px;
+  font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Lecture latine : interlignage optique des titres sans serif. Les titres de
-   classe portent leur propre typographie, posée en ligne depuis
-   `constants/classTitleTypography.ts`, qui l'emporte sur cette règle. */
-[dir='ltr'] .keep-class-title {
-  letter-spacing: -0.025em;
+.text-alert-strong {
+  color: hsl(var(--destructive));
+}
+
+.modern-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.3) transparent;
+}
+
+.modern-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.modern-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.modern-scrollbar::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--muted-foreground) / 0.28);
+  border-radius: 9999px;
+}
+
+.modern-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--muted-foreground) / 0.45);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
 }

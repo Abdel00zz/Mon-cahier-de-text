@@ -3,7 +3,7 @@ import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { MathText } from '@/components/ui/math-text';
 import { ContentDirection, Cycle, Indices, LessonsData, TopLevelType } from '@/types';
-import { TOP_LEVEL_TYPE_CONFIG, TYPE_MAP } from '@/constants';
+import { TOP_LEVEL_TYPE_CONFIG, TYPE_MAP } from '@/lib/constants/type-maps';
 import { findItem } from '@/domain/notebook/dataUtils';
 import { nextAssessmentNumber } from '@/domain/evaluations/assessmentNumbering';
 import { extractDateRange } from '@/domain/evaluations/dateRange';
@@ -258,14 +258,16 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
   const titleNode = (
     <div className="flex items-center gap-3">
       {stage === 'form' && !edit && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setStage('select')}
-          className="btn-back flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted/70 active:scale-95 transition-all shrink-0 cursor-pointer"
+          className="btn-back shrink-0 text-muted-foreground hover:text-foreground"
           aria-label={t('addContent.back')}
         >
           <ArrowLeft className="h-4.5 w-4.5 stroke-[2.2] rtl:rotate-180" />
-        </button>
+        </Button>
       )}
       <span className="text-base sm:text-[17px] font-semibold tracking-tight text-foreground truncate" title={modalTitle}>
         {modalTitle}
@@ -283,9 +285,9 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
         : t('addContent.subtitle')}
       maxWidth="2xl"
       className={stage === 'select' ? "paper-form-modal sm:max-w-2xl" : "paper-form-modal content-form-modal sm:max-w-xl"}
-      headerClassName="border-b border-[#e7e5df] dark:border-stone-800 bg-background/95 px-6 pt-5 pb-4"
+      headerClassName="border-b border-border bg-background/95 px-6 pt-5 pb-4"
       bodyClassName="px-6 py-5 sm:px-7 sm:py-6"
-      footerClassName="border-t border-[#e7e5df] dark:border-stone-800 bg-background/95 px-6 py-4"
+      footerClassName="border-t border-border bg-background/95 px-6 py-4"
       footer={
         stage === 'form' ? (
           <div className="content-modal__actions flex w-full flex-wrap items-center justify-end gap-3">
@@ -301,11 +303,11 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
               </Button>
             )}
             <div className="flex w-full sm:w-auto items-center justify-end gap-3">
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 form={formId}
                 disabled={isEditing && !isDirty}
-                className="btn-submit rounded-[14px] bg-primary hover:bg-primary/90 font-semibold px-7 h-11 text-sm shadow-sm text-primary-foreground active:scale-95 transition-all flex-1 sm:flex-initial"
+                className="btn-submit px-7 flex-1 sm:flex-initial"
               >
                 {t(edit ? 'common.save' : 'addContent.insert')}
               </Button>
@@ -316,8 +318,8 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
     >
       {/* Context Target Banner */}
       {!edit && (
-        <div className="insertion-point-box mb-5 flex items-center gap-3.5 rounded-[18px] bg-[#f5f4ef] dark:bg-stone-900/60 border border-[#e7e5df] dark:border-stone-800 p-3 sm:px-4.5 sm:py-3.5 text-xs shadow-2xs">
-          <div className="icon-pin-wrap flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eae8e1] dark:bg-stone-800 text-[#52544e] dark:text-stone-300 shadow-2xs">
+        <div className="insertion-point-box mb-5 flex items-center gap-3.5 rounded-lg bg-muted/50 border border-border p-3 sm:px-4.5 sm:py-3.5 text-xs shadow-2xs">
+          <div className="icon-pin-wrap flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground shadow-2xs">
             <MapPin className="h-4.5 w-4.5 stroke-[2.2]" />
           </div>
           <div className="insertion-point-text min-w-0 flex-1">

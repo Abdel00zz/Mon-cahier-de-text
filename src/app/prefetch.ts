@@ -1,4 +1,4 @@
-import { isNetworkOnline } from '../platform/networkStatus';
+import { isNetworkOnline } from '../infrastructure/device/networkStatus';
 /**
  * Préchargement des écrans pendant l'inactivité.
  *

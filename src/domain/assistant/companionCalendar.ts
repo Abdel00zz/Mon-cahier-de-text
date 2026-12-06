@@ -1,6 +1,6 @@
 import type { AppConfig, ClassInfo } from '../../types';
 import { getEffectiveSchoolYear, isHoliday, isVacation, isWeeklyRestDay, type HolidayCalendar } from '../calendar/calendar';
-import { validChapterDate } from '../curriculum/chapterLifecycle';
+import { validChapterDate } from '../notebook/chapterLifecycle';
 import { effectiveSchedules } from '../calendar/timetable';
 import { getClassTeachingEnd } from '../evaluations/officialStudentEvents';
 

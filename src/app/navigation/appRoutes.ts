@@ -1,5 +1,5 @@
 import type { ClassInfo } from '../../types';
-import { normalizeOfficialClassName } from '../../constants';
+import { normalizeOfficialClassName } from '../../domain/classes/levels/class-levels';
 import { readStoredClasses } from '../../infrastructure/storage/localClassStorage';
 
 type AppView = 'dashboard' | 'editor' | 'settings' | 'help';

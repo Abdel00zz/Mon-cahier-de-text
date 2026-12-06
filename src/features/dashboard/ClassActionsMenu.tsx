@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId } from 'react';
 import { create } from 'zustand';
 import { MoreVertical, Pencil, CalendarCheck } from 'lucide-react';
 import { Trash2 } from '@/components/ui/icons';
+import { Button } from '@/components/ui/button';
 import { Modal } from '@/components/ui/modal';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
@@ -68,8 +69,10 @@ export function ClassActionsMenu({
 
     return (
         <>
-            <button
+            <Button
                 type="button"
+                variant="ghost"
+                size="icon"
                 data-state={isOpen ? 'open' : 'closed'}
                 aria-expanded={isOpen}
                 aria-haspopup="dialog"
@@ -83,7 +86,7 @@ export function ClassActionsMenu({
                 aria-label={t('dashboard.classActions', { className: name })}
             >
                 <MoreVertical className="h-[18px] w-[18px] stroke-[1.75]" aria-hidden="true" />
-            </button>
+            </Button>
 
             {isOpen && (
                 <Modal
@@ -106,45 +109,48 @@ export function ClassActionsMenu({
                     headerClassName="class-quick-sheet__header"
                     bodyClassName="class-quick-sheet__body"
                 >
-                    <div className="class-quick-sheet__actions">
-                        <button
+                    <div className="class-quick-sheet__actions flex flex-col gap-1.5">
+                        <Button
                             type="button"
+                            variant="ghost"
                             onClick={() => {
                                 impact('light');
                                 setActiveMenu(null);
                                 onConfigure();
                             }}
-                            className="class-quick-sheet__action"
+                            className="class-quick-sheet__action h-auto w-full justify-start gap-3 px-3 py-2.5"
                         >
-                            <span className="class-quick-sheet__icon" data-tone="violet" aria-hidden="true"><Pencil /></span>
+                            <span className="class-quick-sheet__icon" data-tone="violet" aria-hidden="true"><Pencil className="h-4 w-4" /></span>
                             <span className="class-quick-sheet__label">{editLabel}</span>
-                        </button>
+                        </Button>
 
                         {onOpenEvaluations && (
-                            <button
+                            <Button
                                 type="button"
+                                variant="ghost"
                                 onClick={() => openEvaluations('all')}
-                                className="class-quick-sheet__action"
+                                className="class-quick-sheet__action h-auto w-full justify-start gap-3 px-3 py-2.5"
                             >
-                                <span className="class-quick-sheet__icon" data-tone="blue" aria-hidden="true"><CalendarCheck /></span>
+                                <span className="class-quick-sheet__icon" data-tone="blue" aria-hidden="true"><CalendarCheck className="h-4 w-4" /></span>
                                 <span className="class-quick-sheet__label">{t('dashboard.openEvaluations')}</span>
-                            </button>
+                            </Button>
                         )}
 
                         {onDelete && (
-                            <button
+                            <Button
                                 type="button"
+                                variant="ghost"
                                 onClick={() => {
                                     impact('medium');
                                     setActiveMenu(null);
                                     onDelete();
                                 }}
-                                className="class-quick-sheet__action"
+                                className="class-quick-sheet__action h-auto w-full justify-start gap-3 px-3 py-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive"
                                 data-danger="true"
                             >
-                                <span className="class-quick-sheet__icon" data-tone="rose" aria-hidden="true"><Trash2 /></span>
+                                <span className="class-quick-sheet__icon" data-tone="rose" aria-hidden="true"><Trash2 className="h-4 w-4" /></span>
                                 <span className="class-quick-sheet__label">{deleteLabel}</span>
-                            </button>
+                            </Button>
                         )}
                     </div>
                 </Modal>

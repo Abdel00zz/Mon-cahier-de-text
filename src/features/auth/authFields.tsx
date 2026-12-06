@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Eye, EyeOff, TriangleAlert } from '@/components/ui/icons';
 import type { AuthCopy } from './authCopy';
@@ -61,21 +62,23 @@ export const PasswordInput = ({
           spellCheck={false}
           className={FIELD_CLASS + " auth-password"}
         />
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={() => setVisible((current) => !current)}
           // Le focus et le curseur restent dans le champ sur tactile.
           onPointerDown={(event) => event.preventDefault()}
           aria-label={visible ? copy.hidePassword : copy.showPassword}
           aria-controls={id}
-          className="auth-password-toggle focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="auth-password-toggle"
         >
           {visible ? (
             <EyeOff className="h-4.5 w-4.5" aria-hidden="true" />
           ) : (
             <Eye className="h-4.5 w-4.5" aria-hidden="true" />
           )}
-        </button>
+        </Button>
       </div>
       {/* Région live montée en permanence : seule sa visibilité change. */}
       <p

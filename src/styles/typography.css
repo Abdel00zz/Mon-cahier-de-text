@@ -1,111 +1,56 @@
-/* Politique commune à toute l'application. Les composants choisissent un rôle,
-   jamais une famille locale : titres, interface, sous-titres ou contenu. */
+/* Bilingual RTL / LTR typography variables and optical rendering rules. */
 :root {
-  --font-latin-body: 'Readex Pro', system-ui;
-  --font-latin-display: 'Readex Pro', system-ui;
-  --font-latin-reading: 'Readex Pro', system-ui;
-  --font-arabic-body: 'Readex Pro', system-ui;
-  --font-arabic-display: 'Readex Pro', system-ui;
-  --font-arabic-secondary: 'Readex Pro', system-ui;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-feedback: 'Readex Pro', system-ui, sans-serif;
-  --content-font-latin: var(--font-latin-reading);
-  --content-font-arabic: var(--font-arabic-body);
-  --ui-font-ar: var(--font-arabic-body);
-  --ui-font-latin: var(--font-latin-body);
+  --font-latin-sans: "Readex Pro", "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-arabic-sans: "Readex Pro", "IBM Plex Sans Arabic", "SamsungOne Arabic", system-ui, sans-serif;
+  --font-latin-display: "Readex Pro", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-arabic-display: "Readex Pro", "IBM Plex Sans Arabic", "SamsungOne Arabic", system-ui, sans-serif;
+  --font-latin-body: "Lexend", "Readex Pro", system-ui, sans-serif;
+  --font-latin-reading: "Lexend", "Source Sans 3", system-ui, sans-serif;
+  --font-arabic-body: "IBM Plex Sans Arabic", "Readex Pro", sans-serif;
+  --font-arabic-secondary: "IBM Plex Sans Arabic", "SamsungOne Arabic", sans-serif;
+
+  --font-sans: var(--font-latin-sans);
+  --font-display: var(--font-latin-display);
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
 }
 
-/* Arabic labels preserve connected letterforms even in tracked Latin controls. */
-.paper-button:lang(ar), .settings-choice:lang(ar) { letter-spacing: normal; }
+html[lang="ar"],
+[dir="rtl"] {
+  --font-sans: var(--font-arabic-sans);
+  --font-display: var(--font-arabic-display);
+}
 
-/* Les marques, ligatures et attaches arabes restent explicites : sans cela,
-   certains navigateurs coupent les signes diacritiques ou les ligatures
-   contextuelles aux petites tailles. */
-html[lang='ar'] body,
-[dir='rtl'] {
-  font-feature-settings: 'kern' 1, 'liga' 1, 'calt' 1, 'mark' 1, 'mkmk' 1;
+html {
+  font-family: var(--font-sans);
+  font-synthesis: none;
+  font-optical-sizing: auto;
+  font-kerning: normal;
   font-variant-ligatures: common-ligatures contextual;
-  letter-spacing: normal;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
 }
 
-/* Short operational messages and printed remarks use the shared feedback role. */
-[data-sonner-toaster]:lang(ar),
-[data-sonner-toast]:lang(ar),
-[data-sonner-toast]:lang(ar) :is([data-title], [data-description], button),
-.editor-sync-status:lang(ar),
-.print-col-remark[dir='rtl'],
-.print-col-remark [dir='rtl']:not(.katex, .katex *),
-.print-session-remark[dir='rtl'],
-.print-session-remark [dir='rtl']:not(.katex, .katex *) {
-  font-family: var(--font-feedback);
-  letter-spacing: normal;
+html[lang="ar"],
+:lang(ar),
+[dir="rtl"] {
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "mark" 1, "mkmk" 1;
 }
 
-.loading-hint,
-.loading-hint__text,
-.page-transition-loader,
-.page-transition-loader *,
-.app-boot-skeleton,
-.app-boot-skeleton * {
-  font-family: var(--font-feedback);
-  letter-spacing: normal;
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
 }
 
-/* Recalculer les alias sur chaque frontière de langue ou de direction de texte
-   empêche un contenu français dans l'éditeur de conserver les polices arabes
-   de l'application (et inversement pour un contenu arabe en interface française). */
-:root,
-:where([lang]),
-:where([data-content-direction='ltr']),
-:where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item):where([dir='ltr']),
-:where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item) :where([dir='ltr']):not(.katex, .katex *) {
-  --font-sans: var(--font-latin-body), var(--font-arabic-body), system-ui, sans-serif;
-  --font-display: var(--font-latin-display), var(--font-arabic-display), serif;
-  --font-editor-title: var(--font-latin-display), var(--font-arabic-body), sans-serif;
-  --font-secondary: var(--font-sans);
-  --font-secondary-weight: 400;
-  --font-content: var(--font-latin-reading), var(--font-arabic-body), sans-serif;
+p,
+li,
+dd,
+blockquote {
+  text-wrap: pretty;
 }
 
-:root:lang(ar),
-:where([lang|='ar' i]),
-:where([data-content-direction='rtl']),
-:where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item):where([dir='rtl']),
-:where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item) :where([dir='rtl']):not(.katex, .katex *) {
-  --font-sans: var(--font-arabic-body), var(--font-latin-body), sans-serif;
-  --font-display: var(--font-arabic-display), var(--font-latin-display), serif;
-  --font-editor-title: var(--font-arabic-body), var(--font-latin-display), serif;
-  --font-secondary: var(--font-arabic-secondary), var(--font-latin-body), sans-serif;
-  --font-secondary-weight: 400;
-  --font-content: var(--font-arabic-body), var(--font-latin-reading), sans-serif;
-}
-
-/* Alias historiques partagés par les cartes et les utilitaires existants. */
-:root,
-:where([lang]),
-:where([data-content-direction]),
-:where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item):where([dir]),
-:where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item) :where([dir]):not(.katex, .katex *) {
-  --font-class-sheet: var(--font-display);
-  --font-samsung: var(--font-sans);
-  --font-samsung-display: var(--font-display);
-  --font-lato: var(--font-sans);
-  --font-french-body: var(--font-latin-body);
-  --font-french-display: var(--font-latin-display);
-  --font-serif: var(--font-display);
-  --font-maghribi: var(--font-display);
-  --font-maghribi-ar: var(--font-arabic-display);
-  --font-arabswell: var(--font-arabic-body);
-}
-
-@layer base {
-  body, [lang] { font-family: var(--font-sans); }
-  :where(h1, h2, h3, h4, h5, h6, [data-ui-title]) { font-family: var(--font-display); }
-  :where(button, input, select, textarea, optgroup, [role='button'], [role='menuitem']) {
-    font-family: var(--font-sans);
-  }
-  table { font-family: var(--font-content); }
-  :where(label, legend, th, th button, .form-hint, [data-description], [data-slot='description'], [data-slot='badge'], .tone-chip) {
-    font-family: var(--font-secondary);
-  }
+table,
+td,
+th {
+  font-variant-numeric: tabular-nums lining-nums;
 }

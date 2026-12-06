@@ -1,7 +1,7 @@
 import { uniq } from 'es-toolkit';
-import type { ClassInfo, Cycle, DevoirType } from '../../types.js';
+import type { ClassInfo, Cycle, DevoirType } from '../../types/index.js';
 import { loadAssessmentReference } from './assessmentRules.js';
-import { normalizeOfficialClassName } from '../../constants/class-levels.js';
+import { normalizeOfficialClassName } from '../classes/levels/class-levels.js';
 
 /**
  * Moteur du planning OFFICIEL des devoirs (فروض محروسة/منزلية).

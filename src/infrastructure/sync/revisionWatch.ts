@@ -1,39 +1,97 @@
-/**
- * Veille légère des autres appareils du compte : chaque écriture cloud change
- * la révision du compte. Au premier plan, l'application la relit (un seul
- * identifiant, aucune donnée) et ne lance un rapatriement complet que si elle
- * a changé ; au retour sur l'application, la vérification est immédiate.
- * Rien ne tourne en arrière-plan ni hors ligne (startForegroundPolling).
- */
-import { apiFetch } from '@/platform/apiFetch';
-import { startForegroundPolling } from '../../platform/mobileScheduling';
+import { isForegroundOnline } from '../device/mobileScheduling';
+import { requestSyncJson } from './syncTransport';
 
-const REVISION_WATCH_INTERVAL_MS = 45_000;
+const REVISION_POLL_INTERVAL_MS = 45_000;
+const CHANNEL_NAME = 'cdt_account_revision_v1';
 
-/** Révision du cloud à laquelle cet appareil est à jour. */
-let known: string | undefined;
+let latestKnownRevision: string | undefined;
+const ownWriteRevisions = new Set<string>();
 
-/** Après un rapatriement : l'appareil est à jour à cette révision. */
-export const noteAccountRevision = (revision: unknown): void => {
-  if (typeof revision === 'string' && revision) known = revision;
-};
+export function noteAccountRevision(revision?: string): void {
+  if (typeof revision === 'string' && revision) {
+    latestKnownRevision = revision;
+  }
+}
 
-/**
- * Après un envoi : la nouvelle révision n'est retenue que si l'envoi partait
- * de la révision connue. Sinon un autre appareil a écrit entre-temps et la
- * veille déclenchera le rapatriement.
- */
-export const noteOwnWrite = (previous: unknown, next: unknown): void => {
-  if (typeof previous === 'string' && previous === (known ?? '')) noteAccountRevision(next);
-};
+export function noteOwnWrite(previousRevision?: string, nextRevision?: string): void {
+  if (typeof previousRevision === 'string' && previousRevision) {
+    ownWriteRevisions.add(previousRevision);
+  }
+  if (typeof nextRevision === 'string' && nextRevision) {
+    ownWriteRevisions.add(nextRevision);
+    latestKnownRevision = nextRevision;
+    if (ownWriteRevisions.size > 40) {
+      const first = ownWriteRevisions.values().next().value;
+      if (first) ownWriteRevisions.delete(first);
+    }
+  }
+}
 
-export const watchAccountRevision = (owner: string, onRemoteChange: () => void): (() => void) => {
-  known = undefined;
-  return startForegroundPolling(async () => {
-    if (known === undefined) return; // le premier rapatriement fixe le point de comparaison
-    const response = await apiFetch('/api/sync?scope=revision', { credentials: 'same-origin', headers: { 'X-Workspace-Owner': owner } });
-    if (!response.ok) return false;
-    const { revision } = await response.json() as { revision?: unknown };
-    if (typeof revision === 'string' && revision && revision !== known) onRemoteChange();
-  }, { interval: REVISION_WATCH_INTERVAL_MS });
-};
+export function watchAccountRevision(owner: string, onRemoteChange: () => void): () => void {
+  if (typeof window === 'undefined' || !owner) return () => {};
+
+  let disposed = false;
+  let checking = false;
+
+  const checkRevision = async () => {
+    if (disposed || checking || !isForegroundOnline()) return;
+    checking = true;
+    try {
+      const data = await requestSyncJson<{ revision?: string }>(
+        '/api/sync?scope=revision',
+        { credentials: 'same-origin', headers: { 'X-Workspace-Owner': owner } },
+        10_000,
+      );
+      if (disposed || !data.revision) return;
+      if (ownWriteRevisions.has(data.revision)) {
+        latestKnownRevision = data.revision;
+        return;
+      }
+      if (latestKnownRevision && data.revision !== latestKnownRevision) {
+        latestKnownRevision = data.revision;
+        onRemoteChange();
+      } else {
+        latestKnownRevision = data.revision;
+      }
+    } catch {
+      /* ignore transient revision polling errors */
+    } finally {
+      checking = false;
+    }
+  };
+
+  let channel: BroadcastChannel | null = null;
+  if (typeof BroadcastChannel !== 'undefined') {
+    try {
+      channel = new BroadcastChannel(CHANNEL_NAME);
+      channel.onmessage = event => {
+        const msg = event.data as { owner?: string; revision?: string } | undefined;
+        if (disposed || msg?.owner !== owner) return;
+        if (msg.revision && ownWriteRevisions.has(msg.revision)) return;
+        onRemoteChange();
+      };
+    } catch {
+      channel = null;
+    }
+  }
+
+  const timer = window.setInterval(() => {
+    void checkRevision();
+  }, REVISION_POLL_INTERVAL_MS);
+
+  const onFocus = () => {
+    void checkRevision();
+  };
+  window.addEventListener('focus', onFocus);
+
+  return () => {
+    disposed = true;
+    window.clearInterval(timer);
+    window.removeEventListener('focus', onFocus);
+    try {
+      channel?.close();
+    } catch {
+      /* ignore */
+    }
+  };
+}

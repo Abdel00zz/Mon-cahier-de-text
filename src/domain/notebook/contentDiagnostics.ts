@@ -1,9 +1,9 @@
-import { TOP_LEVEL_CONTENT_META } from '../../constants/top-level-types';
+import { TOP_LEVEL_CONTENT_META } from '../../lib/constants/top-level-types';
 import { FREE_TYPE } from './freeLineType';
-import { TYPE_MAP } from '../../constants/type-keys';
+import { TYPE_MAP } from '../../lib/constants/type-keys';
 import { prepareImportedLessons, resolveImportPayload, type ImportReport } from './importPipeline';
 import { IMPORT_LIMITS } from './importLimits';
-import { normalizeContentType } from '../../constants/type-keys';
+import { normalizeContentType } from '../../lib/constants/type-keys';
 import { toDisplayText } from '../../lib/text/textValue';
 import type { LessonsData } from '../../types';
 import { STRUCTURAL_TYPES, textFieldLimit } from './notebookSchema.js';

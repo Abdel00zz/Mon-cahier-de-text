@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { range } from 'es-toolkit';
 import type { ClassInfo } from '../../types';
-import { KEEP_TONES, keepToneForClass } from '../../platform/keepTheme.js';
+import { KEEP_TONES, keepToneForClass } from '../../infrastructure/device/keepTheme.js';
 import { classIdentityFor } from './classIdentity.js';
 
 export const isClassColor = (value: unknown): value is string => typeof value === 'string' && (KEEP_TONES.includes(value as typeof KEEP_TONES[number])

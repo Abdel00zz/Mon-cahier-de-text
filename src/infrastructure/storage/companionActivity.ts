@@ -1,19 +1,26 @@
-import { createNotebookActivityMemory } from '../../domain/assistant/notebookActivity';
-import { readSyncMeta } from '../sync/syncBus';
-import { WORKSPACE_SCOPE_KEY } from './accountWorkspace';
+import { createNotebookActivityMemory, type NotebookActivity } from '@/domain/assistant/notebookActivity';
+import { readWorkspaceScope } from './accountWorkspace';
 
 const memory = createNotebookActivityMemory();
+const classRevisions = new Map<string, string>();
+let revCounter = 0;
 
-/** Call only after durable storage succeeds. No persistent history, request or content copy. */
-export function rememberNotebookActivity(classId: string, operation: string | undefined, historyAction: string): void {
-  try {
-    const revision = readSyncMeta()[classId]?.localUpdatedAt;
-    if (revision) memory.record(localStorage.getItem(WORKSPACE_SCOPE_KEY) ?? 'guest', classId, revision, operation, historyAction, Date.now());
-  } catch { /* Optional session context never blocks notebook saving. */ }
+function activeScope(): string {
+  return readWorkspaceScope()?.owner ?? 'local';
 }
 
-export function readNotebookActivity(classId: string) {
-  try {
-    return memory.read(localStorage.getItem(WORKSPACE_SCOPE_KEY) ?? 'guest', classId, readSyncMeta()[classId]?.localUpdatedAt, Date.now());
-  } catch { return undefined; }
+export function rememberNotebookActivity(
+  classId: string,
+  operationType: string | undefined,
+  historyAction: string,
+): void {
+  const scope = activeScope();
+  const rev = `rev-${++revCounter}`;
+  classRevisions.set(classId, rev);
+  memory.record(scope, classId, rev, operationType, historyAction, Date.now());
+}
+
+export function readNotebookActivity(classId: string): NotebookActivity | undefined {
+  const rev = classRevisions.get(classId);
+  return memory.read(activeScope(), classId, rev, Date.now());
 }

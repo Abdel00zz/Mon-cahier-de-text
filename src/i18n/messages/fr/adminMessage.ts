@@ -1,8 +1,8 @@
 // Traductions fr — adminMessage.
 export const messages: Record<string, string> = {
-  'adminMessage.title': 'Direction administrative',
-  'adminMessage.confirming': 'Validation…',
+  'adminMessage.title': 'Administration de l’établissement',
+  'adminMessage.confirming': 'Confirmation…',
   'adminMessage.acknowledge': 'J’ai compris',
-  'adminMessage.acknowledgeError': 'Accusé de réception impossible.',
-  'adminMessage.confirmationHint': 'Votre confirmation sera transmise automatiquement à la direction.',
+  'adminMessage.acknowledgeError': 'Impossible de confirmer la réception.',
+  'adminMessage.confirmationHint': 'Votre confirmation sera transmise automatiquement à l’administration.',
 };

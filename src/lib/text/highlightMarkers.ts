@@ -1,118 +1,105 @@
-/*
- * LE SURLIGNAGE `==texte==` — ce qui est (et n'est pas) un délimiteur.
- *
- * Un délimiteur `==` n'est valable que s'il est SEUL (jamais collé à un autre `=`), et s'il touche le texte
- * qu'il entoure, comme en Markdown :
- *   - l'ouvrant est suivi d'un caractère visible (pas d'espace) ;
- *   - le fermant est précédé d'un caractère visible (pas d'espace).
- * Conséquences voulues :
- *   `x == y`, `a === b`, `====`, `===texte===`  → restent du texte, rien n'est surligné ni dupliqué ;
- *   `==texte==`, `==a=b==`, `==$\frac{a}{b}$==` → surlignés (une formule est un jeton insécable, grande ou haute).
- *
- * Module pur : le moteur de description et la barre d'outils de l'éditeur lisent la MÊME définition.
- */
+const isWhitespace = (ch: string | undefined): boolean => Boolean(ch && /\s/.test(ch));
 
-const isSpace = (char: string | undefined): boolean => char === undefined || /\s/u.test(char);
+export function highlightOpenAt(text: string, index: number): boolean {
+  if (index < 0 || index + 1 >= text.length) return false;
+  if (text[index] !== '=' || text[index + 1] !== '=') return false;
+  if (text[index - 1] === '=' || text[index + 2] === '=') return false;
+  const nextChar = text[index + 2];
+  return Boolean(nextChar && !isWhitespace(nextChar) && nextChar !== '=');
+}
 
-/** `==` à cet indice, ouvrant valable. */
-export const highlightOpenAt = (text: string, index: number): boolean =>
-  index >= 0 && text.startsWith('==', index) && text[index - 1] !== '=' && text[index + 2] !== '=' && !isSpace(text[index + 2]);
+export function highlightCloseAt(text: string, index: number): boolean {
+  if (index <= 0 || index + 1 >= text.length) return false;
+  if (text[index] !== '=' || text[index + 1] !== '=') return false;
+  if (text[index - 1] === '=' || text[index + 2] === '=') return false;
+  const prevChar = text[index - 1];
+  return Boolean(prevChar && !isWhitespace(prevChar) && prevChar !== '=');
+}
 
-/** `==` à cet indice, fermant valable. */
-const highlightCloseAt = (text: string, index: number): boolean =>
-  index >= 0 && text.startsWith('==', index) && text[index - 1] !== '=' && text[index + 2] !== '=' && !isSpace(text[index - 1]);
-
-/** Premier ouvrant valable à partir de `from`, ou -1. */
-export function findHighlightOpen(text: string, from = 0): number {
-  for (let index = text.indexOf('==', from); index >= 0; index = text.indexOf('==', index + 1)) {
-    if (highlightOpenAt(text, index)) return index;
+export function findHighlightOpen(segment: string, from = 0): number {
+  for (let i = Math.max(0, from); i <= segment.length - 2; i += 1) {
+    if (highlightOpenAt(segment, i)) return i;
   }
   return -1;
 }
 
-/** Premier fermant valable à partir de `from`, ou -1. */
-export function findHighlightClose(text: string, from: number): number {
-  for (let index = text.indexOf('==', from); index >= 0; index = text.indexOf('==', index + 1)) {
-    if (highlightCloseAt(text, index)) return index;
+export function findHighlightClose(segment: string, from: number): number {
+  for (let i = Math.max(0, from); i <= segment.length - 2; i += 1) {
+    if (segment[i] === '\n') return -1;
+    if (highlightCloseAt(segment, i)) return i;
   }
   return -1;
 }
 
-/** Retire les surlignages bien formés d'un texte (le contenu reste). */
-export function stripHighlights(text: string): string {
-  let out = '';
-  let cursor = 0;
-  for (;;) {
-    const open = findHighlightOpen(text, cursor);
-    const close = open >= 0 ? findHighlightClose(text, open + 2) : -1;
-    if (open < 0 || close < 0) break;
-    out += text.slice(cursor, open) + text.slice(open + 2, close);
-    cursor = close + 2;
-  }
-  return out + text.slice(cursor);
-}
+export function toggleHighlight(
+  value: string,
+  start: number,
+  end: number,
+): { value: string; start: number; end: number } {
+  if (end <= start) return { value, start, end };
 
-export interface HighlightEdit { value: string; start: number; end: number }
-
-/**
- * Bascule le surlignage d'une sélection. Un seul geste, jamais de `====` :
- *   - la sélection porte ses marqueurs, ou ils l'entourent déjà → on les retire ;
- *   - sinon on entoure le texte visible (les espaces de bord restent dehors), en aplatissant d'abord les
- *     surlignages déjà présents dans la sélection ;
- *   - si le texte commence ou finit par `=` (un `==` serait ambigu), on prend la balise `<mark>`.
- * `start`/`end` : la sélection à rétablir après l'édition.
- */
-export function toggleHighlight(value: string, start: number, end: number): HighlightEdit {
   const selected = value.slice(start, end);
-  const coreStart = start + (selected.length - selected.trimStart().length);
-  const coreEnd = end - (selected.length - selected.trimEnd().length);
-  if (coreEnd <= coreStart) return { value, start, end };
-  const core = value.slice(coreStart, coreEnd);
+  if (!selected.trim()) return { value, start, end };
 
-  // 1. La sélection embrasse ses marqueurs : `==texte==`.
-  if (core.length > 4 && highlightOpenAt(core, 0) && findHighlightClose(core, 2) === core.length - 2) {
-    const inner = core.slice(2, -2);
-    return { value: value.slice(0, coreStart) + inner + value.slice(coreEnd), start: coreStart, end: coreStart + inner.length };
+  // Case 1: selection already wrapped inside surrounding ==...== markers
+  if (
+    start >= 2 &&
+    value.slice(start - 2, start) === '==' &&
+    value.slice(end, end + 2) === '==' &&
+    highlightOpenAt(value, start - 2) &&
+    highlightCloseAt(value, end)
+  ) {
+    const nextValue = `${value.slice(0, start - 2)}${selected}${value.slice(end + 2)}`;
+    return { value: nextValue, start: start - 2, end: end - 2 };
   }
-  // 2. Les marqueurs entourent la sélection : `==` [texte] `==`.
-  if (highlightOpenAt(value, coreStart - 2) && highlightCloseAt(value, coreEnd)) {
-    return { value: value.slice(0, coreStart - 2) + core + value.slice(coreEnd + 2), start: coreStart - 2, end: coreEnd - 2 };
+
+  // Case 2: selection includes opening and closing ==...==
+  if (
+    selected.length >= 5 &&
+    highlightOpenAt(selected, 0) &&
+    findHighlightClose(selected, 2) === selected.length - 2
+  ) {
+    const inner = selected.slice(2, -2);
+    const nextValue = `${value.slice(0, start)}${inner}${value.slice(end)}`;
+    return { value: nextValue, start, end: start + inner.length };
   }
-  // 2 bis. Même chose avec la balise `<mark>`.
-  if (core.startsWith('<mark>') && core.endsWith('</mark>') && core.length > 13) {
-    const inner = core.slice(6, -7);
-    return { value: value.slice(0, coreStart) + inner + value.slice(coreEnd), start: coreStart, end: coreStart + inner.length };
-  }
-  if (value.slice(coreStart - 6, coreStart) === '<mark>' && value.slice(coreEnd, coreEnd + 7) === '</mark>') {
-    return { value: value.slice(0, coreStart - 6) + core + value.slice(coreEnd + 7), start: coreStart - 6, end: coreEnd - 6 };
-  }
-  // 3. Entourer le texte visible.
-  const flat = stripHighlights(core);
-  const [open, close] = flat.startsWith('=') || flat.endsWith('=') ? ['<mark>', '</mark>'] : ['==', '=='];
-  return {
-    value: value.slice(0, coreStart) + open + flat + close + value.slice(coreEnd),
-    start: coreStart + open.length,
-    end: coreStart + open.length + flat.length,
-  };
+
+  // Trim outer whitespace from selection so == adheres cleanly to text
+  const leadingSpaces = selected.length - selected.trimStart().length;
+  const trailingSpaces = selected.length - selected.trimEnd().length;
+  const innerStart = start + leadingSpaces;
+  const innerEnd = end - trailingSpaces;
+  const core = value.slice(innerStart, innerEnd);
+  if (!core) return { value, start, end };
+
+  const nextValue = `${value.slice(0, innerStart)}==${core}==${value.slice(innerEnd)}`;
+  return { value: nextValue, start: innerStart + 2, end: innerStart + 2 + core.length };
 }
 
-/**
- * `==…==` DANS une formule. KaTeX ne connaît pas le surlignage : on le traduit en `\colorbox` (texte foncé
- * sur fond jaune, lisible aussi en mode sombre). Le contenu reste de la mathématique, `\displaystyle`
- * conservé dans une formule affichée, donc une fraction ou une limite garde sa forme et sa hauteur.
- * Les `==` isolés (`a == b`) et les suites de `=` ne sont jamais touchés.
- */
-export function highlightMathSource(tex: string, display: boolean): string {
-  if (!tex.includes('==')) return tex;
+export function highlightMathSource(tex: string, displayMode: boolean): string {
+  if (!tex || !tex.includes('==')) return tex;
+
   let out = '';
   let cursor = 0;
-  for (;;) {
+
+  while (cursor < tex.length) {
     const open = findHighlightOpen(tex, cursor);
-    const close = open >= 0 ? findHighlightClose(tex, open + 2) : -1;
-    if (open < 0 || close < 0) break;
+    if (open < 0) {
+      out += tex.slice(cursor);
+      break;
+    }
+    const close = findHighlightClose(tex, open + 2);
+    if (close < 0) {
+      out += tex.slice(cursor);
+      break;
+    }
+    out += tex.slice(cursor, open);
     const inner = tex.slice(open + 2, close);
-    out += `${tex.slice(cursor, open)}\\colorbox{#fde68a}{$${display ? '\\displaystyle ' : ''}\\textcolor{#24231f}{${inner}}$}`;
+    out += displayMode
+      ? `\\colorbox{#fef08a}{$\\displaystyle ${inner}$}`
+      : `\\colorbox{#fef08a}{$${inner}$}`;
     cursor = close + 2;
   }
-  return out + tex.slice(cursor);
+
+  return out;
 }

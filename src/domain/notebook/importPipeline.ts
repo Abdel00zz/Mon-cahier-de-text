@@ -1,9 +1,9 @@
-import type { ContentDirection, LessonsData, TopLevelItem } from '../../types.js';
+import type { ContentDirection, LessonsData, TopLevelItem } from '../../types/index.js';
 import { withStarterDiagnostic } from './starterDiagnostic.js';
 import { logger } from '../../lib/logger.js';
 import { detectContentDirection, isContentDirection } from './contentDirection.js';
 import type { ContentDirectionDetection } from './contentDirection.js';
-import { normalizeContentType } from '../../constants/type-keys.js';
+import { normalizeContentType } from '../../lib/constants/type-keys.js';
 import { toDisplayText } from '../../lib/text/textValue.js';
 import { IMPORT_LIMITS } from './importLimits.js';
 import { NOTEBOOK_CONTAINERS, NOTEBOOK_TEXT_FIELDS, isRecord, textFieldLimit } from './notebookSchema.js';

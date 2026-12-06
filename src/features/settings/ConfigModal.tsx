@@ -113,31 +113,32 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             const Icon = item.icon;
             return (
               <li key={item.id} className="contents">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   data-tone={item.tone}
                   onClick={() => openSection(item.id)}
                   onPointerEnter={() => preloadSettingsSection(item.id)}
                   onFocus={() => preloadSettingsSection(item.id)}
-                  className="hub-card"
+                  className="hub-card h-auto text-start"
                 >
                   <span className="hub-card__icon" aria-hidden="true"><Icon /></span>
                   <span className="hub-card__body">
                     <span className="hub-card__title line-clamp-2">{t(item.titleKey)}</span>
                     <span className="hub-card__hint line-clamp-2">{t(item.hintKey)}</span>
                   </span>
-                </button>
+                </Button>
               </li>
             );
           })}
           <li className="contents">
-            <button type="button" data-tone={"teal"} onClick={() => requestExit('guide')} className="hub-card">
+            <Button type="button" variant="outline" data-tone="teal" onClick={() => requestExit('guide')} className="hub-card h-auto text-start">
               <span className="hub-card__icon" aria-hidden="true"><BookOpen /></span>
               <span className="hub-card__body">
                 <span className="hub-card__title line-clamp-2">{t('settings.item.support')}</span>
                 <span className="hub-card__hint line-clamp-2">{t('settings.card.support')}</span>
               </span>
-            </button>
+            </Button>
           </li>
         </ul>
       </div>
@@ -149,26 +150,27 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             const Icon = item.icon;
             return (
               <li key={item.id}>
-                <button
+                <Button
                   type="button"
+                  variant={active ? 'secondary' : 'ghost'}
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setActiveCategory(item.id)}
                   onPointerEnter={() => preloadSettingsSection(item.id)}
                   onFocus={() => preloadSettingsSection(item.id)}
-                  className="settings-nav__link"
+                  className="settings-nav__link w-full justify-start text-start"
                 >
                   <Icon aria-hidden />
                   <span>{t(item.titleKey)}</span>
-                </button>
+                </Button>
               </li>
             );
           })}
         </ul>
         <div className="settings-nav-footer mt-auto">
-          <button type="button" onClick={() => requestExit('guide')} className="settings-nav__link">
+          <Button type="button" variant="ghost" onClick={() => requestExit('guide')} className="settings-nav__link w-full justify-start text-start">
             <BookOpen aria-hidden />
             <span>{t('settings.item.support')}</span>
-          </button>
+          </Button>
         </div>
       </nav>
 
@@ -194,9 +196,9 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
       onClose={() => requestExit()}
       title={inSection ? (
         <span className="hub-titlebar">
-          <button type="button" onClick={() => setSectionOpen(false)} className="hub-back" aria-label={t('settings.back')}>
+          <Button type="button" variant="ghost" size="icon" onClick={() => setSectionOpen(false)} className="hub-back" aria-label={t('settings.back')}>
             <ChevronLeft aria-hidden className="hub-back__chevron" />
-          </button>
+          </Button>
           <span className="min-w-0 truncate">{t(SETTINGS_SECTIONS.find(item => item.id === activeCategory)!.titleKey)}</span>
         </span>
       ) : <span className="hub-titlebar" data-codex-title>{t('settings.title')}</span>}

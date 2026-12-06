@@ -7,11 +7,11 @@ import { formFieldVariants, type FormFieldVariantProps } from "./form-field";
 
 const Select = ({ dir, ...props }: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>) => {
   const { isRtl } = useLocale();
-  return <SelectPrimitive.Root dir={dir ?? (isRtl ? 'rtl' : 'ltr')} {...props} />;
+  return <SelectPrimitive.Root dir={dir ?? (isRtl ? "rtl" : "ltr")} {...props} />;
 };
 const SelectValue = SelectPrimitive.Value;
 
-interface SelectTriggerProps
+export interface SelectTriggerProps
   extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>,
     FormFieldVariantProps {}
 
@@ -24,15 +24,13 @@ const SelectTrigger = React.forwardRef<
     className={cn(
       formFieldVariants({ size, variant }),
       "group cursor-pointer justify-between gap-2 text-start whitespace-normal data-[placeholder]:text-muted-foreground [&>span:first-child]:min-w-0 [&>span:first-child]:break-words [&>span:first-child]:leading-normal",
-      "data-[state=open]:border-primary data-[state=open]:ring-2 data-[state=open]:ring-primary/25",
-      "transition-colors duration-200 motion-reduce:transition-none",
       className
     )}
     {...props}
   >
     {children}
     <SelectPrimitive.Icon asChild>
-      <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground/70 transition-transform duration-300 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] group-data-[state=open]:rotate-180" />
+      <ChevronDown className="h-4 w-4 shrink-0 opacity-60 transition-transform duration-150 motion-reduce:transition-none group-data-[state=open]:rotate-180" />
     </SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ));
@@ -75,31 +73,29 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
         ref={ref}
-        dir={dir ?? (isRtl ? 'rtl' : 'ltr')}
+        dir={dir ?? (isRtl ? "rtl" : "ltr")}
         className={cn(
-          "paper-menu modern-scrollbar relative z-[200] max-h-[var(--radix-select-content-available-height)] max-w-[calc(100vw-1rem)] min-w-[8.5rem] overflow-y-auto overflow-x-hidden rounded-xl border border-border/80 bg-popover p-1.5 text-popover-foreground shadow-[0_12px_30px_-12px_rgba(0,0,0,0.22)] dark:shadow-[0_16px_36px_-12px_rgba(0,0,0,0.55)] text-start motion-reduce:animate-none",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-200 ease-[cubic-bezier(0.25,0.46,0.45,0.94)]",
-          "origin-[--radix-select-content-transform-origin]",
+          "modern-scrollbar relative z-[200] max-h-[var(--radix-select-content-available-height)] min-w-[8rem] max-w-[calc(100vw-1rem)] overflow-y-auto overflow-x-hidden rounded-md border border-border bg-popover text-popover-foreground shadow-md text-start",
           position === "popper" &&
-            "data-[side=bottom]:translate-y-1.5 data-[side=left]:-translate-x-1.5 data-[side=right]:translate-x-1.5 data-[side=top]:-translate-y-1.5",
+            "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
           className
         )}
         position={position}
         collisionPadding={8}
-        sideOffset={6}
+        sideOffset={4}
         {...props}
       >
-      <SelectScrollUpButton />
-      <SelectPrimitive.Viewport
-        className={cn(
-          "p-1",
-          position === "popper" &&
-            "w-full min-w-[min(var(--radix-select-trigger-width),calc(100vw-2rem))]"
-        )}
-      >
-        {children}
-      </SelectPrimitive.Viewport>
-      <SelectScrollDownButton />
+        <SelectScrollUpButton />
+        <SelectPrimitive.Viewport
+          className={cn(
+            "p-1",
+            position === "popper" &&
+              "w-full min-w-[min(var(--radix-select-trigger-width),calc(100vw-2rem))]"
+          )}
+        >
+          {children}
+        </SelectPrimitive.Viewport>
+        <SelectScrollDownButton />
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   );
@@ -113,17 +109,16 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex min-h-11 w-full cursor-pointer select-none items-center rounded-lg py-2 ps-8 pe-3 text-sm leading-normal font-medium outline-none [&>span:last-child]:min-w-0 [&>span:last-child]:break-words",
-      "text-popover-foreground hover:bg-primary/10 hover:text-foreground focus:bg-primary/10 focus:text-foreground data-[highlighted]:bg-primary/10 data-[highlighted]:text-foreground dark:hover:bg-primary/20 dark:focus:bg-primary/20 dark:data-[highlighted]:bg-primary/20",
-      "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-      "transition-colors duration-150 motion-reduce:transition-none",
+      "relative flex min-h-11 w-full cursor-pointer select-none items-center rounded-sm py-2 ps-8 pe-3 text-sm leading-normal outline-none [&>span:last-child]:min-w-0 [&>span:last-child]:break-words",
+      "text-popover-foreground focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[highlighted]:text-accent-foreground",
+      "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
     {...props}
   >
     <span className="absolute start-2.5 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="h-4 w-4 text-primary stroke-[1.75]" />
+        <Check className="h-4 w-4" />
       </SelectPrimitive.ItemIndicator>
     </span>
     <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
@@ -131,10 +126,18 @@ const SelectItem = React.forwardRef<
 ));
 SelectItem.displayName = SelectPrimitive.Item.displayName;
 
-export {
-  Select,
-  SelectValue,
-  SelectTrigger,
-  SelectContent,
-  SelectItem,
-};
+const SelectGroup = SelectPrimitive.Group;
+
+const SelectLabel = React.forwardRef<
+  React.ElementRef<typeof SelectPrimitive.Label>,
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Label>
+>(({ className, ...props }, ref) => (
+  <SelectPrimitive.Label
+    ref={ref}
+    className={cn("py-1.5 ps-8 pe-2 text-xs font-semibold text-muted-foreground", className)}
+    {...props}
+  />
+));
+SelectLabel.displayName = SelectPrimitive.Label.displayName;
+
+export { Select, SelectGroup, SelectLabel, SelectValue, SelectTrigger, SelectContent, SelectItem };

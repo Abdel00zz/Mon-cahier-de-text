@@ -62,9 +62,9 @@ export const ResetForm = ({
       <Button type="submit" disabled={isSubmitting || resetSent} className="auth-submit">
         {isSubmitting ? copy.wait : copy.resetSubmit}
       </Button>
-      <button type="button" disabled={isSubmitting} className="auth-link" onClick={onBackToLogin}>
+      <Button type="button" variant="link" disabled={isSubmitting} className="auth-link h-auto px-0" onClick={onBackToLogin}>
         {copy.backToLogin}
-      </button>
+      </Button>
     </form>
   );
 };

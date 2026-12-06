@@ -1,12 +1,7 @@
 import "./landing.css";
 import { useId, type KeyboardEvent, type ReactNode } from "react";
-import {
-  formatLocalizedClassDisplayName,
-  formatLocalizedSubjectDisplayName,
-  SUBJECTS,
-  classLevelGroupsForCycle,
-  formatClassLevelGroupLabel,
-} from "@/constants";
+import { formatLocalizedClassDisplayName, classLevelGroupsForCycle, formatClassLevelGroupLabel } from "@/domain/classes/levels/class-levels";
+import { formatLocalizedSubjectDisplayName, SUBJECTS } from "@/lib/constants/subjects";
 import {
   registrationSetupFromDraft,
   levelsForDraft,
@@ -19,6 +14,7 @@ import {
 } from "@/domain/classes/classGroup";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { Cycle } from "@/types";
 import { BookOpen, Check, GraduationCap, School, ShieldCheck } from '@/components/ui/icons';
 import './authMotion.css';
@@ -75,17 +71,18 @@ const Chip = ({
   onClick: () => void;
   children: ReactNode;
 }) => (
-  <button
+  <Button
     type="button"
+    variant={active ? "secondary" : "outline"}
     role="radio"
     aria-checked={active}
     tabIndex={tabbable ? 0 : -1}
     onKeyDown={handleRadioKeyDown}
     onClick={onClick}
-    className="auth-choice"
+    className="auth-choice h-auto"
   >
     {children}
-  </button>
+  </Button>
 );
 
 /** The preparation form is the first step of registration, not a guest mode.
@@ -279,23 +276,18 @@ export function RegistrationOnboarding({
                 >
                   {subjectLabel}
                 </label>
-                {/* Select natif : fiable sur mobile pour une longue liste de matières. */}
-                <div className="relative">
-                  <select
-                    id={id + "-subject"}
-                    value={subject}
-                    onChange={(event) => update({ subject: event.target.value })}
-                    className="registration-native-select"
-                  >
-                    <option value="" disabled>{subjectPlaceholder}</option>
+                <Select value={subject || undefined} onValueChange={(value) => update({ subject: value })}>
+                  <SelectTrigger id={id + "-subject"} className="h-11 w-full bg-background">
+                    <SelectValue placeholder={subjectPlaceholder} />
+                  </SelectTrigger>
+                  <SelectContent>
                     {SUBJECTS.map((value) => (
-                      <option key={value} value={value}>
+                      <SelectItem key={value} value={value}>
                         {formatLocalizedSubjectDisplayName(value, locale)}
-                      </option>
+                      </SelectItem>
                     ))}
-                  </select>
-                  <svg className="registration-select-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5.5 7.5 4.5 5 4.5-5" /></svg>
-                </div>
+                  </SelectContent>
+                </Select>
               </div>
               {subject && (
                 <div className="auth-reveal w-28 shrink-0">
@@ -347,9 +339,9 @@ export function RegistrationOnboarding({
           >
             {ar ? "متابعة التسجيل" : "Continuer l’inscription"}
           </Button>
-          {onLogin && <button type="button" className="registration-login" onClick={onLogin}>
+          {onLogin && <Button type="button" variant="link" className="registration-login h-auto" onClick={onLogin}>
             {ar ? 'لديك حساب؟ تسجيل الدخول' : 'Vous avez déjà un compte ? Se connecter'}
-          </button>}
+          </Button>}
           <a
             href="/admin.html"
             className="registration-admin-link inline-flex min-h-11 items-center justify-center gap-1.5 px-3 text-xs font-semibold text-muted-foreground transition-colors hover:text-primary hover:underline"

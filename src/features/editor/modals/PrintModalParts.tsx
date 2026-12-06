@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatDateDDMMYYYY } from '@/domain/notebook/dataUtils';
+import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useLocale } from '@/i18n/LocaleProvider';
 
@@ -74,9 +75,9 @@ export const PrintSessionPicker: React.FC<{
         </span>
         <span className="print-quick-actions">
           {quick.map(action => (
-            <button key={action.key} type="button" disabled={action.disabled} onClick={() => onChange(new Set(action.dates))} className="print-quick-btn">
+            <Button key={action.key} type="button" variant="ghost" size="sm" disabled={action.disabled} onClick={() => onChange(new Set(action.dates))} className="print-quick-btn h-auto min-h-8 px-2 py-1 text-xs">
               {action.label}
-            </button>
+            </Button>
           ))}
         </span>
       </div>

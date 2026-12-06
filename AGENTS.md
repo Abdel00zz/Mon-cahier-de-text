@@ -96,16 +96,16 @@ Chaque composant interactif communique clairement son état :
 
 ---
 
-### Fiche Récapitulative des Règles Chromatiques
+### Fiche Récapitulative des Règles Chromatiques (shadcn/ui Neutral)
 | Élément | Règle à appliquer |
 | --- | --- |
-| **Structure globale** | Appliquer la règle 60% (Neutre fond) - 30% (Cartes/Structure) - 10% (Accent/CTA). |
-| **Arrière-plan** | Neutre subtil, teinté avec 1-5% de la teinte primaire, pas de blanc pur aveuglant. |
-| **Textes secondaires** | Gris moyen/foncé doux, jamais de noir pur à 100%. |
-| **Actions destructives** | Rouge sémantique impératif (indépendant de la couleur de marque). |
-| **Survol (Hover)** | +10% de luminosité (`hover:brightness-110` ou éclaircissement). |
-| **Pression (Click/Active)** | -10% de luminosité (`active:brightness-90` et micro-compression). |
-| **Mode Sombre** | Gris sombre étagé (fond plus foncé que les cartes), texte adouci, couleurs désaturées. |
+| **Structure globale** | Palette officielle shadcn/ui « neutral » (canaux HSL) partagée entre l'app enseignant, l'assistant et la console admin. |
+| **Arrière-plan** | Neutre doux (`--background: 0 0% 98%` en clair pour éviter le blanc pur sur les grands aplats ; `0 0% 3.9%` en sombre). Cartes en `0 0% 100%` (clair) / `0 0% 14.9%` (sombre). |
+| **Rayons** | `--radius: 0.5rem`, avec échelle `--radius-sm/md/lg/xl` dérivée. |
+| **Textes secondaires** | `--muted-foreground` (gris moyen/foncé WCAG AA, jamais de noir pur à 100%). |
+| **Actions destructives** | Variante `destructive` rouge sémantique impératif (indépendant de la couleur de marque). |
+| **États interactifs** | Gérés nativement par les variantes shadcn (`default`, `secondary`, `outline`, `ghost`, `link`, `destructive`) et les cibles tactiles ≥ 44 px. |
+| **Mode Sombre** | Gris neutre étagé (`--background` plus foncé que `--card`/`--muted`), texte adouci (`0 0% 98%`), couleurs sémantiques désaturées. |
 
 ---
 
@@ -204,10 +204,10 @@ Un produit engageant et durable combine **rassurance psychologique immédiate** 
 * **Micro-respiration :** Animations CSS/Motion douces et perpétuelles (battement doux, oscillation de lueur) sans surcharge GPU.
 * **Adaptation automatique :** Palette sémantique (`stroke-primary`, `fill-primary/10`) s'harmonisant instantanément au thème sélectionné par l'enseignant.
 
-### 4. Micro-animations & Physique de Ressorts (*Tactile Spring Physics*)
-* **Réponse physique instantanée :** Composants `motion.button` configurés avec `whileTap={{ scale: 0.90 }}` et `transition={{ type: 'spring', stiffness: 500, damping: 28 }}`.
-* **Navigation par onglets fluide :** Pastille coulissante dynamique (`layoutId="mobile-tab-active-pill"`) reliant visuellement les changements d'écrans.
-* **Respect de l'accessibilité motrice :** Prise en compte immédiate de `prefers-reduced-motion` pour les utilisateurs sensibles.
+### 4. Composants shadcn/ui Partout & Accessibilité Motrice
+* **Primitives uniques (`src/components/ui/`) :** Tous les écrans (enseignant, assistant robot, console admin) utilisent exclusivement les primitives shadcn/ui (`Button`, `Input`, `Textarea`, `Select`, `Checkbox`, `Switch`, `Popover`, `Dialog`, `DropdownMenu`, `Tabs`, `Table`, `Accordion`, `Tooltip`, `Badge`, `Card`, `Separator`, `Label`). Aucun contrôle HTML brut (`<button>`, `<select>`, `<textarea>`, `<input>` hors `file`/`hidden`) hors `src/components/ui/` (vérifié par `check-architecture.mjs`).
+* **Navigation par onglets fluide :** Pastille coulissante dynamique (`layoutId`) et micro-retours actifs (`active:scale-[0.96]`) sans surcharger le rendu.
+* **Respect de l'accessibilité motrice :** Prise en compte immédiate de `prefers-reduced-motion`, cibles tactiles ≥ 44 px et `dir` RTL automatique.
 
 ## 13. Préserver les travaux et les restaurations
 

@@ -1,44 +1,55 @@
-import type { AppLocale } from '../types.js';
-
-/**
- * Formateurs `Intl` mémoïsés.
- *
- * Construire un `Intl.DateTimeFormat` ou `Intl.NumberFormat` coûte cher : la
- * locale doit être résolue et ses données chargées. Appelé « en ligne » dans
- * une boucle de rendu, il en crée une instance par ligne ET par rendu — c'était
- * le cas des tableaux de séances (une centaine de lignes par cahier) et du fil
- * d'activité. On partage donc une instance par couple (locale, options) : le
- * coût est payé une fois, l'appel devient un simple `format`.
- *
- * Les options étant sérialisées en clé de cache, les utiliser avec des objets
- * littéraux stables (constantes de module) et non recréés à chaque rendu.
- */
-
-const localeCode = (locale: AppLocale): string =>
-    locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA';
+const MAX_FORMATTER_CACHE = 64;
 
 const dateTimeCache = new Map<string, Intl.DateTimeFormat>();
 const numberCache = new Map<string, Intl.NumberFormat>();
 
-const cacheKey = (locale: AppLocale, options?: object): string =>
-    `${locale}\u0000${options ? JSON.stringify(options) : ''}`;
+function resolveIntlLocale(locale: string): string {
+  switch (locale) {
+    case 'ar':
+      return 'ar-MA';
+    case 'en':
+      return 'en-GB';
+    case 'fr':
+      return 'fr-MA';
+    default:
+      return locale || 'fr-MA';
+  }
+}
 
-export const dateTimeFormat = (locale: AppLocale, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
-    const key = cacheKey(locale, options);
-    let formatter = dateTimeCache.get(key);
-    if (!formatter) {
-        formatter = new Intl.DateTimeFormat(localeCode(locale), options);
-        dateTimeCache.set(key, formatter);
-    }
-    return formatter;
-};
+function optionsKey(locale: string, options?: Record<string, unknown>): string {
+  if (!options) return locale;
+  const entries = Object.keys(options)
+    .sort()
+    .map(key => `${key}:${String(options[key])}`);
+  return `${locale}|${entries.join(',')}`;
+}
 
-export const numberFormat = (locale: AppLocale, options?: Intl.NumberFormatOptions): Intl.NumberFormat => {
-    const key = cacheKey(locale, options);
-    let formatter = numberCache.get(key);
-    if (!formatter) {
-        formatter = new Intl.NumberFormat(localeCode(locale), options);
-        numberCache.set(key, formatter);
-    }
-    return formatter;
-};
+export function dateTimeFormat(locale: string, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const intlLocale = resolveIntlLocale(locale);
+  const key = optionsKey(intlLocale, options as Record<string, unknown> | undefined);
+  const cached = dateTimeCache.get(key);
+  if (cached) return cached;
+
+  const formatter = new Intl.DateTimeFormat(intlLocale, options);
+  if (dateTimeCache.size >= MAX_FORMATTER_CACHE) {
+    const firstKey = dateTimeCache.keys().next().value;
+    if (firstKey !== undefined) dateTimeCache.delete(firstKey);
+  }
+  dateTimeCache.set(key, formatter);
+  return formatter;
+}
+
+export function numberFormat(locale: string, options?: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const intlLocale = resolveIntlLocale(locale);
+  const key = optionsKey(intlLocale, options as Record<string, unknown> | undefined);
+  const cached = numberCache.get(key);
+  if (cached) return cached;
+
+  const formatter = new Intl.NumberFormat(intlLocale, options);
+  if (numberCache.size >= MAX_FORMATTER_CACHE) {
+    const firstKey = numberCache.keys().next().value;
+    if (firstKey !== undefined) numberCache.delete(firstKey);
+  }
+  numberCache.set(key, formatter);
+  return formatter;
+}

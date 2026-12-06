@@ -1,5 +1,5 @@
 import { createSign } from 'node:crypto';
-import type { AppLocale } from '../../src/types.js';
+import type { AppLocale } from '../../src/types/index.js';
 
 interface Credentials { projectId: string; email: string; privateKey: string }
 let access: { value: string; expires: number; identity: string } | null = null;

@@ -65,7 +65,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     if (violations.length) {
         console.error('\nBudgets de bundle dépassés :');
         for (const violation of violations) console.error(`  - ${violation}`);
-        console.error('Réduire le fragment concerné (import dynamique, découpage, allègement) ou justifier le budget dans docs/architecture/infrastructure.md.');
+        console.error('Réduire le fragment concerné (import dynamique, découpage, allègement) ou justifier le budget dans docs/architecture.md.');
         process.exit(1);
     }
     console.log('Budgets de bundle respectés.');

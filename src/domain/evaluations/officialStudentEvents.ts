@@ -1,10 +1,10 @@
 import { uniq } from 'es-toolkit';
-import { apiFetch } from '../../platform/apiFetch.js';
+import { apiFetch } from '../../infrastructure/device/apiFetch.js';
 // Attribut d'import obligatoire côté Node/ESM (fonctions Vercel), inline par
 // Vite côté navigateur, voir utils/calendar.ts.
 import officialEventsJson from '../../../public/official-student-events.json' with { type: 'json' };
-import { ClassInfo } from '../../types.js';
-import { lookupClassLevelIdentity, normalizeOfficialClassName } from '../../constants/class-levels.js';
+import { ClassInfo } from '../../types/index.js';
+import { lookupClassLevelIdentity, normalizeOfficialClassName } from '../classes/levels/class-levels.js';
 import { getEffectiveSchoolYear, type HolidayCalendar } from '../calendar/calendar.js';
 
 export type OfficialStudentEventCategory =

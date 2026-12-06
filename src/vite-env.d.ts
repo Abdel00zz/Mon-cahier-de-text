@@ -1,8 +1,10 @@
 /// <reference types="vite/client" />
 
-interface ImportMeta {
-    readonly env: ImportMetaEnv;
+interface ImportMetaEnv {
+  readonly VITE_ERROR_ENDPOINT?: string;
+  readonly VITE_WEB_VITALS_ENDPOINT?: string;
 }
 
-/** Version compilée, comparée à `/version.json` pour proposer une mise à jour. */
-declare const __APP_VERSION__: string;
+interface ImportMeta {
+  readonly env: ImportMetaEnv;
+}

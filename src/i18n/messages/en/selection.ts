@@ -2,12 +2,12 @@
 export const messages: Record<string, string> = {
   'selection.addAfter': 'Add after',
   'selection.edit': 'Edit',
-  'selection.dateToday': 'Set date to today',
+  'selection.dateToday': 'Set today’s date',
   'selection.today': 'Today',
-  'selection.chooseDate': 'Choose a date…',
+  'selection.chooseDate': 'Choose date…',
   'selection.unassignDate': 'Remove date',
   'selection.delete': 'Delete',
-  'selection.actionsAria': 'Selection actions',
+  'selection.actionsAria': 'Actions for selected items',
   'selection.moreActions': 'More actions',
   'selection.announce': '{count} selected',
 };

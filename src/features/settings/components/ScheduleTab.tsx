@@ -2,12 +2,13 @@ import React from 'react';
 import { toast } from 'sonner';
 import { AppConfig, ClassInfo, Cycle } from '@/types';
 import { CreateClassModal } from '@/features/dashboard/modals/CreateClassModal';
-import { SUBJECT_ABBREV_MAP, formatLocalizedSubjectDisplayName } from '@/constants';
+import { SUBJECT_ABBREV_MAP } from '@/lib/constants/type-maps';
+import { formatLocalizedSubjectDisplayName } from '@/lib/constants/subjects';
 import { scheduleClassLabel } from '@/domain/classes/classAbbreviation';
 import { classIdentityFor } from '@/domain/classes/classIdentity';
 import { resolveDashboardClassOrder } from '@/domain/classes/classOrder';
 import { teachesSeveralSubjects } from '@/domain/classes/subjectScope';
-import { useShowsSubjectLabels } from '@/contexts/SubjectScopeContext';
+import { useShowsSubjectLabels } from '@/app/providers/SubjectScopeContext';
 import {
     TIMETABLE_DAYS,
     deriveSchedules,
@@ -18,6 +19,7 @@ import {
 } from '@/domain/calendar/timetable';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger } from '@/components/ui/select';
 import { Plus } from '@/components/ui/icons';
 import { buildUnifiedClassPaletteMap } from '@/features/dashboard/departmentPalette';
 import './schedule.css';
@@ -251,38 +253,52 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({ classes, config, onCha
                                                             const range = hourLabel(slot.displayStartMin, slot.displayEndMin);
                                                             const name = classInfo ? classLabel(classInfo.name) : t('schedule.noClass');
                                                             const options = (whole: boolean) => <>
-                                                                <option value={whole ? 'whole:' : ''}>{t('schedule.noClass')}</option>
+                                                                <SelectItem value={whole ? 'whole:__none__' : '__none__'}>{t('schedule.noClass')}</SelectItem>
                                                                 {pickerClasses.map(c => (
-                                                                    <option key={c.id} value={whole ? `whole:${c.id}` : c.id}>
+                                                                    <SelectItem key={c.id} value={whole ? `whole:${c.id}` : c.id}>
                                                                         {showSubjectLabels ? `${subjectLabel(c.subject)} · ${classLabel(c.name)}` : classLabel(c.name)}
-                                                                    </option>
+                                                                    </SelectItem>
                                                                 ))}
                                                             </>;
-                                                            return <select key={slot.index}
-                                                                value={entry?.classId ?? ''}
-                                                                className="schedule-cell__select"
-                                                                title={`${range} · ${name}`}
-                                                                aria-label={`${t(`schedule.day.${day.value}`)} ${range}, ${name}`}
-                                                                onChange={event => {
-                                                                    const value = event.currentTarget.value;
-                                                                    const group = event.currentTarget.selectedOptions[0]?.parentElement;
-                                                                    if (group?.hasAttribute('data-whole-session')) {
-                                                                        assignRun(day.value, hour.index, span, value.slice('whole:'.length) || null);
-                                                                    } else if (value === '__create__' && canCreateFromSchedule) {
-                                                                        setPendingCreate({ day: day.value, slot: slot.index });
-                                                                        event.currentTarget.value = '';
-                                                                    } else {
-                                                                        assign(day.value, slot.index, value || null);
-                                                                    }
-                                                                }}>
-                                                                {merged ? <>
-                                                                    <optgroup label={range}>{options(false)}</optgroup>
-                                                                    <optgroup data-whole-session label={`${t('schedule.mergedSession', { count: span })} · ${hourLabel(hour.displayStartMin, endHour.displayEndMin)}`}>
-                                                                        {options(true)}
-                                                                    </optgroup>
-                                                                </> : options(false)}
-                                                                {canCreateFromSchedule && <option value="__create__">＋ {t('schedule.createClass')}</option>}
-                                                            </select>;
+                                                            return (
+                                                                <Select
+                                                                    key={slot.index}
+                                                                    value={entry?.classId || '__none__'}
+                                                                    onValueChange={value => {
+                                                                        if (value.startsWith('whole:')) {
+                                                                            const selectedId = value.slice('whole:'.length);
+                                                                            assignRun(day.value, hour.index, span, selectedId === '__none__' ? null : selectedId);
+                                                                        } else if (value === '__create__' && canCreateFromSchedule) {
+                                                                            setPendingCreate({ day: day.value, slot: slot.index });
+                                                                        } else {
+                                                                            assign(day.value, slot.index, value === '__none__' ? null : value);
+                                                                        }
+                                                                    }}
+                                                                >
+                                                                    <SelectTrigger
+                                                                        className="schedule-cell__select border-0 bg-transparent p-0 shadow-none ring-offset-0 [&>svg]:hidden"
+                                                                        title={`${range} · ${name}`}
+                                                                        aria-label={`${t(`schedule.day.${day.value}`)} ${range}, ${name}`}
+                                                                    />
+                                                                    <SelectContent>
+                                                                        {merged ? (
+                                                                            <>
+                                                                                <SelectGroup>
+                                                                                    <SelectLabel>{range}</SelectLabel>
+                                                                                    {options(false)}
+                                                                                </SelectGroup>
+                                                                                <SelectGroup>
+                                                                                    <SelectLabel>{`${t('schedule.mergedSession', { count: span })} · ${hourLabel(hour.displayStartMin, endHour.displayEndMin)}`}</SelectLabel>
+                                                                                    {options(true)}
+                                                                                </SelectGroup>
+                                                                            </>
+                                                                        ) : options(false)}
+                                                                        {canCreateFromSchedule && (
+                                                                            <SelectItem value="__create__">＋ {t('schedule.createClass')}</SelectItem>
+                                                                        )}
+                                                                    </SelectContent>
+                                                                </Select>
+                                                            );
                                                         })}
                                                     </div>
 

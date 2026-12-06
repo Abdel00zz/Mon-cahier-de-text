@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { Button } from '../../components/ui/button';
 import type { AppLocale, ClassInfo } from '../../types';
-import { useTeacherMessaging } from '../../contexts/TeacherMessagingContext';
-import { SupportWhatsAppBlock, SupportWhatsAppButton } from '../../components/support/SupportWhatsAppBlock';
+import { useTeacherMessaging } from '../../app/providers/TeacherMessagingContext';
+import { SupportWhatsAppBlock, SupportWhatsAppButton } from './SupportWhatsAppBlock';
 import { conversationCopy } from './conversationCopy';
-import type { SupportContext } from '../../constants/support';
+import type { SupportContext } from '../../lib/constants/support';
 
 /** Opening WhatsApp stays synchronous; recording the click never blocks the external app. */
 export function WhatsAppContact({ locale, target, hint, label, intent, onOpened }: {
@@ -39,7 +40,7 @@ export function WhatsAppContact({ locale, target, hint, label, intent, onOpened 
     return <div>
         {hint ? <SupportWhatsAppBlock {...props} hint={hint} /> : <SupportWhatsAppButton {...props} className="w-full" />}
         {(failed || busy) && <div role="status" className="mt-2 text-xs text-muted-foreground">
-            {busy ? copy.recording : <>{copy.contactUnrecorded} <button type="button" className="min-h-11 px-2 underline" onClick={() => void record()}>{copy.retry}</button></>}
+            {busy ? copy.recording : <>{copy.contactUnrecorded} <Button type="button" variant="link" size="sm" className="min-h-11 px-2 underline" onClick={() => void record()}>{copy.retry}</Button></>}
         </div>}
     </div>;
 }

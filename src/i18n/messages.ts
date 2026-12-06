@@ -1,6 +1,6 @@
 import type { AppLocale } from '../types';
-import { accountArchivesScheduleMessages } from './domains/accountArchivesSchedule';
-import { notificationsMessages } from './domains/notifications';
+import { accountArchivesScheduleMessages } from './messages/accountArchivesSchedule';
+import { notificationsMessages } from './messages/notifications';
 import { frMessages } from './messages/fr';
 import { enMessages } from './messages/en';
 import { arMessages } from './messages/ar';

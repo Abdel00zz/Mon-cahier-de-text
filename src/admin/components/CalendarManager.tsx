@@ -5,6 +5,7 @@ import { CalendarDays, Plus, Save } from '../../components/ui/icons';
 import { AnimatedTrashButton } from '../../components/ui/AnimatedTrashButton';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 
 export const CalendarManager: React.FC<{ onBack: () => void }> = ({ onBack }) => {
     const [calendar, setCalendar] = useState<HolidayCalendar | null>(null);
@@ -88,7 +89,13 @@ export const CalendarManager: React.FC<{ onBack: () => void }> = ({ onBack }) =>
                     <div key={`${item.date}-${index}`} className="grid gap-2 rounded-xl bg-card p-3 shadow-sm sm:grid-cols-[9rem_1fr_9rem_2.75rem]">
                         <Input type="date" value={item.date} onChange={e => updateHoliday(index, { date: e.target.value })} className="h-10 rounded-lg px-2 text-xs" />
                         <Input value={item.nom} onChange={e => updateHoliday(index, { nom: e.target.value })} placeholder="Nom du jour férié" className="h-10 rounded-lg px-3 text-xs" />
-                        <select value={item.type} onChange={e => updateHoliday(index, { type: e.target.value as FerieEntry['type'] })} className="h-10 rounded-lg border px-2 text-xs"><option value="national">National</option><option value="religieux">Religieux</option></select>
+                        <Select value={item.type} onValueChange={v => updateHoliday(index, { type: v as FerieEntry['type'] })}>
+                            <SelectTrigger className="h-10 text-xs"><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="national">National</SelectItem>
+                                <SelectItem value="religieux">Religieux</SelectItem>
+                            </SelectContent>
+                        </Select>
                         <DeleteButton onClick={() => setCalendar({ ...calendar, joursFeries: calendar.joursFeries.filter((_, i) => i !== index) })} />
                     </div>
                 ))}

@@ -1,45 +1,51 @@
 @import "tailwindcss";
-
-/* Typography and document composition. */
-@import "./reset.css";
-@import "./fonts.css";
-@import "./typography.css";
-@import "../features/editor/editorTypography.css";
 @import "katex/dist/katex.min.css";
-
-/* Shared controls and modal surfaces. */
-@import "../components/ui/modal-motion.css";
-@import "../components/ui/liquid-modal.css";
-@import "../components/ui/paper-controls.css";
-@import "../components/ui/icons.css";
-@import "../components/ui/switch.css";
-@import "../components/ui/AnimatedTrashButton.css";
-
-/* Feature surfaces. */
-@import "../features/dashboard/classCardsBase.css";
-@import "../features/dashboard/classCards.css";
-@import "../features/dashboard/dashboardCanvas.css";
-@import "../features/dashboard/artBackdrop.css";
-@import "../features/evaluations/evaluationsBoard.css";
-@import "../features/evaluations/evaluationsBoardAccordion.css";
-@import "./mobile-performance.css";
-@import "./onboarding.css";
-@import "./elastic-morph.css";
-@import "./claude-sheetBase.css";
-@import "./claude-sheet.css";
-@import "./codex-modal.css";
-
-/* Recoverable, focused modules: no duplicate monolithic declarations. */
+@import "./fonts.css";
+@import "./modal-premium-tokens.css";
 @import "./theme-tokens.css";
 @import "./theme-palette.css";
+@import "./reset.css";
+@import "./typography.css";
 @import "./theme-base.css";
-@import "./workspace-shell.css";
-@import "./settings-hubShell.css";
-@import "./settings-hub.css";
 @import "./class-tones.css";
 @import "./editor-surface.css";
-@import "../features/editor/editorSections.css";
-@import "./document-sheet.css";
+@import "./onboarding.css";
+@import "./settings-hub.css";
 @import "./admin-workspace.css";
 
-@import "./dark-refinements.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+@utility touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}

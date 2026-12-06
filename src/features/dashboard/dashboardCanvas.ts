@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { ClassInfo } from '@/types';
-import { KEEP_TONES, keepToneForClass } from '@/platform/keepTheme';
+import { KEEP_TONES, keepToneForClass } from '@/infrastructure/device/keepTheme';
 import { hueOf } from '@/domain/classes/classColors';
 
 /** Neutral shell fallback while the classes are loading. */

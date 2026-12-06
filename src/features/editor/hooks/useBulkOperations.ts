@@ -3,7 +3,7 @@ import type { Draft } from 'immer';
 import type { AppLocale, Indices, LessonsData, TopLevelItem } from '@/types';
 import { deleteStructuralNodePromotingChildren, findItem } from '@/domain/notebook/dataUtils';
 import { orderDeletionsDeepestFirst } from '@/domain/notebook/contentEditing';
-import { TOP_LEVEL_TYPE_CONFIG } from '@/constants';
+import { TOP_LEVEL_TYPE_CONFIG } from '@/lib/constants/type-maps';
 import { createSelectionState, type SelectionState, type SelectionEditorState } from './useSelectionEngine';
 import type { HistoryEffects } from './useHistoryState';
 

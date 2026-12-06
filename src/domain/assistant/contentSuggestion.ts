@@ -1,7 +1,7 @@
 import type { AdminMessage, ClassInfo, LessonsData, NotebookContentOrigin } from '../../types';
 import { hasOnlyPristineStarterDiagnostic } from '../notebook/starterDiagnostic';
 import { walkNotebook } from '../notebook/notebookTraversal';
-import { isNonCourseActivity, validChapterDate } from '../curriculum/chapterLifecycle';
+import { isNonCourseActivity, validChapterDate } from '../notebook/chapterLifecycle';
 import type { NotebookActivity } from './notebookActivity';
 
 export interface NotebookContentEvidence {

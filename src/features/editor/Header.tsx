@@ -1,6 +1,6 @@
 import React from 'react';
 import { ClassInfo } from '@/types';
-import { formatLocalizedClassDisplayName } from '@/constants';
+import { formatLocalizedClassDisplayName } from '@/domain/classes/levels/class-levels';
 import { useLocale } from '@/i18n/LocaleProvider';
 import './header.css';
 

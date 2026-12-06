@@ -3,23 +3,23 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium tabular-nums tracking-normal transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-primary/30",
+  "inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-xs font-semibold tabular-nums transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground hover:brightness-110",
-        secondary: "border-border/60 bg-secondary text-secondary-foreground hover:bg-muted",
-        destructive: "border-destructive/20 bg-destructive/12 text-destructive-strong",
-        outline: "border-border text-foreground/70",
-        success: "border-success/20 bg-success/12 text-success-strong",
-        warning: "border-warning/20 bg-warning/12 text-warning-strong",
+        default: "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/80",
+        secondary: "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        destructive: "border-transparent bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/80",
+        outline: "border-border text-foreground",
+        success: "border-success/30 bg-success/10 text-success-strong",
+        warning: "border-warning/30 bg-warning/10 text-warning-strong",
       },
     },
     defaultVariants: { variant: "default" },
   }
 );
 
-interface BadgeProps
+export interface BadgeProps
   extends React.HTMLAttributes<HTMLDivElement>,
     VariantProps<typeof badgeVariants> {}
 
@@ -27,4 +27,4 @@ function Badge({ className, variant, ...props }: BadgeProps) {
   return <div data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />;
 }
 
-export { Badge };
+export { Badge, badgeVariants };

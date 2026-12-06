@@ -178,9 +178,9 @@ export const TimetableClockManager: React.FC<TimetableClockManagerProps> = ({ on
 
                     <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Raccourcis horaires">
                         {[7 * 60 + 30, 8 * 60, 8 * 60 + 30, 9 * 60].map(start => (
-                            <button key={start} type="button" onClick={() => setStartTime(timeValue(start))} disabled={isLoading || isSaving || Boolean(phone && !draftCustom)} className={`min-h-11 rounded-xl border px-2 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${firstStart === start ? 'border-primary bg-primary/10 text-primary' : 'border-border bg-background text-muted-foreground hover:text-foreground'}`}>
+                            <Button key={start} type="button" variant={firstStart === start ? 'secondary' : 'outline'} onClick={() => setStartTime(timeValue(start))} disabled={isLoading || isSaving || Boolean(phone && !draftCustom)} className={`min-h-11 rounded-xl px-2 text-xs font-bold ${firstStart === start ? 'border-primary bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground'}`}>
                                 {displayTime(start)}
-                            </button>
+                            </Button>
                         ))}
                     </div>
 

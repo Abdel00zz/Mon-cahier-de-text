@@ -2,6 +2,8 @@ import React, { useEffect, useState, useRef } from 'react';
 import { toast } from 'sonner';
 import { X } from 'lucide-react';
 import { Check, Copy, RotateCcw } from '@/components/ui/icons';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { AnimatedTrashButton } from '@/components/ui/AnimatedTrashButton';
 import { useLocale } from '@/i18n/LocaleProvider';
@@ -135,10 +137,10 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
   const [removed, setRemoved] = useState<{ names: string[]; conditions: Record<string, ReviewCondition>; grades: Record<string, string> } | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const manageStudents = <button type="button" onClick={onManageStudents}
-    className="min-h-11 rounded-lg px-3 text-start text-sm font-medium text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+  const manageStudents = <Button type="button" variant="ghost" size="sm" onClick={onManageStudents}
+    className="justify-start text-start text-sm font-medium text-primary">
     {t('classRoster.manage')}
-  </button>;
+  </Button>;
 
   const removeName = (name: string) => {
     if (trackReview) setRemoved({ names, conditions, grades });
@@ -193,7 +195,7 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
       entry={<>
         {notebookInsights && Object.keys(notebookInsights).length > 0 && <div className="notebook-intelligence-hint" role="status">{t('evaluations.notebook.historyHint')}</div>}
         {roster && <p className="student-roster-source">{t('evaluations.students.rosterSource', { count: numberFormat(locale).format(roster.names.length) })}</p>}
-        {roster?.names.some(name => !names.includes(name)) && <div className="notebook-filter-info"><button type="button" onClick={() => { setNames(namesWithRoster(names, roster)); setRemoved(null); }}>{t('evaluations.students.restoreRoster')}</button></div>}
+        {roster?.names.some(name => !names.includes(name)) && <div className="notebook-filter-info"><Button type="button" variant="ghost" size="sm" className="h-auto min-h-8 px-2 py-1 text-xs" onClick={() => { setNames(namesWithRoster(names, roster)); setRemoved(null); }}>{t('evaluations.students.restoreRoster')}</Button></div>}
         {/* Le professeur constate les exceptions : « tout rendu » en un geste, puis on décoche. */}
         {trackHomework && names.length > 0 && (
           <div className="status-summary-bar notebook-filter-info">
@@ -211,20 +213,22 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
                 />
               </div>
             </div>
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               className="btn-mark-all"
               onClick={() => setConditions(current => ({ ...current, ...Object.fromEntries(names.map(name => [name, 'given' as HomeworkOutcome])) }))}
             >
               {t('evaluations.homework.allGiven')}
-            </button>
+            </Button>
           </div>
         )}
       </>}
       footer={<>
         {removed && <div className="notebook-undo" role="status">
           <span>{t('evaluations.notebook.removed')}</span>
-          <button type="button" onClick={restoreRemoved}>{t('toolbar.undo')}</button>
+          <Button type="button" variant="ghost" size="sm" className="h-auto min-h-8 px-2 py-1 text-xs" onClick={restoreRemoved}>{t('toolbar.undo')}</Button>
         </div>}
         <div className="notebook-footer modal-footer">
           <details className="notebook-footer__auxiliary">
@@ -238,26 +242,26 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
               disabled={!names.length}
               aria-label={t(copy.clear)}
               title={t(copy.clear)}
-              className="action-link danger notebook-text-action notebook-text-action--danger"
+              className="text-destructive hover:text-destructive"
             />
-            <button type="button" onClick={handleCopy} disabled={!names.length} title={t('evaluations.notebook.copyReport')} className="action-link neutral notebook-text-action" data-copied={copied ? 'true' : undefined}>
+            <Button type="button" variant="ghost" size="sm" onClick={handleCopy} disabled={!names.length} title={t('evaluations.notebook.copyReport')} data-copied={copied ? 'true' : undefined}>
               {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
               <span>{copied ? t(copy.copied) : t('evaluations.notebook.copyReport')}</span>
-            </button>
-            <button type="button" onClick={() => setConditions({})} disabled={!reviewed} className="action-link neutral notebook-text-action">
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setConditions({})} disabled={!reviewed}>
               <RotateCcw size={14} aria-hidden="true" />
               <span>{t('evaluations.notebook.reset')}</span>
-            </button>
+            </Button>
           </div>
           </details>
           <div className="notebook-footer__commit footer-actions-right">
-            <button type="button" className="btn-cancel notebook-text-action notebook-footer__cancel" onClick={onCancel}>{t('common.cancel')}</button>
-            <button type="button" className="btn-save notebook-primary" onClick={() => { const next = names; onSave(next,
+            <Button type="button" variant="outline" onClick={onCancel}>{t('common.cancel')}</Button>
+            <Button type="button" onClick={() => { const next = names; onSave(next,
               trackOral || trackHomework ? undefined : retainNotebookConditions(next, conditions as Record<string, NotebookCondition>),
               trackOral ? retainOralOutcomes(next, conditions as Record<string, OralOutcome>) : undefined,
               trackHomework ? retainHomeworkOutcomes(next, conditions as Record<string, HomeworkOutcome>) : undefined,
               trackOral ? retainOralGrades(next, grades) : undefined);
-            }}>{t('common.save')}</button>
+            }}>{t('common.save')}</Button>
           </div>
         </div>
       </>}/>;
@@ -275,41 +279,44 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
                 })}
               </span>
               <div className="flex items-center gap-1.5">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={handleCopy}
-                  className="action-link neutral"
                   title={t(copy.copy)}
                   data-copied={copied ? 'true' : undefined}
                 >
                   {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                   <span>{copied ? t(copy.copied) : t(copy.copy)}</span>
-                </button>
+                </Button>
                 <AnimatedTrashButton
                   label={t(copy.clear)}
                   variant="ghost"
                   size="sm"
                   onClick={() => { setNames([]); setConditions({}); }}
-                  className="action-link danger"
+                  className="text-destructive hover:text-destructive"
                   title={t(copy.clear)}
                 />
               </div>
             </div>
-            <div className="flex flex-wrap gap-2 p-3 rounded-2xl bg-[var(--surface-subtle)] border border-[var(--border-subtle)] max-h-36 overflow-y-auto">
+            <div className="flex flex-wrap gap-2 p-3 rounded-xl bg-muted/40 border border-border max-h-36 overflow-y-auto">
               {names.map((name) => (
                 <span
                   key={name}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--bg-page)] border border-[var(--border-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--text-dark)] shadow-2xs"
+                  className="inline-flex items-center gap-1 rounded-md bg-background border border-border ps-2.5 pe-1 py-0.5 text-xs font-semibold text-foreground shadow-2xs"
                 >
                   <bdi>{name}</bdi>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon"
                     onClick={() => removeName(name)}
-                    className="rounded-full text-[var(--text-muted)] hover:text-[var(--danger-soft)] transition-colors cursor-pointer"
+                    className="h-6 w-6 min-h-6 min-w-6 rounded-full text-muted-foreground hover:text-destructive"
                     aria-label={t(copy.remove, { name })}
                   >
                     <X className="h-3 w-3" />
-                  </button>
+                  </Button>
                 </span>
               ))}
             </div>
@@ -322,26 +329,26 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
         </div>
         {!!roster?.names.length ? <div className="space-y-2">
           <Input type="search" value={query} onChange={event => setQuery(event.target.value)} aria-label={t('evaluations.notebook.search')}
-            placeholder={t('evaluations.notebook.search')} className="min-h-11 w-full rounded-lg border border-border bg-background px-3 text-base" />
+            placeholder={t('evaluations.notebook.search')} className="min-h-11 w-full rounded-lg border border-input bg-background px-3 text-base" />
           <div className="grid max-h-64 gap-1 overflow-y-auto sm:grid-cols-2">
             {roster.names.filter(name => studentSearchKey(name).includes(studentSearchKey(query))).map(name => <label key={name}
               className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-muted">
-              <input type="checkbox" checked={names.includes(name)} onChange={event => {
-                if (event.target.checked) setNames(current => namesWithRoster(current, { ...roster, names: [name] }));
+              <Checkbox checked={names.includes(name)} onCheckedChange={checked => {
+                if (checked === true) setNames(current => namesWithRoster(current, { ...roster, names: [name] }));
                 else removeName(name);
-              }} className="h-4 w-4 accent-primary" />
+              }} />
               <bdi className="min-w-0 break-words">{name}</bdi>
             </label>)}
           </div>
         </div> : <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">{t('classRoster.empty')}</p>}
 
-        <div className="modal-footer pt-3 border-t border-[var(--border-subtle)] flex items-center justify-end gap-3">
-          <button
+        <div className="modal-footer pt-3 border-t border-border flex items-center justify-end gap-3">
+          <Button
             type="button"
             onClick={() => {
               onSave(names);
             }}
-            className="btn-save truncate"
+            className="truncate"
           >
             {names.length === 0
               ? variant === 'absent'
@@ -352,7 +359,7 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
                 : locale === 'fr'
                   ? (names.length === 1 ? 'Enregistrer 1 nom' : `Enregistrer ${names.length} noms`)
                   : (names.length === 1 ? 'Save 1 name' : `Save ${names.length} names`)}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

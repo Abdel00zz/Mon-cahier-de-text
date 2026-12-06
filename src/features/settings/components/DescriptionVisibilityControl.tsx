@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { uniq } from 'es-toolkit';
-import { TYPE_MAP, contentBadgeClass } from '@/constants';
+import { TYPE_MAP, contentBadgeClass } from '@/lib/constants/type-maps';
 import { ChevronUp, ChevronDown } from '@/components/ui/icons';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Segmented } from '@/components/ui/segmented';
 import { useLocale } from '@/i18n/LocaleProvider';
@@ -84,14 +85,15 @@ export const DescriptionVisibilityControl: React.FC<DescriptionVisibilityControl
       {/* Sélection par type (mode custom) */}
       {mode === 'custom' && (
         <div className="space-y-2 pt-1">
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => setShowTypes(v => !v)}
-            className="flex w-full items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-start transition-colors hover:bg-secondary/40"
+            className="w-full justify-between px-3 py-2 text-start"
           >
             <span className="text-xs font-bold text-muted-foreground">{t('descriptionVisibility.selectedTypes', { count: types.length })}</span>
             {showTypes ? <ChevronUp className="h-4 w-4 text-primary" /> : <ChevronDown className="h-4 w-4 text-primary" />}
-          </button>
+          </Button>
 
           {showTypes && (
             <div className="space-y-2.5">
@@ -99,31 +101,33 @@ export const DescriptionVisibilityControl: React.FC<DescriptionVisibilityControl
                 {uniqueTypes.map(type => {
                   const isSelected = types.includes(type);
                   return (
-                    <button
+                    <Button
                       key={type}
                       type="button"
+                      variant={isSelected ? 'secondary' : 'outline'}
+                      size="sm"
                       onClick={() => handleTypeToggle(type)}
                       title={t(`contentType.${type}`)}
-                      className={`min-w-[30px] font-document rounded-lg px-1.5 py-[2px] text-[10px] font-bold leading-none tracking-[0.02em] tabular-nums transition-all ${
+                      className={`h-auto min-h-7 min-w-[30px] font-document rounded-md px-1.5 py-1 text-[10px] font-bold leading-none tracking-[0.02em] tabular-nums ${
                         isSelected
                           ? `${contentBadgeClass(type)} ring-1 ring-border`
-                          : 'border border-border/60 bg-secondary/40 text-muted-foreground hover:bg-secondary'
+                          : 'border-border/60 bg-secondary/40 text-muted-foreground hover:bg-secondary'
                       }`}
                     >
                       {t(`contentType.short.${type}`)}
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
 
-              <div className="flex justify-between px-1 text-[10px] font-bold text-primary">
-                <button type="button" onClick={() => onChange({ mode: 'all', types: uniqueTypes })} className="hover:underline">
+              <div className="flex items-center justify-between px-1 text-[10px] font-bold text-primary">
+                <Button type="button" variant="link" size="sm" onClick={() => onChange({ mode: 'all', types: uniqueTypes })} className="h-auto min-h-8 px-1 py-0.5 text-[11px]">
                   {t('descriptionVisibility.selectAll')}
-                </button>
+                </Button>
                 <span>|</span>
-                <button type="button" onClick={() => onChange({ mode: 'none', types: [] })} className="hover:underline">
+                <Button type="button" variant="link" size="sm" onClick={() => onChange({ mode: 'none', types: [] })} className="h-auto min-h-8 px-1 py-0.5 text-[11px]">
                   {t('descriptionVisibility.clearAll')}
-                </button>
+                </Button>
               </div>
             </div>
           )}

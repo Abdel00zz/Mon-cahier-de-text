@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';
-import { createStableFetch } from '../platform/stableFetch';
+import { createStableFetch } from '../infrastructure/device/stableFetch';
 
 // `index.html` capture le fetch natif avant tout module et mémorise les
 // wrappers posés très tôt (extension, aperçu embarqué). On installe ici le
@@ -30,12 +30,12 @@ try {
 }
 
 import App from './App';
-import { AuthProvider } from '../contexts/AuthContext';
-import { SyncProvider } from '../contexts/SyncContext';
-import { startAppUpdateChecks } from '../platform/appUpdates';
-import { initAppViewport } from '../platform/appViewport';
-import { initPwaInstall } from '../platform/pwaInstall';
-import { initWebVitals } from '../platform/webVitals';
+import { AuthProvider } from './providers/AuthContext';
+import { SyncProvider } from './providers/SyncContext';
+import { startAppUpdateChecks } from '../infrastructure/device/appUpdates';
+import { initAppViewport } from '../infrastructure/device/appViewport';
+import { initPwaInstall } from '../infrastructure/device/pwaInstall';
+import { initWebVitals } from '../infrastructure/device/webVitals';
 import { requestPersistentStorage } from '../infrastructure/storage/safeStorage';
 import '../styles/index.css';
 

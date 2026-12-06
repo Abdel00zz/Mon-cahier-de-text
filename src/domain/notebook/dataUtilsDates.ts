@@ -1,7 +1,7 @@
 import { separateAbsenceContent } from './separateAbsenceContent.js';
 import { produce } from 'immer';
 import { buildLessonRows } from './lessonRows';
-import type { LessonsData } from '../../types.js';
+import type { LessonsData } from '../../types/index.js';
 import type { DataItem } from './dataUtilsTree';
 import { logger } from '../../lib/logger.js';
 import { memoize } from '../../lib/memoize.js';

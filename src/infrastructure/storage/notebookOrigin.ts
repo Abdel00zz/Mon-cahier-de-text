@@ -1,22 +1,29 @@
-import type { NotebookContentOrigin } from '../../types';
-import { updateClassMetadata } from '../../domain/classes/classMetadata';
-import { CLASS_STORAGE_KEY, readStoredClasses } from './localClassStorage';
+import type { NotebookContentOrigin } from '@/types';
+import { updateClassMetadata } from '@/domain/classes/classMetadata';
 import { markClassesListDirty, notifyClassesChanged } from '../sync/syncBus';
-import { logger } from '../../lib/logger';
+import { CLASS_STORAGE_KEY, readStoredClasses } from './localClassStorage';
+import { writeDurably } from './safeStorage';
 
-/** Record only an explicit teacher choice. Uses the existing class metadata sync, without a new request. */
-export function recordNotebookOrigin(classId: string, origin: NotebookContentOrigin, isActive: () => boolean): void {
-  if (!isActive()) return;
+const ORIGIN_PREFIX = 'cdt_notebook_origin_v1_';
+
+export function recordNotebookOrigin(
+  classId: string,
+  origin: NotebookContentOrigin,
+  workspaceIsActive: () => boolean,
+): void {
+  if (!workspaceIsActive() || typeof localStorage === 'undefined') return;
   try {
+    localStorage.setItem(`${ORIGIN_PREFIX}${classId}`, origin);
     const classes = readStoredClasses();
-    const current = classes.find(item => item.id === classId);
-    if (!current || current.notebookContentOrigin === origin) return;
-    localStorage.setItem(CLASS_STORAGE_KEY, JSON.stringify(classes.map(item => item.id === classId
-      ? updateClassMetadata(item, { notebookContentOrigin: origin }) : item)));
+    const target = classes.find(item => item.id === classId);
+    if (!target || target.notebookContentOrigin === origin) return;
+    const next = classes.map(item =>
+      item.id === classId ? updateClassMetadata(item, { notebookContentOrigin: origin }) : item,
+    );
+    writeDurably(CLASS_STORAGE_KEY, JSON.stringify(next));
     markClassesListDirty();
     notifyClassesChanged();
-  } catch (error) {
-    // Optional guidance metadata must never discard or block the teacher's notebook.
-    logger.warn('Notebook origin could not be recorded', error);
+  } catch {
+    /* stockage indisponible */
   }
 }

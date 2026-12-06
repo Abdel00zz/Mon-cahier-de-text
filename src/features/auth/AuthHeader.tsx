@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import type { AuthCopy, AuthLocale } from "./authCopy";
 
 /** En-tête partagé : marque + choix de langue, stables entre connexion et préparation. */
@@ -31,13 +32,14 @@ export const AuthHeader = ({
         </span>
       ) : (
         /* Nom accessible = texte visible + action : conforme WCAG 2.5.3. */
-        <button
+        <Button
           type="button"
+          variant="ghost"
           onClick={onBrandClick}
           disabled={isSubmitting}
           title={copy.brandBack}
           aria-label={copy.brandBack}
-          className="auth-brand focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="auth-brand h-auto px-2"
         >
           <img
             src="/icons/icon-192.png"
@@ -47,7 +49,7 @@ export const AuthHeader = ({
             className="object-contain"
           />
           <span className="auth-brand__name">{copy.brand}</span>
-        </button>
+        </Button>
       )}
     </div>
     <div
@@ -57,17 +59,19 @@ export const AuthHeader = ({
       className="auth-languages"
     >
       {(["ar", "fr"] as const).map((value) => (
-        <button
+        <Button
           key={value}
           type="button"
+          variant={displayLocale === value ? "secondary" : "ghost"}
+          size="sm"
           lang={value}
           disabled={isSubmitting}
           onClick={() => onLocaleChange(value)}
           aria-pressed={displayLocale === value}
-          className="auth-choice focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="auth-choice"
         >
           <span>{value === "ar" ? "العربية" : "Français"}</span>
-        </button>
+        </Button>
       ))}
     </div>
   </header>

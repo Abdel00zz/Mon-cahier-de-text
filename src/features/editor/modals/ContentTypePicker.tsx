@@ -1,4 +1,5 @@
 import React from 'react';
+import { Button } from '@/components/ui/button';
 import { AwardIcon, Book, CalendarCheck, CheckCheck, CircleAlert, Clock, FileSignature, FileText, GraduationCap, GripHorizontal, Home, ListChecks, ListTree, Network, Users } from '@/components/ui/icons';
 import { ClipboardCheck, Presentation } from 'lucide-react';
 
@@ -22,11 +23,12 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
   tooltip,
 }) => {
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
       onClick={onClick}
       disabled={disabled}
-      className="content-category group"
+      className="content-category group h-auto w-full justify-start text-start"
       data-layout="tile"
       title={disabled ? tooltip : undefined}
     >
@@ -43,7 +45,7 @@ const CategoryCard: React.FC<CategoryCardProps> = ({
           </span>
         )}
       </span>
-    </button>
+    </Button>
   );
 };
 

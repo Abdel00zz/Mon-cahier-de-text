@@ -1,5 +1,5 @@
 {
-  "firestore": { "rules": "firestore.rules", "indexes": "firestore.indexes.json" },
+  "firestore": { "rules": "api/_lib/firebase/firestore.rules", "indexes": "api/_lib/firebase/firestore.indexes.json" },
   "emulators": {
     "auth": { "port": 9099 },
     "firestore": { "port": 8080 },

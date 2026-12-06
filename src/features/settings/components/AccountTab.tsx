@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import type { AppConfig } from '@/types';
-import { useAuth } from '@/contexts/AuthContext';
-import { useSync } from '@/contexts/SyncContext';
+import { useAuth } from '@/app/providers/AuthContext';
+import { useSync } from '@/app/providers/SyncContext';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { teacherDisplayName } from '@/domain/classes/teacherIdentity';
 import { RefreshCw, TriangleAlert, CircleCheck, Clock, CircleAlert, LogOut, User } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
-import { SettingsRow, SettingsSection, settingsButtonClass } from './SettingsPrimitives';
+import { Button } from '@/components/ui/button';
+import { SettingsRow, SettingsSection } from './SettingsPrimitives';
 
 const timeAgo = (iso: string, locale: string, unknownDate: string): string => {
   const then = new Date(iso).getTime();
@@ -85,10 +86,10 @@ export const AccountTab: React.FC<AccountTabProps> = ({ config }) => {
           label={teacherDisplayName(config.defaultTeacherName, user)}
           hint={(user.email || user.phone) ? <span dir="auto" className="break-all">{user.email || user.phone}</span> : undefined}
         >
-          <button type="button" onClick={handleLogout} disabled={isLoggingOut} className={settingsButtonClass}>
+          <Button type="button" variant="outline" onClick={handleLogout} disabled={isLoggingOut}>
             <LogOut className="h-[18px] w-[18px] stroke-[1.5]" />
             <span>{t('account.signOut')}</span>
-          </button>
+          </Button>
         </SettingsRow>
       )}
 
@@ -109,10 +110,10 @@ export const AccountTab: React.FC<AccountTabProps> = ({ config }) => {
         }
         hint={lastSyncAt ? t('account.lastSync', { time: timeAgo(lastSyncAt, locale, t('account.unknownDate')) }) : undefined}
       >
-        <button type="button" onClick={handleSync} disabled={busy || !user || syncStatus === 'offline'} className={cn(settingsButtonClass, 'min-w-36 shadow-sm transition-[box-shadow,transform] hover:-translate-y-px hover:shadow-md')} aria-describedby="sync-status-description">
+        <Button type="button" variant="outline" onClick={handleSync} disabled={busy || !user || syncStatus === 'offline'} className="min-w-36" aria-describedby="sync-status-description">
           <RefreshCw className={cn('h-[18px] w-[18px] stroke-[1.5]', busy && 'animate-spin motion-reduce:animate-none')} />
           <span>{busy ? t('account.status.syncing') : syncStatus === 'pending' || syncStatus === 'error' ? t('sync.clickToSync') : t('account.syncNow')}</span>
-        </button>
+        </Button>
         <span id="sync-status-description" className="sr-only" role="status" aria-live="polite">
           {t(`account.status.${syncStatus}`)}
         </span>

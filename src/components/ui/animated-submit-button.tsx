@@ -74,9 +74,13 @@ export const AnimatedSubmitButton: React.FC<AnimatedSubmitButtonProps> = ({
   return (
     <Button
       asChild
-      variant={isSuccess ? 'success' : 'default'}
+      variant={isSuccess ? 'outline' : 'default'}
       disabled={disabled || isLoading}
-      className={cn('relative overflow-hidden rounded-xl px-5 text-xs sm:text-sm shadow-xs', className)}
+      className={cn(
+        'relative overflow-hidden px-5 text-xs sm:text-sm',
+        isSuccess && 'border-success/40 text-success-strong',
+        className
+      )}
     >
       <motion.button
         type={type}
@@ -106,7 +110,7 @@ export const AnimatedSubmitButton: React.FC<AnimatedSubmitButtonProps> = ({
               aria-hidden="true"
             >
               {isLoading ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" />
-                : isSuccess ? <Check className="h-4 w-4 stroke-[3]" /> : icon}
+                : isSuccess ? <Check className="h-4 w-4 stroke-[2.5] text-success-strong" /> : icon}
             </motion.span>
             <span>{isLoading ? loadingLabel : isSuccess ? successLabel : label}</span>
           </span>

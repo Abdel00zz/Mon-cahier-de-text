@@ -11,17 +11,27 @@ const PATTERNS = [
 const FORBIDDEN_NAMES = /(?:firebase-adminsdk|service-account|serviceAccount)[^/]*\.json$|\.(?:jks|keystore|p12|pfx)$/i;
 const SELF = 'scripts/validation/check-secrets.mjs';
 
+const walkWorkspace = (dir = '.', out = []) => {
+  const skip = new Set(['.git', 'node_modules', 'dist', 'tmp', 'artifacts', '.playwright-cli']);
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (skip.has(entry.name)) continue;
+    const rel = dir === '.' ? entry.name : `${dir}/${entry.name}`;
+    if (entry.isDirectory()) walkWorkspace(rel, out);
+    else out.push(rel);
+  }
+  return out;
+};
+
 const listFiles = (args) => {
   const result = spawnSync('git', args, { encoding: 'utf8', windowsHide: true });
-  if (result.status !== 0) throw new Error(`git ${args.join(' ')} failed`);
+  if (result.status !== 0) return null;
   return result.stdout.split('\0').filter(Boolean);
 };
 
-// Tracked plus staged additions; untracked files are covered by .gitignore.
-const files = new Set([
-  ...listFiles(['ls-files', '-z']),
-  ...listFiles(['diff', '--cached', '--name-only', '--diff-filter=AM', '-z']),
-]);
+// Tracked plus staged additions; falls back to workspace scan if .git is absent.
+const tracked = fs.existsSync('.git') ? listFiles(['ls-files', '-z']) : null;
+const staged = tracked ? listFiles(['diff', '--cached', '--name-only', '--diff-filter=AM', '-z']) : null;
+const files = new Set(tracked ? [...tracked, ...(staged ?? [])] : walkWorkspace());
 
 const findings = [];
 for (const file of files) {

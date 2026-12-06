@@ -7,7 +7,8 @@ import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSyn
 import { useLocale } from '@/i18n/LocaleProvider';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { hasHomeworkMention, splitRemarkContent } from '@/domain/evaluations/homeworkNumbering';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
+import { Button } from '@/components/ui/button';
+import { renderDescriptionWithBold } from '@/components/ui/typography/textFormat';
 import { DateCard, MultiDateCard, TableRow } from './TableRow';
 import { SessionDocuments } from './SessionDocuments';
 import { sortAttributes } from './tableSortAttributes';
@@ -191,10 +192,11 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
             ].filter(Boolean).join(' ')}
             style={{ gridTemplateRows: `repeat(${visualRowCount}, minmax(38px, auto))` }}
         >
-            <button
+            <Button
                 type="button"
+                variant="ghost"
                 data-session-cell="date"
-                className={`flex min-h-[44px] min-w-0 items-center justify-center self-stretch px-1 py-1 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary hover:bg-primary/5 active:bg-primary/10 transition-colors ${dividerClass} ${hasWarning ? 'bg-warning/10' : (hasAssignedDate ? 'bg-muted/10' : 'bg-transparent')}`}
+                className={`flex h-auto min-h-[44px] min-w-0 items-center justify-center self-stretch rounded-none px-1 py-1 hover:bg-accent/60 active:bg-accent transition-colors ${dividerClass} ${hasWarning ? 'bg-warning/10' : (hasAssignedDate ? 'bg-muted/15' : 'bg-transparent')}`}
                 style={{ gridColumn: 1, gridRow: `1 / span ${visualRowCount}` }}
                 onClick={(e) => {
                     e.stopPropagation();
@@ -218,7 +220,7 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                 ) : (
                     <DateCard dateStr={uniqueDates[0]} hasWarning={hasWarning} />
                 )}
-            </button>
+            </Button>
 
             {mergeContent ? (
                 <div
@@ -253,13 +255,14 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                 className={`flex flex-col justify-center items-start min-w-0 self-stretch p-1 sm:p-1.5 transition-colors ${hasWarning ? 'bg-alert/[0.055]' : 'bg-transparent'}`}
                 style={{ gridColumn: 3, gridRow: `1 / span ${visualRowCount}` }}
             >
-                <button
+                <Button
                     type="button"
+                    variant="ghost"
                     onClick={(e) => { e.stopPropagation(); onOpenRemark?.(items[0].indices); }}
                     title={t('remark.editTitle')}
                     aria-label={t('remark.editTitle')}
                     data-remark-cell="true"
-                    className="flex min-h-11 h-full flex-1 w-full cursor-pointer touch-manipulation flex-col items-start justify-center text-start gap-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                    className="flex min-h-11 h-full flex-1 w-full flex-col items-start justify-center text-start gap-1.5 rounded-lg px-2 py-1.5 font-normal hover:bg-accent/60"
                 >
                     {(() => {
                       const { homeworkLine, otherRemark } = splitRemarkContent(displayRemark);
@@ -295,7 +298,7 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                         {annotation}
                       </span>
                     ))}
-                </button>
+                </Button>
                 <SessionDocuments documents={uniqueDates.flatMap(date => getSessionDocuments?.(date) ?? [])} onOpen={onOpenDocumentPreview}/>
             </div>
         </div>

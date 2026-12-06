@@ -1,306 +1,297 @@
-// Bus de synchronisation : découple les producteurs de modifications
-// (Editor, useClassManager, ConfigModal) du consommateur (useCloudSync).
-// État module-level : les marqueurs "dirty" survivent aux démontages de composants.
-import { dequal } from 'dequal';
-import { createStore } from 'zustand/vanilla';
-import { writeDurably } from '../storage/safeStorage';
+import { bootstrapStore } from './bootstrapStore';
 
-export type SyncEvent = 'dirty' | 'pull-applied' | 'config-changed' | 'classes-changed';
+export type SyncBusEvent = 'dirty' | 'pull-applied' | 'config-changed' | 'classes-changed';
+export type SyncBusListener = (source?: symbol, keys?: string[]) => void;
 
-/**
- * Avancement du rapatriement cloud, publié pour l'interface.
- *
- * `state` décrit la phase : `pulling` pendant la liste et l'emploi du temps,
- * `ready` une fois la liste appliquée, puis `notebooks` pendant la préparation
- * des cahiers (la ou les classes en cours sont alors renseignées).
- * Les abonnés évitent ainsi tout écran bloquant : ils affichent l'avancement.
- */
+export interface SyncClassMetaEntry {
+  localUpdatedAt?: string;
+  lastSyncedAt?: string;
+  rev?: number;
+}
+
+export type SyncMeta = Record<string, SyncClassMetaEntry>;
+
+export interface DeletedClassTombstone {
+  id: string;
+  deletedAt: string;
+}
+
+export interface PendingSyncWork {
+  dirtyClassIds: string[];
+  dirtyClassVersions: Record<string, number>;
+  classesListDirty: boolean;
+  listVersion: number;
+  deletedClassIds: string[];
+  deletedClasses: DeletedClassTombstone[];
+}
+
 export interface SyncProgress {
-    state: 'idle' | 'pulling' | 'ready' | 'notebooks' | 'failed';
-    /** Nombre de cahiers à préparer ; 0 tant que la liste n'est pas connue. */
-    total: number;
-    done: number;
-    classId: string | null;
+  state: 'idle' | 'pulling' | 'notebooks' | 'ready' | 'failed';
+  total: number;
+  done: number;
+  classId: string | null;
 }
 
-const IDLE_PROGRESS: SyncProgress = { state: 'idle', total: 0, done: 0, classId: null };
-const progressStore = createStore<SyncProgress>(() => IDLE_PROGRESS);
-
-/** Fusionne un avancement partiel ; une valeur identique ne réveille personne. */
-export const notifySyncProgress = (next: Partial<SyncProgress>): void => {
-    const current = progressStore.getState();
-    const value: SyncProgress = { ...current, ...next };
-    if (dequal(value, current)) return;
-    progressStore.setState(value, true);
-};
-
-export const readSyncProgress = (): SyncProgress => progressStore.getState();
-
-export const subscribeSyncProgress = (listener: (value: SyncProgress) => void): (() => void) =>
-    progressStore.subscribe(state => listener(state));
-
-export type SyncListener = (source?: symbol, keys?: readonly string[]) => void;
-
-const listeners = new Map<SyncEvent, Set<SyncListener>>();
-const SYNC_PENDING_KEY = 'syncPending_v1';
 const SYNC_META_KEY = 'syncMeta_v1';
-const SETTINGS_SYNC_META_KEY = 'settingsSyncMeta_v1';
+const PENDING_SYNC_KEY = 'pendingSync_v1';
+const SETTINGS_META_KEY = '_settings';
 
-interface PersistedPendingState {
-    dirtySeq: number;
-    dirtyClassVersions: Record<string, number>;
-    /** Format historique, conservé pour migrer les installations existantes. */
-    deletedClassIds: string[];
-    /** Une suppression porte son horodatage pour être comparable au cloud. */
-    deletedClasses?: Record<string, string>;
-    classesListVersion: number;
-    classesListSyncedVersion: number;
-}
+const listeners = new Map<SyncBusEvent, Set<SyncBusListener>>();
+const progressListeners = new Set<() => void>();
 
-interface SettingsSyncMeta {
-    localUpdatedAt?: string;
-    lastSyncedAt?: string;
-    /** Révision cloud des réglages au dernier point commun (voir domain/sync/revisions). */
-    rev?: number;
-}
+let progressSnapshot: SyncProgress = { state: 'idle', total: 0, done: 0, classId: null };
 
-const readPendingState = (): PersistedPendingState | null => {
-    try {
-        const raw = localStorage.getItem(SYNC_PENDING_KEY);
-        return raw ? (JSON.parse(raw) as PersistedPendingState) : null;
-    } catch {
-        return null;
-    }
-};
-
-const persistedPending = readPendingState();
-
-// version par classe plutôt qu'un simple Set : une modification arrivée
-// pendant un push en vol ne doit pas être effacée par le clear de ce push
-// (même principe que le compteur de version de la liste, ci-dessous).
-const dirtyClassVersions = new Map<string, number>(Object.entries(persistedPending?.dirtyClassVersions ?? {}));
-let dirtySeq = persistedPending?.dirtySeq ?? 0;
-const deletedClasses = new Map<string, string>([
-    ...Object.entries(persistedPending?.deletedClasses ?? {}),
-    // Les suppressions en attente créées avant cette version restent valides.
-    ...(persistedPending?.deletedClassIds ?? [])
-        .filter(id => !(persistedPending?.deletedClasses ?? {})[id])
-        .map(id => [id, new Date(0).toISOString()] as [string, string]),
-]);
-// version plutôt que booléen : une modification arrivée pendant un push en vol
-// ne doit pas être effacée par le clear de ce push.
-let classesListVersion = persistedPending?.classesListVersion ?? 0;
-let classesListSyncedVersion = persistedPending?.classesListSyncedVersion ?? 0;
-
-const persistPendingState = (): void => {
-    writeDurably(SYNC_PENDING_KEY, JSON.stringify({
-        dirtySeq,
-        dirtyClassVersions: Object.fromEntries(dirtyClassVersions),
-        deletedClassIds: Array.from(deletedClasses.keys()),
-        deletedClasses: Object.fromEntries(deletedClasses),
-        classesListVersion,
-        classesListSyncedVersion,
-    } satisfies PersistedPendingState));
-};
-
-export interface SyncMeta {
-    [classId: string]: {
-        localUpdatedAt: string;
-        /**
-         * Dernier horodatage où local et cloud étaient identiques (push réussi
-         * ou pull appliqué). Sert à détecter un vrai conflit multi-appareils :
-         * local ET serveur ont tous deux avancé depuis ce point commun.
-         */
-        lastSyncedAt?: string;
-        /** Révision cloud du cahier à ce point commun : base annoncée au prochain envoi. */
-        rev?: number;
-    };
-}
-
-export const readSyncMeta = (): SyncMeta => {
-    try {
-        const raw = localStorage.getItem(SYNC_META_KEY);
-        return raw ? (JSON.parse(raw) as SyncMeta) : {};
-    } catch {
-        return {};
-    }
-};
-
-export const writeSyncMeta = (meta: SyncMeta): void => {
-    try {
-        localStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
-    } catch {
-        // stockage plein : la synchro utilisera l'horodatage courant
-    }
-};
-
-export const touchClassSyncMeta = (classId: string): void => {
-    const meta = readSyncMeta();
-    meta[classId] = { ...meta[classId], localUpdatedAt: new Date().toISOString() };
-    writeSyncMeta(meta);
-};
-
-/** Marque local et cloud comme identiques à cet horodatage (push réussi / pull appliqué). */
-export const markClassSynced = (classId: string, syncedAt: string, rev?: number): void => {
-    const meta = readSyncMeta();
-    meta[classId] = { localUpdatedAt: meta[classId]?.localUpdatedAt ?? syncedAt, lastSyncedAt: syncedAt,
-        ...(rev !== undefined ? { rev } : meta[classId]?.rev !== undefined ? { rev: meta[classId].rev } : {}) };
-    writeSyncMeta(meta);
-};
-
-export const readSettingsSyncMeta = (): SettingsSyncMeta => {
-    try {
-        const raw = localStorage.getItem(SETTINGS_SYNC_META_KEY);
-        return raw ? (JSON.parse(raw) as SettingsSyncMeta) : {};
-    } catch {
-        return {};
-    }
-};
-
-export const touchSettingsSyncMeta = (): string => {
-    const updatedAt = new Date().toISOString();
-    try {
-        const current = readSettingsSyncMeta();
-        localStorage.setItem(SETTINGS_SYNC_META_KEY, JSON.stringify({ ...current, localUpdatedAt: updatedAt }));
-    } catch {
-        // stockage indisponible : le serveur utilisera son heure si besoin
-    }
-    return updatedAt;
-};
-
-export const markSettingsSynced = (syncedAt: string, rev?: number): void => {
-    try {
-        const current = readSettingsSyncMeta();
-        localStorage.setItem(SETTINGS_SYNC_META_KEY, JSON.stringify({
-            localUpdatedAt: current.localUpdatedAt ?? syncedAt,
-            lastSyncedAt: syncedAt,
-            rev: rev ?? current.rev,
-        } satisfies SettingsSyncMeta));
-    } catch {
-        // non critique
-    }
-};
-
-const removeClassSyncMeta = (classId: string): void => {
-    const meta = readSyncMeta();
-    if (meta[classId]) {
-        delete meta[classId];
-        writeSyncMeta(meta);
-    }
-};
-
-const emit = (event: SyncEvent, source?: symbol, keys?: readonly string[]): void => {
-    listeners.get(event)?.forEach(listener => listener(source, keys));
-};
-
-export const subscribe = (event: SyncEvent, listener: SyncListener): (() => void) => {
-    if (!listeners.has(event)) listeners.set(event, new Set());
-    listeners.get(event)!.add(listener);
-    return () => listeners.get(event)?.delete(listener);
-};
-
-export const markClassDirty = (classId: string): void => {
-    dirtyClassVersions.set(classId, ++dirtySeq);
-    deletedClasses.delete(classId);
-    persistPendingState();
-    emit('dirty');
-};
-
-/**
- * Met à jour à la fois l'horodatage de synchronisation (syncMeta) et la file d'attente (syncPending)
- * en un seul cycle atomique pour éviter deux passes I/O localStorage consécutives.
- */
-export const commitClassMutation = (classId: string): void => {
-    const meta = readSyncMeta();
-    meta[classId] = { ...meta[classId], localUpdatedAt: new Date().toISOString() };
-    writeSyncMeta(meta);
-
-    dirtyClassVersions.set(classId, ++dirtySeq);
-    deletedClasses.delete(classId);
-    persistPendingState();
-    emit('dirty');
-};
-
-export const markClassesListDirty = (): void => {
-    classesListVersion += 1;
-    persistPendingState();
-    emit('dirty');
-};
-
-export const markClassDeleted = (classId: string): void => {
-    deletedClasses.set(classId, new Date().toISOString());
-    dirtyClassVersions.delete(classId);
-    removeClassSyncMeta(classId);
-    classesListVersion += 1;
-    persistPendingState();
-    emit('dirty');
-};
-
-/** Émis après qu'un pull cloud a réécrit le localStorage : les hooks rechargent leur état. */
-export const notifyPullApplied = (): void => {
-    emit('pull-applied');
-};
-
-/** Informe les autres instances de useClassManager d'une mutation locale. */
-export const notifyClassesChanged = (): void => {
-    emit('classes-changed');
-};
-
-/** Synchronise les instances locales de configuration entre les vues.
- *  `keys` liste les réglages réellement modifiés : l'emploi du temps, qui porte
- *  les séances, part tout de suite (voir `settingsPush`). */
-export const notifyConfigChanged = (source?: symbol, keys?: readonly string[]): void => {
-    emit('config-changed', source, keys);
-};
-
-/** Rafraîchit les projections de notifications après une mutation locale
- *  (ignoré/restauré, métadonnée d'impression, etc.) sans coupler l'UI au stockage. */
-
-/** Restore the queue belonging to the newly activated account, without deleting it. */
-export const reloadSyncState = (): void => {
-    const state = readPendingState();
-    dirtyClassVersions.clear();
-    deletedClasses.clear();
-    for (const [id, version] of Object.entries(state?.dirtyClassVersions ?? {})) dirtyClassVersions.set(id, version);
-    for (const [id, deletedAt] of Object.entries(state?.deletedClasses ?? {})) deletedClasses.set(id, deletedAt);
-    for (const id of state?.deletedClassIds ?? []) if (!deletedClasses.has(id)) deletedClasses.set(id, new Date(0).toISOString());
-    dirtySeq = state?.dirtySeq ?? 0;
-    classesListVersion = state?.classesListVersion ?? 0;
-    classesListSyncedVersion = state?.classesListSyncedVersion ?? 0;
-};
-
-export interface PendingWork {
-    dirtyClassIds: string[];
-    /** version capturée par classe : ne nettoyer que si inchangée depuis */
-    dirtyClassVersions: Record<string, number>;
-    deletedClassIds: string[];
-    deletedClasses: Array<{ id: string; deletedAt: string }>;
-    classesListDirty: boolean;
-    listVersion: number;
-}
-
-export const getPendingWork = (): PendingWork => ({
-    dirtyClassIds: Array.from(dirtyClassVersions.keys()),
-    dirtyClassVersions: Object.fromEntries(dirtyClassVersions),
-    deletedClassIds: Array.from(deletedClasses.keys()),
-    deletedClasses: Array.from(deletedClasses, ([id, deletedAt]) => ({ id, deletedAt })),
-    classesListDirty: classesListVersion > classesListSyncedVersion,
-    listVersion: classesListVersion,
+const EMPTY_PENDING = (): PendingSyncWork => ({
+  dirtyClassIds: [],
+  dirtyClassVersions: {},
+  classesListDirty: false,
+  listVersion: 0,
+  deletedClassIds: [],
+  deletedClasses: [],
 });
 
-export const hasPendingWork = (): boolean =>
-    classesListVersion > classesListSyncedVersion || dirtyClassVersions.size > 0 || deletedClasses.size > 0;
-
-export const clearPendingWork = (work: PendingWork): void => {
-    // une classe re-modifiée pendant le push (version avancée) reste sale
-    for (const [id, version] of Object.entries(work.dirtyClassVersions)) {
-        if (dirtyClassVersions.get(id) === version) dirtyClassVersions.delete(id);
-    }
-    work.deletedClasses.forEach(({ id, deletedAt }) => {
-        // Une éventuelle suppression plus récente ne doit pas être acquittée
-        // par la réponse d'un push plus ancien.
-        if (deletedClasses.get(id) === deletedAt) deletedClasses.delete(id);
-    });
-    classesListSyncedVersion = Math.max(classesListSyncedVersion, work.listVersion);
-    persistPendingState();
+const emit = (event: SyncBusEvent, source?: symbol, keys?: string[]) => {
+  const set = listeners.get(event);
+  if (!set) return;
+  for (const listener of [...set]) {
+    listener(source, keys);
+  }
 };
+
+export function subscribe(event: SyncBusEvent, listener: SyncBusListener): () => void {
+  let set = listeners.get(event);
+  if (!set) {
+    set = new Set();
+    listeners.set(event, set);
+  }
+  set.add(listener);
+  return () => {
+    set?.delete(listener);
+  };
+}
+
+export function readSyncProgress(): SyncProgress {
+  return progressSnapshot;
+}
+
+export function subscribeSyncProgress(listener: () => void): () => void {
+  progressListeners.add(listener);
+  return () => {
+    progressListeners.delete(listener);
+  };
+}
+
+export function notifySyncProgress(update: Partial<SyncProgress> & { state: SyncProgress['state'] }): void {
+  const next: SyncProgress = {
+    state: update.state,
+    total: update.total ?? 0,
+    done: update.done ?? 0,
+    classId: update.classId ?? null,
+  };
+  if (
+    next.state === progressSnapshot.state &&
+    next.total === progressSnapshot.total &&
+    next.done === progressSnapshot.done &&
+    next.classId === progressSnapshot.classId
+  ) {
+    return;
+  }
+  progressSnapshot = next;
+  for (const listener of [...progressListeners]) {
+    listener();
+  }
+}
+
+export function readSyncMeta(storage: Storage | undefined = typeof localStorage !== 'undefined' ? localStorage : undefined): SyncMeta {
+  if (!storage) return {};
+  try {
+    const raw = storage.getItem(SYNC_META_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as SyncMeta) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function writeSyncMeta(meta: SyncMeta, storage: Storage | undefined = typeof localStorage !== 'undefined' ? localStorage : undefined): void {
+  if (!storage) return;
+  try {
+    storage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+  } catch {
+    /* ignore storage quota failures on metadata */
+  }
+}
+
+export function readSettingsSyncMeta(): SyncClassMetaEntry {
+  return readSyncMeta()[SETTINGS_META_KEY] ?? {};
+}
+
+export function touchSettingsSyncMeta(at = new Date().toISOString()): void {
+  const meta = readSyncMeta();
+  meta[SETTINGS_META_KEY] = {
+    ...meta[SETTINGS_META_KEY],
+    localUpdatedAt: at,
+  };
+  writeSyncMeta(meta);
+}
+
+export function touchClassSyncMeta(classId: string, at = new Date().toISOString()): void {
+  const meta = readSyncMeta();
+  meta[classId] = {
+    ...meta[classId],
+    localUpdatedAt: at,
+  };
+  writeSyncMeta(meta);
+}
+
+export function markClassSynced(classId: string, updatedAt: string, rev?: number): void {
+  const meta = readSyncMeta();
+  meta[classId] = {
+    ...meta[classId],
+    localUpdatedAt: meta[classId]?.localUpdatedAt ?? updatedAt,
+    lastSyncedAt: updatedAt,
+    ...(rev !== undefined ? { rev } : {}),
+  };
+  writeSyncMeta(meta);
+}
+
+export function getPendingWork(storage: Storage | undefined = typeof localStorage !== 'undefined' ? localStorage : undefined): PendingSyncWork {
+  if (!storage) return EMPTY_PENDING();
+  try {
+    const raw = storage.getItem(PENDING_SYNC_KEY);
+    if (!raw) return EMPTY_PENDING();
+    const parsed = JSON.parse(raw) as Partial<PendingSyncWork>;
+    if (!parsed || typeof parsed !== 'object') return EMPTY_PENDING();
+    return {
+      dirtyClassIds: Array.isArray(parsed.dirtyClassIds) ? parsed.dirtyClassIds.filter((x): x is string => typeof x === 'string') : [],
+      dirtyClassVersions:
+        parsed.dirtyClassVersions && typeof parsed.dirtyClassVersions === 'object' && !Array.isArray(parsed.dirtyClassVersions)
+          ? parsed.dirtyClassVersions
+          : {},
+      classesListDirty: parsed.classesListDirty === true,
+      listVersion: typeof parsed.listVersion === 'number' && Number.isFinite(parsed.listVersion) ? parsed.listVersion : 0,
+      deletedClassIds: Array.isArray(parsed.deletedClassIds) ? parsed.deletedClassIds.filter((x): x is string => typeof x === 'string') : [],
+      deletedClasses: Array.isArray(parsed.deletedClasses) ? parsed.deletedClasses : [],
+    };
+  } catch {
+    return EMPTY_PENDING();
+  }
+}
+
+function writePendingWork(work: PendingSyncWork, storage: Storage | undefined = typeof localStorage !== 'undefined' ? localStorage : undefined): void {
+  if (!storage) return;
+  try {
+    storage.setItem(PENDING_SYNC_KEY, JSON.stringify(work));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function hasPendingWork(): boolean {
+  const work = getPendingWork();
+  return work.dirtyClassIds.length > 0 || work.classesListDirty || work.deletedClassIds.length > 0 || work.deletedClasses.length > 0;
+}
+
+export function markClassDirty(classId: string): void {
+  if (!classId) return;
+  const work = getPendingWork();
+  if (!work.dirtyClassIds.includes(classId)) {
+    work.dirtyClassIds.push(classId);
+  }
+  work.dirtyClassVersions[classId] = (work.dirtyClassVersions[classId] ?? 0) + 1;
+  writePendingWork(work);
+  emit('dirty');
+}
+
+export function commitClassMutation(classId: string): void {
+  touchClassSyncMeta(classId);
+  markClassDirty(classId);
+}
+
+export function markClassesListDirty(): void {
+  const work = getPendingWork();
+  work.classesListDirty = true;
+  work.listVersion += 1;
+  writePendingWork(work);
+  emit('dirty');
+}
+
+export function markClassDeleted(classId: string): void {
+  if (!classId) return;
+  const work = getPendingWork();
+  work.dirtyClassIds = work.dirtyClassIds.filter(id => id !== classId);
+  delete work.dirtyClassVersions[classId];
+  if (!work.deletedClassIds.includes(classId)) {
+    work.deletedClassIds.push(classId);
+  }
+  const now = new Date().toISOString();
+  const existingIndex = work.deletedClasses.findIndex(item => item.id === classId);
+  if (existingIndex === -1) {
+    work.deletedClasses.push({ id: classId, deletedAt: now });
+  } else {
+    work.deletedClasses[existingIndex] = { id: classId, deletedAt: now };
+  }
+  work.classesListDirty = true;
+  work.listVersion += 1;
+  writePendingWork(work);
+
+  const meta = readSyncMeta();
+  if (meta[classId]) {
+    delete meta[classId];
+    writeSyncMeta(meta);
+  }
+  emit('dirty');
+}
+
+export function clearPendingWork(acknowledged: PendingSyncWork): void {
+  const current = getPendingWork();
+  const ackedIds = new Set(acknowledged.dirtyClassIds);
+  const nextDirtyIds = current.dirtyClassIds.filter(id => {
+    if (!ackedIds.has(id)) return true;
+    const currentVersion = current.dirtyClassVersions[id] ?? 0;
+    const ackedVersion = acknowledged.dirtyClassVersions[id] ?? 0;
+    return currentVersion > ackedVersion;
+  });
+
+  const nextVersions: Record<string, number> = {};
+  for (const id of nextDirtyIds) {
+    if (current.dirtyClassVersions[id] !== undefined) {
+      nextVersions[id] = current.dirtyClassVersions[id];
+    }
+  }
+
+  const listCleared = acknowledged.listVersion > 0 && current.listVersion <= acknowledged.listVersion;
+  const ackedDeletedIds = new Set([
+    ...acknowledged.deletedClassIds,
+    ...acknowledged.deletedClasses.map(item => item.id),
+  ]);
+
+  const next: PendingSyncWork = {
+    dirtyClassIds: nextDirtyIds,
+    dirtyClassVersions: nextVersions,
+    classesListDirty: listCleared ? false : current.classesListDirty,
+    listVersion: current.listVersion,
+    deletedClassIds: current.deletedClassIds.filter(id => !ackedDeletedIds.has(id)),
+    deletedClasses: current.deletedClasses.filter(item => !ackedDeletedIds.has(item.id)),
+  };
+  writePendingWork(next);
+}
+
+export function notifyPullApplied(source?: symbol): void {
+  emit('pull-applied', source);
+}
+
+export function notifyConfigChanged(source?: symbol, keys?: string[]): void {
+  emit('config-changed', source, keys);
+}
+
+export function notifyClassesChanged(source?: symbol): void {
+  emit('classes-changed', source);
+}
+
+export function reloadSyncState(): void {
+  bootstrapStore.reset();
+  notifySyncProgress({ state: 'idle', total: 0, done: 0, classId: null });
+  emit('pull-applied');
+}

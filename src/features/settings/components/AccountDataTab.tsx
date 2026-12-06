@@ -1,9 +1,10 @@
 import React from 'react';
 import type { AppConfig } from '@/types';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { Button } from '@/components/ui/button';
 import { HardDriveDownload, HardDriveUpload } from '@/components/ui/icons';
 import { AccountTab } from './AccountTab';
-import { SettingsPanel, SettingsRow, SettingsSection, settingsButtonClass } from './SettingsPrimitives';
+import { SettingsPanel, SettingsRow, SettingsSection } from './SettingsPrimitives';
 
 const ArchivesSection = React.lazy(() => import('./ArchivesSection').then(m => ({ default: m.ArchivesSection })));
 
@@ -22,16 +23,16 @@ export const AccountDataTab: React.FC<AccountDataTabProps> = ({ config, onExport
 
       <SettingsSection title={t('settings.backupTitle')} icon={HardDriveDownload}>
         <SettingsRow label={t('settings.exportTitle')} hint={t('settings.exportAction')}>
-          <button type="button" onClick={onExport} className={settingsButtonClass}>
+          <Button type="button" variant="outline" onClick={onExport}>
             <HardDriveDownload className="h-[18px] w-[18px] stroke-[1.5]" />
             <span>{t('settings.exportButton')}</span>
-          </button>
+          </Button>
         </SettingsRow>
         <SettingsRow label={t('settings.importTitle')} hint={t('settings.importAction')}>
-          <button type="button" onClick={onImport} className={settingsButtonClass}>
+          <Button type="button" variant="outline" onClick={onImport}>
             <HardDriveUpload className="h-[18px] w-[18px] stroke-[1.5]" />
             <span>{t('settings.importButton')}</span>
-          </button>
+          </Button>
         </SettingsRow>
       </SettingsSection>
 

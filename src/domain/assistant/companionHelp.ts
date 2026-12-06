@@ -1,4 +1,4 @@
-import type { GuideReference } from '../../constants/guide/model';
+import type { GuideReference } from '../../features/guide/content/model';
 import type { ClassGuidance } from './classGuidance';
 import type { CompanionDecision } from './companionDecision';
 

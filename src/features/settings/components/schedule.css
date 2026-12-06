@@ -1,15 +1,14 @@
 .schedule-tab {
-  --schedule-enamel: var(--codex-enamel, #285b50);
+  --schedule-enamel: hsl(var(--primary));
   --schedule-paper: hsl(var(--card));
-  --schedule-wash: color-mix(in srgb, var(--schedule-enamel) 5%, var(--schedule-paper));
-  --schedule-rule: color-mix(in srgb, var(--schedule-enamel) 15%, var(--schedule-paper));
+  --schedule-wash: hsl(var(--muted) / 0.65);
+  --schedule-rule: hsl(var(--border));
   --schedule-secondary: hsl(var(--muted-foreground));
   display: grid;
   gap: 10px;
   min-width: 0;
   container-type: inline-size;
 }
-.dark .schedule-tab { --schedule-enamel: var(--codex-enamel, #9bcabb); }
 
 .schedule-periods {
   display: flex;
@@ -23,38 +22,39 @@
 }
 .schedule-tab .schedule-periods [role='tablist'] {
   display: inline-flex;
-  gap: 4px;
+  align-items: center;
+  gap: 2px;
   max-width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  padding: 3px;
+  border: 1px solid hsl(var(--border) / 0.7);
+  border-radius: 10px;
+  background: hsl(var(--muted));
   box-shadow: none;
 }
 .schedule-tab .schedule-periods [role='tab'] {
   flex: 0 1 auto;
   min-width: 44px;
-  min-height: 44px;
-  padding: 4px 12px;
+  min-height: 36px;
+  padding: 6px 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 7px;
   color: var(--schedule-secondary);
   background: transparent;
-  font-size: .75rem;
+  font-size: .8125rem;
   font-weight: 500;
   line-height: 1.3;
   white-space: nowrap;
-  transition: background-color 160ms ease, color 160ms ease, transform 140ms ease;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
 }
 .schedule-tab .schedule-periods [role='tab'][data-state='active'] {
-  color: var(--schedule-enamel);
-  font-weight: 650;
-  background: color-mix(in srgb, var(--schedule-enamel) 12%, var(--schedule-paper));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--schedule-enamel) 22%, transparent);
+  color: hsl(var(--foreground));
+  font-weight: 600;
+  background: hsl(var(--card));
+  box-shadow: 0 1px 2px hsl(var(--foreground) / 0.08);
 }
 .schedule-tab .schedule-periods [role='tab']:focus-visible,
 .schedule-cell__select:focus-visible {
-  outline: 2px solid var(--schedule-enamel);
+  outline: 2px solid hsl(var(--ring));
   outline-offset: -2px;
 }
 

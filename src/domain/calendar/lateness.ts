@@ -1,4 +1,4 @@
-import { AbsencePeriod, AppLocale, NotificationSettings, ScheduleSlot } from '../../types.js';
+import { AbsencePeriod, AppLocale, NotificationSettings, ScheduleSlot } from '../../types/index.js';
 import { scheduleClassLabel } from '../classes/classAbbreviation.js';
 import { classIdentityFor } from '../classes/classIdentity.js';
 import { conciseNotificationText } from '../notifications/notificationPresentation.js';

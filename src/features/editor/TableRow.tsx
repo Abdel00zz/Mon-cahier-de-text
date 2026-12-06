@@ -1,7 +1,7 @@
 import { dateOrderWarnings } from '@/domain/calendar/dateOrder';
 import React, { useCallback, FC, memo } from 'react';
 import { ContentRenderer } from './ContentRenderer';
-import { TOP_LEVEL_TYPE_CONFIG } from '@/constants';
+import { TOP_LEVEL_TYPE_CONFIG } from '@/lib/constants/type-maps';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { detectTextDirection } from '@/lib/text/textDirection';
 import { indicesKey } from '@/domain/notebook/lessonRows';
@@ -9,6 +9,7 @@ import { DateCell, RemarkCell } from './tableRowCells';
 import type { TableRowProps } from './tableRowTypes';
 export { DateCard, MultiDateCard } from './tableRowCells';
 import './editorRowStates.css';
+import { Button } from '@/components/ui/button';
 import { GripVertical } from './editorIcons';
 import { TABLE_GRID_CLASS } from './editorConstants';
 
@@ -158,8 +159,10 @@ const TableRowComponent: FC<TableRowProps> = ({
         renderedContent
       )}
       {sortable && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           data-reorder-handle
           onClick={event => event.stopPropagation()}
           className="editor-reorder-handle"
@@ -167,7 +170,7 @@ const TableRowComponent: FC<TableRowProps> = ({
           title={t('editor.reorderHandle')}
         >
           <GripVertical size={13} strokeWidth={2.2} aria-hidden="true" />
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -196,10 +199,11 @@ const TableRowComponent: FC<TableRowProps> = ({
       onDoubleClickCapture={handleContentDoubleClickCapture}
       onDoubleClick={event => event.stopPropagation()}
     >
-      <button
+      <Button
         type="button"
+        variant="ghost"
         data-editor-cell="date"
-        className={`min-w-0 flex flex-col items-stretch justify-center self-stretch select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${dividerClass} ${dateBottomBorder} cursor-pointer hover:bg-primary/5 active:bg-primary/10 transition-colors`}
+        className={`h-auto min-w-0 flex flex-col items-stretch justify-center self-stretch rounded-none p-0 ${dividerClass} ${dateBottomBorder} hover:bg-accent/60 active:bg-accent transition-colors`}
         onClick={(event) => {
           event.stopPropagation();
           if (onOpenDateModal) {
@@ -212,7 +216,7 @@ const TableRowComponent: FC<TableRowProps> = ({
         aria-label={t('selection.chooseDate')}
       >
         <DateCell dateStr={data.date} merge={dateMerge} hasWarning={hasWarning} isSelected={isSelected} hasAssignedDate={hasAssignedDate} />
-      </button>
+      </Button>
 
       {contentCell}
 

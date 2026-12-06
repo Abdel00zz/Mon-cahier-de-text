@@ -41,31 +41,30 @@ La grille `timetable` est la source de vérité de l’emploi du temps. Les `sch
 
 | Emplacement | Responsabilité |
 |---|---|
-| `src/app/` | Entrée enseignant, composition des écrans et préchargement |
+| `src/app/` | Entrée enseignant, composition des écrans, `navigation/`, `providers/` et `state/` |
 | `src/features/` | Authentification, classes, cahier, évaluations, paramètres, guide et messages |
-| `src/domain/` | Modules métier par domaine : calendrier, classes, curriculum, cahier, évaluations et notifications |
-| `src/infrastructure/` | Stockage, synchronisation, push, notifications locales et impression |
-| `src/components/` | UI partagée : navigation, support et typographie |
-| `src/hooks/`, `src/contexts/` | État React partagé ; les hooks propres à un écran restent dans sa feature |
-| `src/lib/`, `src/platform/` | Outils communs et intégration aux appareils |
-| `src/constants/`, `src/types.ts`, `src/i18n/` | Types, constantes, traductions et contexte de langue |
-| `src/admin/` | Interface d’administration, compilée séparément |
-| `src/styles/` | Styles globaux : thème, jetons de design et animations |
-| `api/` | Fonctions serverless, authentification, Redis et push |
+| `src/domain/` | Modules métier purs : calendrier, classes, cahier, évaluations, messages et notifications |
+| `src/infrastructure/` | Stockage, synchronisation, push, impression et intégration appareil (`device/`) |
+| `src/components/` | Primitives UI partagées (`components/ui/`, dont `typography/`) |
+| `src/hooks/` | Hooks React génériques partagés |
+| `src/lib/` | Utilitaires, configuration (`config/`) et constantes (`constants/`) |
+| `src/types/`, `src/i18n/` | Types TypeScript, traductions (`messages/`) et contexte de langue |
+| `src/admin/` | Console d’administration, compilée séparément (`admin.html`) |
+| `src/styles/` | Styles globaux : thème, jetons de design et surfaces |
+| `api/` | Fonctions serverless ; modules partagés dans `api/_lib/` (`admin/`, `firebase/`) |
 | `server/` | Serveur local ; simulations des API dans `server/dev/` |
-| `build/` | Budget des bundles et plugins Vite |
-| `tests/` | Suites de tests et leurs lanceurs |
-| `scripts/` | Validation, benchmarks, génération d’assets et aperçus de développement |
-| `public/` | Contenus officiels, calendrier, guide et icônes |
-| `docs/` | Architecture, guides, exploitation, audits et analyses documentaires |
+| `tests/` | Suites de tests organisées par domaine (`tests/run-all.mjs`) |
+| `scripts/` | Outils classés : `assets/`, `benchmarks/`, `firebase/`, `preview/`, `quality/`, `release/`, `validation/`, `vite/` |
+| `public/` | Contenus officiels, calendrier, guide, icônes et service worker |
+| `docs/` | Documentation active ([architecture](docs/architecture.md), [carte des routes](docs/routes.md)) et [archives](docs/archive/) |
 
 L’alias `@/` pointe vers `src/`. Les API restent à la racine pour leur découverte par Vercel. Les chemins publics, les clés de stockage et les routes de l’application restent stables.
 
-La documentation détaillée se trouve dans [docs/architecture/architecture.md](docs/architecture/architecture.md). Les bancs de prévisualisation (`scripts/guide-preview/`) ne sont pas des entrées de compilation et ne sont jamais publiés.
+La documentation détaillée se trouve dans [docs/architecture.md](docs/architecture.md) et [docs/routes.md](docs/routes.md). L’application d’aperçu unifiée (`scripts/preview/`) n’est pas une entrée de compilation et n’est jamais publiée.
 
 ## Développement
 
-L’application est une PWA : elle s’installe depuis le navigateur (Android, ordinateur, iPhone/iPad). Les notifications et leur mise en service sont décrites dans [docs/operations/notifications-push.md](docs/operations/notifications-push.md).
+L’application est une PWA : elle s’installe depuis le navigateur (Android, ordinateur, iPhone/iPad).
 
 ```bash
 npm run dev
@@ -75,31 +74,24 @@ npm run check:unused
 npm run check:i18n
 npm run check:headers
 npm test
-npm run test:pilotage
-npm run test:editor
-npm run test:notifications
-npm run test:admin-sync
-npm run test:guide
 npm run build
 npm run check:bundle
 npm run check
 ```
 
 - `lint` vérifie TypeScript.
-- `check:architecture` interdit les variables inutilisées, les dépendances du domaine vers React, les imports d’écrans dans les primitives UI et les imports client vers les API privées.
+- `check:architecture` interdit les variables inutilisées, les fichiers parasites à la racine, les dépendances du domaine vers React, les imports d’écrans dans les primitives UI et les imports client vers les API privées.
 - `check:unused` détecte fichiers, exports et dépendances orphelins.
 - `check:i18n` impose la parité FR/EN/AR et l'absence de clé utilisée sans traduction.
 - `check:headers` vérifie que `vercel.json` conserve HSTS, CSP et les autres en-têtes de sécurité.
 - `check:bundle` compare le poids gzippé de `dist/assets` aux budgets de `scripts/validation/check-bundle-budget.mjs`.
-- `npm test` lance toutes les suites TypeScript, dont les tests de rendu de l’éditeur. Le test PowerShell du script de publication se lance séparément : `pwsh -File tests/test-auto-commit.ps1`.
+- `npm test` lance toutes les suites TypeScript via `tests/run-all.mjs`.
 - `build` produit les entrées enseignant et administration ainsi que le service worker.
-- `check` exécute toute la chaîne de qualité, y compris les traductions, avec une seule vérification TypeScript. La même chaîne est rejouée par l’intégration continue (`.github/workflows/ci.yml`) ; voir [docs/architecture/infrastructure.md](docs/architecture/infrastructure.md).
+- `check` exécute toute la chaîne de qualité, y compris les traductions, avec une seule vérification TypeScript.
 
-La publication s'effectue par `./auto_commitv2.ps1` : verrou local récupérable, blocage des secrets,
+La publication s'effectue par `./scripts/release/publish.ps1` : verrou local récupérable, blocage des secrets,
 vérification des motifs de conflit, message de commit déduit des fichiers, puis push sans force-push.
-Voir `./auto_commitv2.ps1 -Help` pour les modes `-DryRun`, `-Doctor`, `-Recover` et `-NoPush`.
-Son comportement est couvert par `tests/test-auto-commit.ps1` : synchronisation par rebase avec
-changements locaux, conflit de rebase (abandon propre, aucun marqueur, aucun stash) et diagnostic.
+Voir `./scripts/release/publish.ps1 -Help` pour les modes `-DryRun`, `-Doctor`, `-Recover` et `-NoPush`.
 
 ## Technologies
 
@@ -111,8 +103,8 @@ React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Lucide, Immer, KaTeX, Vercel
 - Mots de passe hachés avec `scrypt`.
 - Synchronisation par classe et travail hors ligne.
 - Notifications web push avec validation centralisée des types.
-- Contrôle des motifs de conflit non résolus et des fichiers sensibles par le script de publication (`auto_commitv2.ps1`).
-- Budget de 320 kB par chunk non compressé (`build/optimization.ts`) ; les écrans lourds, les modales et KaTeX sont chargés à la demande.
+- Contrôle des motifs de conflit non résolus et des fichiers sensibles par le script de publication (`scripts/release/publish.ps1`).
+- Budget de 320 kB par chunk non compressé (`scripts/vite/optimization.ts`) ; les écrans lourds, les modales et KaTeX sont chargés à la demande.
 - `npm run analyze` publie la taille réelle de chaque chunk et **échoue** au-delà du budget : c'est le garde-fou budgétaire du projet.
 - Aucun script analytics tiers n'est embarqué : le premier affichage ne dépend d'aucune mesure réseau externe.
 

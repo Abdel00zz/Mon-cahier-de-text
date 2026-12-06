@@ -1,5 +1,5 @@
 import { CreateClassModal } from '@/features/dashboard/modals/CreateClassModal';
-import { useClassManager } from '@/hooks/useClassManager';
+import { useClassManager } from '@/app/state/useClassManager';
 import { classRosterPatch, historicalStudentNames } from '@/domain/evaluations/classRosterSync';
 import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -15,7 +15,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { bidiIsolate, textDirectionAttribute } from '@/lib/text/textDirection';
 import { translateLocaleMessage } from '@/i18n/messages';
-import { formatLocalizedClassDisplayName } from '@/constants';
+import { formatLocalizedClassDisplayName } from '@/domain/classes/levels/class-levels';
 import { detectDocumentContentDirection } from '@/domain/evaluations/documentSheet';
 import { buildNotebookControlInsights } from '@/domain/evaluations/notebookControlIntelligence';
 import { ContentDocumentModal } from './ContentDocumentModal';

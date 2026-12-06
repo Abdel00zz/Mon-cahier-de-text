@@ -240,27 +240,29 @@ export const DataTransferModal: React.FC<DataTransferModalProps> = ({ isOpen, on
 
             {/* Deux périmètres : tout, ou seulement les blocs cochés. */}
             <div className="grid gap-2.5 sm:grid-cols-2" role="radiogroup" aria-label={t('transfer.exportScopeAria')}>
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 role="radio"
                 aria-checked={scope === 'all'}
                 onClick={() => setScope('all')}
-                className={`min-h-16 rounded-xl px-4 py-3 text-start transition-all duration-150 cursor-pointer ${scope === 'all' ? 'bg-primary/[0.08] text-foreground border-2 border-primary/50 shadow-xs' : 'bg-background border border-border/80 text-muted-foreground hover:text-foreground hover:bg-muted/40'}`}
+                className={`h-auto min-h-16 flex-col items-start justify-start rounded-xl px-4 py-3 text-start ${scope === 'all' ? 'bg-accent text-foreground border-2 border-primary shadow-xs' : 'bg-background border-border text-muted-foreground hover:text-foreground hover:bg-muted/40'}`}
               >
                 <span className="block text-xs font-bold text-foreground">{t('transfer.scopeAll')}</span>
                 <span className="mt-0.5 block text-[11px] font-medium leading-normal text-muted-foreground">{t('transfer.scopeAllHint')}</span>
-              </button>
+              </Button>
               {chapters.length > 0 && (
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   role="radio"
                   aria-checked={scope === 'chapters'}
                   onClick={() => setScope('chapters')}
-                  className={`min-h-16 rounded-xl px-4 py-3 text-start transition-all duration-150 cursor-pointer ${scope === 'chapters' ? 'bg-primary/[0.08] text-foreground border-2 border-primary/50 shadow-xs' : 'bg-background border border-border/80 text-muted-foreground hover:text-foreground hover:bg-muted/40'}`}
+                  className={`h-auto min-h-16 flex-col items-start justify-start rounded-xl px-4 py-3 text-start ${scope === 'chapters' ? 'bg-accent text-foreground border-2 border-primary shadow-xs' : 'bg-background border-border text-muted-foreground hover:text-foreground hover:bg-muted/40'}`}
                 >
                   <span className="block text-xs font-bold text-foreground">{t('transfer.scopeChapters')}</span>
                   <span className="mt-0.5 block text-[11px] font-medium leading-normal text-muted-foreground">{t('transfer.scopeChaptersHint')}</span>
-                </button>
+                </Button>
               )}
             </div>
 
@@ -268,13 +270,15 @@ export const DataTransferModal: React.FC<DataTransferModalProps> = ({ isOpen, on
               <div className="rounded-xl border border-border/70 bg-background p-2 shadow-xs">
                 <div className="flex items-center justify-between gap-2 px-1.5 py-1">
                   <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground">{t('transfer.chaptersAria')}</span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => setPicked(allPicked ? [] : chapters.map(chapter => chapter.index))}
-                    className="min-h-9 shrink-0 rounded-lg px-2 text-[11px] font-semibold text-primary transition-colors hover:bg-accent cursor-pointer"
+                    className="h-auto min-h-9 shrink-0 rounded-lg px-2 py-1 text-[11px] font-semibold text-primary"
                   >
                     {allPicked ? t('transfer.clearChapters') : t('transfer.selectAllChapters')}
-                  </button>
+                  </Button>
                 </div>
                 <ul className="max-h-60 overflow-y-auto overscroll-contain">
                   {chapters.map(chapter => {
@@ -359,26 +363,28 @@ export const DataTransferModal: React.FC<DataTransferModalProps> = ({ isOpen, on
             {preview && <ImportSummary fileName={fileName} {...preview} />}
 
             <div className="grid gap-2.5 sm:grid-cols-2" aria-label={t('transfer.modeAria')}>
-              <button
+              <Button
                 type="button"
+                variant="outline"
                 disabled={isImporting}
                 onClick={() => { setImportMode('replace'); setReplacementConfirmed(false); }}
                 aria-pressed={importMode === 'replace'}
-                className={`min-h-16 rounded-xl px-4 py-3 text-start transition-all duration-150 ${importMode === 'replace' ? 'bg-primary/[0.08] text-foreground border-2 border-primary/50 shadow-xs' : 'bg-background border border-border/80 text-muted-foreground hover:text-foreground hover:bg-muted/40'}`}
+                className={`h-auto min-h-16 flex-col items-start justify-start rounded-xl px-4 py-3 text-start ${importMode === 'replace' ? 'bg-accent text-foreground border-2 border-primary shadow-xs' : 'bg-background border-border text-muted-foreground hover:text-foreground hover:bg-muted/40'}`}
               >
                 <span className="block text-xs font-bold text-foreground">{t('transfer.replace')}</span>
                 <span className="mt-0.5 block text-[11px] font-medium leading-normal text-muted-foreground">{t('transfer.replaceHint')}</span>
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="outline"
                 disabled={isImporting}
                 onClick={() => { setImportMode('append'); setReplacementConfirmed(false); }}
                 aria-pressed={importMode === 'append'}
-                className={`min-h-16 rounded-xl px-4 py-3 text-start transition-all duration-150 ${importMode === 'append' ? 'bg-primary/[0.08] text-foreground border-2 border-primary/50 shadow-xs' : 'bg-background border border-border/80 text-muted-foreground hover:text-foreground hover:bg-muted/40'}`}
+                className={`h-auto min-h-16 flex-col items-start justify-start rounded-xl px-4 py-3 text-start ${importMode === 'append' ? 'bg-accent text-foreground border-2 border-primary shadow-xs' : 'bg-background border-border text-muted-foreground hover:text-foreground hover:bg-muted/40'}`}
               >
                 <span className="block text-xs font-bold text-foreground">{t('transfer.append')}</span>
                 <span className="mt-0.5 block text-[11px] font-medium leading-normal text-muted-foreground">{t('transfer.appendHint')}</span>
-              </button>
+              </Button>
             </div>
             {preview && importMode === 'replace' && <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border border-destructive/30 p-3 text-sm text-destructive">
               <Checkbox checked={replacementConfirmed} disabled={isImporting} onCheckedChange={checked => setReplacementConfirmed(checked === true)} />

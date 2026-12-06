@@ -1,4 +1,4 @@
-import type { AppLocale } from '../../types.js';
+import type { AppLocale } from '../../types/index.js';
 import { unreadBadgeCount } from './appBadge.js';
 import { defaultNotificationTag, isPushNotificationKind, type PushNotificationPayload } from './notificationTypes.js';
 

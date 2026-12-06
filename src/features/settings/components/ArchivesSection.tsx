@@ -14,7 +14,8 @@ import { Download, CalendarCheck, FolderArchive } from '@/components/ui/icons';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import type { AppConfig } from '@/types';
-import { SettingsRow, SettingsSection, settingsButtonClass } from './SettingsPrimitives';
+import { Button } from '@/components/ui/button';
+import { SettingsRow, SettingsSection } from './SettingsPrimitives';
 
 /**
  * Paramètres ▸ Données ▸ Archives des années scolaires.
@@ -68,10 +69,10 @@ export const ArchivesSection: React.FC<Pick<AppConfig, 'schoolYearStart'>> = ({ 
                 hint={t('archives.description')}
                 icon={FolderArchive}
                 action={
-                    <button type="button" onClick={handleCreate} className={settingsButtonClass}>
+                    <Button type="button" variant="outline" onClick={handleCreate}>
                         <CalendarCheck className="h-[18px] w-[18px] stroke-[1.5]" />
                         <span>{t('archives.action', { year: yearLabel })}</span>
-                    </button>
+                    </Button>
                 }
             >
                 {archives.length > 0 ? archives.map(meta => (
@@ -80,18 +81,20 @@ export const ArchivesSection: React.FC<Pick<AppConfig, 'schoolYearStart'>> = ({ 
                         label={t('archives.year', { year: meta.yearLabel })}
                         hint={`${formatClassCount(meta.classCount)} · ${formatSize(meta.bytes)} · ${new Date(meta.createdAt).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' })}`}
                     >
-                        <button
+                        <Button
                             type="button"
+                            variant="ghost"
+                            size="icon"
                             onClick={() => {
                                 impact('light');
                                 if (!downloadArchive(meta)) toast.error(t('archives.missing'));
                             }}
-                            className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                            className="text-muted-foreground hover:text-foreground"
                             title={t('archives.download')}
                             aria-label={t('archives.download')}
                         >
                             <Download className="h-[18px] w-[18px] stroke-[1.5]" />
-                        </button>
+                        </Button>
                         <AnimatedTrashButton
                             iconOnly
                             size="md"

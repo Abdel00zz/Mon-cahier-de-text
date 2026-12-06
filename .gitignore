@@ -21,12 +21,9 @@ coverage/
 .vercel/
 .turbo/
 *.tsbuildinfo
-*.jks
-*.keystore
 *.p12
 *.pfx
 **/credentials.dpapi.json
-google-services.json
 **/*service-account*.json
 **/*firebase-adminsdk*.json
 **/serviceAccount*.json
@@ -37,6 +34,7 @@ google-services.json
 
 # Editor directories and files
 .claude/
+.playwright-cli/
 .vscode/*
 !.vscode/extensions.json
 .idea
@@ -46,9 +44,6 @@ google-services.json
 *.njsproj
 *.sln
 *.sw?
-
-# Generated UI capture atlas (available in the workspace).
-/screenshots-ui/
 
 # Archives locales
 *.zip

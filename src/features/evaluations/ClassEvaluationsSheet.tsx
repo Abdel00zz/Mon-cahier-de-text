@@ -1,8 +1,9 @@
 import React from 'react';
 import { AppConfig, ClassInfo, ClassEvaluationEntry, LessonsData } from '@/types';
-import { formatLocalizedClassDisplayName, formatLocalizedSubjectDisplayName } from '@/constants';
+import { formatLocalizedClassDisplayName } from '@/domain/classes/levels/class-levels';
+import { formatLocalizedSubjectDisplayName } from '@/lib/constants/subjects';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { useShowsSubjectLabels } from '@/contexts/SubjectScopeContext';
+import { useShowsSubjectLabels } from '@/app/providers/SubjectScopeContext';
 import { Modal } from '@/components/ui/modal';
 import './evaluationReference.css';
 import { DevoirsView } from './DevoirsView';

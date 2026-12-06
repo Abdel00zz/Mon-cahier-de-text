@@ -1,16 +1,26 @@
-import { splitMathText } from './math.js';
+const DISPLAY_DOLLAR_RE = /\$\$[\s\S]*?\$\$/g;
+const BRACKET_MATH_RE = /\\\[[\s\S]*?\\\]/g;
+const PAREN_MATH_RE = /\\\([\s\S]*?\\\)/g;
+const INLINE_DOLLAR_RE = /(?<!\\)\$(?!\$)(?:\\.|[^$\\\n])+(?<!\\)\$/g;
+const BAREME_RE = /\[\[[^\]\n]{1,32}\]\]/g;
+const COLOR_TAG_RE = /\[\/?color(?::[^\]]+)?\]/gi;
+const LATEX_ENV_RE = /\\(?:begin|end)\{[^}]*\}(?:\{[^{}]*\})?/g;
+const LATEX_CMD_RE = /\\[a-zA-Z]+\*?/g;
+const HTML_TAG_RE = /<\/?[a-zA-Z][^>\n]*>/g;
+const MARKDOWN_SYNTAX_RE = /^[ \t]*#{1,6}[ \t]+|[ \t]*(?:\*{1,3}|\+{2}|={2}|`+)/gm;
 
-/** Analyse only readable prose, never formatting commands, list markers or formula variables.
- * This is a detection view: it never changes the saved source or rendered text. */
-export function directionProse(input: unknown): string {
-  return splitMathText(input).filter(part => !part.math).map(part => part.text).join(' ')
-    .replace(/<\/?[a-z][a-z0-9]*(?=[\s/>])(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi, ' ')
-    .replace(/\[\/?(?:color|highlight)(?::[^\]]*)?\]/gi, ' ')
-    .replace(/\\(?:begin|end)\s*\{[^}]*\}/g, ' ')
-    .replace(/\\(?:textcolor|color|colorbox)\s*\{[^}]*\}/g, ' ')
-    .replace(/\\(?:vspace|hspace|bareme)\*?\s*\{[^}]*\}/g, ' ')
-    .replace(/\\item\b[ \t]*(?:\[[^\]]*\])?/g, ' ')
-    .replace(/\\[a-zA-Z]+\*?/g, ' ')
-    .replace(/\[\[[^\]]*\]\]/g, ' ')
-    .replace(/(?:^|\n)[ \t]*(?:#{1,3}[ \t]+)?(?:(?:\([a-zA-Z0-9\u0660-\u0669\u06F0-\u06F9]{1,4}\)|(?:[a-zA-Z]{1,2}|[ivxlcdmIVXLCDM]{1,4}|[0-9\u0660-\u0669\u06F0-\u06F9]+)[.):\-])[ \t]+)+/gm, '\n');
+export function directionProse(text: string): string {
+  if (!text) return '';
+  return text
+    .replace(DISPLAY_DOLLAR_RE, ' ')
+    .replace(BRACKET_MATH_RE, ' ')
+    .replace(PAREN_MATH_RE, ' ')
+    .replace(INLINE_DOLLAR_RE, ' ')
+    .replace(BAREME_RE, ' ')
+    .replace(COLOR_TAG_RE, ' ')
+    .replace(LATEX_ENV_RE, ' ')
+    .replace(LATEX_CMD_RE, ' ')
+    .replace(HTML_TAG_RE, ' ')
+    .replace(MARKDOWN_SYNTAX_RE, ' ')
+    .trim();
 }

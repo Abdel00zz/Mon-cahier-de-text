@@ -14,7 +14,7 @@ import {
   Command as CommandIcon,
 } from '@/components/ui/icons';
 import { ClassInfo } from '@/types';
-import { acquireModalLayer } from '@/platform/modalStack';
+import { acquireModalLayer } from '@/infrastructure/device/modalStack';
 
 interface CommandItem {
   id: string;

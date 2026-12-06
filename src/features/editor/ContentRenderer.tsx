@@ -2,11 +2,12 @@ import React from 'react';
 import { hasMathSyntax } from '@/lib/text/math';
 import { toDisplayText } from '@/lib/text/textValue';
 import { Indices, LessonItem, TopLevelItem, ElementType, TopLevelType } from '@/types';
-import { TYPE_MAP, BADGE_TEXT_MAP, contentBadgeClass, TOP_LEVEL_TYPE_CONFIG, BADGE_TOOLTIP_MAP } from '@/constants';
+import { TYPE_MAP, BADGE_TEXT_MAP, contentBadgeClass, TOP_LEVEL_TYPE_CONFIG, BADGE_TOOLTIP_MAP } from '@/lib/constants/type-maps';
 import { Badge } from '@/components/ui/badge';
-import { contentBadgeTone } from '@/constants/type-keys';
+import { Button } from '@/components/ui/button';
+import { contentBadgeTone } from '@/lib/constants/type-keys';
 import { logger } from '@/lib/logger';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
+import { renderDescriptionWithBold } from '@/components/ui/typography/textFormat';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { HighlightedText, MaybeKaTeX, renderChapterTitleStyled, withDisplayText } from './contentRendererText';
 import { TriangleAlert, FileText } from '@/components/ui/icons';
@@ -150,12 +151,13 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
         <div dir={textDirectionAttribute(item.title)} className={`editor-type-top w-full font-bold tracking-tight py-0.5 flex items-center ${titleColorClass} ${indentClass} ${justificationClass}`}>
             <span data-tone={config.tone ?? 'blue'} className="editor-assessment-pill evaluation-tone inline-flex min-w-0 max-w-[calc(100%-2.5rem)] items-center justify-center text-xs sm:text-sm font-semibold">
               {documentPreview ? (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
                   dir={textDirectionAttribute(item.title)}
                   data-document-title-link="true"
                   data-document-highlight="true"
-                  className="editor-document-highlight group max-w-full inline-flex items-center cursor-pointer"
+                  className="editor-document-highlight group h-auto min-h-0 min-w-0 max-w-full px-1 py-0.5 text-inherit font-inherit"
                   onClick={(event) => {
                     event.stopPropagation();
                     onOpenDocumentPreview?.(documentPreview);
@@ -166,7 +168,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
                   <span dir={textDirectionAttribute(item.title)}>
                     <HighlightedText text={item.title} query={highlight} />
                   </span>
-                </button>
+                </Button>
               ) : (
                 <span dir={textDirectionAttribute(item.title)}>
                   <HighlightedText text={item.title} query={highlight} />
@@ -318,12 +320,13 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
             className="editor-type-item-title text-start min-w-0 break-words p-0 font-semibold text-foreground"
           >
             {itemDocumentPreview ? (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 dir={textDirectionAttribute(item.title)}
                 data-document-title-link="true"
                 data-document-highlight="true"
-                className="editor-document-highlight group max-w-full"
+                className="editor-document-highlight group h-auto min-h-0 min-w-0 max-w-full px-1 py-0.5 text-start text-inherit font-inherit"
                 onClick={(event) => {
                   event.stopPropagation();
                   onOpenDocumentPreview?.(itemDocumentPreview);
@@ -333,7 +336,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
               >
                 <FileText className="h-3.5 w-3.5 shrink-0 opacity-60 group-hover:opacity-95 transition-opacity pointer-events-none" aria-hidden="true" />
                 <HighlightedText text={item.title} query={highlight} />
-              </button>
+              </Button>
             ) : item.title ? (
               <HighlightedText text={item.title} query={highlight} />
             ) : (

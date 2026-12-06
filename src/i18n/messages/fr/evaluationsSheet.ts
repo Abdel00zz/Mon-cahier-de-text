@@ -1,5 +1,5 @@
 // Traductions fr — evaluationsSheet.
 export const messages: Record<string, string> = {
   'evaluationsSheet.title': 'Contrôle continu et activités',
-  'evaluationsSheet.subtitle': 'Devoirs, activités et élèves consignés',
+  'evaluationsSheet.subtitle': 'Évaluations, activités et élèves concernés',
 };

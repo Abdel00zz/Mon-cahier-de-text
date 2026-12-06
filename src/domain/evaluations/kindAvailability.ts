@@ -1,5 +1,5 @@
 // Imports RELATIFS avec extension : module pur, partageable avec l'API.
-import type { Cycle } from '../../types.js';
+import type { Cycle } from '../../types/index.js';
 
 /*
  * QUELLES NATURES PROPOSER À LA CRÉATION, SELON LA CLASSE ?

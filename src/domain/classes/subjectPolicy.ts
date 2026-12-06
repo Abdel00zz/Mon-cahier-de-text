@@ -1,4 +1,4 @@
-import { SUBJECTS } from '@/constants/subjects';
+import { SUBJECTS } from '@/lib/constants/subjects';
 import type { AppLocale } from '@/types';
 
 /**

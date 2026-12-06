@@ -1,5 +1,5 @@
-import { SUBJECT_ABBREV_MAP } from '../../constants/type-keys';
-import { formatLocalizedSubjectDisplayName, SUBJECTS } from '../../constants/subjects';
+import { SUBJECT_ABBREV_MAP } from '../../lib/constants/type-keys';
+import { formatLocalizedSubjectDisplayName, SUBJECTS } from '../../lib/constants/subjects';
 import { toDisplayText } from '../../lib/text/textValue';
 
 /** Vue minimale d'une classe : de quoi lire sa matière et son enseignant. */

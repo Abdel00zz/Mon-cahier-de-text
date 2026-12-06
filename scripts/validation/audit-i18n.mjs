@@ -7,13 +7,14 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const LOCALE_FILE = join(ROOT, 'src', 'i18n', 'messages.ts');
-const DOMAINS_DIR = join(ROOT, 'src', 'i18n', 'domains');
 const MESSAGES_DIR = join(ROOT, 'src', 'i18n', 'messages');
 
 const localeFiles = [
   LOCALE_FILE,
-  ...(existsSync(DOMAINS_DIR)
-    ? readdirSync(DOMAINS_DIR).filter(f => f.endsWith('.ts')).map(f => join(DOMAINS_DIR, f))
+  ...(existsSync(MESSAGES_DIR)
+    ? readdirSync(MESSAGES_DIR, { withFileTypes: true })
+        .filter(e => e.isFile() && e.name.endsWith('.ts'))
+        .map(e => join(MESSAGES_DIR, e.name))
     : []),
 ];
 
@@ -94,7 +95,8 @@ const keyRe = [
   /translateLocaleMessage\(\s*[^,]+,\s*'((?:[^'\\]|\\.)*)'/g,
 ];
 
-for (const filePath of [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'api')), ...walk(join(ROOT, 'tests'))]) {
+const scanDirs = ['src', 'api', 'tests'].map(d => join(ROOT, d)).filter(existsSync);
+for (const filePath of scanDirs.flatMap(dir => walk(dir))) {
   const src = readFileSync(filePath, 'utf8');
   for (const re of keyRe) {
     let m;

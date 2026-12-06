@@ -89,7 +89,7 @@ export const AuditLog: React.FC<AuditLogProps> = ({ onBack, onOpenTeacher }) => 
     const days = useMemo(() => Object.values(groupBy(visible, entry => dayKey(entry.at))), [visible]);
 
     return (
-        <div className="admin-shell mx-auto min-h-dvh max-w-4xl space-y-5 p-4 sm:p-8" style={{ backgroundColor: 'var(--clr-bg)' }}>
+        <div className="admin-shell mx-auto min-h-dvh max-w-4xl space-y-5 bg-background p-4 sm:p-8">
             <Button type="button" variant="outline" onClick={onBack} className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 text-sm font-bold text-foreground hover:bg-muted">
                 ← Retour
             </Button>

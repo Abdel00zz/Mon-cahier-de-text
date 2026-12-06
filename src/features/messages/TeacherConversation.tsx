@@ -2,10 +2,11 @@ import { useEffect, useId, useRef, useState } from 'react';
 import type { AppLocale, ClassInfo } from '../../types';
 import { Button } from '../../components/ui/button';
 import { Modal } from '../../components/ui/modal';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
 import { Textarea } from '../../components/ui/textarea';
-import { useTeacherMessaging } from '../../contexts/TeacherMessagingContext';
+import { useTeacherMessaging } from '../../app/providers/TeacherMessagingContext';
 import { SyncRequestError } from '../../infrastructure/sync/syncTransport';
-import { isNetworkOnline } from '../../platform/networkStatus';
+import { isNetworkOnline } from '../../infrastructure/device/networkStatus';
 import { conversationCopy } from './conversationCopy';
 import './conversation.css';
 
@@ -71,14 +72,26 @@ export function TeacherConversation({ open, onClose, locale, target, context, in
         <div className="teacher-conversation" dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale}>
             {inbox?.enabled ? <form onSubmit={event => { event.preventDefault(); void send(); }} className="teacher-conversation__form">
                 <label htmlFor={`${id}-class`} className="teacher-conversation__label">{copy.classLabel}</label>
-                <select id={`${id}-class`} className="teacher-conversation__class-select"
-                    value={replyTo ? selectedTarget?.id ?? '' : classId} disabled={busy || Boolean(replyTo)}
-                    onChange={event => { setClassId(event.target.value); requestId.current = undefined; setSentId(undefined); setError(''); }}>
-                    <option value="">{copy.general}</option>
-                    {classes.map(item => <option key={item.id} value={item.id} dir="auto">{item.name}</option>)}
-                    {selectedTarget && !classes.some(item => item.id === selectedTarget.id) && <option value={selectedTarget.id}>{selectedTarget.name}</option>}
-                    {!replyTo && classId && !selectedTarget && <option value={classId} disabled>{copy.classUnavailable}</option>}
-                </select>
+                <Select
+                    value={(replyTo ? selectedTarget?.id : classId) || '__none__'}
+                    disabled={busy || Boolean(replyTo)}
+                    onValueChange={value => {
+                        setClassId(value === '__none__' ? '' : value);
+                        requestId.current = undefined;
+                        setSentId(undefined);
+                        setError('');
+                    }}
+                >
+                    <SelectTrigger id={`${id}-class`} className="teacher-conversation__class-select w-full">
+                        <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="__none__">{copy.general}</SelectItem>
+                        {classes.map(item => <SelectItem key={item.id} value={item.id} dir="auto">{item.name}</SelectItem>)}
+                        {selectedTarget && !classes.some(item => item.id === selectedTarget.id) && <SelectItem value={selectedTarget.id}>{selectedTarget.name}</SelectItem>}
+                        {!replyTo && classId && !selectedTarget && <SelectItem value={classId} disabled>{copy.classUnavailable}</SelectItem>}
+                    </SelectContent>
+                </Select>
                 <div className="teacher-conversation__form-header">
                     <label htmlFor={id} className="teacher-conversation__label">{copy.message}</label>
                     {replyTo && (

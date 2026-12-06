@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { GuideReference } from '@/constants/guide/model';
+import type { GuideReference } from '@/features/guide/content/model';
 import { Modal } from '@/components/ui/modal';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { GuideContent } from './GuideContent';
