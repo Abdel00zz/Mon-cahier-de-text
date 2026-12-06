@@ -54,8 +54,8 @@ const ActionButton: FC<ActionButtonProps> = ({ icon: Icon, onClick, title, label
       'selection-action shrink-0 rounded-lg',
       label ? 'h-11 gap-1.5 px-3 sm:gap-2' : 'h-11 w-11 p-0',
       accent
-        ? 'bg-primary/15 font-semibold text-primary hover:bg-primary/25 hover:text-primary'
-        : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
+        ? 'bg-primary font-semibold text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground'
+        : 'text-foreground/80 hover:bg-accent hover:text-accent-foreground',
       className,
     )}
   >

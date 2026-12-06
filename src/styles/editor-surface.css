@@ -135,3 +135,76 @@
     padding-block: var(--editor-badge-padding-block, 0.12rem) !important;
   }
 }
+
+/* Barre flottante d'actions sur la sélection (ancrée en bas de l'écran) */
+.selection-bar-anchor {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  padding-inline: max(0.75rem, env(safe-area-inset-left, 0px)) max(0.75rem, env(safe-area-inset-right, 0px));
+  pointer-events: none;
+}
+
+.selection-bar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: min(100%, 34rem);
+  min-height: 3.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-xl, 0.75rem);
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.94);
+  color: hsl(var(--card-foreground));
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    0 10px 30px -6px hsl(var(--foreground) / 0.14),
+    0 4px 10px -2px hsl(var(--foreground) / 0.06),
+    inset 0 1px 0 hsl(0 0% 100% / 0.65);
+  touch-action: pan-x;
+  will-change: transform, opacity;
+}
+
+.dark .selection-bar {
+  background: hsl(var(--card) / 0.92);
+  box-shadow:
+    0 14px 36px -6px rgb(0 0 0 / 0.55),
+    0 4px 12px -2px rgb(0 0 0 / 0.35),
+    inset 0 1px 0 hsl(0 0% 100% / 0.08);
+}
+
+.selection-bar[data-state='open'] {
+  animation: selection-bar-in 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.selection-bar[data-state='closed'] {
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.96);
+  transition: transform 180ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease;
+}
+
+@keyframes selection-bar-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selection-bar[data-state='open'],
+  .selection-bar[data-state='closed'] {
+    animation: none;
+    transition: none;
+  }
+}
+
