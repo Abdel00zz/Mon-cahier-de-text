@@ -218,8 +218,7 @@
   /* A lighter paper surface shared by content, dates and remarks. Keep the
      surrounding workspace warm and let the dark theme retain its own surfaces. */
   html:not(.dark) [data-editor-table] {
-    --card: 45 16% 99%;
-    --muted: 45 12% 96%;
+    --muted: 48 20% 96%;
   }
 
   [data-content-direction="ltr"] [data-row-content="true"],
@@ -330,14 +329,14 @@
      filets et l'encre secondaire se raffermissent sans changer la palette. */
   @media (prefers-contrast: more) {
     :root {
-      --border: 35 18% 64%;
-      --muted-foreground: 27 26% 26%;
-      --ring: 26 40% 24%;
+      --border: 45 8% 62%;
+      --muted-foreground: 50 4% 28%;
+      --ring: 15 55% 36%;
     }
     .dark {
-      --border: 30 8% 38%;
-      --muted-foreground: 40 10% 80%;
-      --ring: 15 62% 70%;
+      --border: 60 3% 40%;
+      --muted-foreground: 48 8% 80%;
+      --ring: 15 60% 70%;
     }
   }
 

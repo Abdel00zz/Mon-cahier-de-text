@@ -24,8 +24,8 @@ test('les titres des cartes, listes et pages respectent la politique commune de 
 });
 
 test('les fontes arabes et latines ont des plages unicode disjointes sans mélange', () => {
-  const arabicFamilies = new Set(['SamsungOne Arabic']);
-  const latinFamilies = new Set(['Latin Modern Sans', 'Source Sans 3']);
+  const arabicFamilies = new Set(['IBM Plex Sans Arabic']);
+  const latinFamilies = new Set(['Latin Modern Sans', 'Source Sans 3', 'Inter', 'Source Serif 4']);
   const seenArabic = new Set<string>();
   const seenLatin = new Set<string>();
   postcss.parse(readFileSync('src/styles/fonts.css', 'utf8')).walkAtRules('font-face', face => {
@@ -144,7 +144,7 @@ test('tous les blocs de tête occupent la colonne et se centrent', () => {
 test('les remarques suivent la lecture du cahier et les retours système restent dans la police de l’interface', () => {
   const typography = readFileSync('src/styles/typography.css', 'utf8');
   const editor = readFileSync('src/features/editor/editorTypography.css', 'utf8');
-  assert.ok(typography.includes("--font-feedback: 'Readex Pro'"));
+  assert.ok(typography.includes('--font-feedback: var(--font-sans)'));
   assert.ok(!typography.includes(".editor-type-remark[dir='rtl']"));
   assert.ok(editor.includes("--notebook-reading: 'Lexend', 'IBM Plex Sans Arabic', sans-serif"));
   assert.ok(editor.includes('.editor-type-remark, .editor-session-note'));

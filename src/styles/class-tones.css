@@ -106,7 +106,6 @@
 
   /* Mobile premium : Pixel, Galaxy S24 et iPhone 16 — safe areas, densité et tactile. */
   @media (max-width: 639px) {
-    :root { --radius-md: 12px; --radius-lg: 16px; --radius-xl: 20px; }
     body { padding-bottom: env(safe-area-inset-bottom); }
     button, [role="button"], a { touch-action: manipulation; }
     input, textarea, select { font-size: 16px; }

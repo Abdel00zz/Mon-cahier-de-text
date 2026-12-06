@@ -26,7 +26,7 @@ export const preparePrintContent = async (root: HTMLElement, timeoutMs = 12000):
           document.fonts.load('400 10pt "Latin Modern Sans"', 'Cours Équation'),
           document.fonts.load('700 10pt "Latin Modern Sans"', 'Cours Équation'),
           document.fonts.load('italic 400 10pt "Latin Modern Sans"', 'Cours Équation'),
-          document.fonts.load('400 10pt "SamsungOne Arabic"', 'الدرس'),
+          document.fonts.load('400 10pt "IBM Plex Sans Arabic"', 'الدرس'),
         ]);
       }
       await document.fonts?.ready;

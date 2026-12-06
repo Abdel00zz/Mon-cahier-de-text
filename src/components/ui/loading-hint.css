@@ -3,7 +3,7 @@
 .loading-hint {
   min-height: 1.5em;
   margin: 0;
-  font-family: var(--font-feedback, 'SamsungOne Arabic', 'SamsungOne', 'Samsung Sans', 'One UI Sans', system-ui, sans-serif);
+  font-family: var(--font-feedback, var(--font-sans));
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.5;
@@ -12,7 +12,7 @@
   text-wrap: balance;
 }
 .loading-hint__text {
-  font-family: var(--font-feedback, 'SamsungOne Arabic', 'SamsungOne', 'Samsung Sans', 'One UI Sans', system-ui, sans-serif);
+  font-family: var(--font-feedback, var(--font-sans));
   display: inline-block;
   opacity: 0;
   animation:

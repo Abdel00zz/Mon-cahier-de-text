@@ -3,17 +3,17 @@
    filets clairs et visibles, des accents désaturés et un texte adouci.
    ═══════════════════════════════════════════════════════════════════════════ */
 .dark {
-  --dark-rule: hsl(36 10% 34%);          /* filet structurant du cahier */
-  --dark-rule-soft: hsl(36 8% 27%);      /* filet secondaire entre lignes */
-  --dark-rule-strong: hsl(36 14% 44%);   /* colonne de date, cadre extérieur */
-  --dark-sheet: hsl(30 5% 13.5%);        /* feuille du cahier, entre fond et carte */
+  --dark-rule: hsl(48 4% 32%);          /* filet structurant du cahier */
+  --dark-rule-soft: hsl(48 3% 25%);      /* filet secondaire entre lignes */
+  --dark-rule-strong: hsl(48 5% 40%);   /* colonne de date, cadre extérieur */
+  --dark-sheet: hsl(60 2% 17%);        /* feuille du cahier, entre fond et carte */
   --dark-specular: inset 0 1px 0 hsl(40 20% 96% / .05);
 }
 
 /* ── Tableau de l'éditeur : lignes claires, modernes et lisibles ───────── */
 .dark [data-editor-table] {
-  --card: 30 5% 13.5%;
-  --muted: 30 5% 17%;
+  --card: 60 2% 17%;
+  --muted: 60 2% 20%;
   background: var(--dark-sheet);
   border-color: var(--dark-rule-strong) !important;
   box-shadow: var(--dark-specular), 0 18px 48px -24px rgb(0 0 0 / .7);
@@ -26,7 +26,7 @@
 }
 .dark [data-editor-table] .editor-table-grid > :not(:last-child) { border-inline-end-color: var(--dark-rule); }
 .dark [data-editor-table] [data-editor-table-header] {
-  background: hsl(30 5% 17%);
+  background: hsl(60 2% 20%);
   border-bottom-color: var(--dark-rule-strong);
 }
 /* Survol de ligne : une lueur douce plutôt qu'un aplat. */
@@ -34,7 +34,7 @@
   .dark [data-editor-table] .editor-table-grid:hover { background: hsl(40 20% 96% / .025); }
 }
 .dark [data-editor-table] .editor-item-description {
-  background: color-mix(in srgb, var(--frame-tone) 6%, hsl(30 5% 15%));
+  background: color-mix(in srgb, var(--frame-tone) 6%, hsl(60 2% 18%));
   border-color: color-mix(in srgb, var(--frame-tone) 34%, var(--dark-rule));
   box-shadow: var(--dark-specular);
 }
@@ -48,17 +48,17 @@
   background: hsl(var(--card));
   border-color: hsl(var(--border));
 }
-.dark .settings-overview .settings-overview__section--dropdown .settings-section { background: hsl(30 5% 12.5%); }
-.dark .settings-overview__chevron { background: hsl(30 5% 21%); }
+.dark .settings-overview .settings-overview__section--dropdown .settings-section { background: hsl(60 2% 17%); }
+.dark .settings-overview__chevron { background: hsl(60 2% 23%); }
 
 /* ── Emploi du temps : cellules vides lisibles, pastilles adoucies ───── */
 .dark .schedule-cell--empty .schedule-cell__content {
-  background: hsl(30 5% 13%);
+  background: hsl(60 2% 17%);
   border-color: var(--dark-rule-soft);
 }
 .dark .schedule-tab .schedule-grid thead th,
 .dark .schedule-tab .schedule-grid__day {
-  background: hsl(30 5% 17%);
+  background: hsl(60 2% 20%);
   border-color: var(--dark-rule-soft);
   color: hsl(var(--foreground) / .88);
 }

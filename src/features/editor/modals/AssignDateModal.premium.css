@@ -246,5 +246,5 @@ html[lang="ar"] .remark-textarea,
 .remark-textarea[dir="rtl"],
 html[lang="ar"] .remark-chip,
 .remark-chip[dir="rtl"] {
-  font-family: 'SamsungOne Arabic', 'SamsungOne', 'Samsung Sans', 'One UI Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-sans);
 }

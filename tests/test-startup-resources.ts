@@ -23,9 +23,8 @@ test('toutes les fontes déclarées existent dans public/', () => {
   }
 });
 
-test('aucune fonte dupliquée entre public/ et public/fonts/', () => {
-  for (const name of ['SamsungOneArabic-400.ttf']) {
-    assert.equal(existsSync(`public/${name}`), false, `public/${name} doit rester unique`);
-    assert.equal(existsSync(`public/fonts/${name}`), true, `public/fonts/${name} est la copie servie`);
-  }
+test('aucune fonte sans licence embarquée', () => {
+  // SamsungOne n'était couverte par aucune licence dans public/licenses/.
+  assert.equal(existsSync('public/fonts/SamsungOneArabic-400.ttf'), false);
+  assert.equal(existsSync('public/SamsungOneArabic-400.ttf'), false);
 });

@@ -1,14 +1,16 @@
 /* Politique commune à toute l'application. Les composants choisissent un rôle,
    jamais une famille locale : titres, interface, sous-titres ou contenu. */
 :root {
-  --font-latin-body: 'Readex Pro', system-ui;
-  --font-latin-display: 'Readex Pro', system-ui;
+  /* Interface inspirée de Claude.ai : sans-serif neutre pour l'interface, serif
+     chaleureux pour les titres. Le contenu des cahiers garde sa police de lecture. */
+  --font-latin-body: 'Inter', system-ui;
+  --font-latin-display: 'Source Serif 4', Georgia;
   --font-latin-reading: 'Readex Pro', system-ui;
-  --font-arabic-body: 'Readex Pro', system-ui;
-  --font-arabic-display: 'Readex Pro', system-ui;
-  --font-arabic-secondary: 'Readex Pro', system-ui;
+  --font-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+  --font-arabic-display: 'IBM Plex Sans Arabic', system-ui;
+  --font-arabic-secondary: 'IBM Plex Sans Arabic', system-ui;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-feedback: 'Readex Pro', system-ui, sans-serif;
+  --font-feedback: var(--font-sans);
   --content-font-latin: var(--font-latin-reading);
   --content-font-arabic: var(--font-arabic-body);
   --ui-font-ar: var(--font-arabic-body);

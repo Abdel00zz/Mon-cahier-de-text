@@ -15,7 +15,6 @@ import { TabBar } from '../../src/components/navigation/TabBar';
 import { DashboardActions } from '../../src/features/dashboard/DashboardActions';
 import type { ClassDisplayMode } from '../../src/features/dashboard/classDisplayMode';
 import '../../src/features/dashboard/dashboardCanvas.css';
-import { computeDynamicCanvasStyle } from '../../src/features/dashboard/dashboardCanvas';
 import { ClassCard } from '../../src/features/dashboard/ClassCard';
 import { pickDepartmentPalette } from '../../src/features/dashboard/departmentPalette';
 import { AddClassCard } from '../../src/features/dashboard/AddClassCard';
@@ -418,7 +417,7 @@ function Preview() {
       {screen === 'modals' && <ModalGallery config={config} classes={classes} lessons={lessons} onChange={onChange} />}
 
       {(screen === 'dashboard' || screen === 'classes') && <AuthProvider>
-        <div data-dashboard-root className="pb-24 sm:ps-[84px]" style={computeDynamicCanvasStyle(classes, [classes[0]?.id])} >
+        <div data-dashboard-root className="pb-24 sm:ps-[84px]">
           <div className="dashboard-top-header mb-4" data-layout={display} dir={locale === 'ar' ? 'rtl' : 'ltr'}>
             <DashboardActions mode={display} onModeChange={setDisplay} showDisplayModes={false}>
               <ClassAssistant locale={locale} classes={classes} config={config}

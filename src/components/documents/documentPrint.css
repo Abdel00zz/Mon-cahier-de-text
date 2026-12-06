@@ -1,7 +1,7 @@
 .pedagogical-print-root {
-  --font-document: 'Latin Modern Sans', 'SamsungOne Arabic', sans-serif;
-  --font-arabic-body: 'SamsungOne Arabic', sans-serif;
-  --font-arabic-display: 'SamsungOne Arabic', sans-serif;
+  --font-document: 'Latin Modern Sans', 'IBM Plex Sans Arabic', sans-serif;
+  --font-arabic-body: 'IBM Plex Sans Arabic', sans-serif;
+  --font-arabic-display: 'IBM Plex Sans Arabic', sans-serif;
   position: fixed; inset-inline-start: -10000px; top: 0;
   width: 140mm; color: #24231f; background: #fff;
   font-size: 10pt; line-height: 1.38;

@@ -2,7 +2,7 @@
 .page-transition-loader *,
 .app-boot-skeleton,
 .app-boot-skeleton * {
-  font-family: var(--font-feedback, 'SamsungOne Arabic', 'SamsungOne', 'Samsung Sans', 'One UI Sans', system-ui, sans-serif);
+  font-family: var(--font-feedback, var(--font-sans));
 }
 
 .page-transition-loader {

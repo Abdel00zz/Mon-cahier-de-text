@@ -20,7 +20,7 @@ export const print = chapter('print', ['dates', 'appearance', 'backup'], {
         title: 'Couleurs et lisibilité',
         items: [
           { term: 'Couleurs du contenu', detail: 'Activez cette option pour conserver les couleurs des badges et repères. Désactivez-la pour une version monochrome. Le choix est mémorisé sur cet appareil pour chaque classe.' },
-          { term: 'Polices du PDF', detail: 'Le latin utilise Latin Modern et l’arabe SamsungOne Arabic. Ces polices sont embarquées ; leur chargement se termine avant la préparation de l’impression.' },
+          { term: 'Polices du PDF', detail: 'Le latin utilise Latin Modern et l’arabe IBM Plex Sans Arabic. Ces polices sont embarquées ; leur chargement se termine avant la préparation de l’impression.' },
           { term: 'Mise en page', detail: 'Adaptez la taille du texte, l’espacement, les descriptions, l’en-tête et la pagination avant de lancer l’impression.' },
         ],
       },
@@ -53,7 +53,7 @@ export const print = chapter('print', ['dates', 'appearance', 'backup'], {
         title: 'الألوان ووضوح القراءة',
         items: [
           { term: 'ألوان المحتوى', detail: 'فعّل هذا الخيار للحفاظ على ألوان الشارات والعلامات، أو عطّله لنسخة أحادية اللون. يُحفظ الاختيار على هذا الجهاز لكل قسم.' },
-          { term: 'خطوط PDF', detail: 'تُستخدم Latin Modern للنص اللاتيني وSamsungOne Arabic للعربية. الخطوط مضمّنة، ويكتمل تحميلها قبل تجهيز الطباعة.' },
+          { term: 'خطوط PDF', detail: 'تُستخدم Latin Modern للنص اللاتيني وIBM Plex Sans Arabic للعربية. الخطوط مضمّنة، ويكتمل تحميلها قبل تجهيز الطباعة.' },
           { term: 'تنسيق الصفحات', detail: 'اضبط حجم النص والتباعد والوصف ورأس الوثيقة وترقيم الصفحات قبل بدء الطباعة.' },
         ],
       },

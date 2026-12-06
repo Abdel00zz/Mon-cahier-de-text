@@ -42,7 +42,7 @@ function worker(fail = false, options = {}) {
   const self = { location: { origin: 'https://app.test' }, addEventListener: (name, fn) => listeners.set(name, fn),
     skipWaiting: async () => { skipped = true; }, clients: { claim: async () => {}, ...options.clients },
     registration: options.registration, navigator: options.navigator };
-  const source = readFileSync('public/sw.js', 'utf8').replace('const BUILD_ASSETS = [];', "const BUILD_ASSETS = ['/assets/editor.js', '/SamsungOneArabic-400.ttf'];");
+  const source = readFileSync('public/sw.js', 'utf8').replace('const BUILD_ASSETS = [];', "const BUILD_ASSETS = ['/assets/editor.js', '/fonts/ibm-plex-sans-arabic-400.woff2'];");
   runInNewContext(source, { self, caches: cacheApi, URL, Response, fetch: options.fetch ?? (async () => { throw new Error('offline'); }), Set });
   const install = () => { let result; listeners.get('install')({ waitUntil: promise => { result = promise; } }); return result; };
   let pending = Promise.resolve();
@@ -72,7 +72,7 @@ test('offline shell and editor are available after installation without a networ
   assert.equal(sw.skipped(), true);
   assert.equal(await sw.request('/', 'navigate'), 'cached:/index.html');
   assert.equal(await sw.request('/assets/editor.js'), 'cached:/assets/editor.js');
-  assert.equal(await sw.request('/SamsungOneArabic-400.ttf'), 'cached:/SamsungOneArabic-400.ttf');
+  assert.equal(await sw.request('/fonts/ibm-plex-sans-arabic-400.woff2'), 'cached:/fonts/ibm-plex-sans-arabic-400.woff2');
 });
 
 test('la navigation préfère la version en ligne et retombe sur la coque en cache', async () => {

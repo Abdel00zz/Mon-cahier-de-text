@@ -5,9 +5,9 @@
 /* Shared navigation palette: readable ink, a quiet accent wash, one focus ring.
    Mixing with foreground keeps even yellow custom accents legible as text. */
 :root {
-  --ui-action-bg: #29282d;
-  --ui-action-ink: #f8f7f5;
-  --font-companion: 'SamsungOne Arabic', 'SamsungOne', 'Samsung Sans', 'One UI Sans', system-ui, -apple-system, sans-serif;
+  --ui-action-bg: hsl(var(--primary));
+  --ui-action-ink: hsl(var(--primary-foreground));
+  --font-companion: var(--font-sans);
   --control-ink: hsl(27 25% 35%);
   --control-ink-hover: hsl(25 32% 27%);
   --control-wash: hsl(30 25% 90%);
@@ -36,8 +36,8 @@
   --app-text-density: 1;
 }
 .dark {
-  --ui-action-bg: #d7d1e7;
-  --ui-action-ink: #24212c;
+  --ui-action-bg: hsl(var(--primary));
+  --ui-action-ink: hsl(var(--primary-foreground));
   --control-ink: hsl(30 28% 74%);
   --control-ink-hover: hsl(30 36% 84%);
   --control-wash: hsl(25 12% 24%);
@@ -82,13 +82,21 @@
   --color-chart-3: hsl(var(--chart-3));
   --color-chart-4: hsl(var(--chart-4));
   --color-chart-5: hsl(var(--chart-5));
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
 
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
-  --radius-2xl: 24px;
-  --radius-3xl: 28px;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
 
   /* Les rôles et les langues sont centralisés dans typography.css.
      La composition des documents garde sa pile dédiée. */

@@ -3,11 +3,11 @@
 /* Le plan se lit aussi sur le papier : un cran de marge par niveau.
    Aucun filet vertical : le retrait suffit à marquer la profondeur. */
 .print-document {
-    --content-font-latin: 'Latin Modern Sans', 'SamsungOne Arabic', sans-serif;
-    --content-font-arabic: 'Latin Modern Sans', 'SamsungOne Arabic', sans-serif;
+    --content-font-latin: 'Latin Modern Sans', 'IBM Plex Sans Arabic', sans-serif;
+    --content-font-arabic: 'Latin Modern Sans', 'IBM Plex Sans Arabic', sans-serif;
     --font-sans: var(--content-font-latin);
     --font-document: var(--content-font-latin);
-    --font-arabic-body: 'SamsungOne Arabic', sans-serif;
+    --font-arabic-body: 'IBM Plex Sans Arabic', sans-serif;
     --font-arabic-display: var(--font-arabic-body);
     --editor-indent-1: 4mm;
     --editor-indent-2: 8mm;

@@ -38,8 +38,6 @@ import { teacherDisplayName } from '../domain/classes/teacherIdentity';
 import { SubjectScopeProvider } from '../contexts/SubjectScopeContext';
 import { useAppNavigation } from './navigation/useAppNavigation';
 import { useCommandPaletteStore } from '../stores/useCommandPaletteStore';
-import { computeDynamicCanvasStyle } from '../features/dashboard/dashboardCanvas';
-import { ArtBackdrop } from '../features/dashboard/ArtBackdrop';
 
 const Dashboard = lazy(() => import('../features/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
 const Editor = lazy(() => import('../features/editor/Editor').then(module => ({ default: module.Editor })));
@@ -306,21 +304,15 @@ const App: React.FC = () => {
           initialReference={guideReference} mobileNavigation={useWorkspacePages ? undefined : modalNavigation} />
       : null);
 
-  const dynamicCanvasStyle = useMemo(() => {
-    return computeDynamicCanvasStyle(classes, currentSession.classIds);
-  }, [classes, currentSession.classIds]);
-
   const mandatoryAdminMessage = adminMessages.find(message => !message.replyTo || backgroundView !== 'dashboard');
 
   const appSurface = (
     <div
       className="workspace-shell relative min-h-dvh overflow-x-clip text-foreground bg-background"
       data-phone-navigation={isPhone ? 'true' : 'false'}
-      style={backgroundView === 'dashboard' ? dynamicCanvasStyle : undefined}
       /* Un seul canvas couvre le contenu, la navigation et les gouttières. */
       data-dashboard-surface={backgroundView === 'dashboard' && !isAuthView && !isBooting ? 'true' : undefined}
     >
-      {backgroundView === 'dashboard' && !isAuthView && !isBooting && <ArtBackdrop />}
       {showNavigation && (
         <TabBar
           activeTab={activeTab}

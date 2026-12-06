@@ -69,7 +69,7 @@ test('impression : les fontes PDF embarquées sont chargées avant la compositio
   await Promise.resolve();
   assert.equal(document.decoded(), false);
   assert.deepEqual(requested, ['400 10pt "Latin Modern Sans"', '700 10pt "Latin Modern Sans"',
-    'italic 400 10pt "Latin Modern Sans"', '400 10pt "SamsungOne Arabic"']);
+    'italic 400 10pt "Latin Modern Sans"', '400 10pt "IBM Plex Sans Arabic"']);
   finish();
   await preparation;
   assert.equal(document.decoded(), true);
