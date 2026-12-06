@@ -33,6 +33,7 @@
     "scripts/ux-preview/main.tsx",
     "scripts/showcase-preview/main.tsx",
     "scripts/visual-review/*.tsx",
-    "scripts/assets/*.mjs"
+    "scripts/assets/*.mjs",
+    "src/components/ui/{accordion,alert-dialog,avatar,badge,button,card,checkbox,command,context-menu,dialog,drawer,dropdown-menu,input,kbd,label,popover,scroll-area,select,separator,sheet,sidebar,skeleton,sonner,switch,table,tabs,textarea,toggle,toggle-group,tooltip}.tsx"
   ]
 }

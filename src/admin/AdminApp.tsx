@@ -212,11 +212,11 @@ export const AdminApp: React.FC = () => {
                         <SlidersHorizontal data-icon="inline-start" aria-hidden />
                         Contrôle continu
                     </Button>
-                    <Button onClick={() => go({ name: 'bulletin' })} variant="accent" size="sm">
+                    <Button onClick={() => go({ name: 'bulletin' })} variant="default" size="sm">
                         <FileText data-icon="inline-start" aria-hidden />
                         Bulletin officiel JSON
                     </Button>
-                    <Button onClick={() => go({ name: 'calendar' })} variant="charcoal" size="sm">
+                    <Button onClick={() => go({ name: 'calendar' })} variant="default" size="sm">
                         <CalendarDays data-icon="inline-start" aria-hidden />
                         Gérer les vacances
                     </Button>

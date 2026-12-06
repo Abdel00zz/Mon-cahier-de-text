@@ -250,7 +250,7 @@ const SelectionBarView: FC<SelectionBarProps & { state: 'open' | 'closed' }> = (
               </DropdownMenuItem>
             ))}
             {(menu.length > 0 || showEdit) && <DropdownMenuSeparator />}
-            <DropdownMenuItem onSelect={handleMenuSelect(onDelete)} disabled={isPending} destructive className="min-h-11 gap-3">
+            <DropdownMenuItem onSelect={handleMenuSelect(onDelete)} disabled={isPending} variant="destructive" className="min-h-11 gap-3">
               <Trash2 aria-hidden className="size-4" />{t('selection.delete')}
             </DropdownMenuItem>
           </DropdownMenuContent>

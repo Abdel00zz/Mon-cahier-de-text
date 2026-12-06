@@ -7,6 +7,7 @@
     "src/contexts/SyncContext.tsx": 811,
     "src/features/dashboard/modals/CreateClassModal.tsx": 790,
     "src/styles/editor-surface.css": 736,
+    "src/components/ui/sidebar.tsx": 724,
     "server/dev/mockApi.ts": 711,
     "src/admin/components/TeacherList.tsx": 680,
     "src/features/dashboard/Dashboard.tsx": 632,

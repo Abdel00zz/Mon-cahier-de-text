@@ -70,6 +70,6 @@ export function useTheme(configTheme?: ThemeMode, appTextSize?: AppTextSize) {
   return {
     theme: activeTheme,
     isDark,
-    resolvedTheme: isDark ? 'dark' : 'light',
+    resolvedTheme: (isDark ? 'dark' : 'light') as 'dark' | 'light',
   };
 }
