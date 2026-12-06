@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { toast } from 'sonner';
-import { SheetPrinter } from '../ui/icons';
+import { Printer as SheetPrinter } from 'lucide-react';
 import { renderDescriptionWithBold } from '../typography/textFormat';
 import { preparePrintContent, printDocument } from '../../infrastructure/printing/printUtils';
 import { fitDocumentMath } from '../../infrastructure/printing/documentMathLayout';

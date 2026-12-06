@@ -1,7 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
-import { Loader2 } from '@/components/ui/icons';
+import { Loader2 } from 'lucide-react';
 // Styles de la tuile : la feuille existait sans jamais être chargée.
 import './action-tile.css';
 

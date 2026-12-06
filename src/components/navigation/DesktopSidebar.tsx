@@ -1,4 +1,4 @@
-import { Menu } from '@/components/ui/icons';
+import { Menu } from 'lucide-react';
 import { NavigationButton } from './NavigationButton';
 import { useSidebarGesture } from './useNavigationGestures';
 import type { NavigationCopy, TabType } from './navigationConfig';
@@ -9,7 +9,7 @@ export function DesktopSidebar({ activeTab, goTo, copy, teacherName, expanded, t
 }) {
   const gestures = useSidebarGesture(expanded, isRtl, toggle);
   return <nav {...gestures} data-app-sidebar data-expanded={expanded} aria-label={copy.mainNav}
-    className="workspace-sidebar fixed inset-y-0 start-0 z-40 h-dvh flex-col gap-5 lg:gap-8 overflow-x-hidden overflow-y-auto py-3.5 lg:py-5 font-sans print:hidden">
+    className="workspace-sidebar fixed inset-y-0 start-0 z-(--z-sidebar) h-dvh flex-col gap-5 lg:gap-8 overflow-x-hidden overflow-y-auto py-3.5 lg:py-5 font-sans print:hidden">
     <div className="flex min-h-10 lg:min-h-11 items-center gap-2.5 lg:gap-3 px-2.5 lg:px-4">
       <button type="button" onClick={toggle} aria-expanded={expanded} aria-label={expanded ? copy.collapse : copy.expand}
         className="workspace-menu-toggle flex size-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground hover:text-foreground transition-colors">

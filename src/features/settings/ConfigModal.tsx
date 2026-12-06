@@ -7,7 +7,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Modal } from '@/components/ui/modal';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Save, Undo2, ChevronLeft } from '@/components/ui/icons';
+import { BookOpen, Save, Undo2, ChevronLeft } from 'lucide-react';
 import { SETTINGS_SECTIONS, consumeSettingsTarget, type SettingsCategory } from './settingsSections';
 import { SettingsContent, preloadSettingsSection } from './SettingsContent';
 import { useSettingsProfile } from './useSettingsProfile';

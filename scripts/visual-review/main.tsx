@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import * as Icons from '@/components/ui/icons';
+import * as Icons from 'lucide-react';
 import * as Figures from '@/components/ui/DynamicIllustration';
 import { SelectionBar } from '@/features/editor/SelectionBar';
 import { Toolbar } from '@/features/editor/Toolbar';

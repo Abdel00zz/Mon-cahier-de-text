@@ -10,8 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ChevronUp } from '@/components/ui/icons';
-import { Undo2, Redo2, Search, X, MoreVertical, CalendarCheck, Database, ListChecks, Printer, CircleHelp } from './editorIcons';
+import { Undo2, Redo2, Search, X, MoreVertical, CalendarCheck, Database, ListChecks, Printer, CircleHelp, ChevronUp } from 'lucide-react';
 import { EditorSaveControl } from './EditorSaveControl';
 import { useLocale } from '@/i18n/LocaleProvider';
 

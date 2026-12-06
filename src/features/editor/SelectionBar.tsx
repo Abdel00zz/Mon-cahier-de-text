@@ -1,6 +1,6 @@
 import React, { FC, memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { Plus, CalendarX, Pencil, Trash2, CalendarDays, CalendarCheck, MoreVertical } from './editorIcons';
+import { Plus, CalendarX, Pencil, Trash2, CalendarDays, CalendarCheck, MoreVertical } from 'lucide-react';
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent,
   DropdownMenuItem, DropdownMenuSeparator,

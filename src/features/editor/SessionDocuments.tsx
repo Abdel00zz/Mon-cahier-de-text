@@ -1,5 +1,5 @@
 import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSync';
-import { FileText } from '@/components/ui/icons';
+import { FileText } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 /** Sibling buttons of the editable remark, never buttons nested inside it. */

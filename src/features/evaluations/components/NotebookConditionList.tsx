@@ -1,6 +1,5 @@
 import { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { X } from 'lucide-react';
-import { CircleAlert, CircleCheck, CircleHelp, CircleMinus, CircleX } from '@/components/ui/icons';
+import { X, CircleAlert, CircleCheck, CircleHelp, CircleMinus, CircleX } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { numberFormat } from '@/lib/formatters';

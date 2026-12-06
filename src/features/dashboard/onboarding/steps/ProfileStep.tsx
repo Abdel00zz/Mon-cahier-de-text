@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { motion } from 'framer-motion';
 import { Input } from '@/components/ui/input';
-import { BookOpen, Check, GraduationCap, School } from '@/components/ui/icons';
+import { BookOpen, Check, GraduationCap, School } from 'lucide-react';
 import { ONBOARDING_CYCLES } from '../content';
 import type { Cycle } from '@/types';
 import type { OnboardingCopy } from '../types';

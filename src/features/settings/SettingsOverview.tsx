@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ComponentProps } from 'react';
-import { ChevronDown, Settings } from '@/components/ui/icons';
+import { ChevronDown, Settings } from 'lucide-react';
 import { WorkspacePage } from '@/components/ui/WorkspacePage';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { SettingsContent, preloadSettingsSection } from './SettingsContent';

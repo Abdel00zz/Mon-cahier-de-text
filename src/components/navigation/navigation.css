@@ -37,7 +37,7 @@
   padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
   backdrop-filter: blur(16px) saturate(150%);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
-  touch-action: pan-y pinch-zoom; z-index: 40; box-sizing: border-box;
+  touch-action: pan-y pinch-zoom; z-index: var(--z-sidebar); box-sizing: border-box;
 }
 .modal-bottom-navigation { display: none; flex: 0 0 auto; }
 .mobile-tab-bar--modal {

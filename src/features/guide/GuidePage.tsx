@@ -4,7 +4,7 @@ import { useReducedMotion } from 'framer-motion';
 import { GuideModal } from './GuideModal';
 import type { GuideReference } from '@/constants/guide/model';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { BookOpen } from '@/components/ui/icons';
+import { BookOpen } from 'lucide-react';
 import { WorkspacePage } from '@/components/ui/WorkspacePage';
 import { GuideContent } from './GuideContent';
 

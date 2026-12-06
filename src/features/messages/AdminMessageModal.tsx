@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import type { AdminMessage } from '../../types';
 import { Button } from '../../components/ui/button';
 import { Modal } from '../../components/ui/modal';
-import { ShieldCheck } from '@/components/ui/icons';
+import { ShieldCheck } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 interface AdminMessageModalProps {

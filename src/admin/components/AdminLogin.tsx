@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
-import { BookOpen, ShieldCheck } from '../../components/ui/icons';
+import { BookOpen, ShieldCheck } from 'lucide-react';
 import { adminLogin } from '../api';
 
 const AdminLoginSchema = z.object({

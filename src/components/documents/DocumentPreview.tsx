@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal } from '../ui/modal';
 import { Button } from '../ui/button';
-import { FileText } from '../ui/icons';
+import { FileText } from 'lucide-react';
 import { renderDescriptionWithBold } from '../typography/textFormat';
 import { useLocale } from '../../i18n/LocaleProvider';
 import { DocumentPrintButton } from './DocumentPrintButton';

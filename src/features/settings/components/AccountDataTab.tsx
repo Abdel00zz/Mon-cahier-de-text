@@ -1,7 +1,7 @@
 import React from 'react';
 import type { AppConfig } from '@/types';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { HardDriveDownload, HardDriveUpload } from '@/components/ui/icons';
+import { HardDriveDownload, HardDriveUpload } from 'lucide-react';
 import { AccountTab } from './AccountTab';
 import { SettingsPanel, SettingsRow, SettingsSection, settingsButtonClass } from './SettingsPrimitives';
 

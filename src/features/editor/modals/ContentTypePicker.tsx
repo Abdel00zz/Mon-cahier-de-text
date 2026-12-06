@@ -1,6 +1,5 @@
 import React from 'react';
-import { AwardIcon, Book, CalendarCheck, CheckCheck, CircleAlert, Clock, FileSignature, FileText, GraduationCap, GripHorizontal, Home, ListChecks, ListTree, Network, Users } from '@/components/ui/icons';
-import { ClipboardCheck, Presentation } from 'lucide-react';
+import { ClipboardCheck, Presentation, Award as AwardIcon, Book, CalendarCheck, CheckCheck, CircleAlert, Clock, FileSignature, FileText, GraduationCap, GripHorizontal, Home, ListChecks, ListTree, Network, Users } from 'lucide-react';
 
 type IconType = React.ComponentType<{ className?: string }>;
 

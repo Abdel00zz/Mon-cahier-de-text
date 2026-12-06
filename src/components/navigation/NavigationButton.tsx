@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { CircleHelp, Settings, Users } from '@/components/ui/icons';
+import { CircleHelp, Settings, Users } from 'lucide-react';
 import { preloadSettingsPage } from '@/app/preload';
 import { cn } from '@/lib/utils';
 import type { NavigationCopy, TabType } from './navigationConfig';

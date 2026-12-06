@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { ChoiceSelect, type ChoiceOption } from '../src/features/evaluations/components/ChoiceSelect';
 import { AnimatedTrashButton } from '../src/components/ui/AnimatedTrashButton';
-import { CircleCheck, CircleX } from '../src/components/ui/icons';
+import { CircleCheck, CircleX } from 'lucide-react';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 const walk = (directory: string): string[] => readdirSync(directory).flatMap(name => {
@@ -75,15 +75,13 @@ test('la liste est accessible, tactile et fluide — et sans mouvement si on le 
 });
 
 // ── 2. La corbeille ──────────────────────────────────────────────────────────
-test('la corbeille est l’icône de la famille : mêmes tracés que Trash2, pas un dessin à part', () => {
-  const icons = read('src/components/ui/icons.ts');
-  assert.match(icons, /export const TRASH_PATHS = \{/);
-  assert.match(icons, /\['path', \{ d: TRASH_PATHS\.wash, className: 'icon-wash', stroke: 'none' \}\]/);
+test('la corbeille reprend les tracés de Trash2 (Lucide), pas un dessin à part', () => {
   const button = read('src/components/ui/AnimatedTrashButton.tsx');
-  assert.match(button, /TRASH_PATHS\.wash/);
+  assert.match(button, /can: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/);
+  assert.match(button, /TRASH_PATHS\.can/);
   assert.match(button, /TRASH_PATHS\.lid/);
   assert.match(button, /TRASH_PATHS\.slits/);
-  assert.match(button, /className="app-icon del-btn__icon"/, 'même classe d’icône que le reste');
+  assert.match(button, /className="lucide del-btn__icon"/, 'même classe d’icône que le reste');
   assert.doesNotMatch(button, /del-btn__letters|letterDrop|clipPath/, 'plus de lettres volantes ni de dessin à 48 px');
 });
 
@@ -92,7 +90,6 @@ test('le bouton se rend avec son couvercle et sa silhouette, au bon format', () 
   assert.match(html, /class="del-btn del-btn--icon del-btn--md"/);
   assert.match(html, /del-btn__lid/);
   assert.match(html, /del-btn__body/);
-  assert.match(html, /icon-wash/);
   assert.match(html, /aria-label="Supprimer"/);
   const labelled = render(React.createElement(AnimatedTrashButton, { label: 'Supprimer', variant: 'destructive' }));
   assert.match(labelled, /<span class="del-btn__label">Supprimer<\/span>/);
@@ -112,11 +109,7 @@ test('le geste est doux : couvercle qui se soulève, ressort court, aucune anima
   assert.match(button, /prefers-reduced-motion: reduce/, 'sans mouvement, l’action part tout de suite');
 });
 
-test('plus aucune corbeille « maison » dans l’application : une seule famille d’icônes', () => {
-  const offenders = walk('src')
-    .filter(path => /\.(tsx?|ts)$/.test(path))
-    .filter(path => /import\s*\{[^}]*\bTrash2?\b[^}]*\}\s*from\s*['"]lucide-react['"]/.test(read(path)));
-  assert.deepEqual(offenders, [], 'aucune importation de corbeille depuis lucide-react');
-  assert.match(read('src/features/dashboard/ClassActionsMenu.tsx'), /import \{ Trash2 \} from '@\/components\/ui\/icons';/);
+test('une seule corbeille dans l’application', () => {
+  assert.match(read('src/features/dashboard/ClassActionsMenu.tsx'), /import \{[^}]*\bTrash2\b[^}]*\} from 'lucide-react';/);
   assert.match(read('src/admin/components/CalendarManager.tsx'), /<AnimatedTrashButton iconOnly/, 'la suppression d’un jour férié a le même bouton');
 });

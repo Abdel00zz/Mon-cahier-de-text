@@ -1,7 +1,13 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 import { useHapticFeedback } from "@/hooks/useHapticFeedback"
-import { TRASH_PATHS } from "./icons"
+
+/* Tracés de la corbeille Lucide (`Trash2`), séparés pour que le couvercle pivote seul. */
+const TRASH_PATHS = {
+  can: "M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6",
+  lid: "M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2",
+  slits: "M10 11v6M14 11v6",
+} as const
 
 export interface AnimatedTrashButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -15,8 +21,7 @@ export interface AnimatedTrashButtonProps
 /*
  * LA CORBEILLE — un seul bouton, une seule icône, partout.
  *
- * L'icône est celle de la famille maison (`Trash2` : silhouette douce + contour fin, mêmes tracés), et non
- * plus un dessin à part. Le geste est doux : au survol ou au focus le couvercle se soulève sur sa charnière,
+ * L'icône reprend les tracés de `Trash2` (Lucide), comme le reste de l'application. Le geste est doux : au survol ou au focus le couvercle se soulève sur sa charnière,
  * à l'appui le bouton se tasse, au clic le couvercle s'ouvre et se referme en un ressort court (≈ 440 ms)
  * avant `onAction`. `onClick` part tout de suite : la confirmation s'ouvre pendant que le geste se termine.
  * Avec `prefers-reduced-motion`, aucun mouvement : l'action part immédiatement.
@@ -106,20 +111,20 @@ export const AnimatedTrashButton = React.forwardRef<
         {...props}
       >
         <svg
-          className="app-icon del-btn__icon"
+          className="lucide del-btn__icon"
           viewBox="0 0 24 24"
           width="20"
           height="20"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.75"
+          strokeWidth="1.5"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
           focusable="false"
         >
           <g className="del-btn__body">
-            <path d={TRASH_PATHS.wash} className="icon-wash" stroke="none" />
+            <path d={TRASH_PATHS.can} />
             <path d={TRASH_PATHS.slits} />
           </g>
           <g className="del-btn__lid" onAnimationEnd={handleAnimationEnd}>

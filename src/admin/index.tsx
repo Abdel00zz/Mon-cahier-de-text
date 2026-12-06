@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
+import { LucideProvider } from 'lucide-react';
 import { LocaleProvider } from '../i18n/LocaleProvider';
 import { AdminApp } from './AdminApp';
 import { GlobalTooltip } from '../components/ui/GlobalTooltip';
@@ -13,10 +14,12 @@ if (!rootElement) {
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <LocaleProvider locale="fr" manageDocument={false}>
-      <Suspense fallback={null}>
-        <AdminApp />
-        <GlobalTooltip />
-      </Suspense>
+      <LucideProvider size={18} strokeWidth={1.5}>
+        <Suspense fallback={null}>
+          <AdminApp />
+          <GlobalTooltip />
+        </Suspense>
+      </LucideProvider>
     </LocaleProvider>
   </React.StrictMode>
 );

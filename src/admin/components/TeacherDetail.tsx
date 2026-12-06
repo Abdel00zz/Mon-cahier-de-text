@@ -18,26 +18,7 @@ import { formatDateFr, formatDateTimeFr } from '../formatAdminDate';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
-import {
-    ArrowLeft,
-    Clock,
-    SlidersHorizontal,
-    Bell,
-    Lock,
-    Unlock,
-    Plus,
-    Printer,
-    FileCode2,
-    Users,
-    Pencil,
-    Eye,
-    BookOpen,
-    CalendarCheck,
-    FileText,
-    ChevronDown,
-    Loader2,
-} from 'lucide-react';
-import { Trash2 } from '../../components/ui/icons';
+import { ArrowLeft, Clock, SlidersHorizontal, Bell, Lock, Unlock, Plus, Printer, FileCode2, Users, Pencil, Eye, BookOpen, CalendarCheck, FileText, ChevronDown, Loader2, Trash2 } from 'lucide-react';
 import { Modal } from '../../components/ui/modal';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { MathText } from '../../components/ui/math-text';

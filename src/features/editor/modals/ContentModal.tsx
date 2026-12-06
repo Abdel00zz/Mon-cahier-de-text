@@ -8,7 +8,7 @@ import { findItem } from '@/domain/notebook/dataUtils';
 import { nextAssessmentNumber } from '@/domain/evaluations/assessmentNumbering';
 import { extractDateRange } from '@/domain/evaluations/dateRange';
 import { todayInMorocco } from '@/domain/calendar/calendarDates';
-import { ArrowLeft, MapPin } from '@/components/ui/icons';
+import { ArrowLeft, MapPin } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { translateLocaleMessage } from '@/i18n/messages';
 import { isKindOffered } from '@/domain/evaluations/kindAvailability';

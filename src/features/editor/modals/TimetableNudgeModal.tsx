@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
-import { CalendarRange } from '@/components/ui/icons';
+import { CalendarRange } from 'lucide-react';
 import { formatLocalizedClassDisplayName } from '@/constants';
 import { useLocale } from '@/i18n/LocaleProvider';
 

@@ -16,11 +16,12 @@ import { initAppViewport } from '../../src/platform/appViewport';
 import { PrintView } from '../../src/features/editor/PrintView';
 import { buildAbsenceSessions } from '../../src/domain/notebook/absenceSessions';
 import { createRoot } from 'react-dom/client';
+import { LucideProvider } from 'lucide-react';
 import { LocaleProvider } from '../../src/i18n/LocaleProvider';
 import { ClassCard } from '../../src/features/dashboard/ClassCard';
 import { MainTable } from '../../src/features/editor/MainTable';
 import { ScheduleTab } from '../../src/features/settings/components/ScheduleTab';
-import { BookOpen, CalendarDays, LayoutGrid, Sparkles } from '../../src/components/ui/icons';
+import { BookOpen, CalendarDays, LayoutGrid, Sparkles } from 'lucide-react';
 import { assignClassColors } from '../../src/domain/classes/classColors';
 import { buildLessonRows } from '../../src/domain/notebook/lessonRows';
 import type { AppConfig, ClassInfo, ClassEvaluationEntry, LessonsData } from '../../src/types';
@@ -133,8 +134,8 @@ if (import.meta.env.DEV) {
   root.render(<div style={{ padding: 16, background: '#f4f1eb', minHeight: height + 32 }}><iframe title={`${device} UI preview`} src={framedUrl.href} style={{ display: 'block', margin: 'auto', width, height, border: 0, background: '#fbfaf7' }}/></div>);
  } else if (screen === 'application') {
   initAppViewport();
-  root.render(<AuthProvider><SyncProvider><App /></SyncProvider></AuthProvider>);
- } else root.render(<Capture />);
+  root.render(<LucideProvider size={18} strokeWidth={1.5}><AuthProvider><SyncProvider><App /></SyncProvider></AuthProvider></LucideProvider>);
+ } else root.render(<LucideProvider size={18} strokeWidth={1.5}><Capture /></LucideProvider>);
  import.meta.hot?.dispose(() => root.unmount());
 }
 

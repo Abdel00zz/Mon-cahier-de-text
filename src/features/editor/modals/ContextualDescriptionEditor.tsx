@@ -1,15 +1,6 @@
 import React, { useCallback, useRef, useState } from 'react';
-import {
-  Bold,
-  Highlighter,
-  Italic,
-  List,
-  ListOrdered,
-  Palette,
-  Sigma,
-  Underline,
-  X,
-} from '@/components/ui/icons';
+import { Bold, Highlighter, Italic, List, ListOrdered, Palette, Sigma, Underline, X } from 'lucide-react';
+
 import { Textarea } from '@/components/ui/textarea';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { cn } from '@/lib/utils';

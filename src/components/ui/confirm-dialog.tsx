@@ -3,7 +3,7 @@ import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import { Button } from './button';
 import { AnimatedTrashButton } from './AnimatedTrashButton';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { TriangleAlert, CircleHelp } from '@/components/ui/icons';
+import { TriangleAlert, CircleHelp } from 'lucide-react';
 import { Input } from './input';
 import { StatusNotice } from './status-notice';
 import { useModalHaptics } from '@/hooks/useModalHaptics';

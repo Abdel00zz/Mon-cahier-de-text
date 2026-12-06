@@ -9,7 +9,7 @@ import { logger } from '@/lib/logger';
 import { renderDescriptionWithBold } from '@/components/typography/textFormat';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { HighlightedText, MaybeKaTeX, renderChapterTitleStyled, withDisplayText } from './contentRendererText';
-import { TriangleAlert, FileText } from '@/components/ui/icons';
+import { TriangleAlert, FileText } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { indicesKey } from '@/domain/notebook/lessonRows';
 import { romanNumber } from '@/domain/notebook/contentNumbering';

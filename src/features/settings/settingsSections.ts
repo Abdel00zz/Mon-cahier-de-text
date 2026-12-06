@@ -1,4 +1,4 @@
-import { Bell, CalendarRange, Cloud, FileSignature, Palette, User } from '@/components/ui/icons';
+import { Bell, CalendarRange, Cloud, FileSignature, Palette, User } from 'lucide-react';
 
 export const SETTINGS_SECTIONS = [
   { id: 'emploi', titleKey: 'settings.item.schedule', hintKey: 'settings.card.schedule', icon: CalendarRange, tone: 'blue' },

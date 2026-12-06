@@ -43,20 +43,18 @@
 
 /* ── Icône ── */
 .del-btn__icon { width: 1.25rem; height: 1.25rem; flex: none; overflow: visible; }
-.del-btn__icon .icon-wash { fill: currentColor; fill-opacity: 0.2; transition: fill-opacity 240ms var(--del-soft); }
 .del-btn__lid,
 .del-btn__body {
   transform-box: view-box;
   transition: transform 340ms var(--del-spring);
 }
-.del-btn__lid { transform-origin: 4px 5.5px; }
+.del-btn__lid { transform-origin: 3px 6px; }
 .del-btn__body { transform-origin: 12px 22px; }
 
 /* Survol (souris) et focus clavier : le couvercle se soulève, la silhouette se teinte. */
 @media (hover: hover) and (pointer: fine) {
   .del-btn:not(:disabled):hover .del-btn__lid { transform: translate(-0.4px, -1.4px) rotate(-15deg); }
   .del-btn:not(:disabled):hover .del-btn__body { transform: scale(1.02, 1.04); }
-  .del-btn:not(:disabled):hover .icon-wash { fill-opacity: 0.34; }
 }
 .del-btn:not(:disabled):focus-visible .del-btn__lid { transform: translate(-0.4px, -1.4px) rotate(-15deg); }
 
@@ -91,7 +89,6 @@
 /* ── Le geste : le couvercle s'ouvre puis se referme, la silhouette respire ── */
 .del-btn[data-running='true'] .del-btn__lid { animation: trashLid 440ms var(--del-soft) both; }
 .del-btn[data-running='true'] .del-btn__body { animation: trashBody 440ms var(--del-soft) both; }
-.del-btn[data-running='true'] .icon-wash { animation: trashWash 440ms var(--del-soft) both; }
 
 @keyframes trashLid {
   0% { transform: none; }
@@ -104,16 +101,9 @@
   38% { transform: scale(0.94, 1.05); }
   100% { transform: none; }
 }
-@keyframes trashWash {
-  0% { fill-opacity: 0.2; }
-  45% { fill-opacity: 0.5; }
-  100% { fill-opacity: 0.2; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .del-btn, .del-btn__lid, .del-btn__body, .del-btn__icon .icon-wash { transition: none; }
+  .del-btn, .del-btn__lid, .del-btn__body { transition: none; }
   .del-btn[data-running='true'] .del-btn__lid,
-  .del-btn[data-running='true'] .del-btn__body,
-  .del-btn[data-running='true'] .icon-wash { animation: none; }
+  .del-btn[data-running='true'] .del-btn__body { animation: none; }
   .del-btn:not(:disabled):active { transform: none; }
 }

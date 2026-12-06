@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Check, Info, TriangleAlert } from './icons';
+import { Check, Info, TriangleAlert } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export type NoticeTone = 'info' | 'success' | 'warning' | 'error';

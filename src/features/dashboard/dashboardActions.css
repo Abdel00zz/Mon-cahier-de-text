@@ -1,6 +1,6 @@
 .dashboard-actions-bar {
   position: relative;
-  z-index: 30;
+  z-index: var(--z-header);
   display: flex;
   flex-wrap: nowrap;
   align-items: center;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell } from '@/components/ui/icons';
+import { Bell } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { SettingsRow, settingsFieldClass } from './SettingsPrimitives';

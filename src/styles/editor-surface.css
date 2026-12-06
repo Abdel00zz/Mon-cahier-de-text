@@ -439,7 +439,7 @@
   position: fixed;
   inset-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
   bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
-  z-index: 60;
+  z-index: var(--z-overlay);
   display: flex;
   justify-content: center;
   pointer-events: none;

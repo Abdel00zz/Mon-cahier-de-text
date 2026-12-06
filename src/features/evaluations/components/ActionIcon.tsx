@@ -1,4 +1,4 @@
-import { CalendarCheck, FileText, UserX, Users } from '@/components/ui/icons';
+import { CalendarCheck, FileText, UserX, Users } from 'lucide-react';
 
 /*
  * Le pictogramme d'une commande de la feuille. TROIS fonctions, TROIS pictogrammes — les mêmes

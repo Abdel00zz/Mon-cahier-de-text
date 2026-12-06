@@ -1,11 +1,5 @@
 import * as React from "react"
-import {
-  Check,
-  Info,
-  Loader2,
-  X,
-  TriangleAlert,
-} from "./icons"
+import { Check, Info, Loader2, X, TriangleAlert } from 'lucide-react';
 import { Toaster as Sonner } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>

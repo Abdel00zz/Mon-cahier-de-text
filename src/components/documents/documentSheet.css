@@ -113,7 +113,7 @@ html[lang='ar'] .doc-sheet-header__class { font-size: 0.84rem; letter-spacing: n
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease,
     transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 160ms ease;
 }
-.doc-icon-btn .app-icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+.doc-icon-btn .lucide { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
 .doc-icon-btn.doc-icon-btn--labeled {
   width: auto;
   min-width: 2.75rem;
@@ -135,12 +135,12 @@ html[lang='ar'] .doc-sheet-header__class { font-size: 0.84rem; letter-spacing: n
 .doc-icon-btn:focus-visible { outline: 2px solid hsl(var(--primary) / 0.6); outline-offset: 2px; }
 .doc-icon-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 /* Préparation de l'impression : l'imprimante respire, sans texte à lire. */
-.doc-icon-btn[aria-busy='true'] .app-icon { animation: doc-icon-breathe 900ms ease-in-out infinite; }
+.doc-icon-btn[aria-busy='true'] .lucide { animation: doc-icon-breathe 900ms ease-in-out infinite; }
 @keyframes doc-icon-breathe { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) {
   .doc-icon-btn { transition: none; }
   .doc-icon-btn:active:not(:disabled) { transform: none; }
-  .doc-icon-btn[aria-busy='true'] .app-icon { animation: none; opacity: 0.6; }
+  .doc-icon-btn[aria-busy='true'] .lucide { animation: none; opacity: 0.6; }
 }
 
 /* ── En-tête : impression A5 (140 mm utiles) ───────────────────

@@ -18,7 +18,7 @@ import {
 } from '@/domain/calendar/timetable';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Plus } from '@/components/ui/icons';
+import { Plus } from 'lucide-react';
 import { buildUnifiedClassPaletteMap } from '@/features/dashboard/departmentPalette';
 import './schedule.css';
 

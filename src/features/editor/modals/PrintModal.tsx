@@ -3,7 +3,7 @@ import { formatDateDDMMYYYY } from '@/domain/notebook/dataUtils';
 import { PrintGroup, PrintSettingRow, PrintSessionPicker, NewDatesPreview, PrintProgress } from './PrintModalParts';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
-import { Printer, CalendarCheck, CalendarDays, FileText } from '@/components/ui/icons';
+import { Printer, CalendarCheck, CalendarDays, FileText } from 'lucide-react';
 import { DescriptionVisibilityControl } from '@/features/settings/components/DescriptionVisibilityControl';
 import { Switch } from '@/components/ui/switch';
 import { Segmented } from '@/components/ui/segmented';

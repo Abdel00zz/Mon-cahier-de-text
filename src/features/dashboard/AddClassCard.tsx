@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Plus } from '@/components/ui/icons';
+import { Plus } from 'lucide-react';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { classTitleStyle } from '@/constants/classTitleTypography';

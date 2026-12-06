@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal } from '@/components/ui/modal';
-import { HardDriveUpload, FileUp, Loader2 } from '@/components/ui/icons';
+import { HardDriveUpload, FileUp, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useLocale } from '@/i18n/LocaleProvider';

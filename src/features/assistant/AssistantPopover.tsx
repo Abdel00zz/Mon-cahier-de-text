@@ -10,8 +10,7 @@ import type { GuideReference } from '../../constants/guide/model';
 import { companionHelpCopy } from './companionHelpCopy';
 import { CompanionText } from './CompanionText';
 import { AssistantTips } from './AssistantTips';
-import { BookOpen, Search } from '@/components/ui/icons';
-import { ChevronLeft, ChevronRight, Clock3, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clock3, X, BookOpen, Search } from 'lucide-react';
 import { AssistantExplorer, explorerLabels, type AssistantWorkspace } from './AssistantExplorer';
 import './companion.css';
 

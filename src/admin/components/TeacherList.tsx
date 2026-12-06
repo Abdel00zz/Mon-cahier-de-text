@@ -12,23 +12,7 @@ import { meanBy, range, uniq } from 'es-toolkit';
 import { Input } from '../../components/ui/input';
 import { Skeleton } from '../../components/ui/skeleton';
 import { ClassroomWelcomeIllustration } from '../../components/ui/DynamicIllustration';
-import { BookOpen } from '../../components/ui/icons';
-import {
-    AlertCircle,
-    ArrowUpRight,
-    Building2,
-    CheckCircle2,
-    Clock3,
-    Download,
-    GraduationCap,
-    Layers,
-    LogOut,
-    Mail,
-    RotateCw,
-    Search,
-    ShieldAlert,
-    Users,
-} from 'lucide-react';
+import { AlertCircle, ArrowUpRight, Building2, CheckCircle2, Clock3, Download, GraduationCap, Layers, LogOut, Mail, RotateCw, Search, ShieldAlert, Users, BookOpen } from 'lucide-react';
 import { DEFAULT_OVERVIEW_FILTERS, freshnessLabel, hasActiveFilters, readOverviewFilters, teachersToCsv, writeOverviewFilters, type CsvTeacherRow } from '../overviewTools';
 import type { AdminTeacherSummary } from '../api';
 import { getBundledCalendar } from '../../domain/calendar/calendar';

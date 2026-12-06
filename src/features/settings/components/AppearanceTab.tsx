@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sun, Moon, Laptop, Globe, Type } from '@/components/ui/icons';
+import { Sun, Moon, Laptop, Globe, Type } from 'lucide-react';
 import { AppConfig, AppLocale, AppTextSize, ThemeMode } from '@/types';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { localeMetadata } from '@/i18n/messages';

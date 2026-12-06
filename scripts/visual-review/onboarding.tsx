@@ -6,7 +6,7 @@ import { LocaleProvider } from '@/i18n/LocaleProvider';
 import type { AppConfig, ClassInfo } from '@/types';
 import { DEFAULT_TIMETABLE_CLOCK } from '@/domain/calendar/timetable';
 import type { RegistrationDraft } from '@/features/auth/registrationSetup';
-import { Moon, Sun } from '@/components/ui/icons';
+import { Moon, Sun } from 'lucide-react';
 import '@/styles/index.css';
 
 function Preview() {

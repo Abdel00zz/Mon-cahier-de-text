@@ -1,4 +1,4 @@
-import { Loader2 } from '@/components/ui/icons';
+import { Loader2 } from 'lucide-react';
 
 export function GoogleSignInButton({ label, busy, disabled, onClick }: {
   label: string; busy: boolean; disabled: boolean; onClick: () => void;

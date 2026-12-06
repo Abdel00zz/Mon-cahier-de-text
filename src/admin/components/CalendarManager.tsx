@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { AnneeScolaire, FerieEntry, HolidayCalendar, VacancePeriode } from '../../domain/calendar/calendar';
 import { fetchAdminCalendar, saveAdminCalendar } from '../api';
-import { CalendarDays, Plus, Save } from '../../components/ui/icons';
+import { CalendarDays, Plus, Save } from 'lucide-react';
 import { AnimatedTrashButton } from '../../components/ui/AnimatedTrashButton';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';

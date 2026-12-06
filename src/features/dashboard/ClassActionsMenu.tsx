@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useId } from 'react';
 import { create } from 'zustand';
-import { MoreVertical, Pencil, CalendarCheck } from 'lucide-react';
-import { Trash2 } from '@/components/ui/icons';
+import { MoreVertical, Pencil, CalendarCheck, Trash2 } from 'lucide-react';
 import { Modal } from '@/components/ui/modal';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';

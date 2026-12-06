@@ -1,4 +1,4 @@
-import { CalendarDays, Remark } from './editorIcons';
+import { CalendarDays, MessageCircle as Remark } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { LessonsData, Indices, ContentDirection, ClassInfo } from '@/types';
 import { withAbsenceRows, groupRowsWithAbsences, absenceRemarkGroups, type AbsenceSession, type AbsenceDisplayRow } from '@/domain/notebook/absenceSessions';

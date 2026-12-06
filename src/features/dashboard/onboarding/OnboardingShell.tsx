@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { Check, Loader2, Sun, Moon, Laptop } from '@/components/ui/icons';
+import { Check, Loader2, Sun, Moon, Laptop } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ThemeMode } from '@/types';
 import type { ModalLang, OnboardingCopy, OnboardingStep } from './types';
@@ -61,7 +61,7 @@ export function OnboardingShell({
       lang={lang}
       className="onboarding-keep onboarding-artisan-shell onboarding-studio flex min-h-dvh flex-col bg-background text-foreground"
     >
-      <header className="onboarding-artisan-header sticky top-0 z-20 border-b border-border/70 bg-background/85 backdrop-blur-xl">
+      <header className="onboarding-artisan-header sticky top-0 z-(--z-header) border-b border-border/70 bg-background/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3">
           <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
             <img

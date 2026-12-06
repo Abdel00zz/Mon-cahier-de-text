@@ -11,7 +11,7 @@ import {
     notificationsActive,
     type PushNotificationState,
 } from '@/infrastructure/push/push';
-import { Bell, CalendarCheck, CalendarDays, Clock, TriangleAlert } from '@/components/ui/icons';
+import { Bell, CalendarCheck, CalendarDays, Clock, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { StatusNotice, type NoticeTone } from '@/components/ui/status-notice';
 import { SettingsSection } from './SettingsPrimitives';

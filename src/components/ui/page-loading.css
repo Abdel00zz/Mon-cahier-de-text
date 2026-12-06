@@ -14,7 +14,7 @@
   padding: 24px;
   text-align: center;
 }
-.page-transition-loader--overlay { position: fixed; inset: 0; z-index: 90; }
+.page-transition-loader--overlay { position: fixed; inset: 0; z-index: var(--z-overlay); }
 .page-transition-loader__content {
   display: flex;
   flex-direction: column;

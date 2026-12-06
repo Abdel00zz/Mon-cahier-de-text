@@ -5,6 +5,12 @@
 /* Shared navigation palette: readable ink, a quiet accent wash, one focus ring.
    Mixing with foreground keeps even yellow custom accents legible as text. */
 :root {
+  /* Échelle des couches : contenu 0, en-têtes 10, navigation 20,
+     surfaces flottantes (portails, menus, dialogues) 50, notifications 100. */
+  --z-header: 10;
+  --z-sidebar: 20;
+  --z-overlay: 50;
+  --z-toast: 100;
   --ui-action-bg: hsl(var(--primary));
   --ui-action-ink: hsl(var(--primary-foreground));
   --font-companion: var(--font-sans);

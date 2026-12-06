@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import * as Dialog from '@radix-ui/react-dialog';
 import { Sheet } from 'react-modal-sheet';
 import { useReducedMotion } from 'framer-motion';
-import { X } from './icons';
+import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { acquireModalLayer } from '@/platform/modalStack';

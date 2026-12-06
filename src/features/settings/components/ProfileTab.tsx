@@ -4,7 +4,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 import { Input } from '@/components/ui/input';
 import { getProvincesForAcademy, MOROCCO_EDUCATION_ACADEMIES } from '@/domain/classes/moroccoEducation';
 import { SUBJECTS, formatLocalizedSubjectDisplayName } from '@/constants';
-import { User, School, GraduationCap, FlaskConical, Check, ChevronDown, ChevronUp } from '@/components/ui/icons';
+import { User, School, GraduationCap, FlaskConical, Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SettingsPanel, SettingsRow, SettingsSection, settingsChoiceClass, settingsFieldClass } from './SettingsPrimitives';
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { MotionConfig } from 'framer-motion';
+import { LucideProvider } from 'lucide-react';
 import { createStableFetch } from '../platform/stableFetch';
 
 // `index.html` capture le fetch natif avant tout module et mémorise les
@@ -92,7 +93,10 @@ root.render(
   <React.StrictMode>
     <AuthProvider>
       <SyncProvider>
-        <MotionConfig reducedMotion="user"><App /></MotionConfig>
+        <MotionConfig reducedMotion="user">
+          {/* Icônes : un trait fin et régulier partout, réglé une seule fois. */}
+          <LucideProvider size={18} strokeWidth={1.5}><App /></LucideProvider>
+        </MotionConfig>
       </SyncProvider>
     </AuthProvider>
   </React.StrictMode>

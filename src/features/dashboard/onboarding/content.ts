@@ -1,5 +1,5 @@
 import { uniq } from 'es-toolkit';
-import { GraduationCap, School, FlaskConical } from '@/components/ui/icons';
+import { GraduationCap, School, FlaskConical } from 'lucide-react';
 import { SUBJECTS } from '@/constants';
 import type { CycleOption, ModalLang, OnboardingCopy } from './types';
 

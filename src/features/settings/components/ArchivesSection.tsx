@@ -10,7 +10,7 @@ import {
 } from '@/infrastructure/storage/archives';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { AnimatedTrashButton } from '@/components/ui/AnimatedTrashButton';
-import { Download, CalendarCheck, FolderArchive } from '@/components/ui/icons';
+import { Download, CalendarCheck, FolderArchive } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import type { AppConfig } from '@/types';

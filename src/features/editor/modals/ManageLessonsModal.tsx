@@ -3,7 +3,7 @@ import { dequal } from 'dequal';
 import { sumBy } from 'es-toolkit';
 import { AppConfig, type ContentNumbering, TopLevelItem } from '@/types';
 import { Modal } from '@/components/ui/modal';
-import { ChevronDown, ChevronUp, Eye, FolderTree, Hash, Layers, TriangleAlert } from '@/components/ui/icons';
+import { ChevronDown, ChevronUp, Eye, FolderTree, Hash, Layers, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { MathText } from '@/components/ui/math-text';

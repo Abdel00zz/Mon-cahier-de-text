@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { TriangleAlert } from '@/components/ui/icons';
+import { TriangleAlert } from 'lucide-react';
 
 interface DateReviewModalProps {
   isOpen: boolean;

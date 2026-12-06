@@ -103,7 +103,7 @@
 .editor-toolbar-row {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
-  z-index: 45;
+  z-index: var(--z-header);
   border: 1px solid var(--editor-bar-line);
   background: var(--editor-bar-fill);
 }
@@ -233,16 +233,16 @@
   outline: 2px solid var(--editor-copper);
   outline-offset: -2px;
 }
-[data-editor-toolbar] button .app-icon {
+[data-editor-toolbar] button .lucide {
   width: 22px;
   height: 22px;
   stroke-width: 1.75;
 }
 @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  .editor-toolbar__action .app-icon {
+  .editor-toolbar__action .lucide {
     transition: scale 200ms cubic-bezier(.2, 1.35, .35, 1);
   }
-  .editor-toolbar__action:enabled:active .app-icon {
+  .editor-toolbar__action:enabled:active .lucide {
     scale: .9;
     transition-duration: 80ms;
   }
@@ -268,7 +268,7 @@ html[data-platform='android'] [data-editor-root] .editor-back-button {
   .editor-toolbar__mobile-search > div {
     gap: 4px;
   }
-  .editor-toolbar__mobile-search > div > .app-icon {
+  .editor-toolbar__mobile-search > div > .lucide {
     display: none;
   }
 }

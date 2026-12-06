@@ -1,18 +1,7 @@
 import * as React from 'react';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { Command } from 'cmdk';
-import {
-  Search,
-  BookOpen,
-  Plus,
-  Sun,
-  Moon,
-  Settings,
-  CircleHelp,
-  Calendar,
-  ArrowRight,
-  Command as CommandIcon,
-} from '@/components/ui/icons';
+import { Search, BookOpen, Plus, Sun, Moon, Settings, CircleHelp, Calendar, ArrowRight, Command as CommandIcon } from 'lucide-react';
 import { ClassInfo } from '@/types';
 import { acquireModalLayer } from '@/platform/modalStack';
 

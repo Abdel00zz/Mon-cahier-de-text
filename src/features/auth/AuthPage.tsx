@@ -14,7 +14,7 @@ import { AuthHeader } from "./AuthHeader";
 import { AUTH_FIELD_IDS, AuthMainForm, type AuthFieldName, type AuthFieldValues } from "./AuthForms";
 import { ResetForm } from "./ResetForm";
 import { GoogleSignInButton } from "./GoogleSignInButton";
-import { CircleCheck, ShieldCheck } from "@/components/ui/icons";
+import { CircleCheck, ShieldCheck } from 'lucide-react';
 import { ProudTeacherIllustration } from "@/components/ui/DynamicIllustration";
 import { prepareGoogleAuth } from "@/platform/googleAuth";
 import { apiFetch } from "@/platform/apiFetch";

@@ -1,7 +1,7 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CircleCheck, Loader2 } from "@/components/ui/icons";
+import { CircleCheck, Loader2 } from 'lucide-react';
 import { FIELD_CLASS, LABEL_CLASS, PasswordInput } from "./authFields";
 import { passwordScore } from "./authForm";
 import type { AuthCopy } from "./authCopy";

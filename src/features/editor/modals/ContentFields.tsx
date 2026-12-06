@@ -4,7 +4,7 @@ import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { MathText } from '@/components/ui/math-text';
-import { CalendarDays, X, Plus } from '@/components/ui/icons';
+import { CalendarDays, X, Plus } from 'lucide-react';
 import { ContextualDescriptionEditor } from './ContextualDescriptionEditor';
 import { BADGE_TEXT_MAP, TYPE_MAP, contentBadgeClass, getContentTypesForSubject } from '@/constants';
 import { useLocale } from '@/i18n/LocaleProvider';

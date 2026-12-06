@@ -57,7 +57,7 @@ export const AppBootSkeleton: React.FC<AppBootSkeletonProps> = ({ stage = 'works
 
   return (
     <div
-      className={`app-boot-skeleton relative flex items-center justify-center overflow-hidden bg-background px-6 py-[max(2rem,env(safe-area-inset-top))] text-foreground ${overlay ? 'fixed inset-0 z-[90] min-h-[100dvh]' : 'min-h-dvh'}`}
+      className={`app-boot-skeleton relative flex items-center justify-center overflow-hidden bg-background px-6 py-[max(2rem,env(safe-area-inset-top))] text-foreground ${overlay ? 'fixed inset-0 z-(--z-overlay) min-h-[100dvh]' : 'min-h-dvh'}`}
       role="status"
       aria-live="polite"
       aria-label={isLatexLoading ? t('boot.latex.ariaLabel') : t('boot.teacher.ariaLabel')}

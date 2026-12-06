@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import type { AppConfig } from '@/types';
 import { formatDateDDMMYYYY } from '@/domain/notebook/dataUtils';
 import './absencesTab.css';
-import { X, FileSignature } from '@/components/ui/icons';
+import { X, FileSignature } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StatusNotice } from '@/components/ui/status-notice';

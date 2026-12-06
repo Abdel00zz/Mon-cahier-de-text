@@ -3,7 +3,7 @@ import type { AppLocale, ClassInfo } from '../../types';
 import type { GuideChapter, GuideReference } from '../../constants/guide/model';
 import type { GuidanceAction } from '../../domain/assistant/classGuidance';
 import type { PedagogicalTask } from '../../domain/assistant/pedagogicalTasks';
-import { BookOpen, ChevronRight, CircleHelp, ListChecks, Search } from '../../components/ui/icons';
+import { BookOpen, ChevronRight, CircleHelp, ListChecks, Search } from 'lucide-react';
 import { findCompanionResources, indexCompanionResources } from './companionSearch';
 
 const text = {

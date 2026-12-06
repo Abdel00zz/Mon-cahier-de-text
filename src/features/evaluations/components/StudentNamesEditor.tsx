@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { toast } from 'sonner';
-import { X } from 'lucide-react';
-import { Check, Copy, RotateCcw } from '@/components/ui/icons';
+import { X, Check, Copy, RotateCcw } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { AnimatedTrashButton } from '@/components/ui/AnimatedTrashButton';
 import { useLocale } from '@/i18n/LocaleProvider';

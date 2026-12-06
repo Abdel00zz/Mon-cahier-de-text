@@ -3,7 +3,7 @@ import { useReducedMotion } from 'framer-motion';
 import { GUIDE_AR, GUIDE_FR, createGuideSearch } from '@/constants/guides';
 import type { GuideReference } from '@/constants/guide/model';
 import { GUIDE_GROUPS } from '@/constants/guide/groups';
-import { Search, X, ChevronDown, BookOpen, Settings, CheckSquare, LayoutGrid } from '@/components/ui/icons';
+import { Search, X, ChevronDown, BookOpen, Settings, CheckSquare, LayoutGrid } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { GuideText } from './GuideText';
 import './guide.css';

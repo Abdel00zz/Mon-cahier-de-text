@@ -325,6 +325,8 @@
     touch-action: manipulation;
   }
 
+  .lucide { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+
   /* Qualité optique : sur les écrans qui demandent plus de contraste, les
      filets et l'encre secondaire se raffermissent sans changer la palette. */
   @media (prefers-contrast: more) {

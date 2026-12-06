@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { uniq } from 'es-toolkit';
 import { TYPE_MAP, contentBadgeClass } from '@/constants';
-import { ChevronUp, ChevronDown } from '@/components/ui/icons';
+import { ChevronUp, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Segmented } from '@/components/ui/segmented';
 import { useLocale } from '@/i18n/LocaleProvider';

@@ -14,8 +14,7 @@ export {
 /* ── Config du niveau de contenu ─────────────────────────────────────────── */
 
 import type { ComponentType } from 'react';
-import { Book, TestTube, Home, FileSignature, CheckCheck, CheckSquare, Clock, FileText, Users, AwardIcon, GraduationCap } from '../components/ui/icons';
-import { Presentation } from 'lucide-react';
+import { Presentation, Book, TestTube, Home, FileSignature, CheckCheck, CheckSquare, Clock, FileText, Users, Award as AwardIcon, GraduationCap } from 'lucide-react';
 import type { TopLevelType } from '../types';
 import { TOP_LEVEL_CONTENT_META } from './top-level-types';
 

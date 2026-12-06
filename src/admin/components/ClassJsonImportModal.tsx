@@ -5,7 +5,7 @@ import { Textarea } from '../../components/ui/textarea';
 import type { ClassInfo } from '../../types';
 import { prepareImportedLessons } from '../../domain/notebook/importPipeline';
 import { parseBoundedJson } from '../../domain/notebook/jsonInput';
-import { FileInput, FileUp } from '../../components/ui/icons';
+import { FileInput, FileUp } from 'lucide-react';
 import {
     fetchClassLessons,
     importClassLessons,

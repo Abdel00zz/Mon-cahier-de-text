@@ -9,7 +9,7 @@ import {
 import { fetchAdminOfficialEvents, saveAdminOfficialEvents } from '../api';
 import { Button } from '../../components/ui/button';
 import { Textarea } from '../../components/ui/textarea';
-import { Check, Download, FileInput, FileText, Save } from '../../components/ui/icons';
+import { Check, Download, FileInput, FileText, Save } from 'lucide-react';
 
 const CATEGORY_LABELS: Record<string, string> = {
     school: 'Scolarité',

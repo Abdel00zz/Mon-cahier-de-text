@@ -20,7 +20,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { Cycle } from "@/types";
-import { BookOpen, Check, GraduationCap, School, ShieldCheck } from '@/components/ui/icons';
+import { BookOpen, Check, GraduationCap, School, ShieldCheck } from 'lucide-react';
 import './authMotion.css';
 
 const CYCLES: Cycle[] = ["college", "lycee", "prepa"];
