@@ -1,4 +1,4 @@
-export type NotebookActivityKind = 'content' | 'dates' | 'order';
+type NotebookActivityKind = 'content' | 'dates' | 'order';
 export interface NotebookActivity { kind: NotebookActivityKind; at: number }
 
 /** Session memory of confirmed saves, not analytics or inferred teaching achievements. */
