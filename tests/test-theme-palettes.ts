@@ -64,6 +64,28 @@ test('thèmes : le script de démarrage connaît exactement les mêmes palettes'
   assert.match(html, /classList\.add\('dark'\)/);
 });
 
+test('thèmes : la couleur des barres système au démarrage égale le fond de chaque thème', () => {
+  const html = read('index.html');
+  const table = JSON.parse(html.match(/var backgrounds = (\{[^}]+\});/)![1].replace(/'/g, '"').replace(/(\w+):/g, '"$1":')) as Record<string, [string, string]>;
+  const hex = (css: string) => {
+    const [h, s, l] = [...css.matchAll(/--background:\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%/g)].pop()!.slice(1).map(Number);
+    const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+    const f = (n: number) => { const k = (n + h / 30) % 12; return l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+    return `#${[f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join('')}`;
+  };
+  assert.deepEqual(Object.keys(table), [...THEME_PALETTES]);
+  for (const palette of readPalettes()) {
+    assert.deepEqual(table[palette.id], [hex(palette.light), hex(palette.dark)], `${palette.id} : fond clair et sombre`);
+  }
+  assert.match(html, /meta\[name="theme-color"\][\s\S]*?setAttribute\('content', backgrounds\[palette\]\[dark \? 1 : 0\]\)/);
+  assert.match(html, /meta\[name="color-scheme"\][\s\S]*?dark \? 'dark' : 'light'/);
+  for (const manifest of ['public/manifest.webmanifest', 'public/manifest-ar.webmanifest']) {
+    const json = JSON.parse(read(manifest)) as { theme_color: string; background_color: string };
+    assert.equal(json.theme_color, table.ardoise[0], `${manifest} : barre au fond Ardoise`);
+    assert.equal(json.background_color, table.ardoise[0], `${manifest} : écran de lancement au fond Ardoise`);
+  }
+});
+
 test('thèmes : réglage local, jamais synchronisé ; valeur inconnue ramenée à Ardoise', () => {
   assert.ok(!(SYNCABLE_KEYS as string[]).includes('palette'));
   assert.equal(normalizeThemePalette('manuscrit'), 'manuscrit');

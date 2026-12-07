@@ -53,7 +53,7 @@
   <meta name="format-detection" content="telephone=no" />
 
   <!-- Manifeste PWA, icône d'écran d'accueil (iOS/Android) et barre système. -->
-  <meta name="theme-color" content="#faf9f5" />
+  <meta name="theme-color" content="#f6f7f9" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -75,9 +75,17 @@
         // Thème et mode posés avant le premier rendu : aucun éclair de couleur
         // à l'ouverture (liste identique à THEME_PALETTES).
         var palettes = ['ardoise', 'minerale', 'manuscrit', 'nuit', 'epure', 'revision'];
-        html.setAttribute('data-palette', palettes.indexOf(stored.palette) >= 0 ? stored.palette : 'ardoise');
+        var palette = palettes.indexOf(stored.palette) >= 0 ? stored.palette : 'ardoise';
+        html.setAttribute('data-palette', palette);
         var dark = stored.theme === 'dark' || (stored.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) { html.classList.add('dark'); html.style.colorScheme = 'only dark'; }
+        // Barres système et schéma natif alignés sur le fond du thème dès le
+        // premier rendu (clair, sombre), avant que React ne prenne le relais.
+        var backgrounds = { ardoise: ['#f6f7f9', '#0c0f17'], minerale: ['#f6f8f9', '#13181b'], manuscrit: ['#f8f6f2', '#14171f'], nuit: ['#f6f7f9', '#0d111c'], epure: ['#f7f7f8', '#131416'], revision: ['#f6f5fa', '#13101e'] };
+        var themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) themeMeta.setAttribute('content', backgrounds[palette][dark ? 1 : 0]);
+        var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (schemeMeta) schemeMeta.setAttribute('content', dark ? 'dark' : 'light');
         var manifestLink = document.querySelector('link[rel="manifest"]');
         if (manifestLink) manifestLink.setAttribute('href', isAr ? '/manifest-ar.webmanifest' : '/manifest.webmanifest');
       } catch (_) {}
@@ -92,7 +100,7 @@
 
   <!--
     Aucune feuille de style distante : les familles utilisées par l'interface
-    (Readex Pro, Latin Modern, source documentaire, polices arabes) sont
+    (Geist, Alexandria, Latin Modern, source documentaire, polices arabes) sont
     embarquées dans src/styles/fonts.css. Charger Google Fonts ici ajoutait
     deux connexions tierces et une requête bloquante pour des familles
     (Barlow, Open Sans, IBM Plex, Noto Naskh) qu'aucune règle n'utilise.
