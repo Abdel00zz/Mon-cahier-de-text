@@ -45,10 +45,10 @@ test('les modales Paramètres et Aide sont des dialogues liquides à taille flex
   assert.match(css, /prefers-reduced-transparency: reduce/, 'le verre s’efface si l’utilisateur refuse la transparence');
 });
 
-test('le verre des modales reste calme : ni liseré irisé ni halo animé', () => {
+test('les dialogues restent nets : surface opaque, ni liseré irisé ni halo animé', () => {
   const liquid = readFileSync('src/components/ui/liquid-modal.css', 'utf8');
   assert.doesNotMatch(liquid, /conic-gradient|radial-gradient|@keyframes|animation:/, 'aucune couche décorative ni repaint continu');
-  assert.match(liquid, /color-mix\(in srgb, hsl\(var\(--card\)\) 92%, transparent\)/, 'verre opaque à 92 % (AA)');
+  assert.match(liquid, /\[data-mobile-presentation="dialog"\]:not\(\[data-modal-alert\]\) \{\s*background-color: hsl\(var\(--card\)\) !important;/, 'surface de dialogue opaque, sans gris du voile');
   assert.match(liquid, /@supports not \(\(backdrop-filter: blur\(1px\)\)/, 'repli opaque sans backdrop-filter');
   assert.match(liquid, /@media \(prefers-reduced-transparency: reduce\)/, 'la transparence réduite coupe le verre');
   const motion = readFileSync('src/components/ui/modal-motion.css', 'utf8');

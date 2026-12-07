@@ -52,7 +52,7 @@ export function ContentFields({ value, onChange, subject, contentDirection, titl
   const [showRange, setShowRange] = useState(Boolean(value.endDate || value.type === 'evaluation_diagnostic'));
   const isRange = Boolean(showRange || value.endDate || value.type === 'evaluation_diagnostic');
   const labelClass = 'mb-2 block text-[14px] font-medium text-foreground/90';
-  const fieldClass = 'h-11 rounded-[16px] border border-[#e0ded7] dark:border-stone-700 bg-background px-4 text-[14.5px] text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary/60 shadow-2xs';
+  const fieldClass = 'h-11 rounded-[16px] border border-input bg-background px-4 text-[14.5px] text-foreground transition-colors focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary/60 shadow-2xs';
   return <div className="content-fields space-y-4">
     {!titleOnly && !free && <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-[1.3fr_.45fr_.45fr]">
@@ -102,7 +102,7 @@ export function ContentFields({ value, onChange, subject, contentDirection, titl
                 type="date"
                 value={value.date ?? ''}
                 onChange={event => onChange({ ...value, date: event.target.value })}
-                className="h-11 w-full rounded-[16px] border border-[#e0ded7] dark:border-stone-700 bg-background px-3 text-[14.5px] text-foreground focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary/60 shadow-2xs"
+                className="h-11 w-full rounded-[16px] border border-input bg-background px-3 text-[14.5px] text-foreground focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary/60 shadow-2xs"
               />
             </div>
           </div>
@@ -120,7 +120,7 @@ export function ContentFields({ value, onChange, subject, contentDirection, titl
                   min={value.date || undefined}
                   value={value.endDate ?? ''}
                   onChange={event => onChange({ ...value, endDate: event.target.value })}
-                  className="h-11 w-full rounded-[16px] border border-[#e0ded7] dark:border-stone-700 bg-background px-3 text-[14.5px] text-foreground focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary/60 shadow-2xs"
+                  className="h-11 w-full rounded-[16px] border border-input bg-background px-3 text-[14.5px] text-foreground focus-visible:ring-2 focus-visible:ring-primary/25 focus-visible:border-primary/60 shadow-2xs"
                 />
               </div>
             </div>

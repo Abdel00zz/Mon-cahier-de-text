@@ -1,18 +1,11 @@
-/* Verre calme (AGENTS §12) : opacité 92 %, flou de 20 px, aucun liseré
-   irisé ni halo animé. La surface reste une seule couche lisible (AA). */
+/* Surfaces de dialogue opaques : sur le voile sombre, un verre à 92 % ne
+   laisse passer que du gris et ternit la carte. La surface reste `--card`
+   (AA garanti) ; le verre est réservé à la barre d'onglets mobile. */
 .modal-motion-surface[data-mobile-presentation]:not([data-modal-alert]) {
   isolation: isolate;
 }
 
 .modal-motion-surface[data-mobile-presentation="dialog"]:not([data-modal-alert]) {
-  background-color: color-mix(in srgb, hsl(var(--card)) 92%, transparent) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(1.5);
-  backdrop-filter: blur(20px) saturate(1.5);
-}
-
-/* Réglages et Aide portent des panneaux opaques : la coque l'est aussi, sinon
-   l'en-tête et la marge de défilement prennent un second ton gris. */
-.modal-motion-surface.liquid-modal[data-mobile-presentation="dialog"]:not([data-modal-alert]) {
   background-color: hsl(var(--card)) !important;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;

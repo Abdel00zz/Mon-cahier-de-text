@@ -283,9 +283,9 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
         : t('addContent.subtitle')}
       maxWidth="2xl"
       className={stage === 'select' ? "paper-form-modal sm:max-w-2xl" : "paper-form-modal content-form-modal sm:max-w-xl"}
-      headerClassName="border-b border-[#e7e5df] dark:border-stone-800 bg-background/95 px-6 pt-5 pb-4"
+      headerClassName="border-b border-border px-6 pt-5 pb-4"
       bodyClassName="px-6 py-5 sm:px-7 sm:py-6"
-      footerClassName="border-t border-[#e7e5df] dark:border-stone-800 bg-background/95 px-6 py-4"
+      footerClassName="border-t border-border px-6 py-4"
       footer={
         stage === 'form' ? (
           <div className="content-modal__actions flex w-full flex-wrap items-center justify-end gap-3">
@@ -316,8 +316,8 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
     >
       {/* Context Target Banner */}
       {!edit && (
-        <div className="insertion-point-box mb-5 flex items-center gap-3.5 rounded-[18px] bg-[#f5f4ef] dark:bg-stone-900/60 border border-[#e7e5df] dark:border-stone-800 p-3 sm:px-4.5 sm:py-3.5 text-xs shadow-2xs">
-          <div className="icon-pin-wrap flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#eae8e1] dark:bg-stone-800 text-[#52544e] dark:text-stone-300 shadow-2xs">
+        <div className="insertion-point-box mb-5 flex items-center gap-3.5 rounded-[18px] bg-muted/50 border border-border p-3 sm:px-4.5 sm:py-3.5 text-xs shadow-2xs">
+          <div className="icon-pin-wrap flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-card text-muted-foreground border border-border">
             <MapPin className="h-4.5 w-4.5 stroke-[2.2]" />
           </div>
           <div className="insertion-point-text min-w-0 flex-1">

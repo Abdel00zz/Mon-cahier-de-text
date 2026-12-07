@@ -20,6 +20,7 @@ const TOKENISED = [
   'src/components/ui/liquid-modal.css',
   'src/components/ui/modal-motion.css',
   'src/components/navigation/navigation.css',
+  'src/features/editor/modals/paperFormModal.css',
 ];
 
 /** `#abc` hors masques (`#000` d'un `linear-gradient` de masque), `rgb()`, `hsl(12 …)` littéral. */
@@ -44,4 +45,11 @@ test('l’éditeur dérive son encre d’accent du thème', () => {
   assert.doesNotMatch(reading, /--reading-(teal|note|date):\s*#/, 'plus de sarcelle ni de cuivre en dur');
   const surface = readFileSync('src/styles/editor-surface.css', 'utf8');
   assert.match(surface, /\.editor-date-value:not\(\.text-alert-strong\) \{ color: var\(--editor-accent-ink\); \}/);
+});
+
+test('les formulaires refondus n’utilisent ni gris pierre ni couleur arbitraire', () => {
+  const files = ['src/features/editor/modals/ContentModal.tsx', 'src/features/editor/modals/ContentFields.tsx', 'src/features/auth/AuthForms.tsx', 'src/features/dashboard/modals/ClassRosterFields.tsx'];
+  for (const path of files) {
+    assert.doesNotMatch(readFileSync(path, 'utf8'), /(?:bg|text|border|ring)-(?:\[#[0-9a-f]{3,8}\]|stone-\d)/i, `${path} : classes de couleur hors jetons`);
+  }
 });

@@ -53,7 +53,7 @@ const StrengthMeter = ({ score, copy }: { score: number; copy: AuthCopy }) => (
           className={
             "h-1 flex-1 rounded-full transition-colors motion-reduce:transition-none " +
             (level > score
-              ? "bg-stone-200 dark:bg-stone-700"
+              ? "bg-muted"
               : score === 1
                 ? "bg-red-600"
                 : score === 2
@@ -63,7 +63,7 @@ const StrengthMeter = ({ score, copy }: { score: number; copy: AuthCopy }) => (
         />
       ))}
     </div>
-    <p className="mt-2 text-xs text-stone-600 dark:text-stone-400">
+    <p className="mt-2 text-xs text-muted-foreground">
       {score ? copy.strengthLabel + " : " + copy.strength[score - 1] : copy.passwordMin}
     </p>
   </div>
