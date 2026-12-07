@@ -8,6 +8,7 @@ import { attachAssistantPlacement } from './assistantPlacement';
 import { useCompanionWelcome } from './welcomeSession';
 import type { GuideReference } from '../../constants/guide/model';
 import { companionHelpCopy } from './companionHelpCopy';
+import { companionEyebrow } from './companionEyebrow';
 import { CompanionText } from './CompanionText';
 import { AssistantTips } from './AssistantTips';
 import { ChevronLeft, ChevronRight, Clock3, X, BookOpen, Search } from 'lucide-react';
@@ -92,7 +93,6 @@ export function AssistantPopover({
   const helpRequest = useRef<AbortController | null>(null);
   const id = useId();
   const labels = companionLabels(locale);
-  const assistantLabel = locale === 'ar' ? 'المساعد' : 'Assistant';
   const [exploring, setExploring] = useState(false);
   const explorerTrigger = useRef<HTMLButtonElement>(null);
   const explore = explorerLabels(locale);
@@ -128,6 +128,7 @@ export function AssistantPopover({
     }).catch(() => { if (!request.signal.aborted) setHelpError(true); })
       .finally(() => { if (!request.signal.aborted) { helpRequest.current = null; setHelpBusy(false); } });
   };
+  const eyebrow = companionEyebrow(message.context, message.title);
   const badgeVariant = problemCount === 0 || message.id === 'standby' ? 'serene' : problemCount <= 2 ? 'minor' : 'alert';
 
   return (
@@ -140,7 +141,7 @@ export function AssistantPopover({
         aria-haspopup="dialog"
         aria-controls={`${id}-panel`}
         aria-describedby={!open ? `${id}-preview` : undefined}
-        aria-label={`${open ? labels.close : labels.open}${message.context ? ` · ${message.context}` : unread ? ` · ${labels.attention}` : ''}`}
+        aria-label={`${open ? labels.close : labels.open} · ${message.title}${unread ? ` · ${labels.attention}` : ''}`}
         onPointerEnter={event => { if (event.pointerType !== 'touch') setHovered(true); }}
         onPointerLeave={() => setHovered(false)}
         onPointerCancel={() => setHovered(false)}
@@ -153,7 +154,7 @@ export function AssistantPopover({
         <BloubAvatar
           interactive={false}
           size={30}
-          color="var(--assistant-avatar, #625398)"
+          color="var(--assistant-avatar)"
           expression={activeExpression}
           attention={unread && activeExpression !== 'excited' && message.id !== 'standby'}
           antennaFlash={Boolean(antennaFlash && unread && activeExpression !== 'excited' && message.id !== 'standby')}
@@ -187,7 +188,7 @@ export function AssistantPopover({
           <>
             <div className="assistant-panel__header">
               <div className="assistant-panel__heading">
-                <span className="assistant-panel__eyebrow" aria-hidden="true">{message.context || assistantLabel}</span>
+                {!exploring && eyebrow && <span className="assistant-panel__eyebrow">{eyebrow}</span>}
                 <h2 id={`${id}-title`} className="assistant-panel__title">{exploring ? explore.open : message.title}</h2>
               </div>
               {pager && !exploring && <div className="assistant-pager" role="group" aria-label={labels.pager}>
@@ -222,11 +223,11 @@ export function AssistantPopover({
                 </button>)}
               </div>}
               {((onSecondaryAction && secondaryActionLabel) || (onDismiss && dismissLabel)) && <div className="assistant-panel__navigation">
+                {onSecondaryAction && secondaryActionLabel && <button type="button" className="assistant-panel__link"
+                  onClick={() => { close(); onSecondaryAction(); }}>{secondaryActionLabel}</button>}
                 {onDismiss && dismissLabel && <button type="button" className="assistant-panel__dismiss"
                   onClick={() => { if (keepOpenOnDismiss) onDismiss(); else handleDismissAndClose(true); }}>
                   <Clock3 size={14} aria-hidden="true" />{dismissLabel}</button>}
-                {onSecondaryAction && secondaryActionLabel && <button type="button" className="assistant-panel__link"
-                  onClick={() => { close(); onSecondaryAction(); }}>{secondaryActionLabel}</button>}
               </div>}
               {tips && <AssistantTips key={`${tips.day}:${locale}`} locale={locale} {...tips} />}
             </>}

@@ -5,6 +5,7 @@ import type { HolidayCalendar } from '../src/domain/calendar/calendar';
 import { createCompanionEvaluation, evaluateCompanion, observeCompanionNotebooks, type CompanionBrainInput } from '../src/domain/assistant/companionBrain';
 import { createNotebookSnapshot } from '../src/domain/assistant/notebookSnapshot';
 import { companionMessage } from '../src/features/assistant/companionPresentation';
+import { companionEyebrow } from '../src/features/assistant/companionEyebrow';
 
 const calendar: HolidayCalendar = { version: 1, pays: 'MA', fuseau: 'Africa/Casablanca',
   anneeScolaire: { libelle: '2026-2027', debut: '2026-09-07', fin: '2027-07-03' }, joursFeries: [], vacances: [] };
@@ -351,6 +352,11 @@ test('optional installation never hides classroom needs and can be postponed', (
   assert.equal(companionMessage(installState, 'fr', '2026-10-23', false).action, 'Installer l’application');
   assert.equal(companionMessage(installState, 'ar', '2026-10-23', false).action, 'تثبيت التطبيق');
   assert.equal(companionMessage(installState, 'en', '2026-10-23', false).action, 'Install application');
+  for (const locale of ['fr', 'ar', 'en'] as const) {
+    const message = companionMessage(installState, locale, '2026-10-23', false);
+    assert.equal(companionEyebrow(message.context, message.title) === null, false, `${locale} : l’intitulé facultatif ajoute une information`);
+    assert.notEqual(message.title, message.action, `${locale} : le titre dit le bénéfice, le bouton dit l’action`);
+  }
 
   // Once installed (pwaInstallRequired: false), other informational/guidance messages expose canSkip = true and advance when skipped
   const firstGuidance = evaluateCompanion(input({ config: {}, pwaInstallRequired: false }));
