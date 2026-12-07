@@ -38,9 +38,9 @@ test('le PDF applique le choix couleur et conserve les familles des badges dans 
 
 test('les segments de la fenêtre d’impression ne coupent jamais les libellés', () => {
   const css = readFileSync('src/features/editor/modals/PrintModal.css', 'utf8');
-  assert.match(css, /\.print-settings-modal \.paper-segments \[role='radio'\] \{[^}]*white-space: nowrap;/, 'libellés sur une seule ligne');
-  assert.match(css, /\.print-settings-modal \.paper-segments \[role='radio'\] \{[^}]*min-width: max-content;/, 'largeur minimale du libellé respectée');
-  assert.match(css, /@media \(max-width: 639px\)[\s\S]*?\.print-settings-modal \.paper-segments \{ width: 100%; \}/, 'le contrôle passe pleine largeur sur mobile');
+  assert.match(css, /\.print-sheet \.paper-segments \[role='radio'\] \{[^}]*white-space: nowrap;/, 'libellés sur une seule ligne');
+  assert.match(css, /\.print-sheet \.paper-segments \[role='radio'\] \{[^}]*min-width: max-content;/, 'largeur minimale du libellé respectée');
+  assert.match(css, /@media \(max-width: 639px\)[\s\S]*?\.print-sheet \.paper-segments \{ width: 100%; \}/, 'le contrôle passe pleine largeur sur mobile');
 });
 
 test('classeur continu : titres déjà imprimés absents du rendu, en-tête réservé à la vraie première page', () => {

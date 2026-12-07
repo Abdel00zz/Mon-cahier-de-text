@@ -1,7 +1,6 @@
 // Traductions ar — print.
 export const messages: Record<string, string> = {
   'print.title': 'طباعة الدفتر',
-  'print.modeNew': 'الجديد',
   'print.newOnly': 'الحصص الجديدة أو المعدّلة',
   'print.newSubtitleOne': 'حصة واحدة منذ آخر طباعة، مع عناوين فصلها.',
   'print.newSubtitleMany': '{count} حصص منذ آخر طباعة، مع عناوين فصولها.',
@@ -12,10 +11,8 @@ export const messages: Record<string, string> = {
   'print.confirmDone': 'نعم، تمت الطباعة أو الحفظ',
   'print.confirmNotDone': 'ليس بعد',
   'print.recommended': 'موصى به',
-  'print.modeAll': 'كامل',
   'print.fullDocument': 'الدفتر كاملاً',
   'print.fullSubtitle': 'كل الصفحات، بما فيها المحتوى غير المؤرخ.',
-  'print.modeCustom': 'اختيار',
   'print.customTitle': 'حصص مختارة',
   'print.customSubtitle': 'حدّد الحصص المراد طباعتها، ولا شيء غيرها.',
   'print.preparing': 'جارٍ التنسيق…',
@@ -31,7 +28,6 @@ export const messages: Record<string, string> = {
   'print.newOnlyShort': 'الجديدة',
   'print.none': 'لا شيء',
   'print.newSingle': 'جديدة',
-  'print.alreadyPrinted': 'مطبوعة',
   'print.textSize': 'حجم النص',
   'print.small': 'صغير',
   'print.normal': 'عادي',
@@ -57,4 +53,11 @@ export const messages: Record<string, string> = {
   'print.engineContinuous': 'تتمة الدفتر: ترقيم متواصل للصفحات، دون تكرار عناوين الحصص السابقة.',
   'print.lastPrinted': 'آخر طباعة في {date}',
   'print.neverPrinted': 'لم يُطبع بعد',
+  'print.previewCaption': 'معاينة الصفحة الأولى',
+  'print.historyShort': 'طباعة من الإدارة',
+  'print.summaryText': 'نص {value}',
+  'print.summarySpacing': 'تباعد {value}',
+  'print.summaryHeader': 'الترويسة: {value}',
+  'print.summaryNumbers': 'صفحات مرقّمة',
+  'print.summaryColor': 'بالألوان',
 };

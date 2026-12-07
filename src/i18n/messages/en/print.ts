@@ -1,7 +1,6 @@
 // Traductions en — print.
 export const messages: Record<string, string> = {
   'print.title': 'Print notebook',
-  'print.modeNew': 'New',
   'print.newOnly': 'New or edited lessons',
   'print.newSubtitleOne': '1 lesson since the last print, with its chapter headings.',
   'print.newSubtitleMany': '{count} lessons since the last print, with their chapter headings.',
@@ -12,10 +11,8 @@ export const messages: Record<string, string> = {
   'print.confirmDone': 'Yes, printed or saved',
   'print.confirmNotDone': 'Not yet',
   'print.recommended': 'Recommended',
-  'print.modeAll': 'Full',
   'print.fullDocument': 'Full notebook',
   'print.fullSubtitle': 'Every page, including undated content.',
-  'print.modeCustom': 'Pick',
   'print.customTitle': 'Chosen lessons',
   'print.customSubtitle': 'Tick the lessons to print, and only those.',
   'print.preparing': 'Laying out…',
@@ -31,7 +28,6 @@ export const messages: Record<string, string> = {
   'print.newOnlyShort': 'New only',
   'print.none': 'None',
   'print.newSingle': 'New',
-  'print.alreadyPrinted': 'Printed',
   'print.textSize': 'Text size',
   'print.small': 'Small',
   'print.normal': 'Normal',
@@ -57,4 +53,11 @@ export const messages: Record<string, string> = {
   'print.engineContinuous': 'Continues your binder: page numbers carry on, headings from earlier sessions are not repeated.',
   'print.lastPrinted': 'Last printed on {date}',
   'print.neverPrinted': 'Never printed',
+  'print.previewCaption': 'First page preview',
+  'print.historyShort': 'Printing from the administration',
+  'print.summaryText': '{value} text',
+  'print.summarySpacing': '{value} spacing',
+  'print.summaryHeader': 'header: {value}',
+  'print.summaryNumbers': 'numbered pages',
+  'print.summaryColor': 'in colour',
 };

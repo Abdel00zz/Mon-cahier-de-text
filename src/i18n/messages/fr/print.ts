@@ -1,7 +1,6 @@
 // Traductions fr — print.
 export const messages: Record<string, string> = {
   'print.title': 'Imprimer le cahier',
-  'print.modeNew': 'Nouveautés',
   'print.newOnly': 'Séances nouvelles ou modifiées',
   'print.newSubtitleOne': '1 séance depuis la dernière impression, avec ses titres de chapitre.',
   'print.newSubtitleMany': '{count} séances depuis la dernière impression, avec leurs titres de chapitre.',
@@ -12,10 +11,8 @@ export const messages: Record<string, string> = {
   'print.confirmDone': 'Oui, imprimé ou enregistré',
   'print.confirmNotDone': 'Pas encore',
   'print.recommended': 'Recommandé',
-  'print.modeAll': 'Complet',
   'print.fullDocument': 'Cahier complet',
   'print.fullSubtitle': 'Toutes les pages, y compris le contenu sans date.',
-  'print.modeCustom': 'Au choix',
   'print.customTitle': 'Séances au choix',
   'print.customSubtitle': 'Cochez les séances à imprimer, et seulement elles.',
   'print.preparing': 'Mise en page…',
@@ -31,7 +28,6 @@ export const messages: Record<string, string> = {
   'print.newOnlyShort': 'Nouveautés',
   'print.none': 'Rien',
   'print.newSingle': 'Nouvelle',
-  'print.alreadyPrinted': 'Imprimée',
   'print.textSize': 'Taille du texte',
   'print.small': 'Petit',
   'print.normal': 'Normal',
@@ -57,4 +53,11 @@ export const messages: Record<string, string> = {
   'print.engineContinuous': 'Suite du classeur : pages numérotées à la suite, titres des séances précédentes non répétés.',
   'print.lastPrinted': 'Dernière impression le {date}',
   'print.neverPrinted': 'Jamais imprimé',
+  'print.previewCaption': 'Aperçu de la première page',
+  'print.historyShort': 'Impression depuis la direction',
+  'print.summaryText': 'Texte {value}',
+  'print.summarySpacing': 'interligne {value}',
+  'print.summaryHeader': 'en-tête : {value}',
+  'print.summaryNumbers': 'pages numérotées',
+  'print.summaryColor': 'en couleur',
 };

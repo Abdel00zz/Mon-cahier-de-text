@@ -143,6 +143,7 @@ test('les créneaux viennent de la projection fidèle, sinon des jours seuls', (
 const printModal = [
   'src/features/editor/modals/PrintModal.tsx',
   'src/features/editor/modals/PrintModalParts.tsx',
+  'src/features/editor/modals/usePrintModalState.ts',
   'src/features/editor/modals/printModalTypes.ts',
 ].map(sourceOf).join('\n');
 
@@ -151,14 +152,14 @@ test('la modale n’annonce « nouveautés » que si l’historique est consulta
   assert.match(printModal, /historyKnown = true,/, 'comportement enseignant inchangé par défaut');
   assert.match(
     printModal,
-    /const recommendNew = historyKnown && hasHistory && newDates\.length > 0;/,
+    /const recommendNew = historyKnown && lastPrintedAt !== null && newDates\.length > 0;/,
     'aucune recommandation fondée sur un historique inconnu',
   );
   assert.match(printModal, /\.\.\.\(historyKnown \? \[\{/, 'le mode « nouveautés » disparaît quand l’historique est inconnu');
-  assert.match(printModal, /\$\{historyKnown \? 'grid-cols-3' : 'grid-cols-2'\}/, 'deux modes au lieu de trois');
   assert.match(printModal, /\{!historyKnown && /, 'explication compacte de l’historique inconnu');
-  assert.match(printModal, /\{historyKnown && <SessionStatus /, 'aucune pastille « déjà imprimée » inventée');
+  assert.match(printModal, /\{historyKnown && !printedSet\.has\(date\) && /, 'aucune pastille « nouvelle » inventée');
   assert.match(printModal, /t\('print\.historyUnavailable'\)/, 'explication affichée à la direction');
+  assert.match(printModal, /\.\.\.\(historyKnown \? \[\{ key: 'new'/, 'pas de raccourci « nouveautés » sans historique');
 });
 
 test('l’explication de l’historique manquant existe dans les trois langues', () => {

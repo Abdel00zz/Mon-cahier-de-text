@@ -1,20 +1,52 @@
 import React from 'react';
 import { formatDateDDMMYYYY } from '@/domain/notebook/dataUtils';
 import { Checkbox } from '@/components/ui/checkbox';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Badge } from '@/components/ui/badge';
 import { useLocale } from '@/i18n/LocaleProvider';
+import type { PrintMode } from './printModalTypes';
 
 /**
- * Briques de la modale d'impression. Une seule grammaire visuelle : un
- * intitulé de groupe discret, puis une liste à filets où chaque réglage tient
- * sur une rangée (libellé à gauche, contrôle à droite).
+ * Briques de la modale d'impression. Une seule grammaire : des rangées
+ * séparées par des filets fins, libellé à gauche et contrôle à droite.
  */
 
-export const PrintGroup: React.FC<{ label: string; children: React.ReactNode; className?: string }> = ({ label, children, className }) => (
-  <section className={`print-group ${className ?? ''}`}>
-    <h3 className="print-group-label">{label}</h3>
-    {children}
-  </section>
-);
+export interface PrintChoice {
+  value: PrintMode;
+  title: string;
+  detail: string;
+  recommended?: boolean;
+  disabled?: boolean;
+}
+
+/** Le contenu à imprimer : trois choix exclusifs, avec leur volume. */
+export const PrintChoiceList: React.FC<{
+  choices: PrintChoice[];
+  value: PrintMode;
+  onChange: (mode: PrintMode) => void;
+  children?: (mode: PrintMode) => React.ReactNode;
+}> = ({ choices, value, onChange, children }) => {
+  const { t, isRtl } = useLocale();
+  return (
+    <RadioGroup value={value} onValueChange={next => onChange(next as PrintMode)} dir={isRtl ? 'rtl' : 'ltr'} aria-label={t('print.typeAria')} className="print-choices">
+      {choices.map(choice => (
+        <div key={choice.value} className="print-choice" data-selected={value === choice.value || undefined} data-disabled={choice.disabled || undefined}>
+          <label className="print-choice-row">
+            <RadioGroupItem value={choice.value} disabled={choice.disabled} className="print-choice-radio" />
+            <span className="print-choice-text">
+              <span className="print-choice-title">
+                {choice.title}
+                {choice.recommended && <Badge variant="secondary" className="print-recommended">{t('print.recommended')}</Badge>}
+              </span>
+              <span className="print-choice-detail">{choice.detail}</span>
+            </span>
+          </label>
+          {value === choice.value && children?.(choice.value)}
+        </div>
+      ))}
+    </RadioGroup>
+  );
+};
 
 export const PrintSettingRow: React.FC<{
   label: string;
@@ -34,17 +66,7 @@ export const PrintSettingRow: React.FC<{
   );
 };
 
-/** Pastille d'état d'une séance : point de couleur + mot, lisible sans la couleur. */
-const SessionStatus: React.FC<{ isNew: boolean }> = ({ isNew }) => {
-  const { t } = useLocale();
-  return (
-    <span className="print-session-status" data-state={isNew ? 'new' : 'printed'}>
-      <span aria-hidden="true" className="print-session-dot" />
-      {isNew ? t('print.newSingle') : t('print.alreadyPrinted')}
-    </span>
-  );
-};
-
+/** Séances cochées une à une ; les raccourcis sont de simples liens. */
 export const PrintSessionPicker: React.FC<{
   allDates: string[];
   newDates: string[];
@@ -63,72 +85,40 @@ export const PrintSessionPicker: React.FC<{
   };
   const quick: Array<{ key: string; label: string; dates: string[]; disabled?: boolean }> = [
     { key: 'all', label: t('print.all'), dates: allDates },
-    { key: 'new', label: t('print.newOnlyShort'), dates: newDates, disabled: newDates.length === 0 },
+    ...(historyKnown ? [{ key: 'new', label: t('print.newOnlyShort'), dates: newDates, disabled: newDates.length === 0 }] : []),
     { key: 'none', label: t('print.none'), dates: [] },
   ];
   return (
     <div className="print-picker">
       <div className="print-picker-head">
-        <span className="print-picker-count">
-          {t('print.sessionsToPrint', { selected: format(selected.size), total: format(allDates.length) })}
-        </span>
+        <span className="print-picker-count">{t('print.sessionsToPrint', { selected: format(selected.size), total: format(allDates.length) })}</span>
         <span className="print-quick-actions">
           {quick.map(action => (
-            <button key={action.key} type="button" disabled={action.disabled} onClick={() => onChange(new Set(action.dates))} className="print-quick-btn">
-              {action.label}
-            </button>
+            <button key={action.key} type="button" disabled={action.disabled} onClick={() => onChange(new Set(action.dates))} className="print-quick-btn">{action.label}</button>
           ))}
         </span>
       </div>
       <div className="print-picker-list">
-        {allDates.map(date => {
-          const checked = selected.has(date);
-          return (
-            <label key={date} className="print-session-chip" data-checked={checked || undefined}>
-              <Checkbox checked={checked} onCheckedChange={() => toggle(date)} />
-              <span className="print-session-date"><bdi dir="ltr">{formatDateDDMMYYYY(date)}</bdi></span>
-              {historyKnown && <SessionStatus isNew={!printedSet.has(date)} />}
-            </label>
-          );
-        })}
+        {allDates.map(date => (
+          <label key={date} className="print-session" data-checked={selected.has(date) || undefined}>
+            <Checkbox checked={selected.has(date)} onCheckedChange={() => toggle(date)} />
+            <bdi dir="ltr" className="print-session-date">{formatDateDDMMYYYY(date)}</bdi>
+            {historyKnown && !printedSet.has(date) && <span className="print-session-new">{t('print.newSingle')}</span>}
+          </label>
+        ))}
       </div>
     </div>
   );
 };
 
-/** Dates concernées par le mode « nouveautés » : une rangée de jetons, sans cadre. */
-export const NewDatesPreview: React.FC<{ dates: string[]; format: (count: number) => string }> = ({ dates, format }) => {
+/** Dates concernées par « nouveautés » : une ligne de texte, sans cadres. */
+export const NewDatesLine: React.FC<{ dates: string[]; format: (count: number) => string }> = ({ dates, format }) => {
   const { t } = useLocale();
+  const shown = dates.slice(0, 6).map(date => formatDateDDMMYYYY(date));
   return (
-    <div className="print-date-tokens">
-      {dates.slice(0, 12).map(date => (
-        <span key={date} className="print-date-token"><bdi dir="ltr">{formatDateDDMMYYYY(date)}</bdi></span>
-      ))}
-      {dates.length > 12 && (
-        <span className="print-date-token print-date-token--more">{t('print.otherCount', { count: format(dates.length - 12) })}</span>
-      )}
-    </div>
-  );
-};
-
-/** Sortie du papier pendant la mise en page : discrète, sans couleurs codées en dur. */
-export const PrintProgress: React.FC<{ label: string }> = ({ label }) => {
-  const { t, locale } = useLocale();
-  return (
-    <div className="receipt-slot-container" role="status">
-      <div className="receipt-slot">
-        <div className="receipt-printer-head" />
-        <div className="receipt-paper">
-          <div className="receipt-meta">
-            <span>{t('print.title')}</span>
-            <span>{new Date().toLocaleDateString(locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-FR')}</span>
-          </div>
-          <div className="receipt-rule" />
-          <div className="receipt-main">{label}</div>
-          <div className="receipt-rule" />
-          <div className="receipt-lines" aria-hidden="true"><span /><span /><span /></div>
-        </div>
-      </div>
-    </div>
+    <p className="print-new-dates">
+      <bdi dir="ltr">{shown.join(' · ')}</bdi>
+      {dates.length > shown.length && <> {t('print.otherCount', { count: format(dates.length - shown.length) })}</>}
+    </p>
   );
 };
