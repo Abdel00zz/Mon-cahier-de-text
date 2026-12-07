@@ -44,8 +44,8 @@ test('la pastille porte la palette partagée, le titre seul, sans icône ajouté
   assert.match(css, /\.editor-assessment-pill\) \{\n      transition: none !important;/, 'mouvement réduit respecté');
 });
 
-test('badges de nature (EXO, DÉF…) : filet fin symétrique, aucune tranche épaisse à gauche', () => {
+test('badges de nature (EXO, DÉF…) : lavis seul, ni liseré ni tranche épaisse à gauche', () => {
   const badge = css.slice(css.indexOf('.editor-reading-table[data-editor-table] .editor-kind-badge {'), css.indexOf('/* ── Date'));
   assert.doesNotMatch(badge, /inset -?[23]px 0 0/, 'plus de trait gras d’un côté');
-  assert.match(badge, /box-shadow: inset 0 0 0 1px/);
+  assert.doesNotMatch(badge, /box-shadow: inset 0 0 0 1px/, 'plus de liseré autour');
 });

@@ -55,19 +55,31 @@ test('les fontes arabes et latines ont des plages unicode disjointes sans mélan
   assert.deepEqual(seenLatin, latinFamilies);
 });
 
-test('le tableau utilise Lexend, Bricolage Grotesque et IBM Plex Sans Arabic hors ligne', () => {
+test('le tableau utilise Figtree et IBM Plex Sans Arabic hors ligne, une seule famille latine', () => {
   const editor = readFileSync('src/features/editor/editorTypography.css', 'utf8');
-  const reading = readFileSync('src/styles/fonts.css', 'utf8');
-  assert.match(editor, /--notebook-heading:\s*'Bricolage Grotesque'/);
-  assert.match(editor, /--notebook-reading:\s*'Lexend', 'IBM Plex Sans Arabic'/);
+  const reading = readFileSync('src/features/editor/editorReading.css', 'utf8');
+  const fonts = readFileSync('src/styles/fonts.css', 'utf8');
+  assert.match(editor, /--notebook-heading:\s*'Figtree', 'IBM Plex Sans Arabic'/);
+  assert.match(editor, /--notebook-reading:\s*'Figtree', 'IBM Plex Sans Arabic'/);
+  assert.match(editor, /-webkit-font-smoothing: antialiased/, 'trait lissé');
   assert.doesNotMatch(editor, /Computer Modern|font-family:.*!important/, 'aucune ancienne pile ne masque le nouveau choix');
-  for (const family of ['Lexend', 'Bricolage Grotesque', 'IBM Plex Sans Arabic']) {
-    assert.ok(reading.includes(`font-family: '${family}'`));
-  }
-  for (const file of ['lexend-latin-variable', 'bricolage-grotesque-latin-variable', 'ibm-plex-sans-arabic-400', 'ibm-plex-sans-arabic-600']) {
-    assert.ok(reading.includes(`/fonts/${file}.woff2`));
+  for (const source of [editor, reading, fonts]) assert.doesNotMatch(source, /Lexend|Bricolage/, 'anciennes fontes retirées');
+  assert.ok(fonts.includes("font-family: 'Figtree'"));
+  assert.ok(fonts.includes('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2'));
+  assert.ok(fonts.includes("font-family: 'IBM Plex Sans Arabic'"));
+  for (const file of ['ibm-plex-sans-arabic-400', 'ibm-plex-sans-arabic-600']) {
+    assert.ok(fonts.includes(`/fonts/${file}.woff2`));
     assert.ok(readFileSync(`public/fonts/${file}.woff2`).byteLength > 1000);
   }
+});
+
+test('les pastilles de nature sont un lavis sans aucune ligne', () => {
+  const refinements = readFileSync('src/features/editor/editorRefinements.css', 'utf8');
+  const keys = readFileSync('src/constants/type-keys.ts', 'utf8');
+  const badge = refinements.slice(refinements.indexOf('.editor-kind-badge {'), refinements.indexOf('.editor-table-grid:hover .editor-kind-badge'));
+  assert.match(badge, /box-shadow: none !important/, 'pas de liseré');
+  assert.match(badge, /\.editor-kind-badge > bdi \{[^}]*border: 0;/, 'pas de filet avant le numéro');
+  assert.doesNotMatch(keys.slice(keys.indexOf('contentBadgeClass')), /ring-1/, 'pas d’anneau');
 });
 
 test('les cellules de date restent centrées et la typographie du cahier s’adapte au téléphone', () => {
@@ -146,7 +158,7 @@ test('les remarques suivent la lecture du cahier et les retours système restent
   const editor = readFileSync('src/features/editor/editorTypography.css', 'utf8');
   assert.ok(typography.includes('--font-feedback: var(--font-sans)'));
   assert.ok(!typography.includes(".editor-type-remark[dir='rtl']"));
-  assert.ok(editor.includes("--notebook-reading: 'Lexend', 'IBM Plex Sans Arabic', sans-serif"));
+  assert.ok(editor.includes("--notebook-reading: 'Figtree', 'IBM Plex Sans Arabic', sans-serif"));
   assert.ok(editor.includes('.editor-type-remark, .editor-session-note'));
   assert.ok(editor.includes(':not(.katex, .katex *)'), 'les fontes mathématiques restent autonomes');
 });

@@ -1640,7 +1640,7 @@ test('numerotation des contenus : desactivee, la carte reste vide', () => {
 
 test('pastilles de type : une forme commune, une famille de couleur par nature', () => {
   const shape = contentBadgeClass('théorème');
-  assert.match(shape, /ring-1 ring-inset ring-current\/15/);
+  assert.doesNotMatch(shape, /ring-1/, 'un lavis seul, sans anneau');
   assert.match(shape, /rounded-none/);
   // La géométrie vit dans `.content-badge` (index.css), partagée par l'éditeur,
   // la modale de séance et les réglages : sigle académique (fonte de document),

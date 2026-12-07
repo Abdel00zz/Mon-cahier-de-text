@@ -22,22 +22,22 @@
   }
 
   /* ── Pastilles de nature (EXO, DÉF, PROPR…) ─────────────────────────────
-     Un lavis léger et un filet fin tout autour, de la couleur de la famille :
-     aucune tranche épaisse d'un côté. Le numéro est séparé par un filet, en
-     chiffres tabulaires. Dessin symétrique, donc identique en LTR et RTL. */
+     Un lavis de la couleur de la famille, sans aucune ligne : ni liseré, ni
+     anneau, ni filet avant le numéro. Compactes, en chiffres tabulaires.
+     Dessin symétrique, donc identique en LTR et RTL. */
   .editor-reading-table[data-editor-table] .editor-kind-badge {
     position: relative;
     gap: 0;
     align-items: baseline;
     border: 0 !important;
     border-radius: 4px !important;
-    background: color-mix(in srgb, currentColor 8%, transparent) !important;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent);
+    background: color-mix(in srgb, currentColor 10%, transparent) !important;
+    box-shadow: none !important;
     font-family: var(--font-content);
     font-size: max(.625rem, var(--editor-fs-badge, 10.5px)) !important;
-    font-weight: 600 !important;
-    letter-spacing: .06em;
-    line-height: 1.45 !important;
+    font-weight: 550 !important;
+    letter-spacing: .02em;
+    line-height: 1.4 !important;
     padding-inline: var(--editor-badge-padding-inline) !important;
     transition: background-color var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);
   }
@@ -47,17 +47,16 @@
     margin-right: 0 !important;
   }
   .editor-reading-table[data-editor-table] .editor-kind-badge > bdi {
-    margin-inline-start: .36rem !important;
-    padding-inline-start: .36rem;
-    border-inline-start: 1px solid color-mix(in srgb, currentColor 26%, transparent);
-    font-weight: 700;
+    margin-inline-start: .22rem !important;
+    padding-inline-start: 0;
+    border: 0;
+    font-weight: inherit;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
   }
   .editor-reading-table .editor-table-grid:hover .editor-kind-badge,
   .editor-reading-table [data-row-state~='selected'] .editor-kind-badge {
-    background: color-mix(in srgb, currentColor 12%, transparent) !important;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 26%, transparent);
+    background: color-mix(in srgb, currentColor 14%, transparent) !important;
   }
 
   /* ── Date : feuillet d'éphéméride ─────────────────────────────────────────

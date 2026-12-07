@@ -145,11 +145,11 @@ export const contentBadgeTone = (type: string): 'blue' | 'red' | 'green' | 'purp
  *
  * La géométrie (corps 10 px, rembourrage 6 px en ligne, 34 px de largeur au
  * minimum) vit dans la classe `.content-badge` d'`index.css`, partagée par
- * l'éditeur, la modale de séance et les réglages. Angles vifs (rounded-none)
- * pour une identité nette, artistique et contemporaine.
+ * l'éditeur, la modale de séance et les réglages. Un lavis de couleur seul,
+ * sans liseré ni anneau.
  */
 export const contentBadgeClass = (type?: string): string =>
-  `content-badge inline-flex items-center justify-center rounded-none border-0 font-bold uppercase shadow-none ring-1 ring-inset ring-current/15 ${(type && BADGE_COLOR_MAP[type]) || 'bg-muted text-muted-foreground'}`;
+  `content-badge inline-flex items-center justify-center rounded-none border-0 font-bold uppercase shadow-none ${(type && BADGE_COLOR_MAP[type]) || 'bg-muted text-muted-foreground'}`;
 
 export const BADGE_TOOLTIP_MAP: { [key: string]: string } = {
   'activité': 'Activité (recherche / découverte)',

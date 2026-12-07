@@ -1,25 +1,28 @@
 /* Screen typography only. Printing and KaTeX retain their own composition. */
 @media screen {
   :is([data-editor-root], [data-editor-table], .content-fields) {
-    --font-latin-body: 'Lexend', system-ui;
-    --font-latin-reading: 'Lexend', system-ui;
-    --font-latin-display: 'Bricolage Grotesque', system-ui;
+    --font-latin-body: 'Figtree', system-ui;
+    --font-latin-reading: 'Figtree', system-ui;
+    --font-latin-display: 'Figtree', system-ui;
     --font-arabic-body: 'IBM Plex Sans Arabic', sans-serif;
     --font-arabic-display: 'IBM Plex Sans Arabic', sans-serif;
     --font-arabic-secondary: 'IBM Plex Sans Arabic', sans-serif;
-    --notebook-heading: 'Bricolage Grotesque', 'IBM Plex Sans Arabic', sans-serif;
-    --notebook-reading: 'Lexend', 'IBM Plex Sans Arabic', sans-serif;
+    /* Une seule famille, Figtree : trait fin et doux, titres en demi-gras. */
+    --notebook-heading: 'Figtree', 'IBM Plex Sans Arabic', sans-serif;
+    --notebook-reading: 'Figtree', 'IBM Plex Sans Arabic', sans-serif;
     font-family: var(--notebook-reading);
     font-weight: 400;
     font-kerning: normal;
     text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
-  [data-editor-table] :is(.editor-type-chapter, .editor-type-top, .editor-type-evaluation, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-type-item-title),
+  [data-editor-table] :is(.editor-type-chapter, .editor-type-top, .editor-type-evaluation, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection),
   [data-editor-table] :is(.editor-type-chapter, .editor-type-top, .editor-type-evaluation, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection) :not(.katex, .katex *) {
     font-family: var(--notebook-heading);
     font-weight: 600;
     font-style: normal;
-    letter-spacing: normal;
+    letter-spacing: -0.01em;
   }
   [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content, .editor-list, .editor-item-body, .editor-type-table-main, .editor-type-remark, .editor-session-note, .editor-type-page, .editor-doc-chip, .editor-document-highlight, .editor-kind-badge, .editor-type-badge, .editor-date-value),
   [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content, .editor-type-remark, .editor-session-note) :not(.katex, .katex *),
@@ -37,7 +40,8 @@
     word-break: normal;
     overflow-wrap: anywhere;
   }
-  [data-editor-table] .editor-type-item-title { line-height: 1.6; }
-  [data-editor-table] .editor-type-description { line-height: 1.7; }
-  [data-editor-table] :is(.editor-kind-badge, .editor-type-badge, .editor-date-value) { font-weight: 500; }
+  /* Lignes de contenu : graisse 500, plus fine que les titres de section. */
+  [data-editor-table] .editor-type-item-title { font-family: var(--notebook-heading); font-weight: 500; letter-spacing: -0.005em; line-height: 1.6; }
+  [data-editor-table] .editor-type-description { line-height: 1.65; }
+  [data-editor-table] :is(.editor-kind-badge, .editor-type-badge, .editor-date-value) { font-weight: 550; }
 }

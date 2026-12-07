@@ -299,7 +299,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
       const content = (
         <div dir={textDirectionAttribute(item.title || item.description)} className={`editor-lesson-row editor-table-content block min-w-0 text-start font-editor-system py-0.5 text-muted-foreground ${lessonIndentClass}`}>
           <Badge
-            variant="outline"
+            variant="secondary"
             dir={textDirectionAttribute(badgeText) ?? 'ltr'}
             className={`editor-kind-badge editor-type-badge me-1.5 inline-flex shrink-0 whitespace-nowrap px-1 align-baseline transition-colors duration-150 cursor-default ${badgeClass}`}
             data-content-type={normalizedType}
@@ -315,7 +315,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
           <span
             title={item.title || t('editor.titlePlaceholder')}
             dir={textDirectionAttribute(item.title)}
-            className="editor-type-item-title text-start min-w-0 break-words p-0 font-semibold text-foreground"
+            className="editor-type-item-title text-start min-w-0 break-words p-0 font-medium text-foreground"
           >
             {itemDocumentPreview ? (
               <button

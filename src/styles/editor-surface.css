@@ -672,13 +672,13 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
   [data-editor-table] .editor-kind-badge {
     min-width: 0 !important;
     border-radius: 4px !important;
-    padding: 3px 6px;
+    padding: .12rem .35rem;
   }
   html:not(.dark) [data-editor-table] :is(.editor-type-top, .editor-type-evaluation) { color: #8c2f39; }
   html:not(.dark) [data-editor-table] .editor-type-chapter,
   html:not(.dark) [data-editor-table] .editor-type-chapter [dir]:not(.katex, .katex *) { color: #2b5961; }
   html:not(.dark) [data-editor-table] .editor-date-value:not(.text-alert-strong) { color: #8c2f39; }
-  html:not(.dark) [data-editor-table] :is(.editor-type-item-title, .editor-type-description) { color: #333; }
+  html:not(.dark) [data-editor-table] :is(.editor-type-item-title, .editor-type-description) { color: hsl(var(--foreground) / .88); }
   .dark [data-editor-table] :is(.editor-type-top, .editor-type-evaluation),
   .dark [data-editor-table] .editor-date-value:not(.text-alert-strong) { color: #efaab2; }
   /* Badge spécial arrondi, clean, coloré et moderne pour contrôles et devoirs */
