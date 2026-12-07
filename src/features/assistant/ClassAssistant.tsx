@@ -176,7 +176,6 @@ export function ClassAssistant({
   const proposal = contentSuggestion;
   const whatsapp = proposal ? <WhatsAppContact key={proposal.target.id} locale={locale} target={proposal.target}
     intent={proposal.evidence.empty ? 'create' : proposal.origin === 'predefined' ? 'adapt' : 'enrich'}
-    label={locale === 'ar' ? 'طلب محتوى عبر واتساب' : locale === 'en' ? 'Request material on WhatsApp' : 'Demander un cours sur WhatsApp'}
     onOpened={() => { setContactedClasses(current => new Set([...current, proposal.target.id])); memory.postpone(`offer:${proposal.target.id}`); }} /> : undefined;
   const hasMoreTasksAfterSkip = decision.kind === 'guidance' && Boolean(brain.selectedTask) && brain.tasks.length > 1;
   const runAction = (action: CompanionAction) => {

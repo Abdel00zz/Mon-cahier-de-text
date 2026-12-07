@@ -3,6 +3,7 @@ import type { AppLocale, ClassInfo } from '../../types';
 import { useTeacherMessaging } from '../../contexts/TeacherMessagingContext';
 import { SupportWhatsAppBlock, SupportWhatsAppButton } from '../../components/support/SupportWhatsAppBlock';
 import { conversationCopy } from './conversationCopy';
+import { translateLocaleMessage } from '../../i18n/messages';
 import type { SupportContext } from '../../constants/support';
 
 /** Opening WhatsApp stays synchronous; recording the click never blocks the external app. */
@@ -35,7 +36,7 @@ export function WhatsAppContact({ locale, target, hint, label, intent, onOpened 
             if (scope.current === active) { pending.current = false; setBusy(false); }
         }
     };
-    const props = { locale, label: label ?? copy.whatsapp, context: { teacherName: inbox?.teacherName, className: target?.name, intent }, onContact: () => { void record(); onOpened?.(); } };
+    const props = { locale, label: label ?? translateLocaleMessage(locale, 'support.serviceWhatsApp'), context: { teacherName: inbox?.teacherName, className: target?.name, intent }, onContact: () => { void record(); onOpened?.(); } };
     return <div>
         {hint ? <SupportWhatsAppBlock {...props} hint={hint} /> : <SupportWhatsAppButton {...props} className="w-full" />}
         {(failed || busy) && <div role="status" className="mt-2 text-xs text-muted-foreground">

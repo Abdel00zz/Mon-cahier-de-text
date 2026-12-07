@@ -5,83 +5,84 @@ import type { CompanionMessage } from './companionCopy';
 
 type ContentSituation = 'empty' | 'personal' | 'predefined' | 'imported' | 'assigned' | 'unknown';
 type Phrase = (name: string) => string;
+// Des affirmations, jamais des questions ; ni prix ni nom de messagerie : le bouton dit où l'échange a lieu.
 const phrases: Record<AppLocale, Record<ContentSituation, readonly Phrase[]>> = {
   fr: {
     empty: [
-      n => `Le cahier de ${n} attend ses premiers cours : préférez-vous adapter le programme officiel ou concevoir un contenu sur mesure avec l’équipe ? Contactez-nous.`,
-      n => `Pour démarrer sereinement avec ${n} : souhaitez-vous des séances prêtes à l’emploi ou un cours entièrement personnalisé ? Contactez-nous sur WhatsApp.`,
+      n => `Le cahier de ${n} attend ses premiers cours. L’équipe peut le préparer avec vous, à partir du programme officiel ou de vos propres supports.`,
+      n => `Pour démarrer avec ${n}, l’équipe peut vous proposer des séances prêtes à l’emploi, ajustées à votre façon d’enseigner.`,
     ],
     personal: [
-      n => `Pour enrichir vos cours de ${n}, souhaitez-vous des exercices ou des fiches sur mesure préparés avec l’équipe ?`,
-      n => `L’équipe peut préparer des évaluations et activités adaptées à votre approche pour ${n}. Parlons de vos besoins sur WhatsApp.`,
+      n => `Vos cours de ${n} vous ressemblent. L’équipe peut les compléter par des exercices et des fiches préparés dans le même esprit.`,
+      n => `Pour ${n}, l’équipe peut préparer des évaluations et des activités alignées sur votre approche.`,
     ],
     predefined: [
-      n => `Souhaitez-vous des leçons ou exercices adaptés au programme de ${n} ? L’équipe peut les préparer avec vous.`,
-      n => `Pour ${n}, l’équipe peut préparer des cours adaptés et des activités sur mesure. Échangeons sur ce qui vous serait utile.`,
+      n => `Le programme de ${n} est en place. L’équipe peut en adapter les leçons et les exercices à votre rythme.`,
+      n => `Pour ${n}, l’équipe peut préparer des cours adaptés et des activités sur mesure, à partir de ce dont vous avez besoin.`,
     ],
     imported: [
-      n => `Souhaitez-vous structurer vos supports importés ou les enrichir d’exercices pour ${n} ? Contactez l’équipe.`,
-      n => `Vos supports importés peuvent être adaptés au rythme de ${n} avec l’équipe. Discutons-en sur WhatsApp.`,
+      n => `Vos supports importés pour ${n} peuvent devenir des séances structurées, enrichies d’exercices. L’équipe s’en charge avec vous.`,
+      n => `L’équipe peut adapter vos supports importés au rythme de ${n}, séance par séance.`,
     ],
     assigned: [
-      n => `Pour les prochaines séances avec ${n}, souhaitez-vous des devoirs et exercices adaptés, préparés avec l’équipe ?`,
-      n => `Pour les prochains chapitres de ${n}, l’équipe peut préparer des activités sur mesure. Parlons de votre progression.`,
+      n => `Pour les prochaines séances avec ${n}, l’équipe peut préparer des devoirs et des exercices adaptés à votre progression.`,
+      n => `Les prochains chapitres de ${n} peuvent s’accompagner d’activités préparées sur mesure par l’équipe.`,
     ],
     unknown: [
-      n => `Besoin de cours, fiches ou exercices adaptés à ${n} ? Échangez avec l’équipe sur WhatsApp.`,
-      n => `Pour adapter ou enrichir les contenus de ${n} selon vos besoins, contactez l’équipe sur WhatsApp.`,
+      n => `L’équipe peut préparer des cours, des fiches ou des exercices adaptés à ${n}.`,
+      n => `Pour adapter ou enrichir les contenus de ${n}, l’équipe est à votre disposition.`,
     ],
   },
   ar: {
     empty: [
-      n => `لإعداد أولى الحصص لقسم ${n}، هل ترغب في تكييف البرنامج الرسمي أو تصميم محتوى مخصص مع فريقنا؟ تواصل معنا عبر واتساب.`,
-      n => `لبدء دروس قسم ${n} بكل يسر، هل تودّ تجهيز حصص وتمارين مكيفة تناسب أسلوبك بمساعدة الفريق؟ تواصل معنا.`,
+      n => `دفتر قسم ${n} ينتظر أولى دروسه. يمكن للفريق إعداده معك انطلاقاً من البرنامج الرسمي أو من وثائقك الخاصة.`,
+      n => `لبداية موفّقة مع قسم ${n}، يمكن للفريق أن يقترح عليك حصصاً جاهزة تناسب طريقتك في التدريس.`,
     ],
     personal: [
-      n => `فيما يخص دروس قسم ${n}، هل تودّ إثراءها بمحتوى إضافي أو تمارين مكيفة؟ يمكن لفريقنا إعدادها معك.`,
-      n => `لقسم ${n}، هل ترغب في ملخصات وفروض مخصصة تتماشى مع طريقتك؟ تواصل مع فريقنا لبحث ما يناسبك.`,
+      n => `دروسك لقسم ${n} تحمل بصمتك. يمكن للفريق إكمالها بتمارين وملخصات بالروح نفسها.`,
+      n => `لقسم ${n}، يمكن للفريق إعداد فروض وأنشطة تنسجم مع مقاربتك.`,
     ],
     predefined: [
-      n => `فيما يخص مقرر قسم ${n}، هل تودّ تكييف بعض الدروس أو التمارين مع احتياجاتك؟ يمكن للفريق مساعدتك في إعدادها.`,
-      n => `لقسم ${n}، يمكن للفريق إعداد محتوى وأنشطة مكيفة مع تدرجك. تواصل معنا لنتعرف على ما تحتاجه.`,
+      n => `برنامج قسم ${n} جاهز. يمكن للفريق تكييف دروسه وتمارينه مع إيقاعك.`,
+      n => `لقسم ${n}، يمكن للفريق إعداد دروس مكيّفة وأنشطة على المقاس حسب ما تحتاجه.`,
     ],
     imported: [
-      n => `بخصوص دروسك المستوردة لقسم ${n}، هل تودّ تكييفها أو إثراءها بتمارين؟ تواصل مع فريقنا.`,
-      n => `هل ترغب في تنظيم محتواك المستورد لقسم ${n} في حصص متناسقة؟ ناقش احتياجاتك مع الفريق عبر واتساب.`,
+      n => `وثائقك المستوردة لقسم ${n} يمكن أن تصبح حصصاً منظّمة غنية بالتمارين. يتكفّل الفريق بذلك معك.`,
+      n => `يمكن للفريق تكييف وثائقك المستوردة مع إيقاع قسم ${n}، حصة بعد حصة.`,
     ],
     assigned: [
-      n => `فيما يخص محتوى الحصص القادمة لقسم ${n}، هل تودّ إعداد تمارين وفروض مكيفة بمساعدة الفريق؟`,
-      n => `لقسم ${n}، هل ترغب في مراجعات وأنشطة مخصصة تتماشى مع تدرجك؟ تواصل معنا لبحث ما يناسب حصصك القادمة.`,
+      n => `للحصص القادمة مع قسم ${n}، يمكن للفريق إعداد فروض وتمارين تناسب تدرّجك.`,
+      n => `الفصول القادمة لقسم ${n} يمكن أن ترافقها أنشطة يعدّها الفريق على المقاس.`,
     ],
     unknown: [
-      n => `هل تحتاج إلى دروس أو تمارين أو فروض مكيفة لقسم ${n}؟ تواصل مع فريقنا عبر واتساب.`,
-      n => `لتكييف محتوى حصص قسم ${n} وفق احتياجاتك، يمكنك مناقشة التفاصيل مع فريقنا عبر واتساب.`,
+      n => `يمكن للفريق إعداد دروس أو ملخصات أو تمارين مكيّفة لقسم ${n}.`,
+      n => `لتكييف محتوى قسم ${n} أو إثرائه، الفريق رهن إشارتك.`,
     ],
   },
   en: {
     empty: [
-      n => `The notebook for ${n} is ready for its first lesson: would you like to adapt the standard curriculum or create custom content with our team? Contact us.`,
-      n => `To start smoothly with ${n}: would you like ready lessons tailored to your style or fully personalized content? Contact us.`,
+      n => `The notebook for ${n} is waiting for its first lessons. The team can prepare it with you, from the official curriculum or your own materials.`,
+      n => `To get started with ${n}, the team can suggest ready-to-use lessons suited to the way you teach.`,
     ],
     personal: [
-      n => `Would you like to enrich your materials for ${n} with tailored exercises? Our team can help prepare them with you.`,
-      n => `Our team can prepare assessments and practice sheets suited to your teaching style for ${n}. Let’s discuss your needs.`,
+      n => `Your lessons for ${n} reflect your style. The team can complement them with exercises and worksheets in the same spirit.`,
+      n => `For ${n}, the team can prepare assessments and activities aligned with your approach.`,
     ],
     predefined: [
-      n => `Would you like to adapt lessons or exercises from the curriculum for ${n}? Contact our team to prepare them together.`,
-      n => `Our team can prepare lessons and activities tailored to ${n}. Tell us what would be useful for your class.`,
+      n => `The curriculum for ${n} is in place. The team can adapt its lessons and exercises to your pace.`,
+      n => `For ${n}, the team can prepare adapted lessons and custom activities, based on what you need.`,
     ],
     imported: [
-      n => `Would you like help structuring your imported materials or adding exercises for ${n}? Contact our team.`,
-      n => `Our team can adapt your imported materials for ${n} into lessons. Discuss your needs with us on WhatsApp.`,
+      n => `Your imported materials for ${n} can become structured lessons with exercises. The team handles it with you.`,
+      n => `The team can adapt your imported materials to the pace of ${n}, lesson by lesson.`,
     ],
     assigned: [
-      n => `For your upcoming lessons with ${n}, would you like tailored exercises and reviews prepared with our team?`,
-      n => `For the next chapters with ${n}, our team can prepare custom activities. Let’s discuss your teaching plan.`,
+      n => `For your next lessons with ${n}, the team can prepare homework and exercises suited to your progress.`,
+      n => `The next chapters of ${n} can come with activities prepared to measure by the team.`,
     ],
     unknown: [
-      n => `Need tailored lessons, exercises or tests for ${n}? Talk to our team on WhatsApp.`,
-      n => `To adapt or enrich your content for ${n}, discuss your needs with our team on WhatsApp.`,
+      n => `The team can prepare lessons, worksheets or exercises tailored to ${n}.`,
+      n => `To adapt or enrich the content of ${n}, the team is at your disposal.`,
     ],
   },
 };

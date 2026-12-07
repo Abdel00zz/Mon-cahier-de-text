@@ -28,7 +28,7 @@ export async function sendTeacherRequest(redis: RedisClient, owner: string, inpu
 export async function recordWhatsAppContact(redis: RedisClient, owner: string, input: unknown): Promise<AdminMessage> {
     const value = input && typeof input === 'object' ? input as Record<string, unknown> : {};
     const draft = parseTeacherRequest({ requestId: value.requestId, classId: value.classId, kind: 'help',
-        body: 'L’enseignant a cliqué sur « Contacter via WhatsApp » pour ses cours personnalisés. L’envoi du message sur WhatsApp n’est pas confirmé.' });
+        body: 'L’enseignant a cliqué sur « Échanger avec l’équipe sur WhatsApp » pour ses cours personnalisés. L’envoi du message sur WhatsApp n’est pas confirmé.' });
     return persistContact(redis, owner, draft, 'whatsapp-contact');
 }
 

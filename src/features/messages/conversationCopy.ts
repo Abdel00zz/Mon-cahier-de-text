@@ -3,7 +3,6 @@ import type { AppLocale } from '../../types';
 const copy = {
   fr: {
     title: 'Votre échange avec l’équipe', contact: 'Contacter l’équipe', classLabel: 'Classe concernée', general: 'Question générale', cancelReply: 'Annuler la réponse', classUnavailable: 'Classe indisponible : choisissez une autre classe.',
-    ready: 'Et pour la suite ?', offer: 'Envie d’un contenu adapté à votre classe ? L’équipe vous accompagne sur WhatsApp.',
     reply: 'L’équipe vous a répondu', read: 'Lire la réponse',
     message: 'Votre demande', placeholder: 'Une question, une difficulté ou un contenu à corriger…',
     helpTemplate: 'Bonjour, pourriez-vous m’accompagner sur ce point ?',
@@ -14,12 +13,11 @@ const copy = {
     history: 'Vos échanges', empty: 'Posez votre question : l’équipe vous répondra ici.', loading: 'Chargement des échanges…',
     unavailable: 'Les échanges sont indisponibles pour le moment.', you: 'Vous', team: 'L’équipe',
     acknowledged: 'Lu', acknowledge: 'Marquer comme lu', answer: 'Répondre', pending: 'En attente de réponse', answered: 'Réponse reçue',
-    whatsapp: 'Contacter via WhatsApp', recording: 'Signalement du contact à l’équipe…', contactUnrecorded: 'Le contact n’a pas pu être signalé à l’équipe. WhatsApp reste accessible.',
+    recording: 'Signalement du contact à l’équipe…', contactUnrecorded: 'Le contact n’a pas pu être signalé à l’équipe. WhatsApp reste accessible.',
     limit: 'Plusieurs demandes sont déjà en attente. Réessayez plus tard.', sync: 'Synchronisez la classe avant l’envoi.',
   },
   ar: {
     title: 'تواصلك مع الفريق', contact: 'التواصل مع الفريق', classLabel: 'القسم المعني', general: 'سؤال عام', cancelReply: 'إلغاء الردّ', classUnavailable: 'القسم غير متاح؛ اختر قسماً آخر.',
-    ready: 'والخطوة التالية؟', offer: 'تحتاج محتوى يناسب قسمك؟ الفريق يساعدك عبر واتساب.',
     reply: 'وصلك ردّ من الفريق', read: 'قراءة الردّ',
     message: 'طلبك', placeholder: 'سؤال، صعوبة أو تعديل تحتاجه في المحتوى…',
     helpTemplate: 'السلام عليكم، أحتاج إلى مساعدتكم في هذه النقطة.',
@@ -30,12 +28,11 @@ const copy = {
     history: 'محادثاتك', empty: 'اطرح سؤالك وسيرد عليك الفريق هنا.', loading: 'جارٍ تحميل المحادثات…',
     unavailable: 'المحادثات غير متاحة مؤقتاً.', you: 'أنت', team: 'الفريق',
     acknowledged: 'مقروء', acknowledge: 'تمت القراءة', answer: 'الردّ', pending: 'بانتظار الردّ', answered: 'تم الردّ',
-    whatsapp: 'التواصل عبر واتساب', recording: 'جارٍ إشعار الفريق بالتواصل…', contactUnrecorded: 'تعذّر إشعار الفريق بالتواصل. يمكنك متابعة المحادثة عبر واتساب.',
+    recording: 'جارٍ إشعار الفريق بالتواصل…', contactUnrecorded: 'تعذّر إشعار الفريق بالتواصل. يمكنك متابعة المحادثة عبر واتساب.',
     limit: 'لديك عدة طلبات قيد المعالجة. حاول لاحقاً.', sync: 'زامن القسم قبل إرسال الطلب.',
   },
   en: {
     title: 'Your conversation with the team', contact: 'Contact the team', classLabel: 'Related class', general: 'General question', cancelReply: 'Cancel reply', classUnavailable: 'Class unavailable: choose another class.',
-    ready: 'What’s next?', offer: 'Want content tailored to your class? The team can help on WhatsApp.',
     reply: 'The team has replied', read: 'Read reply',
     message: 'Your request', placeholder: 'A question, a difficulty or a content adjustment…',
     helpTemplate: 'Hello, could you help me with this?',
@@ -46,7 +43,7 @@ const copy = {
     history: 'Your conversations', empty: 'Ask your question and the team will reply here.', loading: 'Loading conversations…',
     unavailable: 'Conversations are temporarily unavailable.', you: 'You', team: 'Team',
     acknowledged: 'Read', acknowledge: 'Mark as read', answer: 'Reply', pending: 'Awaiting reply', answered: 'Answered',
-    whatsapp: 'Contact via WhatsApp', recording: 'Notifying the team of your contact…', contactUnrecorded: 'The contact could not be recorded. WhatsApp is still available.',
+    recording: 'Notifying the team of your contact…', contactUnrecorded: 'The contact could not be recorded. WhatsApp is still available.',
     limit: 'Several requests are already pending. Try again later.', sync: 'Sync this class before sending.',
   },
 } as const;

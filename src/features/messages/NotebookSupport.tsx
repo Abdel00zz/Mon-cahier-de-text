@@ -17,11 +17,11 @@ export function NotebookSupport({ locale, target, hint, label }: {
     const messaging = useTeacherMessaging();
     const copy = conversationCopy(locale);
     const today = useMoroccoToday();
-    const mature = isClassMatureForContentOffer(target, Date.now());
-    if (!mature) return null;
-    const contentHint = target ? contentSuggestionMessage({ target, origin: 'unknown', evidence: { empty: true, contentCount: 0, assignedCount: 0 } }, locale, today).detail : hint;
     const [started, setStarted] = useState(false);
     const [open, setOpen] = useState(false);
+    // Les hooks d'abord, toujours dans le même ordre ; la sortie anticipée ensuite.
+    if (!isClassMatureForContentOffer(target, Date.now())) return null;
+    const contentHint = target ? contentSuggestionMessage({ target, origin: 'unknown', evidence: { empty: true, contentCount: 0, assignedCount: 0 } }, locale, today).detail : hint;
     return <div>
         <WhatsAppContact locale={locale} hint={contentHint} label={label} target={target} intent="create" />
         {messaging?.enabled && <button type="button" className="mx-auto mb-4 flex min-h-11 items-center rounded-xl border border-border px-4 text-sm text-foreground hover:bg-secondary" onClick={() => { setStarted(true); setOpen(true); }}>{copy.contact}</button>}

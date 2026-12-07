@@ -74,8 +74,8 @@ test('messages integrate the actual class in one paragraph, vary stably and matc
   const predefined = { target: makeClass('p', { name: 'Tronc Commun' }), origin: 'predefined' as const, evidence: notebookContentEvidence(lessons) };
   const msgAr = contentSuggestionMessage(predefined, 'ar', '2026-10-22');
   const msgFr = contentSuggestionMessage(predefined, 'fr', '2026-10-22');
-  assert.ok(msgAr.detail.includes('مخصص') || msgAr.detail.includes('مكيفة') || msgAr.detail.includes('تكييف'));
-  assert.ok(msgFr.detail.includes('adapté') || msgFr.detail.includes('personnalisé'));
+  assert.match(msgAr.detail, /تكييف|مكيّف|المقاس/u);
+  assert.match(msgFr.detail, /adapt|sur mesure/u);
 });
 
 test('class setup and session follow-up precede content offers; service recovery and replies remain actionable', () => {
@@ -160,4 +160,38 @@ test('newly created classes wait a few hours before proposing content, and rich 
     items: Array.from({ length: 10 }, (_, index) => ({ type: 'cours', title: `Séance ${index + 1}` })),
   }];
   assert.equal(resolveContentSuggestion({ classes: [matureClass], now, readLessons: () => richLessons }), undefined);
+});
+
+test('l’offre de contenu affirme sans questionner, sans prix ni nom de messagerie, et reste lisible', () => {
+  const situations = [
+    { evidence: { empty: true, contentCount: 0, assignedCount: 0 }, origin: 'unknown' as const },
+    ...(['personal', 'predefined', 'imported', 'unknown'] as const).map(origin => ({ evidence: { empty: false, contentCount: 2, assignedCount: 0 }, origin })),
+    { evidence: { empty: false, contentCount: 2, assignedCount: 1 }, origin: 'unknown' as const },
+  ];
+  for (const locale of ['fr', 'ar', 'en'] as const) {
+    const seen = new Set<string>();
+    for (const situation of situations) {
+      for (let day = 1; day <= 28; day++) {
+        const detail = contentSuggestionMessage({ target: { id: 'c', name: 'MPSI 2' }, ...situation }, locale, `2026-10-${String(day).padStart(2, '0')}`).detail;
+        seen.add(detail);
+        assert.doesNotMatch(detail, /[?؟]/u, `${locale} : ${detail}`);
+        assert.doesNotMatch(detail, /WhatsApp|واتساب/iu, `${locale} : ${detail}`);
+        assert.doesNotMatch(detail, /\d+\s*(?:DH|MAD|€)|درهم|gratuit|free|مجان/iu, `${locale} : ${detail}`);
+        assert.ok(detail.length <= 220, `${locale} : ${detail.length} caractères`);
+      }
+    }
+    assert.ok(seen.size >= 10, `${locale} : les variantes alternent`);
+  }
+});
+
+test('un seul libellé WhatsApp, partagé par l’app et le serveur', async () => {
+  const { translateLocaleMessage } = await import('../src/i18n/messages');
+  const label = translateLocaleMessage('fr', 'support.serviceWhatsApp');
+  assert.equal(label, 'Échanger avec l’équipe sur WhatsApp');
+  assert.equal(translateLocaleMessage('ar', 'support.serviceWhatsApp'), 'تواصل مع الفريق عبر واتساب');
+  const { readFileSync } = await import('node:fs');
+  assert.ok(readFileSync('api/_lib/teacherMessages.ts', 'utf8').includes(`« ${label} »`), 'le message enregistré côté serveur cite le même bouton');
+  const sources = ['src/features/assistant/ClassAssistant.tsx', 'src/features/messages/WhatsAppContact.tsx', 'src/features/messages/conversationCopy.ts'].map(path => readFileSync(path, 'utf8')).join('\n');
+  assert.doesNotMatch(sources, /Contacter via WhatsApp|Demander un cours sur WhatsApp|طلب محتوى عبر واتساب/u);
+  assert.doesNotMatch(translateLocaleMessage('ar', 'support.serviceHint'), /^تريد/u, 'phrase arabe complète');
 });
