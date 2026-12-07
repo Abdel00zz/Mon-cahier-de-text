@@ -1131,7 +1131,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
     <div dir={locale === 'ar' ? 'rtl' : 'ltr'} className="relative w-full pb-8 safe-bottom print:bg-card print:p-0" data-editor-root data-pwa-update-blocked={editorState.saveStatus !== 'saved'}>
       <div className="max-w-screen-2xl mx-auto flex min-h-dvh w-full flex-col px-3 sm:px-5 lg:px-8 print:mx-0 print:w-full print:max-w-none print:min-h-0 print:bg-card print:p-0 print:shadow-none">
         <div className="print-hidden flex flex-col flex-1">
-          <Header
+          <div className="editor-sticky-head print:hidden"><Header
             classInfo={classInfo}
             onClassInfoChange={handleClassInfoChange}
             onBack={onBack}
@@ -1156,7 +1156,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
                 />
               </div>
             </div>
-          )}
+          )}</div>
           <main className="flex-1 pb-24 sm:pb-20 print:mx-0" onClick={handleDeselectAll}>
             <MainTable
               supportClass={classInfo}

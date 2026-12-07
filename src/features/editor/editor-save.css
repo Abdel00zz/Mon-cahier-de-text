@@ -100,15 +100,20 @@
     75%, to { opacity: 0; transform: scale(1.9); }
   }
 }
-.editor-toolbar-row {
+/* Bloc fixé en haut : nom de la classe puis barre d'outils. Le fond de page
+   masque le tableau qui défile dessous. */
+.editor-sticky-head {
   position: sticky;
   top: env(safe-area-inset-top, 0px);
   z-index: var(--z-header);
+  background: hsl(var(--background));
+}
+.editor-toolbar-row {
   border: 1px solid var(--editor-bar-line);
   background: var(--editor-bar-fill);
 }
 @media screen {
-  .editor-toolbar-row + main {
+  .editor-sticky-head + main {
     padding-block-start: clamp(6px, 1vmin, 10px);
   }
 }

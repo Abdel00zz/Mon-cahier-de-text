@@ -1,4 +1,4 @@
-[data-editor-sort-row] { position: relative; scroll-margin-block: 100px 96px; }
+[data-editor-sort-row] { position: relative; scroll-margin-block: 136px 96px; }
 [data-row-content].editor-row-content--sortable {
   min-height: 38px;
   cursor: pointer;

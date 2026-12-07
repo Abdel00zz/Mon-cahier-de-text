@@ -2,7 +2,7 @@
   isolation: isolate;
 }
 .editor-heading__title {
-  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
 }
 
 /* Le titre éditable reste une cible tactile confortable sur téléphone. */

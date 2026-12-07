@@ -66,7 +66,7 @@ test('editor history stays within reach below the device safe area at every widt
   const toolbar = postcss.parse(readFileSync(new URL('../src/features/editor/editor-save.css', import.meta.url), 'utf8'));
   const positions: string[] = [];
   const offsets: string[] = [];
-  toolbar.walkRules('.editor-toolbar-row', rule => {
+  toolbar.walkRules('.editor-sticky-head', rule => {
     rule.walkDecls('position', declaration => { positions.push(declaration.value); });
     rule.walkDecls('top', declaration => { offsets.push(declaration.value); });
   });
