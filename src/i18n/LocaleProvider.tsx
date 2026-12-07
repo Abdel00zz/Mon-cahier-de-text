@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo } from 'react';
 import type { AppLocale } from '@/types';
 import { translateLocaleMessage } from './messages';
 
-const APP_NAME = 'Apprendre les maths';
+const APP_NAME = 'Mon cahier de textes';
 
 export type { AppLocale };
 

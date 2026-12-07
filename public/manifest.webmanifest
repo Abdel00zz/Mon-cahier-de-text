@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "Apprendre les maths",
-  "short_name": "Apprendre les maths",
+  "name": "Mon cahier de textes",
+  "short_name": "Mon cahier de textes",
   "description": "Cahier de textes numérique de l'enseignant — دفتر النصوص الرقمي للأستاذ. Conforme aux orientations pédagogiques officielles.",
   "start_url": "/",
   "scope": "/",
@@ -50,14 +50,14 @@
       "sizes": "1280x720",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "Tableau de bord des classes — Apprendre les maths"
+      "label": "Tableau de bord des classes — Mon cahier de textes"
     },
     {
       "src": "/guide/current/editor-fr.webp",
       "sizes": "1280x720",
       "type": "image/webp",
       "form_factor": "narrow",
-      "label": "Éditeur du cahier de textes — Apprendre les maths"
+      "label": "Éditeur du cahier de textes — Mon cahier de textes"
     }
   ],
   "shortcuts": [

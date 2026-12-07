@@ -16,8 +16,8 @@ export function conciseNotificationText(value: unknown, limit: number): string {
 }
 
 const COPY = {
-  fr: { title: 'Apprendre les maths', body: 'Consultez vos notifications.', open: 'Ouvrir', notebook: 'Ouvrir le cahier', dismiss: 'Fermer' },
-  ar: { title: 'Apprendre les maths', body: 'اطّلع على إشعاراتك.', open: 'فتح', notebook: 'فتح الدفتر', dismiss: 'إغلاق' },
+  fr: { title: 'Mon cahier de textes', body: 'Consultez vos notifications.', open: 'Ouvrir', notebook: 'Ouvrir le cahier', dismiss: 'Fermer' },
+  ar: { title: 'Mon cahier de textes', body: 'اطّلع على إشعاراتك.', open: 'فتح', notebook: 'فتح الدفتر', dismiss: 'إغلاق' },
   en: { title: 'My lesson notebook', body: 'View your notifications.', open: 'Open', notebook: 'Open notebook', dismiss: 'Dismiss' },
 } as const;
 

@@ -289,8 +289,8 @@ test('PWA : manifest.webmanifest, index.html, sw.js et détection iOS/Android so
 
   const manifest = JSON.parse(fs.readFileSync('public/manifest.webmanifest', 'utf8'));
   // Un seul nom, celui de l'onglet et de l'icône installée, dans toutes les langues.
-  assert.equal(manifest.name, 'Apprendre les maths');
-  assert.equal(manifest.short_name, 'Apprendre les maths');
+  assert.equal(manifest.name, 'Mon cahier de textes');
+  assert.equal(manifest.short_name, 'Mon cahier de textes');
   assert.equal(manifest.display, 'standalone');
   assert.equal(manifest.start_url, '/');
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 3);
@@ -298,8 +298,8 @@ test('PWA : manifest.webmanifest, index.html, sw.js et détection iOS/Android so
   assert.ok(manifest.icons.some((icon: { sizes: string }) => icon.sizes === '512x512'));
 
   const manifestAr = JSON.parse(fs.readFileSync('public/manifest-ar.webmanifest', 'utf8'));
-  assert.equal(manifestAr.name, 'Apprendre les maths');
-  assert.equal(manifestAr.short_name, 'Apprendre les maths');
+  assert.equal(manifestAr.name, 'Mon cahier de textes');
+  assert.equal(manifestAr.short_name, 'Mon cahier de textes');
   assert.equal(manifestAr.lang, 'ar');
   assert.equal(manifestAr.dir, 'rtl');
   assert.equal(manifestAr.display, 'standalone');
@@ -307,8 +307,8 @@ test('PWA : manifest.webmanifest, index.html, sw.js et détection iOS/Android so
   const html = fs.readFileSync('index.html', 'utf8');
   assert.match(html, /rel="manifest"\s+href="\/manifest\.webmanifest"/);
   assert.match(html, /name="apple-mobile-web-app-capable"\s+content="yes"/);
-  assert.match(html, /name="apple-mobile-web-app-title"\s+content="Apprendre les maths"/);
-  assert.match(html, /<title>Apprendre les maths<\/title>/);
+  assert.match(html, /name="apple-mobile-web-app-title"\s+content="Mon cahier de textes"/);
+  assert.match(html, /<title>Mon cahier de textes<\/title>/);
   assert.match(html, /rel="apple-touch-icon"/);
 
   const sw = fs.readFileSync('public/sw.js', 'utf8');

@@ -134,35 +134,6 @@
   }
   .editor-reading-table [data-editor-cell='date'] > div:has(.editor-date-value) { background-color: transparent; }
   .editor-reading-table .editor-date-entry { display: grid; justify-items: center; min-width: 0; max-width: 100%; gap: 2px; }
-  .editor-reading-table .editor-date-stamp {
-    display: grid;
-    justify-items: center;
-    min-width: 0;
-    max-width: 100%;
-    padding: .24rem .14rem;
-    border-radius: 0;
-    border: 1px solid color-mix(in srgb, var(--reading-date) 22%, hsl(var(--border) / .7));
-    background: color-mix(in srgb, var(--reading-date) 7%, hsl(var(--card)));
-    box-shadow: 0 1px 2px rgb(0 0 0 / .03);
-    white-space: nowrap;
-    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
-  }
-  .dark .editor-reading-table .editor-date-stamp {
-    border-color: color-mix(in srgb, var(--reading-date) 26%, hsl(var(--border) / .4));
-    background: color-mix(in srgb, var(--reading-date) 10%, hsl(var(--card)));
-  }
-  .editor-reading-table .editor-date-day { font-size: 1.02rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; }
-  .editor-reading-table .editor-date-stamp small, .editor-reading-table .editor-date-join {
-    font-size: .625rem; text-transform: uppercase; letter-spacing: .03em;
-    color: hsl(var(--muted-foreground)); background: transparent;
-  }
-  .editor-reading-table .editor-date-stamp .editor-date-weekday {
-    font-size: .62rem;
-    font-weight: 600;
-    color: color-mix(in srgb, var(--reading-date) 80%, hsl(var(--foreground)));
-    line-height: 1.15;
-    margin-bottom: 1px;
-  }
   .editor-reading-table .editor-date-value:not(.text-alert-strong) { color: var(--reading-date) !important; }
   .editor-reading-table :is([data-session-cell='remark'], [data-editor-cell='remark']) { min-width: 0; padding: .25rem; background: transparent; }
   .editor-reading-table [data-remark-cell] { min-height: 44px; padding: .25rem; border-radius: 0; }

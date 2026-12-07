@@ -70,11 +70,14 @@ export const MultiDateCard: FC<{ dates: string[]; hasWarning?: boolean }> = memo
       {parsedDates.map((date, i) => (
         <div key={date.source} className="editor-date-entry">
           {i > 0 && <span className="editor-date-join">{separator}</span>}
+          {/* Jour en chiffre, puis mois et jour de semaine empilés à côté :
+              une date horizontale, sans boîte ni filet. */}
           <span data-date-token className="editor-date-stamp" title={date.full}>
-            {locale === 'ar' && date.weekday && <small className="editor-date-weekday">{date.weekday}</small>}
             <bdi className="editor-date-day">{date.day}</bdi>
-            <span className="editor-date-month">{date.month}</span>
-            {locale !== 'ar' && date.weekday && <small className="editor-date-weekday">{date.weekday}</small>}
+            <span className="editor-date-meta">
+              <span className="editor-date-month">{date.month}</span>
+              {date.weekday && <small className="editor-date-weekday">{date.weekday}</small>}
+            </span>
           </span>
         </div>
       ))}

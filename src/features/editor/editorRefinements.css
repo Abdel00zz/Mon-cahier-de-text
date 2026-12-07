@@ -59,53 +59,63 @@
     background: color-mix(in srgb, currentColor 14%, transparent) !important;
   }
 
-  /* ── Date : feuillet d'éphéméride ─────────────────────────────────────────
-     Mois en bandeau teinté, jour en grand, jour de semaine en pied : la date
-     se lit comme un calendrier, pas comme une case encadrée. */
+  /* ── Date : ligne typographique ───────────────────────────────────────────
+     Le jour en chiffre, à côté le mois (teinte de date) au-dessus du jour de
+     semaine (gris doux). Ni boîte, ni fond, ni filet : la typographie seule. */
   .editor-reading-table .editor-date-stamp {
-    grid-template-columns: minmax(0, 1fr);
-    min-width: 2.15rem;
-    padding: 0 0 .2rem;
-    gap: 0;
-    overflow: hidden;
-    border-radius: 5px;
-    border: var(--refine-tone-rule) solid color-mix(in srgb, var(--reading-date) 30%, hsl(var(--border) / .8));
-    background: hsl(var(--card));
-    box-shadow: 0 1px 0 color-mix(in srgb, var(--reading-date) 10%, transparent), 0 4px 10px -8px color-mix(in srgb, var(--reading-date) 45%, transparent);
-    transition: transform var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    white-space: nowrap;
+  }
+  .editor-reading-table .editor-date-stamp .editor-date-day {
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: var(--reading-date);
+  }
+  .editor-reading-table .editor-date-meta {
+    display: grid;
+    justify-items: start;
+    gap: 1px;
+    line-height: 1.1;
+    text-align: start;
   }
   .editor-reading-table .editor-date-stamp .editor-date-month {
-    order: -1;
-    justify-self: stretch;
-    margin-bottom: .14rem;
-    padding: .1rem .3rem .08rem;
-    background: color-mix(in srgb, var(--reading-date) 13%, hsl(var(--card)));
-    color: color-mix(in srgb, var(--reading-date) 88%, hsl(var(--foreground)));
-    font-size: .56rem;
+    color: var(--reading-date);
+    font-size: .62rem;
     font-weight: 600;
-    letter-spacing: .05em;
-    line-height: 1.25;
+    letter-spacing: .04em;
     text-transform: uppercase;
   }
-  .editor-reading-table .editor-date-stamp .editor-date-day { padding-inline: .2rem; font-size: 1.06rem; letter-spacing: -.02em; }
   .editor-reading-table .editor-date-stamp .editor-date-weekday {
-    order: 2;
     margin: 0;
-    padding-inline: .2rem;
     color: hsl(var(--muted-foreground));
-    font-size: .55rem;
+    font-size: .58rem;
     font-weight: 500;
-    letter-spacing: .06em;
+    letter-spacing: .03em;
+    line-height: 1.1;
+    text-transform: lowercase;
   }
-  .dark .editor-reading-table .editor-date-stamp {
-    background: color-mix(in srgb, var(--reading-date) 4%, hsl(var(--card)));
-    box-shadow: 0 1px 0 hsl(0 0% 100% / .04) inset;
+  /* Colonne étroite (téléphone) : mêmes objets, empilés et centrés. */
+  .editor-reading-table :is([data-session-cell='date'], [data-editor-cell='date'] > div) { container: editor-date / inline-size; }
+  @container editor-date (max-width: 4.75rem) {
+    .editor-reading-table .editor-date-stamp { flex-direction: column; gap: 2px; }
+    .editor-reading-table .editor-date-meta { justify-items: center; text-align: center; }
+    .editor-reading-table .editor-date-stamp .editor-date-day { font-size: 1.05rem; }
   }
-  .dark .editor-reading-table .editor-date-stamp .editor-date-month { background: color-mix(in srgb, var(--reading-date) 16%, hsl(var(--card))); }
   .editor-reading-table .text-alert-strong .editor-date-stamp { --reading-date: hsl(var(--alert, 0 70% 45%)); }
-  .editor-reading-table .editor-date-join { margin-block: .1rem; font-size: .55rem; }
-  @media (hover: hover) {
-    .editor-reading-table .editor-table-grid:hover .editor-date-stamp { transform: translateY(-1px); }
+  .editor-reading-table .editor-date-join {
+    margin-block: .15rem; color: hsl(var(--muted-foreground)); font-size: .58rem; text-transform: lowercase; letter-spacing: .02em;
   }
 
   /* ── Cadres de description : filet de famille, sans boîte lourde ─────────── */
@@ -195,6 +205,6 @@
     .editor-reading-table :is(.editor-kind-badge, .editor-date-stamp, .editor-item-description, .editor-type-remark, .editor-session-note, .editor-table-grid, .editor-assessment-pill) {
       transition: none !important;
     }
-    .editor-reading-table :is(.editor-table-grid:hover .editor-date-stamp, .editor-assessment-pill:hover) { transform: none; }
+    .editor-reading-table .editor-assessment-pill:hover { transform: none; }
   }
 }
