@@ -6,6 +6,7 @@ import { createCompanionEvaluation, evaluateCompanion, observeCompanionNotebooks
 import { createNotebookSnapshot } from '../src/domain/assistant/notebookSnapshot';
 import { companionMessage } from '../src/features/assistant/companionPresentation';
 import { companionEyebrow } from '../src/features/assistant/companionEyebrow';
+import { pedagogicalTasks } from '../src/domain/assistant/pedagogicalTasks';
 
 const calendar: HolidayCalendar = { version: 1, pays: 'MA', fuseau: 'Africa/Casablanca',
   anneeScolaire: { libelle: '2026-2027', debut: '2026-09-07', fin: '2027-07-03' }, joursFeries: [], vacances: [] };
@@ -318,7 +319,7 @@ test('help stays distinct from an optional WhatsApp content request', () => {
   }));
   assert.equal(matureEmptyState.guidance.step, 'notebook-empty');
   assert.equal(matureEmptyState.canContactTeam, false);
-  assert.equal(matureEmptyState.emptyContentSuggestion?.target.id, 'mature');
+  assert.equal(matureEmptyState.decision.kind, 'guidance', 'un cahier vide guide vers le premier contenu, sans offre commerciale');
   assert.deepEqual(matureEmptyState.action, { type: 'open-class', classId: 'mature' });
   assert.match(companionMessage(matureEmptyState, 'fr', '2026-10-23', false).detail, /Ajoutez votre premier contenu/);
 
@@ -349,6 +350,10 @@ test('optional installation never hides classroom needs and can be postponed', (
   const postponed = evaluateCompanion(input({ offersEnabled: false, pwaInstallRequired: true, skippedMessageKeys: new Set(['install-app']) }));
   assert.equal(postponed.decision.kind, 'guidance');
   assert.equal(installState.nextTaskId, undefined, 'install-app stays the primary request');
+  assert.equal(installState.behavior.problemCount, 0, 'facultatif : aucun badge de problème');
+  assert.equal(installState.behavior.antennaFlash, false, 'facultatif : l’antenne ne clignote pas');
+  assert.equal(installState.behavior.severity, 'minor');
+  assert.ok(installState.attentionKey, 'la pastille « non lu » discrète reste possible');
   assert.equal(companionMessage(installState, 'fr', '2026-10-23', false).action, 'Installer l’application');
   assert.equal(companionMessage(installState, 'ar', '2026-10-23', false).action, 'تثبيت التطبيق');
   assert.equal(companionMessage(installState, 'en', '2026-10-23', false).action, 'Install application');
@@ -401,6 +406,8 @@ test('after class needs are resolved, notification setup follows installation an
     notificationPrompt: 'activate',
   }));
   assert.deepEqual(activatePrompt.decision, { kind: 'enable-notifications', mode: 'activate' });
+  assert.equal(activatePrompt.behavior.problemCount, 0);
+  assert.equal(activatePrompt.behavior.antennaFlash, false);
   assert.deepEqual(activatePrompt.action, { type: 'enable-notifications', mode: 'activate' });
   assert.equal(activatePrompt.canSkip, true);
   assert.equal(activatePrompt.skipKey, 'enable-notifications');
@@ -464,4 +471,18 @@ test('le robot annonce la reprise pendant une pause au lieu de prétendre que la
   assert.match(companionMessage(paused, 'fr', options.today, false).detail, /Pause · reprise à 09h00/);
   const resumed = evaluateCompanion({ ...options, activeSessionClassIds: ['2'] });
   assert.equal(resumed.guidance.step, 'active-session');
+});
+
+test('le suivi du cahier passe avant la prévision d’avancement, comme dans le diagnostic', () => {
+  const classInfo = { id: 'a', name: 'Classe A' };
+  const diagnosis = {
+    step: 'notebook-followup', targetClass: classInfo, problemCount: 1,
+    unscheduledClasses: [], emptyNotebookClasses: [], notebookIssues: [],
+    notebookFollowups: [{ classInfo, followup: { reason: 'long-pause', elapsedDays: 4, lastSessionDate: '2026-10-01' } }],
+    progressionForecasts: [{ classInfo: { id: 'b', name: 'Classe B' }, remainingItems: 20, itemsPerSession: 1, neededSessions: 20,
+      availableSessions: 10, shortfallSessions: 10, confidence: 'high', teachingEnd: '2027-05-30' }],
+  } as unknown as Parameters<typeof pedagogicalTasks>[0];
+  const tasks = pedagogicalTasks(diagnosis);
+  assert.deepEqual(tasks.map(task => task.guidance.step), ['notebook-followup', 'progression-forecast']);
+  assert.equal(tasks[0].guidance.step, diagnosis.step);
 });

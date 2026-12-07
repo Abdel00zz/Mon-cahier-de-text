@@ -43,19 +43,15 @@ test('repeat saves of the same revision never restart the attention lifetime', (
   assert.equal(memory.read('owner', 'class', 'r', 1001)?.at, 10);
 });
 
-test('recent saved actions produce one contextual sentence with the same class and WhatsApp intent', () => {
-  const base = { target: { id: 'a', name: 'MPSI 2' }, origin: 'personal' as const, evidence: { empty: false, contentCount: 2, assignedCount: 1 } };
-  for (const locale of ['ar', 'fr', 'en'] as const) {
-    const variants = new Set();
-    for (const kind of ['content', 'dates', 'order'] as const) {
-      const message = contentSuggestionMessage({ ...base, activity: { kind, at: 10 } }, locale, '2026-10-22');
-      assert.ok(message.detailEmphasis && message.detail.includes(message.detailEmphasis));
-      assert.doesNotMatch(message.detail, /\n|\r|<br/);
-      assert.equal(message.subject, undefined);
-      variants.add(message.detail);
-    }
-    assert.equal(variants.size, 3);
-  }
+test('a class edited in the last 30 minutes postpones the offer instead of triggering it', () => {
+  const target = { id: 'a', name: 'MPSI 2', createdAt: '' } as unknown as ClassInfo;
+  const brief = () => [{ type: 'chapter', title: 'Cours' }] as never;
+  const memory = createNotebookActivityMemory();
+  memory.record('owner', 'a', 'r', 'edit-content', 'edit', 0);
+  const at = (now: number) => resolveContentSuggestion({ classes: [target], now, readLessons: brief,
+    readActivity: id => memory.read('owner', id, 'r', now) });
+  assert.equal(at(60_000), undefined, 'pendant le travail, aucune sollicitation');
+  assert.equal(at(31 * 60_000)?.target.id, 'a', 'l’offre revient une fois le travail terminé');
 });
 
 test('legacy local data with an unsupported origin stays neutral rather than crashing or guessing', () => {

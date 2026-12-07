@@ -2,7 +2,6 @@ import type { AppLocale } from '../../types';
 import type { ContentSuggestion } from '../../domain/assistant/contentSuggestion';
 import { companionClassName } from './companionClassName';
 import type { CompanionMessage } from './companionCopy';
-import { notebookActivityPhrase } from './notebookActivityCopy';
 
 type ContentSituation = 'empty' | 'personal' | 'predefined' | 'imported' | 'assigned' | 'unknown';
 type Phrase = (name: string) => string;
@@ -96,11 +95,10 @@ export function contentSuggestionMessage(suggestion: ContentSuggestion, locale: 
   const variants = phrases[locale][situation];
   let hash = 0;
   for (const char of `${suggestion.target.id}:${situation}:${day}`) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
-  const activity = !suggestion.evidence.empty ? suggestion.activity : undefined;
   return {
-    id: `content:${suggestion.target.id}:${activity?.kind ?? situation}`,
+    id: `content:${suggestion.target.id}:${situation}`,
     title: locale === 'ar' ? 'محتوى مخصص لقسمك' : locale === 'en' ? 'Tailored class content' : 'Un contenu adapté à votre classe',
-    detail: activity ? notebookActivityPhrase(activity.kind, name, locale) : variants[hash % variants.length](name), detailEmphasis: name,
+    detail: variants[hash % variants.length](name), detailEmphasis: name,
     context: name,
   };
 }

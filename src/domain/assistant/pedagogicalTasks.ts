@@ -71,9 +71,10 @@ export function pedagogicalTasks(diagnosis: PedagogicalDiagnosis, preferredClass
   for (const item of diagnosis.emptyNotebookClasses) add({ step: 'notebook-empty', classId: item.id, className: item.name,
     remaining: diagnosis.emptyNotebookClasses.length }, 60);
   for (const item of diagnosis.notebookFollowups ?? []) add({ step: 'notebook-followup', classId: item.classInfo.id, className: item.classInfo.name,
-    remaining: diagnosis.notebookFollowups!.length, ...item.followup }, 50);
+    remaining: diagnosis.notebookFollowups!.length, ...item.followup }, 55);
   for (const item of diagnosis.progressionForecasts ?? []) {
-    add(progressionGuidance(item, diagnosis.progressionForecasts!.length), 55, item.shortfallSessions);
+    // Même ordre que le diagnostic (pedagogicalBrain) : le suivi du cahier passe avant la prévision.
+    add(progressionGuidance(item, diagnosis.progressionForecasts!.length), 50, item.shortfallSessions);
   }
   const isPreferred = (task: PedagogicalTask) => 'classId' in task.guidance && task.guidance.classId === preferredClassId;
   return tasks.sort((a, b) => b.priority - a.priority || Number(isPreferred(b)) - Number(isPreferred(a)) || a.id.localeCompare(b.id));

@@ -97,3 +97,9 @@ export function decideCompanion(signals: CompanionSignals): CompanionDecision {
   if (signals.online && signals.notificationPrompt) return { kind: 'enable-notifications', mode: signals.notificationPrompt };
   return { kind: canSuggestContent ? 'offer' : 'guidance' };
 }
+
+const CONTENT_DECISIONS: ReadonlySet<CompanionDecision['kind']> = new Set(['guidance', 'offer', 'reply', 'calendar', 'install-app', 'enable-notifications']);
+/** Les décisions de service (synchronisation, boîte de messages, vérification) parlent de l'app, pas de la classe. */
+export function isServiceDecision(kind: CompanionDecision['kind']): boolean {
+  return !CONTENT_DECISIONS.has(kind);
+}

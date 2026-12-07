@@ -14,7 +14,6 @@ export interface ContentSuggestion {
   target: Pick<ClassInfo, 'id' | 'name'> & Partial<Pick<ClassInfo, 'subject'>>;
   origin: NotebookContentOrigin | 'unknown';
   evidence: NotebookContentEvidence;
-  activity?: NotebookActivity;
 }
 
 /** Delay before proposing ready-to-use content on a newly created class (3 hours). */
@@ -85,7 +84,11 @@ interface SuggestionOptions {
   readActivity?: (classId: string) => NotebookActivity | undefined;
 }
 
-/** Local evidence only. Unreadable notebooks, recent contacts, brand-new classes and rich notebooks never become suggestions. */
+/**
+ * Local evidence only. Unreadable notebooks, recent contacts, brand-new classes
+ * and full notebooks never become suggestions. A class edited in the last
+ * 30 minutes is skipped too: the teacher is working, the offer can wait.
+ */
 export function resolveContentSuggestion(options: SuggestionOptions): ContentSuggestion | undefined {
   if (!options.readLessons) return;
   const visible = options.visibleClassIds ? new Set(options.visibleClassIds) : undefined;
@@ -103,12 +106,12 @@ export function resolveContentSuggestion(options: SuggestionOptions): ContentSug
   for (const target of candidates) {
     if (!isClassMatureForContentOffer(target, options.now)) continue;
     try {
+      if (options.readActivity?.(target.id)) continue;
       const evidence = notebookContentEvidence(options.readLessons(target.id));
-      const activity = options.readActivity?.(target.id);
-      if (!hasMissingOrBriefContent(evidence) && !activity) continue;
+      if (!hasMissingOrBriefContent(evidence)) continue;
       const storedOrigin = target.notebookContentOrigin;
       const origin = storedOrigin === 'personal' || storedOrigin === 'predefined' || storedOrigin === 'imported' ? storedOrigin : 'unknown';
-      const suggestion: ContentSuggestion = { target, evidence, origin, activity };
+      const suggestion: ContentSuggestion = { target, evidence, origin };
       // Continue the class just used; otherwise a blank notebook is the clearest opportunity.
       if (target.id === options.preferredClassId || timestamp(target.lastOpenedAt, options.now) || evidence.empty) return suggestion;
       fallback ??= suggestion;

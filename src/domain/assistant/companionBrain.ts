@@ -4,7 +4,7 @@ import type { HolidayCalendar } from '../calendar/calendar';
 import { diagnosePedagogicalState } from '../intelligence/pedagogicalBrain';
 import { pendingAdminMessages } from '../messages/conversation';
 import { guidanceAction, guidanceFromDiagnosis, type GuidanceAction, type GuidanceConfig } from './classGuidance';
-import { decideCompanion, type CompanionDecision, type CompanionNotificationPrompt, type CompanionSignals } from './companionDecision';
+import { decideCompanion, isServiceDecision, type CompanionDecision, type CompanionNotificationPrompt, type CompanionSignals } from './companionDecision';
 import { resolvePedagogicalBehavior, type PedagogicalBehavior } from './companionPedagogicalBehavior';
 import { orderCompanionClasses, resolveContentSuggestion } from './contentSuggestion';
 import { companionCalendarNotice } from './companionCalendar';
@@ -134,11 +134,10 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
     const rawCalendarNotice = guidance.step === 'ready' ? relevantCalendar : undefined;
     const calendarKey = rawCalendarNotice ? `calendar:${rawCalendarNotice.kind}:${rawCalendarNotice.start}:${rawCalendarNotice.name}` : undefined;
     const calendarNotice = calendarKey && input.skippedMessageKeys?.has(calendarKey) ? undefined : rawCalendarNotice;
-    const emptyTarget = guidance.step === 'notebook-empty' ? calendarTarget : undefined;
     const servicesReady = input.services.online && (!input.services.authenticated ||
       (input.services.syncStatus === 'synced' && input.services.inboxLoaded && !input.services.inboxFailed && input.services.transfer !== 'failed'));
-    const candidate = (guidance.step === 'ready' || emptyTarget) && !relevantCalendar && input.offersEnabled && !loading && servicesReady ? resolveContentSuggestion({
-      classes: emptyTarget ? [emptyTarget] : input.classes, readLessons: snapshot.read, readActivity: input.readActivity,
+    const candidate = guidance.step === 'ready' && !relevantCalendar && input.offersEnabled && !loading && servicesReady ? resolveContentSuggestion({
+      classes: input.classes, readLessons: snapshot.read, readActivity: input.readActivity,
       preferredClassId: input.preferredClassId, visibleClassIds: input.visibleClassIds,
       messages: input.messageHistory, contactedClassIds: input.contactedClassIds, ignoredClassIds: input.ignoredClassIds, now: input.now,
     }) : undefined;
@@ -164,12 +163,11 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
     const reply = decision.kind === 'reply' ? decision.reply : undefined;
     const selectedTask = decision.kind === 'guidance' ? currentTask : undefined;
     const contentSuggestion = decision.kind === 'offer' ? candidate : undefined;
-    const emptyContentSuggestion = decision.kind === 'guidance' && emptyTarget ? candidate : undefined;
     const targetId = decision.kind === 'reply' ? reply?.classId : decision.kind === 'offer' ? contentSuggestion?.target.id
       : (decision.kind === 'guidance' || decision.kind === 'calendar') && 'classId' in guidance ? guidance.classId : undefined;
     const target = input.classes.find(item => item.id === targetId);
     const serviceError = decision.kind === 'sync-error' || decision.kind === 'inbox-error';
-    const service = !['guidance', 'offer', 'reply', 'calendar', 'install-app', 'enable-notifications'].includes(decision.kind);
+    const service = isServiceDecision(decision.kind);
     const guidanceProblem = decision.kind === 'guidance' && (
       guidance.step === 'notebook-unavailable'
       || guidance.step === 'notebook-issue'
@@ -181,18 +179,12 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
     const canContactTeam = input.services.authenticated && (serviceError || guidanceProblem);
     const pendingTasks = tasks.filter(task => task.guidance.step !== 'active-session');
     const unreadReplies = input.services.authenticated ? pendingAdminMessages(filteredMessages).length : 0;
-    const attentionCount = pendingTasks.length + unreadReplies + Number(serviceError) + Number(isDeviceSetup);
+    // Installer l'app ou activer les rappels reste facultatif : ce n'est jamais compté comme un problème.
+    const attentionCount = pendingTasks.length + unreadReplies + Number(serviceError);
     let behavior: PedagogicalBehavior = resolvePedagogicalBehavior(guidance);
     if (isDeviceSetup) {
-      behavior = {
-        problemCount: Math.max(1, attentionCount),
-        severity: 'minor',
-        mood: 'attentive',
-        robotAction: 'inspect',
-        antennaFlash: true,
-        headRoundness: 90,
-        autoSleepMs: 0,
-      };
+      behavior = { problemCount: attentionCount, severity: 'minor', mood: 'attentive', robotAction: 'waiting',
+        antennaFlash: false, headRoundness: 90, autoSleepMs: 30000 };
     } else if (service) {
       behavior = { problemCount: attentionCount, severity: serviceError ? 'critical' : 'minor',
         mood: serviceError ? 'sad' : 'attentive', robotAction: serviceError ? 'failure' : 'waiting',
@@ -228,7 +220,7 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
         : snapshot.reads.size < input.classes.length || diagnosis.unreadableNotebookClasses?.length ? 'partial' as const : 'complete' as const,
     };
     return {
-      diagnosis, tasks, selectedTask, guidance, decision, contentSuggestion, emptyContentSuggestion, target, coverage,
+      diagnosis, tasks, selectedTask, guidance, decision, contentSuggestion, target, coverage,
       canContactTeam,
       canSkip,
       skipKey,

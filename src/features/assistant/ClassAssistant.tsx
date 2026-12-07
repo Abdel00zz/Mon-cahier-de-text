@@ -4,7 +4,7 @@ import { conversationCopy } from '@/features/messages/conversationCopy';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { AppConfig, AppLocale, ClassEvaluationEntry, ClassInfo, LessonsData } from '@/types';
 import type { GuidanceConfig } from '@/domain/assistant/classGuidance';
-import { resolveNotificationPrompt } from '@/domain/assistant/companionDecision';
+import { isServiceDecision, resolveNotificationPrompt } from '@/domain/assistant/companionDecision';
 import { defaultNotificationSettings } from '@/hooks/useConfigManager';
 import { AssistantPopover } from './AssistantPopover';
 import { PwaInstallModal } from './PwaInstallModal';
@@ -145,7 +145,7 @@ export function ClassAssistant({
   const brain = useMemo(() => evaluate(selectedTaskId), [evaluate, selectedTaskId]);
   const { decision, behavior, contentSuggestion } = brain;
   const reply = decision.kind === 'reply' ? decision.reply : undefined;
-  const service = decision.kind !== 'guidance' && decision.kind !== 'offer' && decision.kind !== 'reply' && decision.kind !== 'calendar' && decision.kind !== 'install-app' && decision.kind !== 'enable-notifications' ? decision.kind : undefined;
+  const service = isServiceDecision(decision.kind) ? decision.kind : undefined;
   const serviceError = service === 'sync-error' || service === 'inbox-error';
   const message = companionMessage(brain, locale, today, recovering);
   const retry = async () => {
@@ -173,7 +173,7 @@ export function ClassAssistant({
     memory.postpone(brain.skipKey);
   };
   const isContentOffer = decision.kind === 'offer' && Boolean(contentSuggestion);
-  const proposal = contentSuggestion ?? brain.emptyContentSuggestion;
+  const proposal = contentSuggestion;
   const whatsapp = proposal ? <WhatsAppContact key={proposal.target.id} locale={locale} target={proposal.target}
     intent={proposal.evidence.empty ? 'create' : proposal.origin === 'predefined' ? 'adapt' : 'enrich'}
     label={locale === 'ar' ? 'طلب محتوى عبر واتساب' : locale === 'en' ? 'Request material on WhatsApp' : 'Demander un cours sur WhatsApp'}
