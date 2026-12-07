@@ -1,6 +1,7 @@
 @layer base {
   /* ── Modern Sophisticated Light Theme ──────────────────────────────── */
-  :root {
+  :root,
+  [data-palette-preview='atelier'] {
     /* Design Tokens · Cahier de textes */
 
     /* Le thème est piloté par l'application. `only` empêche les navigateurs
@@ -72,7 +73,8 @@
     :root { --touch-min: 48px; }
   }
 
-  .dark {
+  .dark,
+  [data-palette-preview='atelier'][data-preview-dark] {
     color-scheme: only dark;
     /* Anthracite chaud : le fond le plus sombre, la barre latérale en retrait,
        les surfaces plus claires pour marquer l'élévation. Accent désaturé. */

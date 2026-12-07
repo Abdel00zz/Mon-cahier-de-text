@@ -358,3 +358,14 @@ test('un nouveau signal d’installation efface le marqueur périmé après dés
   assert.equal(values.has('cdt_pwa_installed_v1'), false);
   dispose();
 });
+
+test('PWA : les fontes des thèmes facultatifs se chargent à la demande, les autres restent pré-téléchargées', async () => {
+  const { isPrecachedAsset } = await import('../scripts/vite/pwa-offline-assets');
+  assert.equal(isPrecachedAsset('assets/playpen-sans-latin-wght-normal-Ab12.woff2'), false);
+  assert.equal(isPrecachedAsset('assets/playpen-sans-arabic-arabic-wght-normal-Cd34.woff2'), false);
+  assert.equal(isPrecachedAsset('assets/nunito-latin-wght-normal-Ef56.woff2'), false);
+  assert.equal(isPrecachedAsset('assets/figtree-latin-wght-normal-Gh78.woff2'), true);
+  assert.equal(isPrecachedAsset('assets/inter-latin-wght-normal-Ij90.woff2'), true);
+  assert.equal(isPrecachedAsset('fonts/ibm-plex-sans-arabic-400.woff2'), true);
+  assert.equal(isPrecachedAsset('assets/index-Kl12.js'), true);
+});

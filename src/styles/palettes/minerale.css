@@ -1,0 +1,127 @@
+/* Thème « Minérale » : gris ardoise froid, accent sauge, titres en Source Sans 3.
+   Règles hors couche : elles l'emportent sur les jetons d'Atelier
+   (`theme-palette.css`, `@layer base`). Le bloc clair s'applique aussi en
+   sombre, d'où un bloc sombre qui redéfinit chaque couleur.
+   Les documents (cahier, devoirs, impression) gardent leurs polices.
+   `data-palette-preview` peint les aperçus du choix de thème. */
+:root[data-palette='minerale'],
+[data-palette-preview='minerale'] {
+  --font-latin-display: 'Source Sans 3', system-ui;
+  --font-arabic-display: 'IBM Plex Sans Arabic', system-ui;
+  --font-dashboard-title: var(--font-display);
+  --background: 210 14% 97%;
+  --foreground: 215 18% 15%;
+  --card: 210 14% 99.3%;
+  --card-foreground: 215 18% 15%;
+  --popover: 210 14% 99.3%;
+  --popover-foreground: 215 18% 15%;
+  --primary: 152 24% 32%;
+  --primary-foreground: 210 20% 98%;
+  --secondary: 210 6% 92%;
+  --secondary-foreground: 215 18% 15%;
+  --muted: 210 6% 93%;
+  --muted-foreground: 210 8% 38%;
+  --accent: 210 6% 90.5%;
+  --accent-foreground: 215 18% 15%;
+  --border: 210 6% 86%;
+  --input: 210 6% 82%;
+  --ring: 152 24% 32%;
+  --destructive-foreground: 210 30% 98%;
+  --scheduled: 152 45% 92%;
+  --scheduled-foreground: 152 50% 28%;
+  --badge-bg: 210 6% 92%;
+  --badge-border: 210 6% 83%;
+  --badge-text: 215 18% 22%;
+  --sidebar: 210 8% 94.5%;
+  --sidebar-foreground: 215 18% 15%;
+  --sidebar-primary: 152 24% 32%;
+  --sidebar-primary-foreground: 210 20% 98%;
+  --sidebar-accent: 210 6% 89%;
+  --sidebar-accent-foreground: 215 18% 15%;
+  --sidebar-border: 210 6% 86%;
+  --sidebar-ring: 152 24% 32%;
+  --destructive: 4 62% 46%;
+  --success: 140 32% 30%;
+  --warning: 38 92% 45%;
+  --success-strong: 140 34% 24%;
+  --warning-strong: 36 88% 27%;
+  --destructive-strong: 4 62% 38%;
+  --alert: 4 66% 48%;
+  --alert-strong: 4 64% 38%;
+  --chart-1: 152 24% 32%;
+  --chart-2: 38 84% 44%;
+  --chart-3: 150 26% 34%;
+  --chart-4: 208 42% 46%;
+  --chart-5: 338 42% 48%;
+  --dock-shadow: 0 1px 2px hsl(210 20% 12% / 0.06), 0 8px 24px -12px hsl(210 20% 12% / 0.12);
+  --control-ink: hsl(200 24% 32%);
+  --control-ink-hover: hsl(200 30% 24%);
+  --control-wash: hsl(200 24% 91%);
+  --codex-stone: hsl(210 14% 97.5%);
+  --codex-rule: hsl(210 14% 85%);
+  --codex-enamel: hsl(152 24% 32%);
+  --editor-rule-hsl: 210 7% 86%;
+}
+
+:root[data-palette='minerale'].dark,
+[data-palette-preview='minerale'][data-preview-dark] {
+  --background: 213 14% 12%;
+  --foreground: 210 16% 90%;
+  --card: 213 10% 16.5%;
+  --card-foreground: 210 16% 90%;
+  --popover: 213 10% 17.5%;
+  --popover-foreground: 210 16% 90%;
+  --primary: 148 26% 62%;
+  --primary-foreground: 213 20% 10%;
+  --secondary: 213 10% 20.0%;
+  --secondary-foreground: 210 16% 90%;
+  --muted: 213 10% 19.0%;
+  --muted-foreground: 213 9% 67%;
+  --accent: 213 10% 22.0%;
+  --accent-foreground: 210 16% 90%;
+  --border: 213 10% 24.5%;
+  --input: 213 10% 29.5%;
+  --ring: 148 26% 62%;
+  --scheduled: 150 22% 22.5%;
+  --scheduled-foreground: 150 60% 84%;
+  --badge-bg: 213 10% 21.0%;
+  --badge-border: 213 10% 28.5%;
+  --badge-text: 213 14% 86%;
+  --sidebar: 213 14% 9%;
+  --sidebar-foreground: 210 16% 90%;
+  --sidebar-primary: 148 26% 62%;
+  --sidebar-primary-foreground: 213 20% 10%;
+  --sidebar-accent: 213 10% 16%;
+  --sidebar-accent-foreground: 210 16% 90%;
+  --sidebar-border: 213 10% 18%;
+  --sidebar-ring: 148 26% 62%;
+  --destructive: 4 60% 66%;
+  --destructive-foreground: 4 45% 12%;
+  --success: 140 26% 62%;
+  --warning: 38 88% 58%;
+  --success-strong: 140 28% 70%;
+  --warning-strong: 38 90% 62%;
+  --destructive-strong: 4 58% 72%;
+  --alert: 4 62% 68%;
+  --alert-strong: 4 70% 78%;
+  --chart-1: 148 26% 62%;
+  --chart-2: 38 88% 62%;
+  --chart-3: 150 26% 62%;
+  --chart-4: 208 44% 68%;
+  --chart-5: 338 45% 70%;
+  --dock-shadow: 0 1px 2px hsl(213 30% 4% / 0.3), 0 12px 32px -16px hsl(213 30% 4% / 0.5);
+  --control-ink: hsl(200 28% 74%);
+  --control-ink-hover: hsl(200 36% 84%);
+  --control-wash: hsl(200 14% 24%);
+  --codex-stone: hsl(213 10% 17.5%);
+  --codex-rule: hsl(213 10% 28.5%);
+  --codex-enamel: hsl(148 26% 62%);
+  --editor-rule-hsl: 213 10% 25.5%;
+  --dark-rule-hsl: 213 10% 31.5%;
+  --dark-rule-soft-hsl: 213 10% 24.5%;
+  --dark-rule-strong-hsl: 213 10% 39.5%;
+  --dark-sheet-hsl: 213 10% 14.75%;
+  --dark-raised-hsl: 213 10% 20.0%;
+  --dark-chip-hsl: 213 10% 23.0%;
+  --dark-gloss-hsl: 213 20% 96%;
+}

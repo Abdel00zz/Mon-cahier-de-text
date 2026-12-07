@@ -42,3 +42,10 @@
 @import "./admin-workspace.css";
 
 @import "./dark-refinements.css";
+
+/* Thèmes facultatifs : après les raffinements sombres, qu'ils paramètrent. */
+@import "./palettes/minerale.css";
+@import "./palettes/manuscrit.css";
+@import "./palettes/nuit.css";
+@import "./palettes/epure.css";
+@import "./palettes/revision.css";

@@ -3,6 +3,15 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import type { Plugin } from 'vite';
 
+/**
+ * Fontes propres à un thème facultatif (Manuscrit, Révision) : chargées à la
+ * demande quand le thème est choisi, puis gardées par le cache d'exécution du
+ * service worker. Elles ne pèsent pas sur l'installation de tout le monde.
+ */
+const ON_DEMAND_FONT = /^assets\/(?:playpen-sans|nunito)-.*\.woff2$/;
+
+export const isPrecachedAsset = (file: string) => !ON_DEMAND_FONT.test(file);
+
 /** Bundle the same offline application and course data used by the native build. */
 export function pwaOfflineAssets(): Plugin {
   let outDir: string;
@@ -25,21 +34,21 @@ export function pwaOfflineAssets(): Plugin {
       for (const name of fs.readdirSync(outDir)) {
         if (/\.(?:ttf|otf|json|svg|webmanifest)$/i.test(name) && name !== 'version.json') files.push(name);
       }
-      files.sort();
+      const precached = files.filter(isPrecachedAsset).sort();
       const hash = createHash('sha256');
       const workerPath = path.join(outDir, 'sw.js');
       const workerSource = fs.readFileSync(workerPath, 'utf8');
       // Worker-only updates need a new cache: a failed install must not delete
       // the shell currently serving an installed app.
       hash.update('sw.js').update(workerSource);
-      for (const name of ['index.html', ...files]) {
+      for (const name of ['index.html', ...precached]) {
         hash.update(name).update(fs.readFileSync(path.join(outDir, name)));
       }
       const worker = workerSource
         .replace("const BUILD_ID = 'development';", `const BUILD_ID = '${hash.digest('hex').slice(0, 16)}';`)
-        .replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify(files.map(file => `/${file}`))};`);
+        .replace('const BUILD_ASSETS = [];', `const BUILD_ASSETS = ${JSON.stringify(precached.map(file => `/${file}`))};`);
       fs.writeFileSync(workerPath, worker);
-      this.info(`PWA: ${files.length} resources prepared for offline use.`);
+      this.info(`PWA: ${precached.length} resources prepared for offline use.`);
     },
   };
 }

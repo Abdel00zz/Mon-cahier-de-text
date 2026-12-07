@@ -1,0 +1,128 @@
+/* Thème « Révision » : fiches lumineuses, indigo vif, coins arrondis, titres en Nunito.
+   Règles hors couche : elles l'emportent sur les jetons d'Atelier
+   (`theme-palette.css`, `@layer base`). Le bloc clair s'applique aussi en
+   sombre, d'où un bloc sombre qui redéfinit chaque couleur.
+   Les documents (cahier, devoirs, impression) gardent leurs polices.
+   `data-palette-preview` peint les aperçus du choix de thème. */
+:root[data-palette='revision'],
+[data-palette-preview='revision'] {
+  --font-latin-display: 'Nunito', system-ui;
+  --font-arabic-display: 'IBM Plex Sans Arabic', system-ui;
+  --font-dashboard-title: var(--font-display);
+  --radius: 1rem;
+  --background: 228 40% 97%;
+  --foreground: 230 30% 14%;
+  --card: 228 60% 99.5%;
+  --card-foreground: 230 30% 14%;
+  --popover: 228 60% 99.5%;
+  --popover-foreground: 230 30% 14%;
+  --primary: 235 72% 52%;
+  --primary-foreground: 228 60% 98%;
+  --secondary: 228 18% 92%;
+  --secondary-foreground: 230 30% 14%;
+  --muted: 228 18% 93%;
+  --muted-foreground: 230 12% 38%;
+  --accent: 228 18% 90.5%;
+  --accent-foreground: 230 30% 14%;
+  --border: 228 18% 86%;
+  --input: 228 18% 82%;
+  --ring: 235 72% 52%;
+  --destructive-foreground: 228 30% 98%;
+  --scheduled: 46 90% 88%;
+  --scheduled-foreground: 36 80% 24%;
+  --badge-bg: 228 18% 92%;
+  --badge-border: 228 18% 83%;
+  --badge-text: 230 30% 14%;
+  --sidebar: 228 20% 94.5%;
+  --sidebar-foreground: 230 30% 14%;
+  --sidebar-primary: 235 72% 52%;
+  --sidebar-primary-foreground: 228 60% 98%;
+  --sidebar-accent: 228 18% 89%;
+  --sidebar-accent-foreground: 230 30% 14%;
+  --sidebar-border: 228 18% 86%;
+  --sidebar-ring: 235 72% 52%;
+  --destructive: 4 62% 46%;
+  --success: 140 32% 30%;
+  --warning: 38 92% 45%;
+  --success-strong: 140 34% 24%;
+  --warning-strong: 36 88% 27%;
+  --destructive-strong: 4 62% 38%;
+  --alert: 4 66% 48%;
+  --alert-strong: 4 64% 38%;
+  --chart-1: 235 72% 52%;
+  --chart-2: 38 84% 44%;
+  --chart-3: 150 26% 34%;
+  --chart-4: 208 42% 46%;
+  --chart-5: 338 42% 48%;
+  --dock-shadow: 0 1px 2px hsl(228 20% 12% / 0.06), 0 8px 24px -12px hsl(228 20% 12% / 0.12);
+  --control-ink: hsl(234 24% 32%);
+  --control-ink-hover: hsl(234 30% 24%);
+  --control-wash: hsl(234 24% 91%);
+  --codex-stone: hsl(228 40% 97.5%);
+  --codex-rule: hsl(228 40% 85%);
+  --codex-enamel: hsl(235 72% 52%);
+  --editor-rule-hsl: 228 20% 86%;
+}
+
+:root[data-palette='revision'].dark,
+[data-palette-preview='revision'][data-preview-dark] {
+  --background: 232 32% 11%;
+  --foreground: 228 30% 92%;
+  --card: 232 22% 16%;
+  --card-foreground: 228 30% 92%;
+  --popover: 232 22% 17%;
+  --popover-foreground: 228 30% 92%;
+  --primary: 234 85% 74%;
+  --primary-foreground: 232 45% 10%;
+  --secondary: 232 22% 19.5%;
+  --secondary-foreground: 228 30% 92%;
+  --muted: 232 22% 18.5%;
+  --muted-foreground: 232 9% 67%;
+  --accent: 232 22% 21.5%;
+  --accent-foreground: 228 30% 92%;
+  --border: 232 22% 24%;
+  --input: 232 22% 29%;
+  --ring: 234 85% 74%;
+  --scheduled: 46 30% 22%;
+  --scheduled-foreground: 46 85% 78%;
+  --badge-bg: 232 22% 20.5%;
+  --badge-border: 232 22% 28%;
+  --badge-text: 232 14% 86%;
+  --sidebar: 232 32% 8%;
+  --sidebar-foreground: 228 30% 92%;
+  --sidebar-primary: 234 85% 74%;
+  --sidebar-primary-foreground: 232 45% 10%;
+  --sidebar-accent: 232 22% 15%;
+  --sidebar-accent-foreground: 228 30% 92%;
+  --sidebar-border: 232 22% 17%;
+  --sidebar-ring: 234 85% 74%;
+  --destructive: 4 60% 66%;
+  --destructive-foreground: 4 45% 12%;
+  --success: 140 26% 62%;
+  --warning: 38 88% 58%;
+  --success-strong: 140 28% 70%;
+  --warning-strong: 38 90% 62%;
+  --destructive-strong: 4 58% 72%;
+  --alert: 4 62% 68%;
+  --alert-strong: 4 70% 78%;
+  --chart-1: 234 85% 74%;
+  --chart-2: 38 88% 62%;
+  --chart-3: 150 26% 62%;
+  --chart-4: 208 44% 68%;
+  --chart-5: 338 45% 70%;
+  --dock-shadow: 0 1px 2px hsl(232 30% 4% / 0.3), 0 12px 32px -16px hsl(232 30% 4% / 0.5);
+  --control-ink: hsl(234 28% 74%);
+  --control-ink-hover: hsl(234 36% 84%);
+  --control-wash: hsl(234 14% 24%);
+  --codex-stone: hsl(232 22% 17%);
+  --codex-rule: hsl(232 22% 28%);
+  --codex-enamel: hsl(234 85% 74%);
+  --editor-rule-hsl: 232 22% 25%;
+  --dark-rule-hsl: 232 22% 31%;
+  --dark-rule-soft-hsl: 232 22% 24%;
+  --dark-rule-strong-hsl: 232 22% 39%;
+  --dark-sheet-hsl: 232 22% 14%;
+  --dark-raised-hsl: 232 22% 19.5%;
+  --dark-chip-hsl: 232 22% 22.5%;
+  --dark-gloss-hsl: 232 20% 96%;
+}

@@ -1,10 +1,12 @@
 import React from 'react';
-import { Sun, Moon, Laptop, Globe, Type } from 'lucide-react';
+import { Sun, Moon, Laptop, Globe, Type, Palette } from 'lucide-react';
 import { AppConfig, AppLocale, AppTextSize, ThemeMode } from '@/types';
+import { DEFAULT_THEME_PALETTE, normalizeThemePalette, paletteSelectionPatch } from '@/constants/themePalettes';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { localeMetadata } from '@/i18n/messages';
 import { cn } from '@/lib/utils';
 import { SettingsPanel, SettingsSection, settingsChoiceClass } from './SettingsPrimitives';
+import { PalettePicker } from './PalettePicker';
 
 interface AppearanceTabProps {
   config: AppConfig;
@@ -31,25 +33,27 @@ const THEME_OPTIONS: { id: ThemeMode; icon: React.ComponentType<{ className?: st
 const INTERFACE_LOCALES = localeMetadata.filter(option => option.value === 'fr' || option.value === 'ar');
 
 /**
- * Onglet « Apparence » : thème, taille du texte et langue de l'interface.
+ * Onglet « Apparence » : thème, mode d'affichage, taille du texte et langue de l'interface.
  */
 export const AppearanceTab: React.FC<AppearanceTabProps> = ({ config, onConfigChange }) => {
   const { locale, t } = useLocale();
   const currentTheme: ThemeMode = config.theme || 'light';
   const currentTextSize: AppTextSize = config.appTextSize || 'md';
   const currentLocale = config.applicationLocale ?? locale;
-  const isDefault = currentTheme === 'light' && currentTextSize === 'md';
+  const currentPalette = normalizeThemePalette(config.palette);
+  const isDefault = currentTheme === 'light' && currentTextSize === 'md' && currentPalette === DEFAULT_THEME_PALETTE;
 
   return (
     <SettingsPanel title={t('settings.item.appearance')}>
-      {/* Carte 1 : Thème et mode d'affichage */}
+      {/* Carte 1 : Thème (couleurs et police des titres) */}
       <SettingsSection
-        title={t('settings.appearance.themeTitle')}
-        icon={Sun}
+        title={t('settings.appearance.paletteTitle')}
+        hint={t('settings.appearance.paletteHint')}
+        icon={Palette}
         action={
           <button
             type="button"
-            onClick={() => onConfigChange({ theme: 'light', appTextSize: 'md' })}
+            onClick={() => onConfigChange({ theme: 'light', appTextSize: 'md', palette: DEFAULT_THEME_PALETTE })}
             disabled={isDefault}
             className="min-h-11 cursor-pointer rounded-lg px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:pointer-events-none disabled:opacity-40"
           >
@@ -57,6 +61,11 @@ export const AppearanceTab: React.FC<AppearanceTabProps> = ({ config, onConfigCh
           </button>
         }
       >
+        <PalettePicker value={currentPalette} onSelect={palette => onConfigChange(paletteSelectionPatch(palette, currentTheme))} />
+      </SettingsSection>
+
+      {/* Carte 2 : Mode d'affichage */}
+      <SettingsSection title={t('settings.appearance.themeTitle')} icon={Sun}>
         <div role="group" aria-label={t('settings.appearance.themeTitle')} className="grid grid-cols-2 gap-2.5 pt-0.5">
           {THEME_OPTIONS.map(({ id, icon: Icon, labelKey }) => (
             <button
@@ -76,7 +85,7 @@ export const AppearanceTab: React.FC<AppearanceTabProps> = ({ config, onConfigCh
         </div>
       </SettingsSection>
 
-      {/* Carte 2 : Taille du texte */}
+      {/* Carte 3 : Taille du texte */}
       <SettingsSection
         title={t('settings.appearance.textSizeTitle')}
         hint={t('settings.appearance.textSizeDesc')}
@@ -105,7 +114,7 @@ export const AppearanceTab: React.FC<AppearanceTabProps> = ({ config, onConfigCh
         </div>
       </SettingsSection>
 
-      {/* Carte 3 : Langue de l'interface. Le titre de section nomme déjà la
+      {/* Carte 4 : Langue de l'interface. Le titre de section nomme déjà la
           langue : la ligne ne répète pas « langue de l'interface ». */}
       <SettingsSection title={t('language.settings.title')} icon={Globe}>
         <div role="group" aria-label={t('language.settings.title')} className="grid grid-cols-2 gap-2.5">

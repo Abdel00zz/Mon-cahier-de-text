@@ -7,6 +7,8 @@ export type ContentDirection = 'ltr' | 'rtl';
 export type NotebookContentOrigin = 'personal' | 'predefined' | 'imported';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
+/** Thème visuel de l'interface : couleurs et police des titres. Le cahier imprimé ne change pas. */
+export type ThemePalette = 'atelier' | 'minerale' | 'manuscrit' | 'nuit' | 'epure' | 'revision';
 
 /**
  * Densité de texte de l'interface.

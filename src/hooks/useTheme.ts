@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
-import { AppTextSize, ThemeMode } from '@/types';
+import type { AppTextSize, ThemeMode, ThemePalette } from '@/types';
+import { normalizeThemePalette } from '@/constants/themePalettes';
 import { readThemeBackground } from '@/platform/themeColor';
 import { useMediaQuery } from './useMediaQuery';
 
@@ -20,12 +21,13 @@ const TEXT_SIZE_SCALE: Record<AppTextSize, number> = {
 };
 
 /**
- * Contrôleur d'apparence : mode clair/sombre/système et échelle de texte.
+ * Contrôleur d'apparence : thème (palette), mode clair/sombre/système et échelle de texte.
  *
  * Utilise `useMediaQuery` pour un suivi instantané sans réabonnement inutile,
  * et applique le thème via `useLayoutEffect` pour éliminer tout flash visuel au montage.
  */
-export function useTheme(configTheme?: ThemeMode, appTextSize?: AppTextSize) {
+export function useTheme(configTheme?: ThemeMode, appTextSize?: AppTextSize, configPalette?: ThemePalette) {
+  const palette = normalizeThemePalette(configPalette);
   const activeTheme: ThemeMode = configTheme ?? 'light';
   const systemIsDark = useMediaQuery('(prefers-color-scheme: dark)');
 
@@ -39,6 +41,7 @@ export function useTheme(configTheme?: ThemeMode, appTextSize?: AppTextSize) {
   useIsomorphicLayoutEffect(() => {
     if (typeof document === 'undefined') return;
     const root = document.documentElement;
+    root.dataset.palette = palette;
 
     if (isDark) {
       root.classList.add('dark');
@@ -56,7 +59,7 @@ export function useTheme(configTheme?: ThemeMode, appTextSize?: AppTextSize) {
     if (metaColorScheme) {
       metaColorScheme.setAttribute('content', isDark ? 'dark' : 'light');
     }
-  }, [isDark]);
+  }, [isDark, palette]);
 
   // Densité de texte : posée immédiatement sur le root pour éviter le CLS
   useIsomorphicLayoutEffect(() => {

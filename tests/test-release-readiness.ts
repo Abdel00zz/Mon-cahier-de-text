@@ -1,4 +1,5 @@
 import { readIndexCss } from './readIndexCss';
+import { readPalettes } from './readPalettes';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
@@ -56,12 +57,8 @@ const mixedColor = (foreground: string, background: string, fraction: number) =>
 };
 
 test('les tokens de texte et d’action gardent le contraste AA sur les deux thèmes', () => {
-  const css = readIndexCss();
-  const paletteStart = css.indexOf('--background:');
-  const darkStart = css.indexOf('  .dark {', paletteStart);
-  const light = css.slice(paletteStart, darkStart);
-  const dark = css.slice(darkStart);
-  for (const [name, section] of [['clair', light], ['sombre', dark]]) {
+  for (const { id, light, dark } of readPalettes()) for (const [mode, section] of [['clair', light], ['sombre', dark]]) {
+    const name = `${id} ${mode}`;
     const token = (key: string) => section.match(new RegExp(`--${key}: ([\\d. %]+);`))![1].replaceAll('%', '');
     for (const [ink, surface] of [['foreground', 'background'], ['card-foreground', 'card'], ['muted-foreground', 'background'], ['muted-foreground', 'muted'], ['primary-foreground', 'primary'], ['secondary-foreground', 'secondary'], ['accent-foreground', 'accent'], ['success-strong', 'background'], ['destructive-foreground', 'destructive'], ['scheduled-foreground', 'scheduled']]) {
       const ratio = contrast(token(ink), token(surface));

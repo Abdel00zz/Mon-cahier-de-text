@@ -1,0 +1,21 @@
+import type { AppConfig, ThemeMode, ThemePalette } from '../types';
+
+/**
+ * Les six thèmes de l'interface. Chacun change les couleurs et la police des
+ * titres ; le tableau du cahier et l'impression gardent leur typographie.
+ * L'ordre est celui du sélecteur dans Réglages › Apparence.
+ */
+export const THEME_PALETTES: readonly ThemePalette[] = ['atelier', 'minerale', 'manuscrit', 'nuit', 'epure', 'revision'];
+export const DEFAULT_THEME_PALETTE: ThemePalette = 'atelier';
+
+/** Thèmes pensés d'abord pour le sombre : les choisir en mode clair bascule en sombre (le clair reste possible ensuite). */
+const DARK_FIRST: ReadonlySet<ThemePalette> = new Set(['nuit']);
+
+export function normalizeThemePalette(value: unknown): ThemePalette {
+  return typeof value === 'string' && (THEME_PALETTES as readonly string[]).includes(value) ? value as ThemePalette : DEFAULT_THEME_PALETTE;
+}
+
+/** Ce qu'enregistre un choix de thème : la palette, et le mode sombre si elle est faite pour lui. */
+export function paletteSelectionPatch(palette: ThemePalette, currentTheme: ThemeMode | undefined): Partial<AppConfig> {
+  return DARK_FIRST.has(palette) && (currentTheme ?? 'light') === 'light' ? { palette, theme: 'dark' } : { palette };
+}

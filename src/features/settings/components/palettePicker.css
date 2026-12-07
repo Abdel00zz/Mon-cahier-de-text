@@ -1,0 +1,119 @@
+/* Choix du thème : une grille de cartes, chacune avec un aperçu clair et
+   sombre peint par les jetons du thème lui-même (`data-palette-preview`). */
+.palette-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .625rem;
+  padding-top: .125rem;
+}
+@media (min-width: 40rem) {
+  .palette-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.palette-choice {
+  display: flex;
+  min-width: 0;
+  min-height: var(--touch-min, 44px);
+  flex-direction: column;
+  align-items: stretch;
+  gap: .125rem;
+  padding: .375rem .375rem .625rem;
+  border: 1px solid hsl(var(--border) / .8);
+  border-radius: .875rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-out-quart), background-color var(--motion-fast) var(--ease-out-quart), transform var(--motion-fast) var(--ease-out-quart);
+}
+.palette-choice:hover { background: hsl(var(--muted) / .6); }
+.palette-choice:active { transform: scale(.98); }
+.palette-choice:focus-visible { outline: 2px solid hsl(var(--ring) / .55); outline-offset: 2px; }
+.palette-choice[aria-pressed='true'] {
+  border-color: hsl(var(--foreground) / .45);
+  background: hsl(var(--foreground) / .04);
+}
+
+/* Rayon intérieur = rayon extérieur − marge (.875rem − .375rem). */
+.palette-choice__preview {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+  margin-bottom: .375rem;
+  border: 1px solid hsl(var(--border) / .7);
+  border-radius: .5rem;
+}
+.palette-choice__check {
+  position: absolute;
+  inset-block-start: .3125rem;
+  inset-inline-end: .3125rem;
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.palette-choice__name {
+  padding-inline: .375rem;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.palette-choice__desc {
+  padding-inline: .375rem;
+  color: hsl(var(--muted-foreground));
+  font-size: .75rem;
+  line-height: 1.4;
+}
+
+/* L'aperçu lui-même : fond, carte, accent et titre du thème. */
+.palette-swatch {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: .375rem;
+  padding: .5rem .5rem .5625rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+/* Atelier vit sur :root : son aperçu reprend explicitement ses polices. */
+.palette-swatch[data-palette-preview='atelier'] {
+  --font-latin-display: 'Source Serif 4', Georgia;
+  --font-arabic-display: 'IBM Plex Sans Arabic', system-ui;
+}
+.palette-swatch__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.palette-swatch__card {
+  display: flex;
+  align-items: center;
+  gap: .3125rem;
+  padding: .3125rem .375rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: min(var(--radius), .5rem);
+  background: hsl(var(--card));
+}
+.palette-swatch__dot {
+  width: .5rem;
+  height: .5rem;
+  flex: none;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+.palette-swatch__line {
+  height: .25rem;
+  flex: 1;
+  border-radius: 999px;
+  background: hsl(var(--muted-foreground) / .45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette-choice { transition: none; }
+  .palette-choice:active { transform: none; }
+}

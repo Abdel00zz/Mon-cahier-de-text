@@ -2,17 +2,17 @@ import { chapter } from './model';
 
 export const appearance = chapter('appearance', ['profile', 'math', 'print'], {
     title: 'Personnaliser l’apparence',
-    summary: 'Choisissez un thème et une taille de texte confortables pour votre écran.',
-    image: { key: 'appearance', caption: 'Les réglages d’apparence permettent de choisir le thème et la taille du texte.' },
-    keywords: 'apparence thème sombre clair taille du texte contraste lisibilité vidéoprojecteur police arabe latin',
+    summary: 'Choisissez un thème, un mode clair ou sombre et une taille de texte confortables pour votre écran.',
+    image: { key: 'appearance', caption: 'Les réglages d’apparence : thème, mode d’affichage et taille du texte.' },
+    keywords: 'apparence thème atelier minérale manuscrit nuit d’encre épure révision couleurs sombre clair taille du texte contraste lisibilité vidéoprojecteur police titres',
     sections: [
       {
         title: 'Configuration de l’environnement de lecture',
         steps: [
-          'Dans Paramètres → Apparence, choisissez entre le thème Clair, le thème Sombre (recommandé pour limiter la fatigue oculaire) ou l’adaptation automatique au Système.',
-          'Ajustez la taille du texte pour une densité de lecture confortable en classe comme à la maison.',
-          'La police n’est plus un réglage : l’interface arabe utilise Arabswell 3 et Maghribi Font 3, l’interface française DM Sans et Rubik. Le contenu du cahier suit toujours la langue de la classe.',
-          'Consultez immédiatement le rendu dans un vrai cahier de textes. Toute modification esthétique s’applique instantanément.',
+          'Dans Paramètres → Apparence, choisissez l’un des six thèmes : Atelier, Minérale, Manuscrit, Nuit d’encre, Épure ou Révision. Chaque carte montre le thème en clair et en sombre.',
+          'Un thème change les couleurs et la police des titres de l’interface. Le tableau du cahier et l’impression gardent toujours la même typographie.',
+          'Choisissez ensuite le mode d’affichage : Clair, Sombre (confortable le soir) ou Système. Nuit d’encre passe en sombre quand vous le choisissez ; le clair reste possible.',
+          'Ajustez la taille du texte pour une lecture confortable en classe comme à la maison. Chaque changement s’applique immédiatement.',
         ],
       },
       {
@@ -26,17 +26,17 @@ export const appearance = chapter('appearance', ['profile', 'math', 'print'], {
     ],
   }, {
     title: 'تخصيص المظهر',
-    summary: 'اختر الوضع والألوان والخطوط الأنسب للقراءة على شاشتك.',
-    image: { key: 'appearance', caption: 'اختر وضع العرض ولوحة الألوان من إعدادات المظهر.' },
-    keywords: 'مظهر مريح مظهر داكن فاتح خط عربي أصيل تباين خط لاتيني مسلاط ضوئي هواتف ذكية وضوح القراءة',
+    summary: 'اختر السمة ووضع العرض وحجم النص الأنسب للقراءة على شاشتك.',
+    image: { key: 'appearance', caption: 'إعدادات المظهر: السمة ووضع العرض وحجم النص.' },
+    keywords: 'مظهر سمة ألوان المرسم معدني مخطوط حبر الليل صفاء مراجعة ليلي نهاري خط العناوين تباين مسلاط ضوئي هواتف ذكية وضوح القراءة',
     sections: [
       {
         title: 'ضبط بيئة العرض المريحة',
         steps: [
-          'من «الإعدادات» ثم «المظهر»، اختر بين المظهر الفاتح، المظهر الداكن (لراحة العين أثناء الإعداد الليلي)، أو التوافق التلقائي مع نظام الجهاز.',
-          'حدّد لون التمييز الإجرائي، درجة استدارة الحواف، ونمط عرض بطاقات الأقسام وجدول الحصص.',
-          'اختر خطوط الواجهة والخط العربي الأصيل والخط اللاتيني العلمي لضمان وضوح فائق للمصطلحات والمعادلات داخل الفصل.',
-          'عاين التغييرات فوراً على دفتر نصوص حقيقي للتأكد من راحة وتناسق القراءة.',
+          'من «الإعدادات» ثم «المظهر»، اختر إحدى السمات الست: المرسم، معدني، مخطوط، حبر الليل، صفاء أو مراجعة. تعرض كل بطاقة السمة في الوضعين النهاري والليلي.',
+          'تغيّر السمة ألوان الواجهة وخط عناوينها، بينما يحتفظ جدول الدفتر والطباعة دائماً بالخط نفسه.',
+          'اختر بعد ذلك وضع العرض: نهاري، ليلي (مريح في المساء) أو تلقائي. تنتقل سمة «حبر الليل» إلى الوضع الليلي عند اختيارها، ويبقى النهاري متاحاً.',
+          'اضبط حجم النص لقراءة مريحة في القسم وفي البيت. يُطبَّق كل تغيير فوراً.',
         ],
       },
       {

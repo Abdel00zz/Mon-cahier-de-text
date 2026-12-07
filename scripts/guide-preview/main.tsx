@@ -57,6 +57,7 @@ if (tab) {
   try { sessionStorage.setItem('config_initial_tab_v1', tab); } catch {}
 }
 if (params.get('theme') === 'dark') document.documentElement.classList.add('dark');
+if (params.get('palette')) document.documentElement.dataset.palette = params.get('palette')!;
 const isAr = locale === 'ar';
 
 const fixtureClasses: ClassInfo[] = [
@@ -160,6 +161,7 @@ const initialConfig: AppConfig = {
   schedules: deriveSchedules(effectiveTimetable),
   notificationSettings: { ...defaultNotificationSettings, morningBriefing: true, sessionReminders: true },
   theme: 'light',
+  palette: (params.get('palette') ?? 'atelier') as AppConfig['palette'],
   classRosters: {
     [fixtureClasses[0].id]: { names: studentNames, version: 1, updatedAt: '2026-10-14T08:00:00Z' },
   },

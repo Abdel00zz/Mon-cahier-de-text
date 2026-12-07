@@ -1,4 +1,5 @@
 import { readIndexCss } from './readIndexCss';
+import { readPalettes } from './readPalettes';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -19,13 +20,11 @@ import { KEEP_TONES } from '../src/platform/keepTheme';
 
 const css = readIndexCss();
 
-/** Read the theme blocks themselves: component-scoped light overrides later
- * in the stylesheet must never be mistaken for dark theme tokens. */
-const lightBlock = [...css.matchAll(/\n  :root \{([^}]+)\}/g)].find(([, body]) => body.includes('--background:'));
-const darkBlock = [...css.matchAll(/\n  \.dark \{([^}]+)\}/g)].find(([, body]) => body.includes('--background:'));
-assert.ok(lightBlock && darkBlock, 'les blocs de palette doivent exister');
-const lightCss = lightBlock[1];
-const darkCss = darkBlock[1];
+/** Chaque thème (Atelier et les cinq facultatifs) passe les mêmes seuils. */
+const palettes = readPalettes();
+const atelier = palettes.find(palette => palette.id === 'atelier')!;
+const lightCss = atelier.light;
+const darkCss = atelier.dark;
 
 type Rgb = { r: number; g: number; b: number };
 
@@ -99,11 +98,11 @@ const surfacePairs: { fg: string; bg: string; min: number; label: string }[] = [
   { fg: 'warning-strong', bg: 'background', min: 1.6, label: 'aplat d’avertissement fort sur le fond' },
 ];
 
-for (const theme of ['clair', 'sombre'] as const) {
-  const source = theme === 'clair' ? lightCss : darkCss;
+for (const palette of palettes) for (const theme of ['clair', 'sombre'] as const) {
+  const source = theme === 'clair' ? palette.light : palette.dark;
   const token = (name: string) => hslTriplet(source, name);
 
-  test(`contrastes WCAG · thème ${theme}`, () => {
+  test(`contrastes WCAG · ${palette.id} · ${theme}`, () => {
     const failures: string[] = [];
     for (const pair of PAIRS) {
       const measured = ratio(token(pair.fg), token(pair.bg));
@@ -114,14 +113,14 @@ for (const theme of ['clair', 'sombre'] as const) {
     assert.deepEqual(failures, [], `contrastes insuffisants en ${theme} :\n${failures.join('\n')}`);
   });
 
-  test(`repères non textuels · thème ${theme}`, () => {
+  test(`repères non textuels · ${palette.id} · ${theme}`, () => {
     for (const pair of surfacePairs) {
       const measured = ratio(token(pair.fg), token(pair.bg));
       assert.ok(measured >= pair.min, `${pair.label} : ${measured.toFixed(2)}:1`);
     }
   });
 
-  test(`la profondeur reste perceptible · thème ${theme}`, () => {
+  test(`la profondeur reste perceptible · ${palette.id} · ${theme}`, () => {
     // Dark surfaces use elevation; the white theme separates surfaces with borders.
     const card = token('card');
     const background = token('background');
@@ -141,7 +140,7 @@ for (const theme of ['clair', 'sombre'] as const) {
   });
 }
 
-test('les aplats d’avertissement portent l’encre de leur thème', () => {
+for (const { id, light: lightCss, dark: darkCss } of palettes) test(`les aplats d’avertissement portent l’encre de leur thème · ${id}`, () => {
   // En clair, l'ambre est foncé : on écrit en blanc. En sombre, les accents
   // s'éclaircissent (Material) et l'encre passe au noir chaud — exactement ce
   // que fait déjà le couple --primary-foreground / --primary.

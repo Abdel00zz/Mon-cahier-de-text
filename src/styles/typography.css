@@ -17,6 +17,16 @@
   --ui-font-latin: var(--font-latin-body);
 }
 
+/* Le thème choisi change la police des titres de l'interface
+   (`styles/palettes/`). Les documents gardent la leur : feuilles de devoir et
+   impression ne bougent pas d'un thème à l'autre. Les rôles dérivés
+   (`--font-display`…) sont recalculés sur ces racines plus bas. */
+:where(.devoir-document, .doc-sheet-header, .pedagogical-print-root) {
+  --font-latin-display: 'Source Serif 4', Georgia;
+  --font-arabic-display: 'IBM Plex Sans Arabic', system-ui;
+  --cm-font-serif: var(--font-display);
+}
+
 /* Arabic labels preserve connected letterforms even in tracked Latin controls. */
 .paper-button:lang(ar), .settings-choice:lang(ar) { letter-spacing: normal; }
 
@@ -58,6 +68,7 @@ html[lang='ar'] body,
    de l'application (et inversement pour un contenu arabe en interface française). */
 :root,
 :where([lang]),
+:where(.devoir-document, .doc-sheet-header, .pedagogical-print-root),
 :where([data-content-direction='ltr']),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item):where([dir='ltr']),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item) :where([dir='ltr']):not(.katex, .katex *) {
@@ -70,6 +81,7 @@ html[lang='ar'] body,
 }
 
 :root:lang(ar),
+:root:lang(ar) :where(.devoir-document, .doc-sheet-header, .pedagogical-print-root),
 :where([lang|='ar' i]),
 :where([data-content-direction='rtl']),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item):where([dir='rtl']),
@@ -85,6 +97,7 @@ html[lang='ar'] body,
 /* Alias historiques partagés par les cartes et les utilitaires existants. */
 :root,
 :where([lang]),
+:where(.devoir-document, .doc-sheet-header, .pedagogical-print-root),
 :where([data-content-direction]),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item):where([dir]),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item) :where([dir]):not(.katex, .katex *) {

@@ -3,6 +3,7 @@ import { useImmer } from 'use-immer';
 import { dequal } from 'dequal';
 import { AppConfig, AppLocale, NotificationSettings } from '../types';
 import { logger } from '../lib/logger';
+import { normalizeThemePalette } from '../constants/themePalettes';
 import { DEFAULT_TIMETABLE_CLOCK, effectiveSchedules, normalizeTimetableClock } from '../domain/calendar/timetable';
 import { EMPTY_EVALUATION_POLICY, normalizeEvaluationPolicy } from '../domain/evaluations/evaluationPolicy';
 import { SYNCABLE_KEYS } from '../infrastructure/sync/syncSettings';
@@ -53,6 +54,7 @@ const normalizeNotificationSettings = (value: unknown): NotificationSettings => 
 
 const defaultConfig: AppConfig = {
     theme: 'light',
+    palette: 'atelier',
     appTextSize: 'md',
     applicationLocale: 'ar',
     establishmentName: '',
@@ -153,6 +155,7 @@ const parseStoredConfig = (storedConfig: string | null): AppConfig => {
             assessmentOrder: loadedConfig.assessmentOrder ?? {},
             schoolYearStart: loadedConfig.schoolYearStart,
             theme: loadedConfig.theme ?? 'light',
+            palette: normalizeThemePalette(loadedConfig.palette),
             appTextSize: loadedConfig.appTextSize === 'sm' || loadedConfig.appTextSize === 'lg' || loadedConfig.appTextSize === 'xl'
                 ? loadedConfig.appTextSize
                 : 'md',
