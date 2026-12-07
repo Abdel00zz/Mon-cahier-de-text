@@ -6,9 +6,11 @@ import { SETTINGS_SECTIONS, readSettingsTarget } from '../src/features/settings/
 import { LocaleProvider } from '../src/i18n/LocaleProvider';
 import { ProfileTab } from '../src/features/settings/components/ProfileTab';
 import { SUBJECTS, formatLocalizedSubjectDisplayName } from '../src/constants';
+import { ServicesSection } from '../src/features/settings/components/ServicesSection';
 
-test('all six settings sections retain direct links and legacy aliases', () => {
-  assert.equal(SETTINGS_SECTIONS.length, 6);
+test('all seven settings sections retain direct links and legacy aliases', () => {
+  assert.equal(SETTINGS_SECTIONS.length, 7);
+  assert.equal(SETTINGS_SECTIONS.length % 2, 1, 'avec la carte Guide, la grille mobile reste paire');
   for (const { id } of SETTINGS_SECTIONS) assert.equal(readSettingsTarget(id), id);
   assert.equal(readSettingsTarget('archives'), 'compte');
   assert.equal(readSettingsTarget('donnees'), 'compte');
@@ -31,3 +33,13 @@ test('collapsed subject choices keep every selected subject visible in both lang
   }
 });
 
+
+test('la section Services décrit le service et le partage, sans jamais afficher de prix', () => {
+  for (const locale of ['fr', 'ar'] as const) {
+    const html = renderToStaticMarkup(createElement(LocaleProvider, { locale, children: createElement(ServicesSection) }));
+    assert.doesNotMatch(html, /\d+\s*(?:DH|MAD|€)|درهم|gratuit|مجان/iu);
+    assert.equal((html.match(/<li /g) ?? []).length, 3, 'trois points concrets');
+    assert.match(html, /wa\.me\/\d+/u, 'le bouton WhatsApp apparaît quand un numéro est configuré');
+    assert.match(html, locale === 'ar' ? /إرسال الرابط/u : /Envoyer le lien/u);
+  }
+});

@@ -11,8 +11,8 @@ import './settingsPage.css';
 type Props = Omit<ComponentProps<typeof SettingsContent>, 'category' | 'profile'> & {
   initialSection?: 'emploi' | 'notifications';
 };
-const PAGE_ORDER = ['emploi', 'profil', 'apparence', 'absences', 'notifications', 'compte'] as const;
-const COLLAPSIBLE_CATEGORIES = new Set<SettingsCategory>(['emploi', 'apparence', 'absences', 'notifications']);
+const PAGE_ORDER = ['emploi', 'profil', 'apparence', 'absences', 'notifications', 'compte', 'services'] as const;
+const COLLAPSIBLE_CATEGORIES = new Set<SettingsCategory>(['emploi', 'apparence', 'absences', 'notifications', 'services']);
 const PAGE_SECTIONS = PAGE_ORDER.map(id => SETTINGS_SECTIONS.find(section => section.id === id)!);
 
 export function SettingsOverview({ initialSection, ...props }: Props) {
@@ -25,6 +25,7 @@ export function SettingsOverview({ initialSection, ...props }: Props) {
     apparence: target === 'apparence',
     absences: target === 'absences',
     notifications: target === 'notifications',
+    services: target === 'services',
   }));
 
   useEffect(() => {

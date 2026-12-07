@@ -12,12 +12,14 @@ const loaders = {
   apparence: () => import('./components/AppearanceTab'),
   notifications: () => import('./components/NotificationsTab'),
   compte: () => import('./components/AccountDataTab'),
+  services: () => import('./components/ServicesSection'),
 };
 const ScheduleTab = lazy(() => loaders.emploi().then(m => ({ default: m.ScheduleTab })));
 const AbsencesTab = lazy(() => loaders.absences().then(m => ({ default: m.AbsencesTab })));
 const AppearanceTab = lazy(() => loaders.apparence().then(m => ({ default: m.AppearanceTab })));
 const NotificationsTab = lazy(() => loaders.notifications().then(m => ({ default: m.NotificationsTab })));
 const AccountDataTab = lazy(() => loaders.compte().then(m => ({ default: m.AccountDataTab })));
+const ServicesSection = lazy(() => loaders.services().then(m => ({ default: m.ServicesSection })));
 export function preloadSettingsSection(category: SettingsCategory) {
   return category === 'profil' ? Promise.resolve() : loaders[category]().then(() => undefined);
 }
@@ -42,6 +44,7 @@ export const SettingsContent = React.memo(function SettingsContent({ category, c
     case 'notifications': content = <SettingsPanel title={t('settings.item.notifications')}><NotificationsTab config={config} onChange={onChange} /></SettingsPanel>; break;
     case 'absences': content = <AbsencesTab config={config} onConfigChange={onChange} />; break;
     case 'compte': content = <AccountDataTab config={config} onExport={onExport} onImport={onImport} />; break;
+    case 'services': content = <ServicesSection />; break;
   }
   return <Suspense fallback={<div className="settings-section-skeleton skeleton-shimmer" aria-busy="true" />}>{content}</Suspense>;
 });
