@@ -20,3 +20,15 @@ test('custom names and official CPGE acronyms are preserved', () => {
     assert.match(scheduleClassLabel(classIdentityFor('1re année MPSI 2', locale), locale), /MPSI/);
   }
 });
+
+test('la pastille d’une carte porte le palier reconnu, ou les initiales d’un nom libre', async () => {
+  const { classChipCode } = await import('../src/domain/classes/classAbbreviation');
+  const { classIdentityFor } = await import('../src/domain/classes/classIdentity');
+  const chip = (name: string, locale: 'fr' | 'ar') => classChipCode(classIdentityFor(name, locale), locale);
+  assert.equal(chip('2ème Bac Sciences Physiques 3', 'fr'), '2B');
+  assert.equal(chip('2ème Bac Sciences Physiques 3', 'ar'), '2ب');
+  assert.equal(chip('Tronc Commun Scientifique 1', 'fr'), 'TC');
+  assert.equal(chip('3ème Année Collégiale 2', 'fr'), '3AC');
+  assert.equal(chip('2Bacpc3', 'fr'), '2B');
+  assert.equal(chip('Ma classe', 'fr'), 'MC');
+});

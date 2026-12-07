@@ -4,11 +4,18 @@
    alignement optique soigné.
    ══════════════════════════════════════════════════════════════════════════ */
 
-:root {
-  --editor-number-color: #24655b;
+:root,
+[data-editor-root],
+[data-editor-table] {
+  /* Encre d'accent du cahier (chapitres, numéros, dates, remarques) :
+     l'accent du thème assombri par l'encre, AA sur la carte. */
+  --editor-accent-ink: color-mix(in srgb, hsl(var(--primary)) 72%, hsl(var(--foreground)));
+  --editor-number-color: var(--editor-accent-ink);
 }
-.dark {
-  --editor-number-color: #5eead4;
+.dark,
+.dark [data-editor-root],
+.dark [data-editor-table] {
+  --editor-accent-ink: color-mix(in srgb, hsl(var(--primary)) 82%, hsl(var(--foreground)));
 }
 
 [data-editor-table] .editor-type-section {
@@ -24,11 +31,11 @@
   min-width: 1.38rem;
   height: 1.38rem;
   padding-inline: 0.3rem;
-  border: 1.25px solid color-mix(in srgb, var(--editor-number-color, #24655b) 55%, hsl(var(--border))) !important;
+  border: 1.25px solid color-mix(in srgb, var(--editor-number-color) 55%, hsl(var(--border))) !important;
   border-radius: 5px !important;
   background: transparent !important;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.03);
-  color: var(--editor-number-color, #24655b) !important;
+  box-shadow: 0 1px 2px hsl(var(--foreground) / .03);
+  color: var(--editor-number-color) !important;
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-size: 0.70rem;
   font-weight: 700;
@@ -39,10 +46,10 @@
 }
 
 .dark .editor-section-letter {
-  border-color: color-mix(in srgb, var(--editor-number-color, #5eead4) 50%, hsl(var(--border))) !important;
+  border-color: color-mix(in srgb, var(--editor-number-color) 50%, hsl(var(--border))) !important;
   background: transparent !important;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.25);
-  color: var(--editor-number-color, #5eead4) !important;
+  box-shadow: 0 1px 2px hsl(var(--background) / .5);
+  color: var(--editor-number-color) !important;
 }
 
 /* Marqueurs de sous-section (1, 2) et sous-sous-section (i, ii) :
@@ -60,11 +67,11 @@
   min-width: 1.25rem;
   height: 1.25rem;
   padding-inline: 0.24rem;
-  border: 1.25px solid color-mix(in srgb, var(--editor-number-color, #24655b) 48%, hsl(var(--border))) !important;
+  border: 1.25px solid color-mix(in srgb, var(--editor-number-color) 48%, hsl(var(--border))) !important;
   border-radius: 0 !important;
   background: transparent !important;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.02);
-  color: var(--editor-number-color, #24655b) !important;
+  box-shadow: 0 1px 2px hsl(var(--foreground) / .02);
+  color: var(--editor-number-color) !important;
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-size: 0.65rem;
   font-weight: 700;
@@ -76,10 +83,10 @@
 
 .dark [data-editor-table] .editor-type-subsection > bdi,
 .dark [data-editor-table] .editor-type-subsubsection > bdi {
-  border-color: color-mix(in srgb, var(--editor-number-color, #5eead4) 45%, hsl(var(--border))) !important;
+  border-color: color-mix(in srgb, var(--editor-number-color) 45%, hsl(var(--border))) !important;
   background: transparent !important;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-  color: var(--editor-number-color, #5eead4) !important;
+  box-shadow: 0 1px 2px hsl(var(--background) / .45);
+  color: var(--editor-number-color) !important;
 }
 
 /* Étagement dans le tableau d'édition : les éléments enfants (DÉF, PROPR, EXO)

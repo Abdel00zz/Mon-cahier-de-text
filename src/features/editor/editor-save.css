@@ -1,18 +1,11 @@
 :is([data-editor-root], [data-editor-actions]) {
-  --editor-copper: #89452f;
-  --editor-paper: #fffaf5;
-  --editor-bar-fill: #f5efe9;
-  --editor-bar-ink: #703f31;
-  --editor-bar-muted: #665b55;
-  --editor-bar-line: rgb(133 75 53 / .24);
-}
-.dark :is([data-editor-root], [data-editor-actions]) {
-  --editor-copper: #e5b89e;
-  --editor-paper: #322824;
-  --editor-bar-fill: #302b28;
-  --editor-bar-ink: #edc9b9;
-  --editor-bar-muted: #c1ada3;
-  --editor-bar-line: rgb(233 174 147 / .22);
+  /* Encre d'action et barre du cahier : dérivées du thème, jamais en dur. */
+  --editor-copper: hsl(var(--primary));
+  --editor-paper: hsl(var(--card));
+  --editor-bar-fill: hsl(var(--muted));
+  --editor-bar-ink: color-mix(in srgb, hsl(var(--primary)) 70%, hsl(var(--foreground)));
+  --editor-bar-muted: hsl(var(--muted-foreground));
+  --editor-bar-line: hsl(var(--border));
 }
 .editor-sync-status {
   display: inline-flex;
@@ -203,7 +196,7 @@
   border: 1px solid var(--editor-bar-line);
   border-radius: 0;
   background: var(--editor-paper);
-  box-shadow: 0 6px 18px -8px rgb(51 30 22 / .3);
+  box-shadow: 0 6px 18px -8px hsl(var(--foreground) / .22);
   backdrop-filter: none;
 }
 .editor-toolbar__desktop-search {

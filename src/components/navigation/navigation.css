@@ -87,7 +87,7 @@
 .workspace-nav-button--desktop .workspace-nav-active {
   background: var(--serenite-glass, hsl(var(--card)));
   border: 1px solid var(--serenite-line, hsl(var(--border)));
-  box-shadow: 0 2px 8px -4px rgba(20, 30, 60, .12);
+  box-shadow: 0 1px 2px hsl(var(--foreground) / .06);
 }
 @media (min-width: 768px) and (max-width: 1199px) {
   .workspace-shell { --workspace-expanded-width: min(236px, 35vw); }

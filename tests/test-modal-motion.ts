@@ -45,15 +45,14 @@ test('les modales Paramètres et Aide sont des dialogues liquides à taille flex
   assert.match(css, /prefers-reduced-transparency: reduce/, 'le verre s’efface si l’utilisateur refuse la transparence');
 });
 
-test('le liseré liquid reste décoratif et s’efface en transparence réduite', () => {
+test('le verre des modales reste calme : ni liseré irisé ni halo animé', () => {
   const liquid = readFileSync('src/components/ui/liquid-modal.css', 'utf8');
-  assert.doesNotMatch(liquid, /animation: liquid-rim-spin/, 'le liseré irisé reste statique (aucun repaint continu)');
-  assert.match(liquid, /from 132deg/, 'le liseré garde son iridescence');
-  assert.match(liquid, /liquid-sheen-drift/, 'le reflet respire');
+  assert.doesNotMatch(liquid, /conic-gradient|radial-gradient|@keyframes|animation:/, 'aucune couche décorative ni repaint continu');
+  assert.match(liquid, /color-mix\(in srgb, hsl\(var\(--card\)\) 92%, transparent\)/, 'verre opaque à 92 % (AA)');
   assert.match(liquid, /@supports not \(\(backdrop-filter: blur\(1px\)\)/, 'repli opaque sans backdrop-filter');
   assert.match(liquid, /@media \(prefers-reduced-transparency: reduce\)/, 'la transparence réduite coupe le verre');
-  assert.match(liquid, /::before[\s\S]*?pointer-events: none/, 'le liseré ne capte aucun clic');
-  assert.match(liquid, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?animation: none/, 'le mouvement réduit coupe le liseré');
+  const motion = readFileSync('src/components/ui/modal-motion.css', 'utf8');
+  assert.doesNotMatch(motion, /rgb\(255 255 255/, 'plus de reflet blanc empilé sur les surfaces');
 });
 
 test('les modales partagent un socle unique et les overlays spécialisés rejoignent la pile commune', () => {

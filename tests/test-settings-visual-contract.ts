@@ -13,8 +13,10 @@ test('les onglets de Paramètres marquent l’état par une pastille, sans barre
   assert.doesNotMatch(css, /border-inline-start:\s*2px solid transparent/, 'la barre latérale est retirée');
   assert.doesNotMatch(css, /border-inline-start-color:\s*var\(--codex-enamel\)/, 'plus de bord coloré sur le côté');
   assert.match(css, /\.settings-nav__link \{[\s\S]*?border-radius: 10px/, 'l’onglet devient une pastille arrondie');
-  assert.match(css, /\.settings-nav__link\[aria-current='page'\] \{[\s\S]*?box-shadow: inset 0 0 0 1px/,
-    'la sélection reste visible grâce au fond et au liseré interne');
+  const active = css.slice(css.indexOf(".settings-nav__link[aria-current='page'] {"), css.indexOf('}', css.indexOf(".settings-nav__link[aria-current='page'] {")));
+  assert.match(active, /background: color-mix\(in srgb, hsl\(var\(--primary\)\) 10%, hsl\(var\(--card\)\)\)/,
+    'la sélection se lit par un fond à 10 % de l’accent, sans couche supplémentaire');
+  assert.doesNotMatch(active, /box-shadow/, 'aucun liseré empilé sur la pastille active');
   assert.match(css, /\.settings-nav__link:focus-visible \{[\s\S]*?outline-offset: -2px/,
     'le focus reste à l’intérieur de la pastille, jamais en saillie');
 });

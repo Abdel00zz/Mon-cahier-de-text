@@ -86,7 +86,7 @@ export function toRobotAction(expression: BloubExpression): AgentRobotAvatarActi
 export const BloubAvatar = memo(function BloubAvatar({
   expression = 'neutral',
   size = 30,
-  color = 'var(--control-ink, #725b47)',
+  color = 'var(--control-ink, hsl(var(--primary)))',
   animate = true,
   interactive = true,
   attention = false,

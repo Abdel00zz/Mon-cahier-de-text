@@ -36,11 +36,8 @@
     font-family: var(--font-display);
     font-size: var(--editor-fs-chapter);
     line-height: 1.25;
-    color: #2b6d73;
+    color: var(--editor-accent-ink, hsl(var(--primary)));
   }
-  .dark .editor-type-chapter,
-  .dark .editor-type-chapter > [dir],
-  .dark .editor-type-chapter [dir]:not(.katex, .katex *) { color: #91cec8; }
 
   .editor-type-top,
   .editor-type-top [dir]:not(.katex, .katex *) {
@@ -674,13 +671,13 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
     border-radius: 4px !important;
     padding: .12rem .35rem;
   }
-  html:not(.dark) [data-editor-table] :is(.editor-type-top, .editor-type-evaluation) { color: #8c2f39; }
-  html:not(.dark) [data-editor-table] .editor-type-chapter,
-  html:not(.dark) [data-editor-table] .editor-type-chapter [dir]:not(.katex, .katex *) { color: #2b5961; }
-  html:not(.dark) [data-editor-table] .editor-date-value:not(.text-alert-strong) { color: #8c2f39; }
+  html:not(.dark) [data-editor-table] .editor-type-evaluation { color: #8c2f39; }
+  [data-editor-table] .editor-type-top,
+  [data-editor-table] .editor-type-chapter,
+  [data-editor-table] .editor-type-chapter [dir]:not(.katex, .katex *),
+  [data-editor-table] .editor-date-value:not(.text-alert-strong) { color: var(--editor-accent-ink); }
   html:not(.dark) [data-editor-table] :is(.editor-type-item-title, .editor-type-description) { color: hsl(var(--foreground) / .88); }
-  .dark [data-editor-table] :is(.editor-type-top, .editor-type-evaluation),
-  .dark [data-editor-table] .editor-date-value:not(.text-alert-strong) { color: #efaab2; }
+  .dark [data-editor-table] .editor-type-evaluation { color: #efaab2; }
   /* Badge spécial arrondi, clean, coloré et moderne pour contrôles et devoirs */
   .editor-assessment-pill {
     display: inline-flex;

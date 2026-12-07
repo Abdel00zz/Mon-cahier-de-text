@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+
+/**
+ * Feuilles ramenées sous les jetons du thème (refonte « Ardoise ») : aucune
+ * couleur n'y est écrite en dur, sinon elle échappe au changement de thème et
+ * réintroduit les bruns, sarcelles et reflets blancs d'avant.
+ */
+const TOKENISED = [
+  'src/features/editor/editor-save.css',
+  'src/features/editor/editorSections.css',
+  'src/features/dashboard/classCards.css',
+  'src/features/dashboard/classCardsBase.css',
+  'src/features/dashboard/addClassCard.css',
+  'src/styles/codex-modal.css',
+  'src/features/settings/settingsModal.css',
+  'src/styles/workspace-shell.css',
+  'src/styles/modal-premium-tokens.css',
+  'src/components/ui/liquid-modal.css',
+  'src/components/ui/modal-motion.css',
+  'src/components/navigation/navigation.css',
+];
+
+/** `#abc` hors masques (`#000` d'un `linear-gradient` de masque), `rgb()`, `hsl(12 …)` littéral. */
+const LITERAL = /(?<![\w-])#[0-9a-f]{3,8}\b|\brgba?\(\s*\d|\bhsla?\(\s*\d/i;
+
+test('les feuilles refondues n’écrivent aucune couleur en dur', () => {
+  const offenders: string[] = [];
+  for (const path of TOKENISED) {
+    readFileSync(path, 'utf8').split('\n').forEach((line, index) => {
+      const code = line.replace(/\/\*.*?\*\//g, '');
+      if (/mask(-image)?:/.test(code)) return;
+      if (LITERAL.test(code)) offenders.push(`${path}:${index + 1}  ${line.trim()}`);
+    });
+  }
+  assert.deepEqual(offenders, [], `couleurs hors jetons :\n${offenders.join('\n')}`);
+});
+
+test('l’éditeur dérive son encre d’accent du thème', () => {
+  const sections = readFileSync('src/features/editor/editorSections.css', 'utf8');
+  assert.match(sections, /--editor-accent-ink: color-mix\(in srgb, hsl\(var\(--primary\)\) \d+%, hsl\(var\(--foreground\)\)\)/);
+  const reading = readFileSync('src/features/editor/editorReading.css', 'utf8');
+  assert.doesNotMatch(reading, /--reading-(teal|note|date):\s*#/, 'plus de sarcelle ni de cuivre en dur');
+  const surface = readFileSync('src/styles/editor-surface.css', 'utf8');
+  assert.match(surface, /\.editor-date-value:not\(\.text-alert-strong\) \{ color: var\(--editor-accent-ink\); \}/);
+});

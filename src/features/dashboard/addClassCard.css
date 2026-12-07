@@ -1,195 +1,82 @@
-/* A quiet creation card on the same warm paper as the class cards. */
+/* Carte de création : même gabarit que les cartes de classe (pastille de
+   2,5 rem, titre à la même hauteur), mais en filet pointillé sur le fond :
+   elle se lit comme une place libre, pas comme une classe de plus. */
 .class-card--create {
   --class-accent: hsl(var(--primary));
   background: transparent;
-  transition: transform 240ms cubic-bezier(.2,.8,.2,1);
-}
-
-/* 1. Élimination complète des lignes de cahier, de la bordure épaisse et de la perforation */
-.class-card--create .class-card__sheet {
-  inset: 0;
-  border-radius: inherit;
-  overflow: hidden;
-  border: 1px dashed hsl(var(--border));
-  border-inline-end-width: 1px;
-  background: hsl(var(--card));
-  box-shadow: none;
-  mask: none !important;
-  -webkit-mask: none !important;
-  mask-image: none !important;
-  -webkit-mask-image: none !important;
-}
-
-/* Désactivation stricte des lignes réglées */
-.class-card--create .class-card__sheet::before {
-  content: none !important;
-  display: none !important;
-}
-
-/* Désactivation du coin plié pour un style épuré */
-.class-card--create .class-card__sheet::after {
-  content: none !important;
-  display: none !important;
-}
-
-/* Mode sombre : même surface que les autres cartes, filet discret. */
-.dark .class-card--create .class-card__sheet {
-  background: hsl(var(--card));
-  border: 1px dashed hsl(var(--border));
+  border: 1px dashed color-mix(in srgb, hsl(var(--foreground)) 18%, hsl(var(--border)));
   box-shadow: none;
 }
+.class-card--create .class-card__sheet { display: none; }
 
-/* Contenu calé sur le bord de lecture, comme une ligne de liste système */
 .class-create-card__content {
   position: relative;
   z-index: 2;
   display: flex;
   flex: 1;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 14px;
-  padding-block: 20px;
-  padding-inline: 24px;
+  align-items: center;
+  gap: .75rem;
+  min-width: 0;
   pointer-events: none;
 }
 
-/* Bouton '+' flottant en verre translucide */
 .class-create-card__plus {
   display: grid;
   place-items: center;
-  width: 50px;
-  height: 50px;
-  flex: 0 0 auto;
-  border-radius: 16px;
-  color: hsl(var(--primary));
-  background: hsl(var(--card));
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: calc(var(--class-radius, 1rem) - .375rem);
   border: 1px solid hsl(var(--border));
-  box-shadow:
-    inset 0 1.5px 1px 0 hsl(0 0% 100% / 0.75),
-    0 6px 16px -4px hsl(var(--foreground) / 0.1);
-  transition: transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
-              border-radius 240ms cubic-bezier(0.34, 1.56, 0.64, 1),
-              box-shadow 240ms ease,
-              border-color 220ms ease,
-              background-color 220ms ease;
+  background: hsl(var(--card));
+  color: hsl(var(--primary));
+  transition: transform 240ms var(--spring-golden, ease), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
+.class-create-card__plus svg { width: 20px; height: 20px; }
 
-.dark .class-create-card__plus {
-  background: linear-gradient(
-    145deg,
-    hsl(var(--card) / 0.75) 0%,
-    color-mix(in srgb, hsl(var(--primary) / 0.32) 65%, hsl(var(--card))) 100%
-  );
-  border: 1.5px solid color-mix(in srgb, hsl(var(--primary) / 0.65) 60%, hsl(0 0% 100% / 0.16));
-  box-shadow:
-    inset 0 1px 0.5px 0 hsl(0 0% 100% / 0.35),
-    0 8px 22px -4px hsl(var(--background) / 0.3);
-}
-
-/* Libellé typographique raffiné */
 .class-create-card__label {
   min-width: 0;
-  max-width: 100%;
-  font-size: 15.5px;
-  font-weight: 650;
-  line-height: 1.4;
-  text-align: start;
+  font-size: calc(1.05rem * var(--class-title-scale, 1) * var(--app-text-scale, 1));
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -.01em;
   text-wrap: pretty;
-  color: hsl(var(--foreground));
-  letter-spacing: -0.015em;
-  transition: color 180ms ease, transform 180ms ease;
+  color: hsl(var(--muted-foreground));
+  transition: color 180ms ease;
 }
 
-/* Focus clavier accessible */
-.class-card--create:has(.class-card__open:focus-visible) .class-create-card__plus {
-  outline: 2px solid hsl(var(--primary));
-  outline-offset: 3px;
-  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.2);
+.class-card--create:has(.class-card__open:focus-visible) {
+  outline: 2px solid hsl(var(--ring, var(--primary)));
+  outline-offset: 2px;
 }
 
-/* Survol & micro-interactions spring */
-@media (hover: hover) and (pointer: fine) and (min-width: 640px) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) {
   .class-card--create:has(.class-card__open:hover) {
-    transform: translateY(-3px);
-  }
-  .class-card--create:has(.class-card__open:hover) .class-card__sheet {
-    border-color: color-mix(in srgb, hsl(var(--primary) / 0.65) 65%, hsl(var(--border)));
-    box-shadow:
-      inset 0 1.5px 1.5px 0 hsl(0 0% 100% / 0.7),
-      0 14px 34px -8px hsl(var(--foreground) / 0.08);
+    border-color: color-mix(in srgb, hsl(var(--primary)) 55%, hsl(var(--border)));
+    box-shadow: none;
+    transform: none;
   }
   .class-card--create:has(.class-card__open:hover) .class-create-card__plus {
-    transform: rotate(90deg) scale(1.06);
-    border-radius: 12px;
     background: hsl(var(--primary));
+    border-color: transparent;
     color: hsl(var(--primary-foreground));
-    box-shadow:
-      inset 0 1.5px 1.5px 0 hsl(0 0% 100% / 0.9),
-      0 12px 24px -4px hsl(var(--foreground) / 0.12);
+    transform: rotate(90deg);
   }
-  .class-card--create:has(.class-card__open:hover) .class-create-card__label {
-    color: hsl(var(--primary));
-  }
+  .class-card--create:has(.class-card__open:hover) .class-create-card__label { color: hsl(var(--foreground)); }
 }
 
-.class-card--create:has(.class-card__open:active) {
-  transform: scale(0.985);
-}
 .class-card--create:has(.class-card__open:active) .class-create-card__plus {
-  transform: scale(0.93);
+  filter: brightness(.9);
+  transform: scale(.92);
 }
 
-/* Variante rangée (mode liste ou tableau filtré) */
+/* Variante rangée (mode liste ou tableau filtré) : centrée. */
 .dashboard-class-create-row { margin-block-start: 14px; }
-.class-card--create[data-variant="row"] { min-height: 72px; }
-.class-card--create[data-variant="row"] .class-card__sheet { border-style: dashed; box-shadow: none; }
-.class-card--create[data-variant="row"] .class-create-card__content {
-  flex-direction: row;
-  justify-content: center;
-  padding-block: 14px;
-  gap: 14px;
-}
-.class-card--create[data-variant="row"] .class-create-card__plus {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-}
-.class-card--create[data-variant="row"] .class-create-card__plus svg {
-  width: 24px;
-  height: 24px;
-}
-
-/* Container queries : échelle fluide */
-@container (max-width: 240px) {
-  .class-create-card__content { padding-inline: 16px; gap: 10px; }
-  .class-create-card__label { font-size: 14px; }
-  .class-create-card__plus { width: 44px; height: 44px; border-radius: 12px; }
-}
-@container (min-width: 300px) {
-  .class-create-card__content { padding-inline: 28px; gap: 14px; }
-  .class-create-card__plus { width: 52px; height: 52px; border-radius: 12px; }
-  .class-create-card__label { font-size: 15.5px; }
-}
-@container (min-width: 420px) {
-  .class-create-card__content { padding-inline: 36px; gap: 16px; }
-  .class-create-card__plus { width: 56px; height: 56px; border-radius: 12px; }
-  .class-create-card__label { font-size: 17px; }
-}
+.class-card--create[data-variant="row"] .class-create-card__content { justify-content: center; }
 
 @media (prefers-reduced-motion: reduce) {
   .class-create-card__plus,
-  .class-card--create { transition: none; }
+  .class-create-card__label { transition: none; }
   .class-card--create:has(.class-card__open:hover) .class-create-card__plus,
   .class-card--create:has(.class-card__open:active) .class-create-card__plus { transform: none; }
-}
-
-/* The phone surface keeps its tint without sampling and blurring the backdrop. */
-@media (hover: none), (pointer: coarse), (max-width: 639px) {
-  .class-card--create .class-card__sheet,
-  .dark .class-card--create .class-card__sheet {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--class-paper);
-  }
 }
