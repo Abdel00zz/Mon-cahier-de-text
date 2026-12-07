@@ -1,8 +1,8 @@
 type FontLoader = Pick<FontFaceSet, 'load'>;
 
 const EDITOR_FONT_REQUESTS = [
-  { descriptor: '400 16px "Readex Pro"', sample: 'Notebook' },
-  { descriptor: '400 16px "Readex Pro"', sample: 'دفتر' },
+  { descriptor: '400 16px "Geist"', sample: 'Notebook' },
+  { descriptor: '400 16px "Alexandria"', sample: 'دفتر' },
   { descriptor: '500 16px "Computer Modern Sans Serif Medium"', sample: 'Lesson content' },
   { descriptor: '600 16px "Computer Modern Sans Serif Medium"', sample: 'Chapter title' },
   { descriptor: '600 16px "Computer Modern Sans Serif Demi Condensed"', sample: 'Section title' },

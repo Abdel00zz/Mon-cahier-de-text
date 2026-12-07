@@ -16,7 +16,7 @@
 
 /* Titre de famille (.sl : « الفروض والتقويمات ») */
 .evaluation-reference .evaluations-category-title {
-  font: 500 0.84rem/1.4 "Readex Pro", var(--font-sans);
+  font: 500 0.84rem/1.4 var(--font-sans);
   color: var(--text-secondary);
   margin: 0 0.25rem 0.3rem;
   padding: 0;
@@ -153,7 +153,7 @@
 }
 
 .evaluation-reference .ev-accordion__label-text {
-  font: 600 0.9rem/1.35 "Readex Pro", var(--font-sans);
+  font: 600 0.9rem/1.35 var(--font-sans);
   color: var(--panel-ink);
   text-align: start;
 }
@@ -170,7 +170,7 @@
   background: color-mix(in srgb, var(--panel-secondary) 16%, transparent);
   color: var(--panel-ink);
   border: 0;
-  font: 600 0.7rem/1.4rem "Readex Pro", var(--font-sans);
+  font: 600 0.7rem/1.4rem var(--font-sans);
   font-variant-numeric: tabular-nums;
   transform: none;
   box-shadow: none;
@@ -300,7 +300,7 @@
 .evaluation-reference .ev-row__id > button,
 .evaluation-reference .ev-row__id > span,
 .evaluation-reference .ev-row__id h4 {
-  font-family: "Readex Pro", var(--eval-font-row), var(--font-sans);
+  font-family: var(--eval-font-row), var(--font-sans);
   min-height: 0 !important;
   height: auto !important;
   padding: 0 !important;

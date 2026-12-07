@@ -9,6 +9,6 @@ export function rgbToHex(value: string): string | null {
 
 export function readThemeBackground(): string {
   return rgbToHex(getComputedStyle(document.body).backgroundColor)
-    ?? (document.documentElement.classList.contains('dark') ? '#272725' : '#faf9f5');
+    ?? (document.documentElement.classList.contains('dark') ? '#0c0f17' : '#f6f7f9');
 }
 

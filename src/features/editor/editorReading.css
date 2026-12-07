@@ -9,7 +9,7 @@
     border-radius: 0;
     border: 1px solid hsl(var(--border)) !important;
     padding: 0;
-    --border: var(--editor-rule-hsl, 45 10% 86%);
+    --border: var(--editor-rule-hsl, 220 10% 87%);
     background: hsl(var(--card));
     box-shadow: none;
     overflow: hidden;
@@ -18,18 +18,14 @@
     --reading-teal: #a0ceca;
     --reading-date: var(--editor-copper, #e5b89e);
     --reading-note: #a0ceca;
-    --border: var(--editor-rule-hsl, 60 3% 26%);
+    --border: var(--editor-rule-hsl, 224 21% 21.5%);
     background: hsl(var(--card));
   }
   .editor-reading-table, .editor-reading-table :is([dir], [data-row-content]) {
-    --font-latin-reading: 'Figtree', system-ui;
-    --font-latin-body: 'Figtree', system-ui;
-    --font-latin-display: 'Figtree', system-ui;
-    --font-arabic-body: 'IBM Plex Sans Arabic', sans-serif;
-    --font-arabic-display: 'IBM Plex Sans Arabic', sans-serif;
-    --font-arabic-secondary: 'IBM Plex Sans Arabic', sans-serif;
-    --font-content: 'Figtree', 'IBM Plex Sans Arabic', sans-serif;
-    --font-editor-title: 'Figtree', 'IBM Plex Sans Arabic', sans-serif;
+    --font-latin-display: var(--font-latin-body);
+    --font-arabic-display: var(--font-arabic-body);
+    --font-content: var(--font-latin-body), var(--font-arabic-body), sans-serif;
+    --font-editor-title: var(--font-latin-body), var(--font-arabic-body), sans-serif;
     --font-display: var(--font-editor-title);
     --font-sans: var(--font-content);
   }

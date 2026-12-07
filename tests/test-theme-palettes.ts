@@ -11,18 +11,20 @@ const lightness = (block: string, token: string) => Number(block.match(new RegEx
 /** Mode-independent tokens live in the light block only. */
 const SHARED = new Set(['font-latin-display', 'font-arabic-display', 'font-dashboard-title', 'radius']);
 
-test('thèmes : chaque palette redéfinit tous les jetons de couleur d’Atelier, en clair et en sombre', () => {
+test('thèmes : chaque palette redéfinit tous les jetons de couleur d’Ardoise, en clair et en sombre', () => {
   const palettes = readPalettes();
-  const atelierLight = tokens(palettes.find(palette => palette.id === 'atelier')!.light);
-  const atelierDark = tokens(palettes.find(palette => palette.id === 'atelier')!.dark);
-  for (const { id, light, dark } of palettes.filter(palette => palette.id !== 'atelier')) {
+  const defaultLight = tokens(palettes.find(palette => palette.id === 'ardoise')!.light);
+  const defaultDark = tokens(palettes.find(palette => palette.id === 'ardoise')!.dark);
+  for (const { id, light, dark } of palettes.filter(palette => palette.id !== 'ardoise')) {
     const lightTokens = tokens(light);
     const darkTokens = tokens(dark);
-    for (const token of atelierLight) if (token !== 'radius' && !token.startsWith('touch')) assert.ok(lightTokens.has(token), `${id} clair : --${token}`);
-    for (const token of atelierDark) assert.ok(darkTokens.has(token), `${id} sombre : --${token}`);
+    for (const token of defaultLight) if (token !== 'radius' && !token.startsWith('touch')) assert.ok(lightTokens.has(token), `${id} clair : --${token}`);
+    for (const token of defaultDark) assert.ok(darkTokens.has(token), `${id} sombre : --${token}`);
     // Le bloc clair s'applique aussi en sombre : chaque couleur doit y être redéfinie.
     for (const token of lightTokens) if (!SHARED.has(token)) assert.ok(darkTokens.has(token), `${id} sombre doit redéfinir --${token}`);
-    for (const token of ['control-ink', 'control-wash', 'codex-stone', 'codex-enamel', 'editor-rule-hsl']) assert.ok(lightTokens.has(token), `${id} : --${token}`);
+    assert.ok(lightTokens.has('editor-rule-hsl'), `${id} : --editor-rule-hsl`);
+    // Ces jetons se déduisent de --primary, --card et --border : un thème ne les fixe plus.
+    for (const token of [...lightTokens, ...darkTokens]) assert.doesNotMatch(token, /^(?:codex|control)-/, `${id} : --${token} dérivé, pas fixé`);
     for (const token of ['dark-rule-hsl', 'dark-sheet-hsl', 'dark-raised-hsl', 'dark-chip-hsl', 'dark-gloss-hsl']) assert.ok(darkTokens.has(token), `${id} : --${token}`);
   }
 });
@@ -44,11 +46,11 @@ test('thèmes : neutres teintés, jamais de blanc ni de noir purs, sombre plus f
 test('thèmes : chaque fichier est importé après les raffinements sombres et hors couche', () => {
   const index = read('src/styles/index.css');
   const refinements = index.indexOf('@import "./dark-refinements.css";');
-  for (const id of THEME_PALETTES.filter(palette => palette !== 'atelier')) {
+  for (const id of THEME_PALETTES.filter(palette => palette !== 'ardoise')) {
     const at = index.indexOf(`@import "./palettes/${id}.css";`);
     assert.ok(at > refinements, `${id} importé après dark-refinements`);
     const css = read(`src/styles/palettes/${id}.css`);
-    assert.doesNotMatch(css, /^\s*@layer/m, `${id} : hors couche pour l'emporter sur Atelier`);
+    assert.doesNotMatch(css, /^\s*@layer/m, `${id} : hors couche pour l'emporter sur Ardoise`);
     assert.ok(css.includes(`:root[data-palette='${id}'],\n[data-palette-preview='${id}'] {`), `${id} : bloc clair et aperçu`);
     assert.ok(css.includes(`:root[data-palette='${id}'].dark,\n[data-palette-preview='${id}'][data-preview-dark] {`), `${id} : bloc sombre et aperçu`);
   }
@@ -62,11 +64,12 @@ test('thèmes : le script de démarrage connaît exactement les mêmes palettes'
   assert.match(html, /classList\.add\('dark'\)/);
 });
 
-test('thèmes : réglage local, jamais synchronisé ; valeur inconnue ramenée à Atelier', () => {
+test('thèmes : réglage local, jamais synchronisé ; valeur inconnue ramenée à Ardoise', () => {
   assert.ok(!(SYNCABLE_KEYS as string[]).includes('palette'));
   assert.equal(normalizeThemePalette('manuscrit'), 'manuscrit');
-  assert.equal(normalizeThemePalette('notion'), 'atelier');
-  assert.equal(normalizeThemePalette(undefined), 'atelier');
+  assert.equal(normalizeThemePalette('notion'), 'ardoise');
+  assert.equal(normalizeThemePalette(undefined), 'ardoise');
+  assert.equal(normalizeThemePalette('atelier'), 'ardoise', 'un ancien réglage Atelier ouvre en Ardoise');
   assert.deepEqual(paletteSelectionPatch('nuit', 'light'), { palette: 'nuit', theme: 'dark' });
   assert.deepEqual(paletteSelectionPatch('nuit', 'system'), { palette: 'nuit' });
   assert.deepEqual(paletteSelectionPatch('epure', 'light'), { palette: 'epure' });
@@ -78,12 +81,12 @@ test('thèmes : les documents gardent leur police de titres, les fontes des thè
   assert.match(pin, /--font-latin-display: 'Source Serif 4', Georgia;/);
   assert.match(pin, /--font-arabic-display: 'IBM Plex Sans Arabic', system-ui;/);
   assert.match(read('src/features/editor/print.css'), /--font-display: var\(--content-font-latin\);/);
-  assert.match(read('src/features/editor/editorTypography.css'), /--font-latin-display: 'Figtree'/);
+  assert.match(read('src/features/editor/editorTypography.css'), /--font-latin-display: var\(--font-latin-body\);/);
   const fonts = read('src/styles/fonts.css');
-  for (const family of ['Playpen Sans', 'Playpen Sans Arabic', 'Nunito', 'Source Sans 3', 'Inter', 'Source Serif 4']) {
+  for (const family of ['Geist', 'Alexandria', 'Playpen Sans', 'Playpen Sans Arabic', 'Nunito', 'Source Sans 3', 'Inter', 'Source Serif 4']) {
     assert.match(fonts, new RegExp(`font-family: '${family}';`), family);
   }
-  for (const id of THEME_PALETTES.filter(palette => palette !== 'atelier')) {
+  for (const id of THEME_PALETTES.filter(palette => palette !== 'ardoise')) {
     const families = read(`src/styles/palettes/${id}.css`).match(/--font-latin-display: '([^']+)'/)![1];
     assert.match(fonts, new RegExp(`font-family: '${families}';`), `${id} : ${families} déclarée`);
   }

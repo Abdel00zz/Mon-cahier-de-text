@@ -36,7 +36,7 @@
   --radius-item: 1.2rem;
   --eval-card: #ffffff;
 
-  font-family: "Readex Pro", var(--font-sans);
+  font-family: var(--font-sans);
   line-height: 1.55;
   color: var(--text-dark);
 }
@@ -240,13 +240,13 @@
   max-width: 100%;
 }
 
-/* Titre Readex Pro 600 (.hero h1) — taille affinée proportionnellement */
+/* Titre 600 (.hero h1) — taille affinée proportionnellement */
 .evaluation-reference .main-title.eval-hero-title {
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
-  font: 600 clamp(1.04rem, 2.9cqi + 0.48rem, 1.32rem)/1.36 "Readex Pro", var(--font-sans) !important;
+  font: 600 clamp(1.04rem, 2.9cqi + 0.48rem, 1.32rem)/1.36 var(--font-sans) !important;
   letter-spacing: -0.01em !important;
   color: var(--text-dark) !important;
 }
@@ -269,7 +269,7 @@
   color: var(--hero-ink) !important;
   border: 0 !important;
   box-shadow: none !important;
-  font: 500 0.75rem/1.4 "Readex Pro", var(--font-sans) !important;
+  font: 500 0.75rem/1.4 var(--font-sans) !important;
   transform: none !important;
   margin-inline-start: 0 !important;
 }
@@ -288,6 +288,6 @@
   background: #ffffffb3;
   color: var(--hero-ink);
   border: 0;
-  font: 500 0.75rem/1.4 "Readex Pro", var(--font-sans);
+  font: 500 0.75rem/1.4 var(--font-sans);
   transform: none;
 }

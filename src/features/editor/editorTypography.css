@@ -1,15 +1,12 @@
 /* Screen typography only. Printing and KaTeX retain their own composition. */
 @media screen {
   :is([data-editor-root], [data-editor-table], .content-fields) {
-    --font-latin-body: 'Figtree', system-ui;
-    --font-latin-reading: 'Figtree', system-ui;
-    --font-latin-display: 'Figtree', system-ui;
-    --font-arabic-body: 'IBM Plex Sans Arabic', sans-serif;
-    --font-arabic-display: 'IBM Plex Sans Arabic', sans-serif;
-    --font-arabic-secondary: 'IBM Plex Sans Arabic', sans-serif;
-    /* Une seule famille, Figtree : trait fin et doux, titres en demi-gras. */
-    --notebook-heading: 'Figtree', 'IBM Plex Sans Arabic', sans-serif;
-    --notebook-reading: 'Figtree', 'IBM Plex Sans Arabic', sans-serif;
+    /* Le cahier suit la police de l'interface (Geist / Alexandria) ; la
+       police de titres d'un thème (Manuscrit, Révision…) ne s'y applique pas. */
+    --font-latin-display: var(--font-latin-body);
+    --font-arabic-display: var(--font-arabic-body);
+    --notebook-heading: var(--font-latin-body), var(--font-arabic-body), sans-serif;
+    --notebook-reading: var(--font-latin-body), var(--font-arabic-body), sans-serif;
     font-family: var(--notebook-reading);
     font-weight: 400;
     font-kerning: normal;

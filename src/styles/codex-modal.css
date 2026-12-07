@@ -1,14 +1,10 @@
 /* Surface neutre des fenêtres : un papier clair, sans ornement.
    Les en-têtes personnalisés (navigation, statut) gardent leur structure. */
 :root {
-  --codex-stone: #faf9f5;
-  --codex-rule: #deded4;
-  --codex-enamel: #285b50;
-}
-.dark {
-  --codex-stone: #252825;
-  --codex-rule: #444a43;
-  --codex-enamel: #9bcabb;
+  /* Les fenêtres suivent le thème : surface de carte, filet et accent. */
+  --codex-stone: hsl(var(--card));
+  --codex-rule: hsl(var(--border));
+  --codex-enamel: hsl(var(--primary));
 }
 
 @media screen {

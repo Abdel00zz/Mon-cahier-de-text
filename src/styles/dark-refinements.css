@@ -4,13 +4,13 @@
    ═══════════════════════════════════════════════════════════════════════════ */
 .dark {
   /* Canaux HSL : chaque thème (src/styles/palettes) les redéfinit. */
-  --dark-rule-hsl: 48 4% 32%;          /* filet structurant du cahier */
-  --dark-rule-soft-hsl: 48 3% 25%;     /* filet secondaire entre lignes */
-  --dark-rule-strong-hsl: 48 5% 40%;   /* colonne de date, cadre extérieur */
-  --dark-sheet-hsl: 60 2% 17%;         /* feuille du cahier, entre fond et carte */
-  --dark-raised-hsl: 60 2% 20%;        /* en-têtes posés sur la feuille */
-  --dark-chip-hsl: 60 2% 23%;          /* petites pastilles de commande */
-  --dark-gloss-hsl: 40 20% 96%;        /* reflet spéculaire et lueur de survol */
+  --dark-rule-hsl: 224 21% 27.5%;          /* filet structurant du cahier */
+  --dark-rule-soft-hsl: 224 21% 20.5%;     /* filet secondaire entre lignes */
+  --dark-rule-strong-hsl: 224 21% 35.5%;   /* colonne de date, cadre extérieur */
+  --dark-sheet-hsl: 224 21% 10.25%;         /* feuille du cahier, entre fond et carte */
+  --dark-raised-hsl: 224 21% 16.0%;        /* en-têtes posés sur la feuille */
+  --dark-chip-hsl: 224 21% 19.0%;          /* petites pastilles de commande */
+  --dark-gloss-hsl: 224 20% 96%;        /* reflet spéculaire et lueur de survol */
   --dark-rule: hsl(var(--dark-rule-hsl));
   --dark-rule-soft: hsl(var(--dark-rule-soft-hsl));
   --dark-rule-strong: hsl(var(--dark-rule-strong-hsl));
@@ -83,4 +83,4 @@
 .dark :is(input, textarea):focus-visible { border-color: hsl(var(--ring)); }
 
 /* ── Barres de défilement discrètes sur fond sombre ──────────────────── */
-.dark *::-webkit-scrollbar-thumb { background: hsl(40 8% 60% / .32); background-clip: padding-box; }
+.dark *::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / .32); background-clip: padding-box; }

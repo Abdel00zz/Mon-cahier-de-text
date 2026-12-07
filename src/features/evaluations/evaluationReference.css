@@ -1,6 +1,6 @@
 
 .evaluation-reference .ev-row__meta {
-  font-family: "Readex Pro", var(--eval-font-secondary), var(--font-sans);
+  font-family: var(--eval-font-secondary), var(--font-sans);
   font-weight: 400;
   display: flex;
   flex-wrap: wrap;
@@ -86,7 +86,7 @@
   border-radius: 99px;
   background: var(--panel-ink);
   color: #ffffff;
-  font: 600 0.62rem/1.1rem "Readex Pro", var(--font-sans);
+  font: 600 0.62rem/1.1rem var(--font-sans);
   font-variant-numeric: tabular-nums;
   unicode-bidi: isolate;
 }

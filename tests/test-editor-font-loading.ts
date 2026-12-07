@@ -19,7 +19,7 @@ test('les fontes du cahier démarrent en parallèle et partagent le même charge
   await first;
 
   assert.equal(requests.length, 6);
-  assert.ok(requests.some(([font, sample]) => font.includes('Readex Pro') && sample === 'دفتر'));
+  assert.ok(requests.some(([font, sample]) => font.includes('Alexandria') && sample === 'دفتر'));
   assert.ok(requests.some(([font]) => font.includes('Computer Modern Sans Serif Medium') && font.startsWith('600')));
   assert.ok(requests.some(([font]) => font.includes('Demi Condensed')));
   assert.ok(requests.some(([font]) => font.includes('Oblique') && font.startsWith('italic')));

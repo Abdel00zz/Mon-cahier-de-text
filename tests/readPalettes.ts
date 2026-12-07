@@ -13,15 +13,15 @@ const body = (css: string, selector: string): string => {
   return css.slice(open + 1, css.indexOf('}', open));
 };
 
-/** Jetons clairs et sombres de chaque thème : Atelier vit dans `theme-palette.css`,
+/** Jetons clairs et sombres de chaque thème : Ardoise vit dans `theme-palette.css`,
  *  les autres dans `src/styles/palettes/<id>.css`. */
 export function readPalettes(): PaletteSource[] {
   const css = readIndexCss();
-  const light = [...css.matchAll(/\n  :root,\n  \[data-palette-preview='atelier'\] \{([^}]+)\}/g)].find(([, block]) => block.includes('--background:'));
-  const dark = [...css.matchAll(/\n  \.dark,\n  \[data-palette-preview='atelier'\]\[data-preview-dark\] \{([^}]+)\}/g)].find(([, block]) => block.includes('--background:'));
-  if (!light || !dark) throw new Error('les blocs de palette Atelier doivent exister');
+  const light = [...css.matchAll(/\n  :root,\n  \[data-palette-preview='ardoise'\] \{([^}]+)\}/g)].find(([, block]) => block.includes('--background:'));
+  const dark = [...css.matchAll(/\n  \.dark,\n  \[data-palette-preview='ardoise'\]\[data-preview-dark\] \{([^}]+)\}/g)].find(([, block]) => block.includes('--background:'));
+  if (!light || !dark) throw new Error('les blocs de palette Ardoise doivent exister');
   return THEME_PALETTES.map(id => {
-    if (id === 'atelier') return { id, light: light[1], dark: dark[1] };
+    if (id === 'ardoise') return { id, light: light[1], dark: dark[1] };
     const file = readFileSync(resolve('src/styles/palettes', `${id}.css`), 'utf8');
     return { id, light: body(file, `:root[data-palette='${id}']`), dark: body(file, `:root[data-palette='${id}'].dark`) };
   });

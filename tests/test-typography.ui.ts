@@ -24,8 +24,8 @@ test('les titres des cartes, listes et pages respectent la politique commune de 
 });
 
 test('les fontes arabes et latines ont des plages unicode disjointes sans mélange', () => {
-  const arabicFamilies = new Set(['IBM Plex Sans Arabic']);
-  const latinFamilies = new Set(['Latin Modern Sans', 'Source Sans 3', 'Inter', 'Source Serif 4']);
+  const arabicFamilies = new Set(['IBM Plex Sans Arabic', 'Alexandria', 'Playpen Sans Arabic']);
+  const latinFamilies = new Set(['Latin Modern Sans', 'Source Sans 3', 'Inter', 'Source Serif 4', 'Geist', 'Playpen Sans', 'Nunito']);
   const seenArabic = new Set<string>();
   const seenLatin = new Set<string>();
   postcss.parse(readFileSync('src/styles/fonts.css', 'utf8')).walkAtRules('font-face', face => {
@@ -55,17 +55,23 @@ test('les fontes arabes et latines ont des plages unicode disjointes sans mélan
   assert.deepEqual(seenLatin, latinFamilies);
 });
 
-test('le tableau utilise Figtree et IBM Plex Sans Arabic hors ligne, une seule famille latine', () => {
+test('le tableau suit la police de l’interface (Geist / Alexandria) hors ligne, une seule famille latine', () => {
   const editor = readFileSync('src/features/editor/editorTypography.css', 'utf8');
   const reading = readFileSync('src/features/editor/editorReading.css', 'utf8');
   const fonts = readFileSync('src/styles/fonts.css', 'utf8');
-  assert.match(editor, /--notebook-heading:\s*'Figtree', 'IBM Plex Sans Arabic'/);
-  assert.match(editor, /--notebook-reading:\s*'Figtree', 'IBM Plex Sans Arabic'/);
+  assert.match(editor, /--notebook-heading:\s*var\(--font-latin-body\), var\(--font-arabic-body\)/);
+  assert.match(editor, /--notebook-reading:\s*var\(--font-latin-body\), var\(--font-arabic-body\)/);
+  assert.match(editor, /--font-latin-display: var\(--font-latin-body\);/, 'la police de titres d’un thème ne touche pas le cahier');
   assert.match(editor, /-webkit-font-smoothing: antialiased/, 'trait lissé');
   assert.doesNotMatch(editor, /Computer Modern|font-family:.*!important/, 'aucune ancienne pile ne masque le nouveau choix');
   for (const source of [editor, reading, fonts]) assert.doesNotMatch(source, /Lexend|Bricolage/, 'anciennes fontes retirées');
-  assert.ok(fonts.includes("font-family: 'Figtree'"));
-  assert.ok(fonts.includes('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2'));
+  assert.ok(fonts.includes("font-family: 'Geist'"));
+  assert.ok(fonts.includes('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'));
+  assert.ok(fonts.includes("font-family: 'Alexandria'"));
+  assert.doesNotMatch(fonts + editor + reading, /Figtree|Readex Pro/, 'anciennes polices du cahier retirées');
+  const typography = readFileSync('src/styles/typography.css', 'utf8');
+  assert.match(typography, /--font-latin-body: 'Geist'/);
+  assert.match(typography, /--font-arabic-body: 'Alexandria'/);
   assert.ok(fonts.includes("font-family: 'IBM Plex Sans Arabic'"));
   for (const file of ['ibm-plex-sans-arabic-400', 'ibm-plex-sans-arabic-600']) {
     assert.ok(fonts.includes(`/fonts/${file}.woff2`));
@@ -158,7 +164,7 @@ test('les remarques suivent la lecture du cahier et les retours système restent
   const editor = readFileSync('src/features/editor/editorTypography.css', 'utf8');
   assert.ok(typography.includes('--font-feedback: var(--font-sans)'));
   assert.ok(!typography.includes(".editor-type-remark[dir='rtl']"));
-  assert.ok(editor.includes("--notebook-reading: 'Figtree', 'IBM Plex Sans Arabic', sans-serif"));
+  assert.ok(editor.includes('--notebook-reading: var(--font-latin-body), var(--font-arabic-body), sans-serif'));
   assert.ok(editor.includes('.editor-type-remark, .editor-session-note'));
   assert.ok(editor.includes(':not(.katex, .katex *)'), 'les fontes mathématiques restent autonomes');
 });

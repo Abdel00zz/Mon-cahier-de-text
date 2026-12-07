@@ -79,10 +79,11 @@
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
-/* Atelier vit sur :root : son aperçu reprend explicitement ses polices. */
-.palette-swatch[data-palette-preview='atelier'] {
-  --font-latin-display: 'Source Serif 4', Georgia;
-  --font-arabic-display: 'IBM Plex Sans Arabic', system-ui;
+/* Ardoise vit sur :root : son aperçu reprend explicitement ses polices,
+   sinon il montrerait celles du thème actif. */
+.palette-swatch[data-palette-preview='ardoise'] {
+  --font-latin-display: 'Geist', 'Inter', system-ui;
+  --font-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
 }
 .palette-swatch__title {
   font-family: var(--font-display);

@@ -161,7 +161,7 @@ const initialConfig: AppConfig = {
   schedules: deriveSchedules(effectiveTimetable),
   notificationSettings: { ...defaultNotificationSettings, morningBriefing: true, sessionReminders: true },
   theme: 'light',
-  palette: (params.get('palette') ?? 'atelier') as AppConfig['palette'],
+  palette: (params.get('palette') ?? 'ardoise') as AppConfig['palette'],
   classRosters: {
     [fixtureClasses[0].id]: { names: studentNames, version: 1, updatedAt: '2026-10-14T08:00:00Z' },
   },

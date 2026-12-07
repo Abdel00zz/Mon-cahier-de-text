@@ -11,7 +11,7 @@
   --create-accent-ink: hsl(var(--primary-foreground));
   background: var(--create-surface);
   color: hsl(var(--foreground));
-  font-family: "Readex Pro", var(--font-sans);
+  font-family: var(--font-sans);
 }
 
 .dark .class-create-modal {

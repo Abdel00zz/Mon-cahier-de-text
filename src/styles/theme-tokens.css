@@ -14,9 +14,10 @@
   --ui-action-bg: hsl(var(--primary));
   --ui-action-ink: hsl(var(--primary-foreground));
   --font-companion: var(--font-sans);
-  --control-ink: hsl(27 25% 35%);
-  --control-ink-hover: hsl(25 32% 27%);
-  --control-wash: hsl(30 25% 90%);
+  /* Encre des commandes secondaires : l'accent assombri par l'encre du thème. */
+  --control-ink: color-mix(in srgb, hsl(var(--primary)) 62%, hsl(var(--foreground)));
+  --control-ink-hover: color-mix(in srgb, hsl(var(--primary)) 45%, hsl(var(--foreground)));
+  --control-wash: color-mix(in srgb, hsl(var(--primary)) 9%, hsl(var(--card)));
   --workspace-active-ink: color-mix(in srgb, hsl(var(--primary)) 28%, hsl(var(--foreground)));
   --workspace-active-fill: color-mix(in srgb, hsl(var(--primary)) 11%, hsl(var(--card)));
   --workspace-focus: color-mix(in srgb, hsl(var(--primary)) 55%, hsl(var(--foreground)));
@@ -44,9 +45,9 @@
 .dark {
   --ui-action-bg: hsl(var(--primary));
   --ui-action-ink: hsl(var(--primary-foreground));
-  --control-ink: hsl(30 28% 74%);
-  --control-ink-hover: hsl(30 36% 84%);
-  --control-wash: hsl(25 12% 24%);
+  --control-ink: color-mix(in srgb, hsl(var(--primary)) 70%, hsl(var(--foreground)));
+  --control-ink-hover: color-mix(in srgb, hsl(var(--primary)) 45%, hsl(var(--foreground)));
+  --control-wash: color-mix(in srgb, hsl(var(--primary)) 14%, hsl(var(--card)));
   --workspace-active-ink: color-mix(in srgb, hsl(var(--primary)) 24%, hsl(var(--foreground)));
   --workspace-active-fill: color-mix(in srgb, hsl(var(--primary)) 13%, hsl(var(--card)));
 }

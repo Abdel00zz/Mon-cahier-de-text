@@ -20,11 +20,11 @@ import { KEEP_TONES } from '../src/platform/keepTheme';
 
 const css = readIndexCss();
 
-/** Chaque thème (Atelier et les cinq facultatifs) passe les mêmes seuils. */
+/** Chaque thème (Ardoise et les cinq facultatifs) passe les mêmes seuils. */
 const palettes = readPalettes();
-const atelier = palettes.find(palette => palette.id === 'atelier')!;
-const lightCss = atelier.light;
-const darkCss = atelier.dark;
+const ardoise = palettes.find(palette => palette.id === 'ardoise')!;
+const lightCss = ardoise.light;
+const darkCss = ardoise.dark;
 
 type Rgb = { r: number; g: number; b: number };
 

@@ -74,8 +74,8 @@
         html.dir = isAr ? 'rtl' : 'ltr';
         // Thème et mode posés avant le premier rendu : aucun éclair de couleur
         // à l'ouverture (liste identique à THEME_PALETTES).
-        var palettes = ['atelier', 'minerale', 'manuscrit', 'nuit', 'epure', 'revision'];
-        html.setAttribute('data-palette', palettes.indexOf(stored.palette) >= 0 ? stored.palette : 'atelier');
+        var palettes = ['ardoise', 'minerale', 'manuscrit', 'nuit', 'epure', 'revision'];
+        html.setAttribute('data-palette', palettes.indexOf(stored.palette) >= 0 ? stored.palette : 'ardoise');
         var dark = stored.theme === 'dark' || (stored.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) { html.classList.add('dark'); html.style.colorScheme = 'only dark'; }
         var manifestLink = document.querySelector('link[rel="manifest"]');
