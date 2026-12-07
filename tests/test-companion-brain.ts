@@ -486,3 +486,22 @@ test('le suivi du cahier passe avant la prévision d’avancement, comme dans le
   assert.deepEqual(tasks.map(task => task.guidance.step), ['notebook-followup', 'progression-forecast']);
   assert.equal(tasks[0].guidance.step, diagnosis.step);
 });
+
+test('après une semaine bien tenue, le robot propose calmement de recommander l’app', () => {
+  const week: LessonsData = [{ type: 'chapter', title: 'Ondes', items: ['2026-10-19', '2026-10-21', '2026-10-22'].map(date => ({ type: 'cours', title: `Séance ${date}`, date })) }];
+  const base = input({ offersEnabled: false, readLessons: () => week, shareEnabled: true });
+  const state = evaluateCompanion(base);
+  assert.equal(state.guidance.step, 'ready', 'jeu de données sans point à corriger');
+  assert.equal(state.decision.kind, 'share');
+  assert.deepEqual(state.action, { type: 'share-app' });
+  assert.equal(state.skipKey, 'share');
+  assert.equal(state.attentionKey, undefined, 'aucune pastille : ce n’est pas une alerte');
+  assert.equal(state.behavior.antennaFlash, false);
+  assert.equal(state.behavior.problemCount, 0);
+  assert.equal(companionMessage(state, 'ar', '2026-10-23', false).action, 'إرسال الرابط');
+  assert.equal(evaluateCompanion({ ...base, shareEnabled: false }).decision.kind, 'guidance');
+  assert.equal(evaluateCompanion({ ...base, skippedMessageKeys: new Set(['share']) }).decision.kind, 'guidance');
+  assert.equal(evaluateCompanion({ ...base, lastOfferDay: '2026-10-15' }).decision.kind, 'guidance', 'pas dans les 14 jours après une offre');
+  assert.equal(evaluateCompanion({ ...base, lastOfferDay: '2026-10-01' }).decision.kind, 'share');
+  assert.equal(evaluateCompanion({ ...base, services: { ...base.services, online: false } }).decision.kind, 'guidance');
+});

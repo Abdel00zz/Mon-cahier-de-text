@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { postponeMessage, postponedKeys, recordMessageView, type CompanionMemory } from '@/domain/assistant/companionMemory';
+import { completeMessage, postponeMessage, postponedKeys, recordMessageView, type CompanionMemory } from '@/domain/assistant/companionMemory';
 import { readCompanionMemory, writeCompanionMemory } from '@/infrastructure/storage/companionMemoryStore';
 
 /** Reports et vues du compagnon, persistés par compte pour ne pas répéter le même message à chaque visite. */
@@ -22,9 +22,10 @@ export function useCompanionMemory(owner: string | undefined, today: string) {
 
   const postpone = useCallback((key: string) => update(current => postponeMessage(current, key, Date.now())), [update]);
   const view = useCallback((key: string) => update(current => recordMessageView(current, key, today, Date.now())), [update, today]);
+  const complete = useCallback((key: string) => update(current => completeMessage(current, key, Date.now())), [update]);
   const reset = useCallback(() => update(() => ({})), [update]);
   // Recalculé à chaque changement de jour : un report échu ramène son message.
   const postponed = useMemo(() => postponedKeys(memory, Date.now()), [memory, today]);
   const seenToday = useCallback((key: string) => memory[key]?.lastDay === today, [memory, today]);
-  return { postponed, postpone, view, reset, seenToday };
+  return { postponed, postpone, complete, view, reset, seenToday };
 }

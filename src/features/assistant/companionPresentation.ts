@@ -12,12 +12,14 @@ import { companionCalendarMessage } from './companionCalendarCopy';
 import { companionClassName } from './companionClassName';
 import { conversationCopy } from '../messages/conversationCopy';
 import { withBriefing } from './companionBriefingCopy';
+import { companionShareMessage } from './companionShareCopy';
 
 /** Text is a projection of the chosen decision; presentation does not choose another class or action. */
 export function companionMessage(snapshot: CompanionBrainSnapshot, locale: AppLocale, today: string, recovering: boolean): CompanionMessage {
   const { decision } = snapshot;
   if (decision.kind === 'install-app') return companionInstallAppMessage(locale);
   if (decision.kind === 'enable-notifications') return companionEnableNotificationsMessage(locale, decision.mode);
+  if (decision.kind === 'share') return companionShareMessage(locale);
   if (decision.kind === 'calendar') return companionCalendarMessage(decision.notice, locale, snapshot.target?.name);
   let message: CompanionMessage;
   if (decision.kind === 'guidance') {

@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalSt
 import type { AppConfig, AppLocale, ClassEvaluationEntry, ClassInfo, LessonsData } from '@/types';
 import type { GuidanceConfig } from '@/domain/assistant/classGuidance';
 import { isServiceDecision, resolveNotificationPrompt } from '@/domain/assistant/companionDecision';
+import { shareApp } from '@/platform/shareApp';
 import { defaultNotificationSettings } from '@/hooks/useConfigManager';
 import { AssistantPopover } from './AssistantPopover';
 import { PwaInstallModal } from './PwaInstallModal';
@@ -136,6 +137,7 @@ export function ClassAssistant({
     pwaInstallRequired: pwaState.shouldAskInstall, notificationPrompt,
     skippedTaskIds: postponed.taskIds,
     skippedMessageKeys: postponed.messageKeys,
+    shareEnabled: true, lastOfferDay: postponed.lastOfferDay,
     services: { authenticated: Boolean(messaging?.enabled), online, syncStatus, transfer: progress.state,
       inboxLoaded: messaging?.loaded ?? false, inboxFailed: messaging?.failed ?? false, messages: messaging?.messages ?? [] },
   }, observation), [observation, classes, config, calendar, today, preferredClassId, visibleClassIds, activeSessionClassIds, scheduleStatusByClassId,
@@ -180,6 +182,10 @@ export function ClassAssistant({
   const hasMoreTasksAfterSkip = decision.kind === 'guidance' && Boolean(brain.selectedTask) && brain.tasks.length > 1;
   const runAction = (action: CompanionAction) => {
     if (action.type === 'install-app') { void triggerPwaInstall(); }
+    else if (action.type === 'share-app') {
+      // Annuler la feuille de partage n'est pas un refus : le message reste disponible.
+      void shareApp(locale).then(outcome => { if (outcome !== 'cancelled') memory.complete('share'); });
+    }
     else if (action.type === 'enable-notifications') {
       if (action.mode === 'settings') {
         void openCompanionNotificationSettings(onOpenNotifications);

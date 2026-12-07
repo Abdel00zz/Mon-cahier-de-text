@@ -3,7 +3,7 @@
  *
  * Sans elle, chaque rechargement remettait le même message au premier plan.
  * Les clés sont celles du cerveau (`skipKey`) : `task:<id>`, `offer:<classe>`,
- * `calendar:…`, `reply:<id>`, `install-app`, `enable-notifications`.
+ * `calendar:…`, `reply:<id>`, `install-app`, `enable-notifications`, `share`.
  *
  * - « Plus tard » reporte un message pour une durée adaptée à sa nature :
  *   un problème réel revient le lendemain, une proposition facultative bien plus tard.
@@ -25,9 +25,11 @@ const DAY = 24 * HOUR;
 /** Toutes les propositions de contenu, quelle que soit la classe. */
 export const ALL_OFFERS_KEY = 'offer:*';
 const OPTIONAL_VIEW_LIMIT = 3;
+/** Recommander l'app à un collègue. */
+export const SHARE_KEY = 'share';
 
 function isOptional(key: string): boolean {
-  return key.startsWith('offer:') || key.startsWith('calendar:') || key === 'install-app' || key === 'enable-notifications';
+  return key.startsWith('offer:') || key.startsWith('calendar:') || key === 'install-app' || key === 'enable-notifications' || key === SHARE_KEY;
 }
 
 /** Durée d'un report « Plus tard », selon la nature du message. */
@@ -37,6 +39,7 @@ function postponeDuration(key: string): number {
   if (key.startsWith('offer:')) return 30 * DAY;
   if (key === 'install-app' || key === 'enable-notifications') return 21 * DAY;
   if (key.startsWith('reply:')) return 7 * DAY;
+  if (key === SHARE_KEY) return 60 * DAY;
   return DAY;
 }
 
@@ -46,6 +49,11 @@ export function postponeMessage(memory: CompanionMemory, key: string, now: numbe
   // Refuser une proposition de contenu, c'est les refuser toutes pour un temps.
   if (key.startsWith('offer:')) next[ALL_OFFERS_KEY] = { until };
   return next;
+}
+
+/** Le message a été suivi d'effet (lien envoyé) : il ne revient pas avant six mois. */
+export function completeMessage(memory: CompanionMemory, key: string, now: number): CompanionMemory {
+  return { ...memory, [key]: { until: now + (key === SHARE_KEY ? 180 * DAY : postponeDuration(key)) } };
 }
 
 /** Une ouverture du panneau sur ce message ; une seule comptée par journée. */
@@ -66,14 +74,17 @@ export function postponedKeys(memory: CompanionMemory, now: number) {
   const classIds = new Set<string>();
   const messageKeys = new Set<string>();
   let offersPaused = false;
+  // Dernière journée où une offre de contenu a été lue : le robot n'enchaîne pas deux sollicitations.
+  let lastOfferDay: string | undefined;
   for (const [key, entry] of Object.entries(memory)) {
+    if (key.startsWith('offer:') && entry.lastDay && (!lastOfferDay || entry.lastDay > lastOfferDay)) lastOfferDay = entry.lastDay;
     if (!entry.until || entry.until <= now) continue;
     if (key === ALL_OFFERS_KEY) offersPaused = true;
     else if (key.startsWith('task:')) taskIds.add(key.slice(5));
     else if (key.startsWith('offer:')) classIds.add(key.slice(6));
     else messageKeys.add(key);
   }
-  return { taskIds, classIds, messageKeys, offersPaused };
+  return { taskIds, classIds, messageKeys, offersPaused, lastOfferDay };
 }
 
 /** Oublie les reports échus et les vues anciennes : la mémoire reste petite. */

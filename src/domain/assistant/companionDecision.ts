@@ -56,6 +56,8 @@ export interface CompanionSignals {
   messages: readonly AdminMessage[];
   hasNotebookReader: boolean;
   hasContentSuggestion?: boolean;
+  /** Une semaine bien tenue : moment possible pour recommander l'app. */
+  hasShareMoment?: boolean;
   calendarNotice?: CompanionCalendarNotice;
   pwaInstallRequired?: boolean;
   notificationPrompt?: CompanionNotificationPrompt;
@@ -66,7 +68,7 @@ export type CompanionDecision =
   | { kind: 'enable-notifications'; mode: CompanionNotificationPrompt }
   | { kind: 'reply'; reply: AdminMessage }
   | { kind: 'calendar'; notice: CompanionCalendarNotice }
-  | { kind: 'guidance' | 'offer' | 'sync-error' | 'checking' | 'inbox-error' };
+  | { kind: 'guidance' | 'offer' | 'share' | 'sync-error' | 'checking' | 'inbox-error' };
 
 const UNSETTLED_STEPS: ReadonlySet<string> = new Set(['create', 'checking', 'notebook-empty', 'notebook-unavailable']);
 
@@ -95,10 +97,12 @@ export function decideCompanion(signals: CompanionSignals): CompanionDecision {
   // Device setup is optional. It must never obscure a real class, reply or recovery action.
   if (signals.online && signals.pwaInstallRequired) return { kind: 'install-app' };
   if (signals.online && signals.notificationPrompt) return { kind: 'enable-notifications', mode: signals.notificationPrompt };
-  return { kind: canSuggestContent ? 'offer' : 'guidance' };
+  if (canSuggestContent) return { kind: 'offer' };
+  // En dernier : recommander l'app ne passe jamais devant un besoin de l'enseignant.
+  return { kind: signals.online && servicesSettled && signals.hasShareMoment ? 'share' : 'guidance' };
 }
 
-const CONTENT_DECISIONS: ReadonlySet<CompanionDecision['kind']> = new Set(['guidance', 'offer', 'reply', 'calendar', 'install-app', 'enable-notifications']);
+const CONTENT_DECISIONS: ReadonlySet<CompanionDecision['kind']> = new Set(['guidance', 'offer', 'share', 'reply', 'calendar', 'install-app', 'enable-notifications']);
 /** Les décisions de service (synchronisation, boîte de messages, vérification) parlent de l'app, pas de la classe. */
 export function isServiceDecision(kind: CompanionDecision['kind']): boolean {
   return !CONTENT_DECISIONS.has(kind);

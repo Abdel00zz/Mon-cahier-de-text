@@ -13,10 +13,11 @@ import type { NotebookActivity } from './notebookActivity';
 import { createNotebookSnapshot } from './notebookSnapshot';
 import { recordedSessionDates } from './notebookFollowup';
 import { pedagogicalTasks } from './pedagogicalTasks';
+import { isShareMoment } from './shareMoment';
 
 type ServiceSignals = Omit<
   CompanionSignals,
-  'guidance' | 'hasContentSuggestion' | 'hasNotebookReader' | 'calendarNotice' | 'pwaInstallRequired' | 'notificationPrompt'
+  'guidance' | 'hasContentSuggestion' | 'hasShareMoment' | 'hasNotebookReader' | 'calendarNotice' | 'pwaInstallRequired' | 'notificationPrompt'
 >;
 export interface CompanionBrainInput {
   classes: readonly ClassInfo[];
@@ -40,6 +41,10 @@ export interface CompanionBrainInput {
   notificationPrompt?: CompanionNotificationPrompt;
   skippedTaskIds?: ReadonlySet<string>;
   skippedMessageKeys?: ReadonlySet<string>;
+  /** Proposer « Recommander à un collègue » quand la semaine est bien tenue. */
+  shareEnabled?: boolean;
+  /** Dernière journée où une offre a été lue (mémoire) : pas de recommandation dans les 14 jours. */
+  lastOfferDay?: string;
 }
 /** Point du jour quand rien n'est à corriger : des données réelles plutôt qu'un « tout va bien » figé. */
 export interface CompanionBriefing {
@@ -49,7 +54,7 @@ export interface CompanionBriefing {
 }
 export type CompanionAction =
   | GuidanceAction
-  | { type: 'install-app' | 'retry-sync' | 'retry-inbox' | 'read-reply' | 'request-content' | 'none' }
+  | { type: 'install-app' | 'retry-sync' | 'retry-inbox' | 'read-reply' | 'request-content' | 'share-app' | 'none' }
   | { type: 'enable-notifications'; mode: CompanionNotificationPrompt };
 
 function selectAction(decision: CompanionDecision, fallback: GuidanceAction, checking: boolean, isStandby = false): CompanionAction {
@@ -60,6 +65,7 @@ function selectAction(decision: CompanionDecision, fallback: GuidanceAction, che
     case 'inbox-error': return { type: 'retry-inbox' };
     case 'reply': return { type: 'read-reply' };
     case 'offer': return { type: 'request-content' };
+    case 'share': return { type: 'share-app' };
     case 'guidance': return checking || isStandby ? { type: 'none' } : fallback;
     default: return { type: 'none' };
   }
@@ -154,6 +160,8 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
       calendarNotice,
       hasNotebookReader: Boolean(snapshot.read),
       hasContentSuggestion: Boolean(candidate),
+      hasShareMoment: guidance.step === 'ready' && !candidate && !relevantCalendar && shareAllowed(input)
+        && isShareMoment(input.classes, snapshot.read, input.today, input.now),
       pwaInstallRequired: input.pwaInstallRequired && !input.skippedMessageKeys?.has('install-app'),
       notificationPrompt: effectiveNotificationPrompt,
     });
@@ -204,7 +212,8 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
         availableSessions: pace.availableSessions, teachingEnd: pace.teachingEnd, projectedFinish: pace.projectedFinish } } : {}),
       checkedClasses: [...snapshot.reads.values()].filter(value => value.status === 'read').length,
     } : undefined;
-    const skipKey = isInstallApp ? 'install-app'
+    const skipKey = decision.kind === 'share' ? 'share'
+      : isInstallApp ? 'install-app'
       : isEnableNotifications ? 'enable-notifications'
       : decision.kind === 'offer' && contentSuggestion ? `offer:${contentSuggestion.target.id}`
       : decision.kind === 'calendar' && calendarKey ? calendarKey
@@ -241,6 +250,13 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
         pending: pendingTasks.length, observedAt: input.now },
     };
   };
+}
+
+/** Recommander l'app reste rare : jamais reporté, jamais juste après une offre de contenu. */
+function shareAllowed(input: CompanionBrainInput): boolean {
+  if (!input.shareEnabled || input.skippedMessageKeys?.has('share')) return false;
+  if (!input.lastOfferDay) return true;
+  return Date.parse(`${input.today}T12:00:00Z`) - Date.parse(`${input.lastOfferDay}T12:00:00Z`) >= 14 * 86_400_000;
 }
 
 export function evaluateCompanion(input: CompanionBrainInput) {
