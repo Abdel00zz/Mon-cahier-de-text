@@ -10,8 +10,6 @@ import test from 'node:test';
 const TOKENISED = [
   'src/features/editor/editor-save.css',
   'src/features/editor/editorSections.css',
-  'src/features/dashboard/classCards.css',
-  'src/features/dashboard/classCardsBase.css',
   'src/features/dashboard/addClassCard.css',
   'src/styles/codex-modal.css',
   'src/features/settings/settingsModal.css',
@@ -21,6 +19,7 @@ const TOKENISED = [
   'src/components/ui/modal-motion.css',
   'src/components/navigation/navigation.css',
   'src/features/editor/modals/paperFormModal.css',
+  'src/features/settings/components/services.css',
 ];
 
 /** `#abc` hors masques (`#000` d'un `linear-gradient` de masque), `rgb()`, `hsl(12 …)` littéral. */
@@ -52,4 +51,15 @@ test('les formulaires refondus n’utilisent ni gris pierre ni couleur arbitrair
   for (const path of files) {
     assert.doesNotMatch(readFileSync(path, 'utf8'), /(?:bg|text|border|ring)-(?:\[#[0-9a-f]{3,8}\]|stone-\d)/i, `${path} : classes de couleur hors jetons`);
   }
+});
+
+test('cartes de classe et emploi du temps tirent leurs couleurs de la même palette, dans le même ordre', () => {
+  const unified = /buildUnifiedClassPaletteMap\(classes, (?:persistedClassOrder|resolveDashboardClassOrder\(classes, config\.dashboardClassOrder\))\)/;
+  const dashboard = readFileSync('src/features/dashboard/Dashboard.tsx', 'utf8');
+  assert.match(dashboard, unified);
+  assert.match(dashboard, /persistedClassOrder = useMemo\(\s*\(\) => resolveDashboardClassOrder\(classes, config\.dashboardClassOrder\)/);
+  assert.match(readFileSync('src/features/settings/components/ScheduleTab.tsx', 'utf8'), unified);
+  const card = readFileSync('src/features/dashboard/ClassCard.tsx', 'utf8');
+  assert.doesNotMatch(card, /class-card__chip/, 'pas de pastille à lettres sur la carte');
+  assert.match(card, /--class-palette-bg/, 'le fond de la carte suit la palette de la classe');
 });

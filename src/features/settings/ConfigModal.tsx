@@ -202,7 +202,6 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
       ) : <span className="hub-titlebar" data-codex-title>{t('settings.title')}</span>}
       maxWidth="lg"
       mobilePresentation="dialog"
-      hideClose
       className="hub-modal settings-modal-frame settings-modal-sheet liquid-modal overflow-hidden"
       headerClassName="hub-modal-header"
       bodyClassName="hub-modal-body settings-modal-body"

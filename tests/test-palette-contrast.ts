@@ -3,7 +3,7 @@ import { readPalettes } from './readPalettes';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { buildUnifiedClassPaletteMap } from '../src/features/dashboard/departmentPalette';
+import { KEEP_TONES } from '../src/platform/keepTheme';
 
 /*
  * Garde-fou chromatique.
@@ -173,44 +173,57 @@ test('le numéro de groupe porte une encre pleine et reste décoratif', () => {
   assert.match(watermark, /-webkit-text-stroke: 1\.5px hsl\(var\(--card\)\)/);
 });
 
-test('la pastille de classe garde un contraste AA sur chaque palette, en clair comme en sombre', () => {
+test('le numéro sur la fiche conserve un contraste AA sur les huit tons dans les deux thèmes', () => {
   const cardCss = [new URL('../src/features/dashboard/classCardsBase.css', import.meta.url), new URL('../src/features/dashboard/classCards.css', import.meta.url)].map(url => readFileSync(url, 'utf8')).join('\n');
-  assert.match(cardCss, /--class-tone: var\(--class-palette-secondary/, 'la pastille suit la palette de la classe');
-  assert.match(cardCss, /--class-chip-ink: hsl\(var\(--card\)\)/, 'code clair sur le ton en mode clair');
-  assert.doesNotMatch(cardCss, /--class-paper|--class-pill-bg|rgb\(255 255 255/, 'plus de papier crème ni de reflet blanc');
-  const weight = (name: string) => Number(cardCss.match(new RegExp(`--${name}: color-mix\\(in srgb, var\\(--class-tone\\) (\\d+)%`))![1]) / 100;
-  const chipBgWeight = weight('class-chip-bg');
-  const chipInkWeight = weight('class-chip-ink');
-  const parse = (color: string): Rgb => {
-    if (color.startsWith('#')) return { r: parseInt(color.slice(1, 3), 16), g: parseInt(color.slice(3, 5), 16), b: parseInt(color.slice(5, 7), 16) };
-    const [h, s, l] = color.match(/[\d.]+/g)!.map(Number);
-    return hslToRgb([h, s, l]);
-  };
-  const mix = (tone: Rgb, base: Rgb, weightOfTone: number): Rgb => ({
-    r: tone.r * weightOfTone + base.r * (1 - weightOfTone),
-    g: tone.g * weightOfTone + base.g * (1 - weightOfTone),
-    b: tone.b * weightOfTone + base.b * (1 - weightOfTone),
+  const paperWeight = Number(cardCss.match(/--class-paper: color-mix\(in srgb, hsl\(var\(--card\)\) (\d+)%/)![1]) / 100;
+  const lightPaper = cardCss.match(/--class-paper: hsl\(([\d.]+) ([\d.]+)% ([\d.]+)%\)/);
+  assert.ok(lightPaper, 'la fiche claire utilise un papier neutre');
+  const paperRgb = hslToRgb([Number(lightPaper[1]), Number(lightPaper[2]), Number(lightPaper[3])]);
+  const hexToRgb = (hex: string): Rgb => ({
+    r: parseInt(hex.slice(1, 3), 16),
+    g: parseInt(hex.slice(3, 5), 16),
+    b: parseInt(hex.slice(5, 7), 16),
   });
-  const ratioRgb = (a: Rgb, b: Rgb) => {
-    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  const mix = (base: Rgb, coat: Rgb, weight: number): Rgb => ({
+    r: base.r * (1 - weight) + coat.r * weight,
+    g: base.g * (1 - weight) + coat.g * weight,
+    b: base.b * (1 - weight) + coat.b * weight,
+  });
+  const ratioRgb = (foreground: Rgb, background: Rgb): number => {
+    const a = luminance(foreground);
+    const b = luminance(background);
+    const [high, low] = a > b ? [a, b] : [b, a];
     return (high + 0.05) / (low + 0.05);
   };
-  const classes = [
-    ...['coral', 'lavender', 'mint', 'sky', 'sand', 'rose'].map((color, index) => ({ id: `t${index}`, color })),
-    ...Array.from({ length: 24 }, (_, index) => ({ id: `h${index}`, color: `class-hue:${index * 15}` })),
-  ];
-  const lightCard = hslToRgb(hslTriplet(lightCss, 'card'));
-  const darkCard = hslToRgb(hslTriplet(darkCss, 'card'));
-  const darkInk = hslToRgb(hslTriplet(darkCss, 'foreground'));
+  const toneRules = (tone: string) => [...css.matchAll(new RegExp(`(?:^|\\n)([^\\n{}]*)\\[data-keep-tone="${tone}"\\]\\s*\\{([^}]*)\\}`, 'g'))]
+    .map(([, prefix, body]) => ({ dark: prefix.includes('.dark'), body }));
+  const hexToken = (body: string, name: string): string => {
+    const found = body.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`));
+    assert.ok(found, `--${name} introuvable dans le ton`);
+    return found![1];
+  };
+  const inkOf = (theme: 'clair' | 'sombre') => hslToRgb(hslTriplet(theme === 'clair' ? lightCss : darkCss, 'foreground'));
+
   const failures: string[] = [];
-  for (const [id, palette] of buildUnifiedClassPaletteMap(classes)) {
-    const tone = parse(palette.secondary);
-    const light = ratioRgb(lightCard, tone);
-    const dark = ratioRgb(mix(tone, darkInk, chipInkWeight), mix(tone, darkCard, chipBgWeight));
-    if (light < 4.5) failures.push(`${id} clair : ${light.toFixed(2)}:1`);
-    if (dark < 4.5) failures.push(`${id} sombre : ${dark.toFixed(2)}:1`);
+  let floor = Number.POSITIVE_INFINITY;
+  for (const tone of KEEP_TONES) {
+    const rules = toneRules(tone);
+    const light = rules.find(rule => !rule.dark);
+    const dark = rules.find(rule => rule.dark);
+    assert.ok(light && dark, `le ton ${tone} doit être déclaré dans les deux thèmes`);
+    const cases = [
+      ['clair', cardCss.match(new RegExp(`\\.class-card\\[data-keep-tone="${tone}"\\]:not\\(\\[data-class-color\\]\\) \\{ --class-surface: (#[a-f0-9]{6})`))![1]],
+      ['sombre', hexToken(light!.body, 'keep-dark')],
+    ] as const;
+    for (const [theme, surfaceHex] of cases) {
+      const surface = theme === 'clair' ? paperRgb : mix(hexToRgb(surfaceHex), hslToRgb(hslTriplet(darkCss, 'card')), paperWeight);
+      const measured = ratioRgb(inkOf(theme), surface);
+      floor = Math.min(floor, measured);
+      if (measured < 4.5) failures.push(`${tone} en ${theme} : ${measured.toFixed(2)}:1`);
+    }
   }
-  assert.deepEqual(failures, [], `pastilles insuffisamment lisibles :\n${failures.join('\n')}`);
+  assert.deepEqual(failures, [], `numéros de groupe insuffisamment lisibles :\n${failures.join('\n')}`);
+  assert.ok(floor >= 4.5, `lisibilité du numéro de groupe : ${floor.toFixed(2)}:1`);
 });
 
 test('la couleur des barres système suit la palette, sans saut de couleur', () => {

@@ -22,7 +22,7 @@ test('a nested form stays above its parent even when an intermediate dialog clos
 test('les modales Paramètres et Aide sont des dialogues liquides à taille flexible', () => {
   const settings = readFileSync('src/features/settings/ConfigModal.tsx', 'utf8');
   assert.match(settings, /mobilePresentation="dialog"/, 'les paramètres ne sont plus une feuille');
-  assert.match(settings, /hideClose/, 'les paramètres gardent leur en-tête sans croix');
+  assert.doesNotMatch(settings, /hideClose/, 'les paramètres ont la croix de fermeture commune aux modales');
   assert.match(settings, /title=\{inSection \? \(/, 'le titre reste visible dans la barre du haut');
   assert.match(settings, /bottomNavigation=\{mobileNavigation\}/, 'la navigation mobile est intégrée à la fenêtre');
   assert.match(settings, /liquid-modal/, 'la coque des paramètres est en verre');

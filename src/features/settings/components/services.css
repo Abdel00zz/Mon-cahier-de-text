@@ -1,0 +1,96 @@
+/* Services de l'équipe : bento en deux cartes. Rayons imbriqués : carte
+   1.25rem, tuiles = carte - marge (1.25rem - .5rem). Couleurs du thème seules. */
+.services-card {
+  --services-radius: var(--ui-radius-surface, 1.25rem);
+  --services-pad: clamp(1rem, 3cqi, 1.5rem);
+  container-type: inline-size;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--services-radius);
+  background: hsl(var(--card));
+  padding: var(--services-pad);
+}
+
+.services-offer { display: grid; gap: 1.25rem; }
+
+.services-hero { display: flex; align-items: center; gap: 1rem; }
+.services-hero__text { flex: 1; min-width: 0; }
+.services-hero__title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+.services-hero__lead {
+  margin: .375rem 0 0;
+  font-size: .875rem;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+  text-wrap: pretty;
+}
+.services-hero__art { flex: none; }
+
+.services-points {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .625rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.services-point {
+  display: flex;
+  flex-direction: column;
+  gap: .625rem;
+  padding: .875rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: calc(var(--services-radius) - .5rem);
+  background: hsl(var(--muted) / .4);
+}
+.services-point__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: calc(var(--services-radius) - .875rem);
+  background: color-mix(in srgb, hsl(var(--primary)) 10%, hsl(var(--card)));
+  color: hsl(var(--primary));
+}
+.services-point__icon svg { width: 18px; height: 18px; stroke-width: 1.75; }
+.services-point__text {
+  font-size: .8125rem;
+  font-weight: 550;
+  line-height: 1.45;
+  color: hsl(var(--foreground));
+}
+
+.services-actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: .625rem; }
+.services-actions > :only-child { grid-column: 1 / -1; }
+
+.services-share { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .875rem; }
+.services-share__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground) / .8);
+}
+.services-share__icon svg { width: 18px; height: 18px; stroke-width: 1.6; }
+.services-share__text { flex: 1; min-width: 0; }
+.services-share__title { margin: 0; font-size: .9375rem; font-weight: 600; line-height: 1.4; color: hsl(var(--foreground)); }
+.services-share__hint { margin: .125rem 0 0; font-size: .8125rem; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.services-share__action { white-space: nowrap; }
+
+/* Fenêtre étroite (téléphone, panneau réduit) : tuiles en liste, actions empilées. */
+@container (max-width: 520px) {
+  .services-hero__art { display: none; }
+  .services-points { grid-template-columns: minmax(0, 1fr); }
+  .services-point { flex-direction: row; align-items: center; }
+  .services-actions { grid-template-columns: minmax(0, 1fr); }
+  .services-share__action { grid-column: 1 / -1; width: 100%; }
+}

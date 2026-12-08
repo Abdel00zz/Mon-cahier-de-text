@@ -21,11 +21,6 @@
   font-weight: 650;
   line-height: 1.4;
 }
-.settings-modal-frame .dialog-close {
-  border-color: transparent;
-  background: transparent;
-}
-.settings-modal-frame .dialog-close:focus-visible { outline-color: var(--codex-enamel); }
 .settings-modal-frame[data-has-handle='true'] .hub-modal-header.modal-pro-header {
   /* The 24 px drag handle already occupies the top of the mobile sheet. */
   padding-block: 4px 8px;

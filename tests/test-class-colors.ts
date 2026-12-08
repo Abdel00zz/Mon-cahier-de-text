@@ -1,4 +1,3 @@
-import { buildUnifiedClassPaletteMap } from '../src/features/dashboard/departmentPalette';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -57,13 +56,21 @@ test('les couleurs choisies restent intactes même pour plusieurs classes', () =
   assert.deepEqual(assignClassColors(JSON.parse(JSON.stringify(source))), source);
 });
 
-test('les cartes du dashboard portent des pastilles distinctes sur une surface neutre', () => {
+test('les huit aplats du dashboard sont distincts et les textes conservent un contraste AA', () => {
   const css = [new URL('../src/features/dashboard/classCardsBase.css', import.meta.url), new URL('../src/features/dashboard/classCards.css', import.meta.url)].map(url => readFileSync(url, 'utf8')).join('\n');
-  assert.doesNotMatch(css, /\.class-card\[data-keep-tone="[^"]+"\]/, 'plus d’aplat pastel codé en dur par ton');
-  assert.match(css, /--card-bg: hsl\(var\(--card\)\)/, 'la surface reste celle du thème');
-  const classes = ['coral', 'lavender', 'mint', 'sky', 'sand', 'rose'].map((color, index) => ({ id: `c${index}`, color }));
-  const tones = [...buildUnifiedClassPaletteMap(classes).values()].map(palette => palette.secondary);
-  assert.equal(new Set(tones).size, 6, 'six classes, six pastilles distinctes');
+  const rules = [...css.matchAll(/\.class-card\[data-keep-tone="([^"]+)"\]:not\(\[data-class-color\]\)\s*\{([^}]+)\}/g)];
+  const token = (body: string, key: string) => body.match(new RegExp(`--class-${key}: (#[a-f0-9]{6})`))![1];
+  const luminance = (hex: string) => {
+    const [r, g, b] = hex.match(/[a-f0-9]{2}/g)!.map(value => parseInt(value, 16) / 255)
+      .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * g + .0722 * b;
+  };
+  assert.equal(rules.length, 8);
+  assert.equal(new Set(rules.map(([, , body]) => token(body, 'surface'))).size, 8);
+  assert.equal(new Set(rules.map(([, , body]) => token(body, 'accent'))).size, 8);
+  for (const [, tone, body] of rules) {
+    assert.ok((luminance(token(body, 'surface')) + .05) / (luminance(token(body, 'accent')) + .05) >= 4.5, tone);
+  }
 });
 
 test('classes de même niveau et filière obtiennent des couleurs d’arrière-plan distinctes et contrastées', () => {

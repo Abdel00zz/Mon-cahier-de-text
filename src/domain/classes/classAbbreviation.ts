@@ -241,23 +241,6 @@ export interface ScheduleClassIdentity {
 }
 
 const SHORT_TIERS: Readonly<Record<string, string>> = { college1: '1AC', college2: '2AC', college3: '3AC', common: 'TC', firstBac: '1B', secondBac: '2B', prepa: 'CPGE', prepa1: '1CPGE', prepa2: '2CPGE' };
-const SHORT_TIERS_AR: Readonly<Record<string, string>> = { college1: '1إ', college2: '2إ', college3: '3إ', common: 'ج.م', firstBac: '1ب', secondBac: '2ب' };
-
-/**
- * Code court de la pastille d'une carte de classe (« 2B », « TC », « 1ب »).
- * Il se déduit du palier reconnu ; un nom libre garde ses initiales. Purement
- * décoratif : le nom complet reste porté par le titre de la carte.
- */
-export const classChipCode = (identity: Pick<ScheduleClassIdentity, 'tierKey' | 'full'>, locale: AppLocale = 'fr'): string => {
-    if (identity.tierKey) {
-        const code = (locale === 'ar' ? SHORT_TIERS_AR[identity.tierKey] : undefined) ?? SHORT_TIERS[identity.tierKey];
-        if (code) return code;
-    }
-    const words = toDisplayText(identity.full).replace(/^قسم\s+/, '').split(/\s+/u).filter(Boolean);
-    if (words.length === 1 && [...words[0]].length <= 4) return words[0].toLocaleUpperCase();
-    return words.slice(0, 2).map(word => [...word][0]).join('').toLocaleUpperCase();
-};
-
 export const scheduleClassLabel = (identity: ScheduleClassIdentity, locale: AppLocale = 'fr', compact = false): string => {
     const tier = identity.tierKey ? (compact && locale !== 'ar' ? SHORT_TIERS[identity.tierKey] : formatCompactTierLabel(identity.tierKey, locale)) : '';
     let stream = identity.streamCode

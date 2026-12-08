@@ -6,7 +6,6 @@ import { useLocale } from '@/i18n/LocaleProvider';
 import { ClassActionsMenu } from './ClassActionsMenu';
 import { classColorAttributes } from '@/domain/classes/classColors';
 import { classCardLabelFor, classIdentityFor } from '@/domain/classes/classIdentity';
-import { classChipCode } from '@/domain/classes/classAbbreviation';
 import { useClassPress } from '@/features/dashboard/hooks/useClassPress';
 import { useCardSurface } from './hooks/useCardSurface';
 import { cn } from '@/lib/utils';
@@ -43,7 +42,6 @@ const ClassCardComponent: FC<ClassCardProps> = ({
     const { isPhone, isMobileOS } = useDevice();
     const identity = useMemo(() => classIdentityFor(classInfo.name, locale), [classInfo.name, locale]);
     const label = useMemo(() => classCardLabelFor(identity, locale), [identity, locale]);
-    const chipCode = useMemo(() => classChipCode(identity, locale), [identity, locale]);
     const { surfaceRef, rippleRef, surfaceHandlers } = useCardSurface();
     const displayName = isActiveSession ? t('dashboard.session.teaching', { className: label.fullName }) : label.fullName;
     const colorAttrs = classColorAttributes(classInfo);
@@ -93,7 +91,6 @@ const ClassCardComponent: FC<ClassCardProps> = ({
 
                 {/* Contenu (de droite à gauche en RTL) : Titre & niveau à droite, Pilule horaire poussée à gauche (ms-auto), Menu ⋮ à gauche */}
                 <div className="class-card__content">
-                    {chipCode && <span className="class-card__chip" aria-hidden="true">{chipCode}</span>}
                     <div className="class-card__text-block">
                         <div className="class-card__identity" data-has-group={label.group ? "true" : undefined}>
                             <h3 style={classTitleStyle(isRtl)} title={label.fullName} className="class-card__title">

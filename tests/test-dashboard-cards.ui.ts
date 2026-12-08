@@ -117,10 +117,8 @@ test('la palette de chaque classe traverse le tableau de bord jusqu’au fond, a
   }
   const styles = ['src/features/dashboard/classCardsBase.css', 'src/features/dashboard/classCards.css'].map(path => readFileSync(path, 'utf8')).join('\n');
   assert.doesNotMatch(styles, /background-image:\s*linear-gradient\(/, 'plus aucune couche de fond sur les cartes');
-  assert.match(styles, /background:\s*var\(--card-bg\)/, 'une seule surface, sans dégradé');
-  assert.match(styles, /--card-bg:\s*hsl\(var\(--card\)\)/, 'la carte reste la surface du thème, sans aplat pastel');
-  assert.match(styles, /\.dark \.class-card\s*\{[\s\S]*?--class-chip-bg:\s*color-mix/, 'la pastille reste désaturée en mode sombre');
-  for (const card of cards) assert.match(card.html, /class="class-card__chip" aria-hidden="true">[^<]+</, `pastille décorative de ${card.id}`);
+  assert.match(styles, /background:\s*var\(--card-bg/, 'une seule surface pastel, sans dégradé');
+  assert.match(styles, /\.dark \.class-card\s*\{[\s\S]*?--card-bg:\s*color-mix/, 'les couleurs restent désaturées en mode sombre');
   assert.doesNotMatch(styles, /Surface unique, encre unique/, 'aucune règle finale ne neutralise les palettes');
 });
 
