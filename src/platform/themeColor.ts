@@ -1,14 +1,17 @@
-/** Android accepts hex colors; the browser resolves the actual surface to RGB. */
-export function rgbToHex(value: string): string | null {
-  const match = /^rgba?\(\s*(\d+(?:\.\d+)?)\s*[, ]\s*(\d+(?:\.\d+)?)\s*[, ]\s*(\d+(?:\.\d+)?)(?:\s*[,/]\s*1(?:\.0+)?)?\s*\)$/.exec(value);
-  if (!match) return null;
-  const channels = match.slice(1).map(Number);
-  if (channels.some(channel => channel < 0 || channel > 255)) return null;
-  return `#${channels.map(channel => Math.round(channel).toString(16).padStart(2, '0')).join('')}`;
-}
+const BACKGROUNDS: Record<string, [string, string]> = {
+  ardoise: ['#f6f7f9', '#0c0f17'],
+  minerale: ['#f6f8f9', '#13181b'],
+  manuscrit: ['#f8f6f2', '#14171f'],
+  nuit: ['#f6f7f9', '#0d111c'],
+  epure: ['#f7f7f8', '#131416'],
+  revision: ['#f6f5fa', '#13101e'],
+};
 
 export function readThemeBackground(): string {
-  return rgbToHex(getComputedStyle(document.body).backgroundColor)
-    ?? (document.documentElement.classList.contains('dark') ? '#0c0f17' : '#f6f7f9');
+  if (typeof document === 'undefined') return '#f6f7f9';
+  const root = document.documentElement;
+  const palette = root.dataset.palette || 'ardoise';
+  const isDark = root.classList.contains('dark');
+  const pair = BACKGROUNDS[palette] ?? BACKGROUNDS.ardoise;
+  return pair[isDark ? 1 : 0];
 }
-

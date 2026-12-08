@@ -1,22 +1,39 @@
 import type { NotebookContentOrigin } from '../../types';
-import { updateClassMetadata } from '../../domain/classes/classMetadata';
-import { CLASS_STORAGE_KEY, readStoredClasses } from './localClassStorage';
-import { markClassesListDirty, notifyClassesChanged } from '../sync/syncBus';
-import { logger } from '../../lib/logger';
+import { readStorageItem, writeStorageItem } from './safeStorage';
 
-/** Record only an explicit teacher choice. Uses the existing class metadata sync, without a new request. */
-export function recordNotebookOrigin(classId: string, origin: NotebookContentOrigin, isActive: () => boolean): void {
-  if (!isActive()) return;
-  try {
-    const classes = readStoredClasses();
-    const current = classes.find(item => item.id === classId);
-    if (!current || current.notebookContentOrigin === origin) return;
-    localStorage.setItem(CLASS_STORAGE_KEY, JSON.stringify(classes.map(item => item.id === classId
-      ? updateClassMetadata(item, { notebookContentOrigin: origin }) : item)));
-    markClassesListDirty();
-    notifyClassesChanged();
-  } catch (error) {
-    // Optional guidance metadata must never discard or block the teacher's notebook.
-    logger.warn('Notebook origin could not be recorded', error);
+const ORIGIN_KEY_PREFIX = 'notebookOrigin_v1_';
+const VALID_ORIGINS = new Set<NotebookContentOrigin>(['personal', 'predefined', 'imported']);
+
+export function normalizeNotebookOrigin(value: unknown): NotebookContentOrigin | undefined {
+  if (typeof value === 'string' && VALID_ORIGINS.has(value as NotebookContentOrigin)) {
+    return value as NotebookContentOrigin;
   }
+  if (value && typeof value === 'object' && 'source' in value) {
+    const source = (value as { source?: unknown }).source;
+    if (typeof source === 'string' && VALID_ORIGINS.has(source as NotebookContentOrigin)) {
+      return source as NotebookContentOrigin;
+    }
+  }
+  return undefined;
+}
+
+export function readNotebookOrigin(classId: string): NotebookContentOrigin | undefined {
+  const raw = readStorageItem(`${ORIGIN_KEY_PREFIX}${classId}`);
+  if (!raw) return undefined;
+  const direct = normalizeNotebookOrigin(raw);
+  if (direct) return direct;
+  try {
+    return normalizeNotebookOrigin(JSON.parse(raw));
+  } catch {
+    return undefined;
+  }
+}
+
+export function recordNotebookOrigin(
+  classId: string,
+  origin: NotebookContentOrigin,
+  isCurrent?: () => boolean,
+): void {
+  if (isCurrent && !isCurrent()) return;
+  writeStorageItem(`${ORIGIN_KEY_PREFIX}${classId}`, origin);
 }

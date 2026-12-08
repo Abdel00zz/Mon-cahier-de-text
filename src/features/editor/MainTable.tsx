@@ -25,6 +25,8 @@ import { renderDescriptionWithBold } from '@/components/typography/textFormat';
 import './editorRowReorder.css';
 import './editorReading.css';
 import './editorRefinements.css';
+import './editorSections.css';
+import './editorTypography.css';
 
 interface MainTableProps {
   supportClass?: Pick<ClassInfo, 'id' | 'name'> & Partial<Pick<ClassInfo, 'createdAt' | 'subject'>>;

@@ -25,11 +25,17 @@
   /* The 24 px drag handle already occupies the top of the mobile sheet. */
   padding-block: 4px 8px;
 }
-.settings-modal-frame .settings-shell { min-height: 0; }
+.settings-modal-frame .settings-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 .settings-modal-frame .settings-nav {
   width: 14rem;
+  flex: none;
+  flex-direction: column;
   align-self: stretch;
-  padding: 16px 10px 10px;
+  padding: 16px 10px 12px;
   border-inline-end: 1px solid var(--settings-rule);
   background: hsl(var(--muted) / .4);
 }
@@ -42,7 +48,7 @@
   padding: 6px 12px;
   border: 0;
   border-radius: 10px;
-  color: color-mix(in srgb, hsl(var(--foreground)) 76%, var(--codex-stone));
+  color: hsl(var(--foreground) / .78);
   font-size: .875rem;
   font-weight: 500;
   line-height: 1.4;
@@ -77,13 +83,16 @@
   border-top: 1px solid var(--settings-rule);
 }
 .settings-modal-frame .settings-scroll {
+  flex: 1;
+  min-width: 0;
   margin: 0;
   padding: 20px var(--settings-inset) 28px;
   min-height: 0;
+  overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-mask-image: none;
   mask-image: none;
-  background: var(--codex-stone);
+  background: var(--codex-stone, hsl(var(--background)));
 }
 .settings-modal-frame .settings-section__body { border-color: var(--settings-rule); }
 .settings-modal-frame .settings-section__body > :not(:first-child) { border-color: var(--settings-rule); }
@@ -99,12 +108,33 @@
 }
 @media (min-width: 1024px) {
   .settings-modal-frame.modal-motion-surface {
-    height: fit-content;
-    min-height: 0;
+    width: min(92vw, 940px);
+    max-width: 940px;
+    height: min(84dvh, 760px);
+    min-height: 540px;
     max-height: min(86dvh, 760px);
-    border-radius: 28px;
+    border-radius: 24px;
   }
-  .settings-modal-frame .settings-shell { flex: 1; }
+  .settings-modal-frame.modal-motion-surface .modal-pro-header {
+    border-bottom: 1px solid var(--settings-rule);
+    padding-block: 14px;
+  }
+  .settings-modal-frame .modal-body.settings-modal-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .settings-modal-frame .settings-shell {
+    flex: 1;
+    flex-direction: row;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .settings-modal-frame .settings-nav {
+    overflow-y: auto;
+  }
 }
 @media (max-width: 639px) {
   .settings-modal-frame { --settings-inset: 14px; }

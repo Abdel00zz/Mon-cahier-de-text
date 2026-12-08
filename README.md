@@ -46,22 +46,20 @@ La grille `timetable` est la source de vérité de l’emploi du temps. Les `sch
 | `src/domain/` | Modules métier par domaine : calendrier, classes, curriculum, cahier, évaluations et notifications |
 | `src/infrastructure/` | Stockage, synchronisation, push, notifications locales et impression |
 | `src/components/` | UI partagée : navigation, support et typographie |
-| `src/hooks/`, `src/contexts/` | État React partagé ; les hooks propres à un écran restent dans sa feature |
-| `src/lib/`, `src/platform/` | Outils communs et intégration aux appareils |
-| `src/constants/`, `src/types.ts`, `src/i18n/` | Types, constantes, traductions et contexte de langue |
+| `src/hooks/`, `src/state/` | État React et stores partagés ; les hooks propres à un écran restent dans sa feature |
+| `src/lib/`, `src/platform/` | Outils communs, configuration (`src/lib/config/`) et intégration aux appareils |
+| `src/constants/`, `src/types/`, `src/i18n/` | Types, constantes, traductions et contexte de langue |
 | `src/admin/` | Interface d’administration, compilée séparément |
-| `src/styles/` | Styles globaux : thème, jetons de design et animations |
+| `src/styles/` | Styles globaux : thèmes, collection typographique, jetons de design et animations |
 | `api/` | Fonctions serverless, authentification, Redis et push |
-| `server/` | Serveur local ; simulations des API dans `server/dev/` |
-| `build/` | Budget des bundles et plugins Vite |
-| `tests/` | Suites de tests et leurs lanceurs |
-| `scripts/` | Validation, benchmarks, génération d’assets et aperçus de développement |
+| `scripts/` | Serveur local (`server/`), qualité et baselines (`quality/`), validation, Firebase, assets, aperçus (`previews/`) et publication (`auto_commitv2.ps1`) |
+| `tests/` | Suites de tests regroupées par domaine (`domain/`, `ui/`, `design/`, `platform/`, `api/`) |
 | `public/` | Contenus officiels, calendrier, guide et icônes |
-| `docs/` | Architecture, guides, exploitation, audits et analyses documentaires |
+| `docs/` | Feuille de route (`ROADMAP.md`), architecture, guides, exploitation, spécifications et archives |
 
 L’alias `@/` pointe vers `src/`. Les API restent à la racine pour leur découverte par Vercel. Les chemins publics, les clés de stockage et les routes de l’application restent stables.
 
-La documentation détaillée se trouve dans [docs/architecture/architecture.md](docs/architecture/architecture.md). Les bancs de prévisualisation (`scripts/guide-preview/`) ne sont pas des entrées de compilation et ne sont jamais publiés.
+La documentation détaillée se trouve dans [docs/README.md](docs/README.md), [docs/ROADMAP.md](docs/ROADMAP.md) et [docs/architecture/architecture.md](docs/architecture/architecture.md). Les bancs de prévisualisation (`scripts/previews/guide-preview/`) ne sont pas des entrées de compilation et ne sont jamais publiés.
 
 ## Développement
 
@@ -95,9 +93,9 @@ npm run check
 - `build` produit les entrées enseignant et administration ainsi que le service worker.
 - `check` exécute toute la chaîne de qualité, y compris les traductions, avec une seule vérification TypeScript. La même chaîne est rejouée par l’intégration continue (`.github/workflows/ci.yml`) ; voir [docs/architecture/infrastructure.md](docs/architecture/infrastructure.md).
 
-La publication s'effectue par `./auto_commitv2.ps1` : verrou local récupérable, blocage des secrets,
+La publication s'effectue par `./scripts/auto_commitv2.ps1` : verrou local récupérable, blocage des secrets,
 vérification des motifs de conflit, message de commit déduit des fichiers, puis push sans force-push.
-Voir `./auto_commitv2.ps1 -Help` pour les modes `-DryRun`, `-Doctor`, `-Recover` et `-NoPush`.
+Voir `./scripts/auto_commitv2.ps1 -Help` pour les modes `-DryRun`, `-Doctor`, `-Recover` et `-NoPush`.
 Son comportement est couvert par `tests/test-auto-commit.ps1` : synchronisation par rebase avec
 changements locaux, conflit de rebase (abandon propre, aucun marqueur, aucun stash) et diagnostic.
 
@@ -111,8 +109,8 @@ React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Lucide, Immer, KaTeX, Vercel
 - Mots de passe hachés avec `scrypt`.
 - Synchronisation par classe et travail hors ligne.
 - Notifications web push avec validation centralisée des types.
-- Contrôle des motifs de conflit non résolus et des fichiers sensibles par le script de publication (`auto_commitv2.ps1`).
-- Budget de 320 kB par chunk non compressé (`build/optimization.ts`) ; les écrans lourds, les modales et KaTeX sont chargés à la demande.
+- Contrôle des motifs de conflit non résolus et des fichiers sensibles par le script de publication (`scripts/auto_commitv2.ps1`).
+- Budget de 320 kB par chunk non compressé (`scripts/vite/optimization.ts`) ; les écrans lourds, les modales et KaTeX sont chargés à la demande.
 - `npm run analyze` publie la taille réelle de chaque chunk et **échoue** au-delà du budget : c'est le garde-fou budgétaire du projet.
 - Aucun script analytics tiers n'est embarqué : le premier affichage ne dépend d'aucune mesure réseau externe.
 

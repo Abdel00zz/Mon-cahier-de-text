@@ -7,7 +7,7 @@ import { scheduleClassLabel } from '@/domain/classes/classAbbreviation';
 import { classIdentityFor } from '@/domain/classes/classIdentity';
 import { resolveDashboardClassOrder } from '@/domain/classes/classOrder';
 import { teachesSeveralSubjects } from '@/domain/classes/subjectScope';
-import { useShowsSubjectLabels } from '@/contexts/SubjectScopeContext';
+import { useShowsSubjectLabels } from '@/state/SubjectScopeContext';
 import {
     TIMETABLE_DAYS,
     deriveSchedules,

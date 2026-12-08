@@ -33,13 +33,18 @@
     border-radius: 4px !important;
     background: color-mix(in srgb, currentColor 10%, transparent) !important;
     box-shadow: none !important;
-    font-family: var(--font-content);
+    font-family: var(--app-font-mono);
     font-size: max(.625rem, var(--editor-fs-badge, 10.5px)) !important;
-    font-weight: 550 !important;
-    letter-spacing: .02em;
+    font-weight: 650 !important;
+    letter-spacing: .03em;
     line-height: 1.4 !important;
     padding-inline: var(--editor-badge-padding-inline) !important;
     transition: background-color var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);
+  }
+  .editor-reading-table[data-editor-table] .editor-kind-badge[dir='rtl'] {
+    font-family: var(--notebook-arabic-body), var(--app-font-sans);
+    font-weight: 600 !important;
+    letter-spacing: 0;
   }
   /* Le sigle reste LTR ; dans une ligne arabe, l'espace vers le titre passe à gauche. */
   .editor-reading-table[data-editor-table] .editor-lesson-row[dir='rtl'] > .editor-kind-badge {

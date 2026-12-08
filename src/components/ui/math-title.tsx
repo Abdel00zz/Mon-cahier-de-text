@@ -1,4 +1,4 @@
-import { renderKatexHtml } from '@/config/katex';
+import { renderKatexHtml } from '@/lib/config/katex';
 import { splitMathText } from '@/lib/text/math';
 import { titleDirection } from '@/domain/notebook/contentDirection';
 

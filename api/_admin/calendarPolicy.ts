@@ -11,7 +11,7 @@ import {
 } from '../../src/domain/evaluations/officialStudentEvents.js';
 import { EMPTY_EVALUATION_POLICY, normalizeEvaluationAssignment, normalizeEvaluationPolicy, resolveEvaluationPolicy, validateEvaluationKindOverrides } from '../../src/domain/evaluations/evaluationPolicy.js';
 import { DEFAULT_TIMETABLE_CLOCK, DEFAULT_TIMETABLE_CLOCK_ASSIGNMENT, isValidTimetableClockOffset, normalizeTimetableClock, normalizeTimetableClockAssignment, resolveTimetableClock } from '../../src/domain/calendar/timetable.js';
-import type { EvaluationPolicy, EvaluationPolicyAssignment, TimetableClockAssignment, TimetableClockPolicy } from '../../src/types.js';
+import type { EvaluationPolicy, EvaluationPolicyAssignment, TimetableClockAssignment, TimetableClockPolicy } from '../../src/types/index.js';
 import type { AdminBody, StoredUser } from './shared.js';
 
 /** Calendrier, horloge des séances, politique du contrôle continu et bulletin officiel. */

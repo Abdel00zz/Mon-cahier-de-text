@@ -77,6 +77,9 @@
         var palettes = ['ardoise', 'minerale', 'manuscrit', 'nuit', 'epure', 'revision'];
         var palette = palettes.indexOf(stored.palette) >= 0 ? stored.palette : 'ardoise';
         html.setAttribute('data-palette', palette);
+        var fonts = ['inter-fira', 'fira-humanist', 'jakarta-dm', 'outfit-manrope', 'editorial-serif', 'geist-system'];
+        var fontPreset = fonts.indexOf(stored.fontPreset) >= 0 ? stored.fontPreset : 'inter-fira';
+        html.setAttribute('data-font', fontPreset);
         var dark = stored.theme === 'dark' || (stored.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) { html.classList.add('dark'); html.style.colorScheme = 'only dark'; }
         // Barres système et schéma natif alignés sur le fond du thème dès le

@@ -1,79 +1,131 @@
-import { messages as account } from './account';
-import { messages as addContent } from './addContent';
-import { messages as adminMessage } from './adminMessage';
-import { messages as advice } from './advice';
-import { messages as archives } from './archives';
-import { messages as assignDate } from './assignDate';
-import { messages as boot } from './boot';
-import { messages as bulkDelete } from './bulkDelete';
-import { messages as classRoster } from './classRoster';
-import { messages as common } from './common';
-import { messages as confirm } from './confirm';
-import { messages as contentType } from './contentType';
-import { messages as dashboard } from './dashboard';
-import { messages as dateReview } from './dateReview';
-import { messages as dateWarning } from './dateWarning';
-import { messages as descriptionVisibility } from './descriptionVisibility';
-import { messages as documentPreview } from './documentPreview';
-import { messages as editContent } from './editContent';
-import { messages as editor } from './editor';
-import { messages as editorNotice } from './editorNotice';
-import { messages as emptyNotebook } from './emptyNotebook';
-import { messages as evaluations } from './evaluations';
-import { messages as evaluationsSheet } from './evaluationsSheet';
-import { messages as evaluations_2 } from './evaluations_2';
-import { messages as language } from './language';
-import { messages as loading } from './loading';
-import { messages as manageLessons } from './manageLessons';
-import { messages as notifications } from './notifications';
-import { messages as print } from './print';
-import { messages as remark } from './remark';
-import { messages as schedule } from './schedule';
-import { messages as selection } from './selection';
-import { messages as sessionAlert } from './sessionAlert';
-import { messages as settings } from './settings';
-import { messages as support } from './support';
-import { messages as sync } from './sync';
-import { messages as toolbar } from './toolbar';
-import { messages as transfer } from './transfer';
+import { arMessages } from '../ar';
 
 export const frMessages: Record<string, string> = {
-  ...account,
-  ...addContent,
-  ...adminMessage,
-  ...advice,
-  ...archives,
-  ...assignDate,
-  ...boot,
-  ...bulkDelete,
-  ...classRoster,
-  ...common,
-  ...confirm,
-  ...contentType,
-  ...dashboard,
-  ...dateReview,
-  ...dateWarning,
-  ...descriptionVisibility,
-  ...documentPreview,
-  ...editContent,
-  ...editor,
-  ...editorNotice,
-  ...emptyNotebook,
-  ...evaluations,
-  ...evaluationsSheet,
-  ...evaluations_2,
-  ...language,
-  ...loading,
-  ...manageLessons,
-  ...notifications,
-  ...print,
-  ...remark,
-  ...schedule,
-  ...selection,
-  ...sessionAlert,
-  ...settings,
-  ...support,
-  ...sync,
-  ...toolbar,
-  ...transfer,
+  ...arMessages,
+  'common.save': 'Enregistrer',
+  'common.saved': 'Enregistré',
+  'common.saving': 'Enregistrement…',
+  'common.cancel': 'Annuler',
+  'common.close': 'Fermer',
+  'common.delete': 'Supprimer',
+  'common.edit': 'Modifier',
+  'common.add': 'Ajouter',
+  'common.confirm': 'Confirmer',
+  'common.back': 'Retour',
+  'common.next': 'Suivant',
+  'common.search': 'Rechercher',
+  'common.loading': 'Chargement…',
+  'common.retry': 'Réessayer',
+  'common.today': 'Aujourd’hui',
+  'common.print': 'Imprimer',
+  'dashboard.title': 'Mes classes',
+  'dashboard.classes': 'Mes classes',
+  'dashboard.openEvaluations': 'Contrôle continu et activités',
+  'dashboard.addClass': 'Ajouter une classe',
+  'dashboard.emptyTitle': 'Créez votre première classe',
+  'dashboard.emptyDescription': 'Ajoutez une classe pour organiser vos séances et remplir votre cahier de textes.',
+  'dashboard.emptySubtitle': 'Ajoutez une classe pour organiser vos séances et remplir votre cahier de textes.',
+  'dashboard.classList': 'Liste des classes',
+  'dashboard.deleteNotebookTitle': 'Supprimer la classe « {name} » ?',
+  'dashboard.deleteNotebookDescription': 'Action définitive. Les séances et données de cette classe seront supprimées.',
+  'dashboard.deleteNotebookConfirmHint': 'Saisissez « {name} » tel quel pour confirmer la suppression.',
+  'dashboard.actions': 'Actions',
+  'dashboard.display': 'Affichage',
+  'dashboard.displaySwitch': 'Affichage : {current}. Passer à {next}.',
+  'dashboard.display.list': 'Liste',
+  'dashboard.display.single': 'Une classe par ligne',
+  'dashboard.display.double': 'Deux classes par ligne',
+  'dashboard.display.triple': 'Trois classes par ligne',
+  'dashboard.openClass': 'Ouvrir {className}',
+  'dashboard.classActions': 'Actions pour {className}',
+  'dashboard.classSettings': 'Paramètres',
+  'dashboard.delete': 'Supprimer la classe',
+  'dashboard.session.teaching': 'Vous enseignez actuellement à {className}',
+  'editor.titlePlaceholder': 'Élément sans titre',
+  'editor.searchPlaceholder': 'Rechercher dans le cahier…',
+  'editor.save': 'Enregistrer',
+  'editor.saved': 'Enregistré',
+  'editor.unsaved': 'Modifications non enregistrées',
+  'toolbar.undo': 'Annuler',
+  'toolbar.redo': 'Rétablir',
+  'toolbar.print': 'Imprimer',
+  'toolbar.evaluations': 'Évaluations',
+  'toolbar.manageLessons': 'Contenus',
+  'toolbar.dataTransfer': 'Importer / Exporter',
+  'toolbar.guide': 'Aide',
+  'settings.title': 'Paramètres',
+  'settings.back': 'Retour',
+  'settings.group.profile': 'Informations personnelles',
+  'settings.group.organization': 'Organisation',
+  'settings.group.preferences': 'Préférences',
+  'settings.group.account': 'Compte et données',
+  'settings.item.profile': 'Profil',
+  'settings.item.schedule': 'Emploi du temps',
+  'settings.item.absences': 'Absences et vacances',
+  'settings.item.appearance': 'Apparence',
+  'settings.item.notifications': 'Notifications',
+  'settings.item.account': 'Compte et sauvegarde',
+  'settings.item.services': 'Services et aide',
+  'settings.item.support': 'Guide d’utilisation',
+  'settings.card.schedule': 'Vos créneaux hebdomadaires',
+  'settings.card.profile': 'Nom, établissement et matières',
+  'settings.card.appearance': 'Thèmes, polices, taille du texte et langue',
+  'settings.card.notifications': 'Rappels et alertes de séances',
+  'settings.card.absences': 'Certificats médicaux et autorisations',
+  'settings.card.account': 'Sauvegarde et synchronisation cloud',
+  'settings.card.support': 'Guide d’utilisation et accompagnement',
+  'settings.card.services': 'Assistance, contact et partage de l’application',
+  'settings.appearance.themeTitle': 'Mode d’affichage',
+  'settings.appearance.themeLight': 'Clair',
+  'settings.appearance.themeDark': 'Sombre',
+  'settings.appearance.themeSystem': 'Système',
+  'settings.appearance.textSizeTitle': 'Taille du texte',
+  'settings.appearance.textSizeDesc': 'Interface et cahier',
+  'settings.appearance.textSize.sm': 'Compact',
+  'settings.appearance.textSize.md': 'Normal',
+  'settings.appearance.textSize.lg': 'Grand',
+  'settings.appearance.textSize.xl': 'Très grand',
+  'settings.appearance.paletteTitle': 'Thème de couleurs',
+  'settings.appearance.paletteHint': 'Couleurs des surfaces, de la barre latérale et des accents en clair et en sombre.',
+  'settings.appearance.palette.ardoise': 'Ardoise',
+  'settings.appearance.palette.ardoiseDesc': 'Gris bleuté clair, cartes nettes et accent cobalt',
+  'settings.appearance.palette.minerale': 'Minérale',
+  'settings.appearance.palette.mineraleDesc': 'Ardoise douce et accent vert sarcelle apaisant',
+  'settings.appearance.palette.manuscrit': 'Manuscrit',
+  'settings.appearance.palette.manuscritDesc': 'Papier ivoire chaleureux et encre ambrée',
+  'settings.appearance.palette.nuit': 'Encre de nuit',
+  'settings.appearance.palette.nuitDesc': 'Indigo profond pensé pour le confort du soir',
+  'settings.appearance.palette.epure': 'Épure',
+  'settings.appearance.palette.epureDesc': 'Monochrome architectural graphite et papier',
+  'settings.appearance.palette.revision': 'Révision',
+  'settings.appearance.palette.revisionDesc': 'Surface lumineuse et accent iris dynamique',
+  'settings.appearance.fontTitle': 'Typographie du cahier et du tableau',
+  'settings.appearance.fontHint': 'Appliquée à l’éditeur, au tableau et aux contenus (chapitres, sections, leçons, remarques et dates) tout en gardant l’interface sobre.',
+  'settings.appearance.font.inter-fira': 'Studio Moderne',
+  'settings.appearance.font.fira-humanist': 'Fira Humaniste',
+  'settings.appearance.font.jakarta-dm': 'Contemporain',
+  'settings.appearance.font.outfit-manrope': 'Géométrique Doux',
+  'settings.appearance.font.editorial-serif': 'Éditorial Cahier',
+  'settings.appearance.font.geist-system': 'Précision Suisse',
+  'settings.appearance.resetDefaults': 'Réinitialiser',
+  'language.settings.title': 'Langue de l’interface',
+  'sync.synced': 'Synchronisé',
+  'sync.syncing': 'Synchronisation…',
+  'sync.pending': 'En attente',
+  'sync.offline': 'Hors ligne',
+  'sync.error': 'Erreur de synchronisation',
+  'sync.localNotLinked': '{count} classe(s) locale(s) trouvée(s) sur cet appareil.',
+  'sync.linkAction': 'Associer au cloud',
+  'sync.conflictOne': 'Conflit résolu pour {name}.',
+  'sync.conflictMany': 'Conflits résolus pour {count} classes ({names}).',
+  'sync.tooLarge': 'Le cahier {name} est trop volumineux pour la synchronisation.',
+  'sync.classTooLarge': 'Le cahier {name} dépasse la taille maximale de synchronisation.',
+  'language.fr': 'Français',
+  'language.ar': 'العربية',
+  'language.en': 'English',
+  'emptyNotebook.label': 'Cahier vide',
+  'emptyNotebook.addFirst': 'Ajouter un premier contenu',
+  'addContent.freeHint': 'Contenu libre',
+  'support.serviceHint': 'Besoin d’aide ?',
+  'support.serviceWhatsApp': 'Contacter le support',
 };

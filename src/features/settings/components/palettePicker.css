@@ -79,14 +79,9 @@
   background: hsl(var(--background));
   color: hsl(var(--foreground));
 }
-/* Ardoise vit sur :root : son aperçu reprend explicitement ses polices,
-   sinon il montrerait celles du thème actif. */
-.palette-swatch[data-palette-preview='ardoise'] {
-  --font-latin-display: 'Geist', 'Inter', system-ui;
-  --font-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
-}
+/* Les jetons de couleur clair/sombre de chaque palette sont définis dans src/styles/index.css. */
 .palette-swatch__title {
-  font-family: var(--font-display);
+  font-family: var(--app-font-display);
   font-size: 1.25rem;
   font-weight: 600;
   line-height: 1.1;

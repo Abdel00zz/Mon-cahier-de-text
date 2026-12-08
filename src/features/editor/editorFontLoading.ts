@@ -1,12 +1,11 @@
 type FontLoader = Pick<FontFaceSet, 'load'>;
 
 const EDITOR_FONT_REQUESTS = [
-  { descriptor: '400 16px "Geist"', sample: 'Notebook' },
-  { descriptor: '400 16px "Alexandria"', sample: 'دفتر' },
-  { descriptor: '500 16px "Computer Modern Sans Serif Medium"', sample: 'Lesson content' },
-  { descriptor: '600 16px "Computer Modern Sans Serif Medium"', sample: 'Chapter title' },
-  { descriptor: '600 16px "Computer Modern Sans Serif Demi Condensed"', sample: 'Section title' },
-  { descriptor: 'italic 500 16px "Computer Modern Sans Serif Oblique"', sample: 'Academic title' },
+  { descriptor: '400 16px "Inter Variable"', sample: 'Notebook' },
+  { descriptor: '600 16px "Plus Jakarta Sans Variable"', sample: 'Chapitre 1' },
+  { descriptor: '400 16px "IBM Plex Sans Arabic"', sample: 'دفتر النصوص' },
+  { descriptor: '600 16px "Alexandria Variable"', sample: 'الفصل الأول' },
+  { descriptor: '600 14px "JetBrains Mono Variable"', sample: 'EXO 01' },
 ] as const;
 
 const pendingLoads = new WeakMap<FontLoader, Promise<void>>();

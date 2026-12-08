@@ -1,79 +1,90 @@
+import { arMessages } from '../ar';
 import { messages as account } from './account';
 import { messages as addContent } from './addContent';
 import { messages as adminMessage } from './adminMessage';
-import { messages as advice } from './advice';
-import { messages as archives } from './archives';
-import { messages as assignDate } from './assignDate';
-import { messages as boot } from './boot';
-import { messages as bulkDelete } from './bulkDelete';
-import { messages as classRoster } from './classRoster';
-import { messages as common } from './common';
-import { messages as confirm } from './confirm';
-import { messages as contentType } from './contentType';
-import { messages as dashboard } from './dashboard';
-import { messages as dateReview } from './dateReview';
-import { messages as dateWarning } from './dateWarning';
-import { messages as descriptionVisibility } from './descriptionVisibility';
-import { messages as documentPreview } from './documentPreview';
-import { messages as editContent } from './editContent';
-import { messages as editor } from './editor';
-import { messages as editorNotice } from './editorNotice';
-import { messages as emptyNotebook } from './emptyNotebook';
-import { messages as evaluations } from './evaluations';
-import { messages as evaluationsSheet } from './evaluationsSheet';
-import { messages as evaluations_2 } from './evaluations_2';
-import { messages as language } from './language';
-import { messages as loading } from './loading';
-import { messages as manageLessons } from './manageLessons';
-import { messages as notifications } from './notifications';
-import { messages as print } from './print';
-import { messages as remark } from './remark';
-import { messages as schedule } from './schedule';
-import { messages as selection } from './selection';
-import { messages as sessionAlert } from './sessionAlert';
-import { messages as settings } from './settings';
-import { messages as support } from './support';
-import { messages as sync } from './sync';
-import { messages as toolbar } from './toolbar';
-import { messages as transfer } from './transfer';
 
 export const enMessages: Record<string, string> = {
+  ...arMessages,
   ...account,
   ...addContent,
   ...adminMessage,
-  ...advice,
-  ...archives,
-  ...assignDate,
-  ...boot,
-  ...bulkDelete,
-  ...classRoster,
-  ...common,
-  ...confirm,
-  ...contentType,
-  ...dashboard,
-  ...dateReview,
-  ...dateWarning,
-  ...descriptionVisibility,
-  ...documentPreview,
-  ...editContent,
-  ...editor,
-  ...editorNotice,
-  ...emptyNotebook,
-  ...evaluations,
-  ...evaluationsSheet,
-  ...evaluations_2,
-  ...language,
-  ...loading,
-  ...manageLessons,
-  ...notifications,
-  ...print,
-  ...remark,
-  ...schedule,
-  ...selection,
-  ...sessionAlert,
-  ...settings,
-  ...support,
-  ...sync,
-  ...toolbar,
-  ...transfer,
+  'common.save': 'Save',
+  'common.saved': 'Saved',
+  'common.saving': 'Saving…',
+  'common.cancel': 'Cancel',
+  'common.close': 'Close',
+  'common.delete': 'Delete',
+  'common.edit': 'Edit',
+  'common.add': 'Add',
+  'common.confirm': 'Confirm',
+  'common.back': 'Back',
+  'common.next': 'Next',
+  'common.search': 'Search',
+  'common.loading': 'Loading…',
+  'common.retry': 'Retry',
+  'common.today': 'Today',
+  'common.print': 'Print',
+  'dashboard.title': 'My classes',
+  'dashboard.addClass': 'Add a class',
+  'dashboard.emptyTitle': 'No classes yet',
+  'dashboard.emptySubtitle': 'Create your first class to start your lesson notebook.',
+  'editor.titlePlaceholder': 'Untitled item',
+  'editor.searchPlaceholder': 'Search in notebook…',
+  'editor.save': 'Save',
+  'editor.saved': 'Saved',
+  'editor.unsaved': 'Unsaved changes',
+  'toolbar.undo': 'Undo',
+  'toolbar.redo': 'Redo',
+  'toolbar.print': 'Print',
+  'toolbar.evaluations': 'Assessments',
+  'toolbar.manageLessons': 'Curriculum',
+  'toolbar.dataTransfer': 'Import / Export',
+  'toolbar.guide': 'Help',
+  'settings.title': 'Settings',
+  'settings.item.appearance': 'Appearance',
+  'settings.appearance.themeTitle': 'Display mode',
+  'settings.appearance.themeLight': 'Light',
+  'settings.appearance.themeDark': 'Dark',
+  'settings.appearance.themeSystem': 'System',
+  'settings.appearance.paletteTitle': 'Color theme',
+  'settings.appearance.paletteHint': 'Surface, sidebar, and accent colors in light and dark modes.',
+  'settings.appearance.palette.ardoise': 'Slate',
+  'settings.appearance.palette.ardoiseDesc': 'Cool slate canvas, crisp cards, cobalt accent',
+  'settings.appearance.palette.minerale': 'Mineral',
+  'settings.appearance.palette.mineraleDesc': 'Soft slate with a calm teal accent',
+  'settings.appearance.palette.manuscrit': 'Manuscript',
+  'settings.appearance.palette.manuscritDesc': 'Warm parchment paper and amber ink',
+  'settings.appearance.palette.nuit': 'Midnight Ink',
+  'settings.appearance.palette.nuitDesc': 'Deep midnight indigo built for evening work',
+  'settings.appearance.palette.epure': 'Minimal',
+  'settings.appearance.palette.epureDesc': 'Architectural monochrome graphite and paper',
+  'settings.appearance.palette.revision': 'Revision',
+  'settings.appearance.palette.revisionDesc': 'Bright surfaces with a vivid iris accent',
+  'settings.appearance.fontTitle': 'Notebook & table typography',
+  'settings.appearance.fontHint': 'Applied to the editor, lesson table, and content (chapters, sections, notes, and dates) while keeping app chrome calm.',
+  'settings.appearance.font.inter-fira': 'Modern Studio',
+  'settings.appearance.font.fira-humanist': 'Fira Humanist',
+  'settings.appearance.font.jakarta-dm': 'Contemporary',
+  'settings.appearance.font.outfit-manrope': 'Soft Geometric',
+  'settings.appearance.font.editorial-serif': 'Editorial Notebook',
+  'settings.appearance.font.geist-system': 'Swiss Precision',
+  'settings.appearance.resetDefaults': 'Reset defaults',
+  'settings.item.support': 'User guide',
+  'language.settings.title': 'Interface language',
+  'sync.synced': 'Synced',
+  'sync.syncing': 'Syncing…',
+  'sync.pending': 'Pending sync',
+  'sync.offline': 'Offline',
+  'sync.error': 'Sync error',
+  'sync.localNotLinked': '{count} local class(es) found on this device.',
+  'sync.linkAction': 'Sync to cloud',
+  'sync.conflictOne': 'Conflict resolved for {name}.',
+  'sync.conflictMany': 'Conflicts resolved for {count} classes ({names}).',
+  'sync.tooLarge': 'Notebook {name} is too large to sync.',
+  'sync.classTooLarge': 'Notebook {name} exceeds the sync size limit.',
+  'language.fr': 'Français',
+  'language.ar': 'العربية',
+  'language.en': 'English',
+  'emptyNotebook.label': 'Empty notebook',
+  'emptyNotebook.addFirst': 'Add first content',
 };

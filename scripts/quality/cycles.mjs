@@ -2,7 +2,7 @@
 /**
  * Détecte les cycles d'imports TypeScript/TSX de `src/`.
  *
- * Les cycles existants sont gelés dans `quality/cycles-baseline.json` ; tout
+ * Les cycles existants sont gelés dans `scripts/quality/baselines/cycles-baseline.json` ; tout
  * nouveau cycle échoue. Un cycle n'est pas toujours un bug, mais il rend les
  * modules difficiles à tester et à découper : il doit être justifié.
  */
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const SRC = path.join(ROOT, 'src');
-const BASELINE = path.join(ROOT, 'quality', 'cycles-baseline.json');
+const BASELINE = path.join(ROOT, 'scripts', 'quality', 'baselines', 'cycles-baseline.json');
 const OUTPUT = path.join(ROOT, 'artifacts', 'quality', 'cycles.json');
 const args = new Set(process.argv.slice(2));
 const update = args.has('--update');

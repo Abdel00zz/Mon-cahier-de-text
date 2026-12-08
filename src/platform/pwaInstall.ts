@@ -1,313 +1,98 @@
-import { dequal } from 'dequal';
-import { createStore } from 'zustand/vanilla';
-import { logger } from '@/lib/logger';
-import { scheduleSafePwaReload } from './safeUpdate';
-
 export type PwaPlatform = 'ios' | 'android' | 'desktop';
 
-interface BeforeInstallPromptEvent extends Event {
-  readonly platforms?: string[];
-  readonly userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
-  prompt(): Promise<void>;
-}
-
 export interface PwaInstallSnapshot {
-  readonly isStandalone: boolean;
-  readonly platform: PwaPlatform;
-  readonly canPromptNative: boolean;
-  readonly shouldAskInstall: boolean;
-  readonly installing: boolean;
-  readonly guideOpen: boolean;
+  installed: boolean;
+  installing: boolean;
+  canPrompt: boolean;
+  shouldAskInstall: boolean;
+  guideOpen: boolean;
+  platform: PwaPlatform;
 }
 
-const PWA_INSTALLED_STORAGE_KEY = 'cdt_pwa_installed_v1';
+const listeners = new Set<() => void>();
+let deferredPrompt: { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> } | null = null;
 
-let deferredPrompt: BeforeInstallPromptEvent | null = null;
-let installing = false;
-let guideOpen = false;
-let manualInstalled = false;
-const pwaInstallStore = createStore<{ snapshot: PwaInstallSnapshot | null }>(() => ({ snapshot: null }));
-
-function readStoredInstallFlag(): boolean {
-  try {
-    return typeof localStorage !== 'undefined' && localStorage.getItem(PWA_INSTALLED_STORAGE_KEY) === 'true';
-  } catch {
-    return false;
-  }
-}
-
-export function detectPwaPlatform(
-  nav: { userAgent?: string; platform?: string; maxTouchPoints?: number } | undefined = typeof navigator !== 'undefined' ? navigator : undefined,
-): PwaPlatform {
-  if (!nav) return 'desktop';
-  const ua = nav.userAgent ?? '';
-  if (/iphone|ipad|ipod/i.test(ua) || (nav.platform === 'MacIntel' && (nav.maxTouchPoints ?? 0) > 1)) {
-    return 'ios';
-  }
-  if (/android/i.test(ua)) {
-    return 'android';
-  }
+function detectPlatform(): PwaPlatform {
+  if (typeof navigator === 'undefined') return 'desktop';
+  const ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/i.test(ua)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
   return 'desktop';
 }
 
-function isStandaloneDisplay(win: Window | undefined, nav: Navigator | undefined, doc: Document | undefined): boolean {
-  if (!win) return false;
-  const matchStandalone =
-    win.matchMedia?.('(display-mode: standalone)')?.matches ||
-    win.matchMedia?.('(display-mode: fullscreen)')?.matches ||
-    win.matchMedia?.('(display-mode: window-controls-overlay)')?.matches;
-  if (matchStandalone) return true;
-  if ((nav as unknown as { standalone?: boolean } | undefined)?.standalone === true) return true;
-  if (doc?.referrer?.startsWith('android-app://')) return true;
-  return false;
+function isStandaloneMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    (navigator as { standalone?: boolean }).standalone,
+  );
 }
 
-export function detectStandaloneMode(
-  win: Window | undefined = typeof window !== 'undefined' ? window : undefined,
-  nav: Navigator | undefined = typeof navigator !== 'undefined' ? navigator : undefined,
-  doc: Document | undefined = typeof document !== 'undefined' ? document : undefined,
-): boolean {
-  return Boolean(win && (manualInstalled || readStoredInstallFlag() || isStandaloneDisplay(win, nav, doc)));
-}
+let snapshot: PwaInstallSnapshot = {
+  installed: isStandaloneMode(),
+  installing: false,
+  canPrompt: false,
+  shouldAskInstall: false,
+  guideOpen: false,
+  platform: detectPlatform(),
+};
 
-function syncRootAttributes(snapshot: PwaInstallSnapshot): void {
-  if (typeof document === 'undefined' || !document.documentElement?.dataset) return;
-  document.documentElement.dataset.standalone = snapshot.isStandalone ? 'true' : 'false';
-  document.documentElement.dataset.pwaPlatform = snapshot.platform;
-}
-
-function computeSnapshot(): PwaInstallSnapshot {
-  const isStandalone = detectStandaloneMode();
-  const platform = detectPwaPlatform();
-  const canPromptNative = Boolean(deferredPrompt) && !isStandalone;
-  const shouldAskInstall = !isStandalone && typeof window !== 'undefined';
-  return {
-    isStandalone,
-    platform,
-    canPromptNative,
-    shouldAskInstall,
-    installing,
-    guideOpen,
-  };
-}
-
-function emitChange(): void {
-  const next = computeSnapshot();
-  const cachedSnapshot = pwaInstallStore.getState().snapshot;
-  if (cachedSnapshot && dequal(cachedSnapshot, next)) {
-    return;
-  }
-  syncRootAttributes(next);
-  pwaInstallStore.setState({ snapshot: next });
+function update(patch: Partial<PwaInstallSnapshot>) {
+  snapshot = { ...snapshot, ...patch };
+  for (const listener of listeners) listener();
 }
 
 export function getPwaInstallSnapshot(): PwaInstallSnapshot {
-  let cachedSnapshot = pwaInstallStore.getState().snapshot;
-  if (!cachedSnapshot) {
-    cachedSnapshot = computeSnapshot();
-    syncRootAttributes(cachedSnapshot);
-    pwaInstallStore.setState({ snapshot: cachedSnapshot });
-  }
-  return cachedSnapshot;
+  return snapshot;
 }
 
 export function subscribePwaInstall(listener: () => void): () => void {
-  return pwaInstallStore.subscribe(listener);
-}
-
-export function setPwaGuideOpen(open: boolean): void {
-  if (guideOpen === open) return;
-  guideOpen = open;
-  emitChange();
-}
-
-export function markPwaInstalled(): void {
-  manualInstalled = true;
-  deferredPrompt = null;
-  installing = false;
-  guideOpen = false;
-  try {
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(PWA_INSTALLED_STORAGE_KEY, 'true');
-    }
-  } catch {
-    // Ignore storage quota / private mode restrictions
-  }
-  emitChange();
-}
-
-export async function triggerPwaInstall(): Promise<'accepted' | 'dismissed' | 'guide'> {
-  if (detectStandaloneMode()) {
-    markPwaInstalled();
-    return 'accepted';
-  }
-
-  if (deferredPrompt) {
-    const promptEvent = deferredPrompt;
-    installing = true;
-    emitChange();
-    try {
-      await promptEvent.prompt();
-      const choice = await promptEvent.userChoice;
-      deferredPrompt = null;
-      installing = false;
-      if (choice?.outcome === 'accepted') {
-        markPwaInstalled();
-        return 'accepted';
-      }
-      emitChange();
-      return 'dismissed';
-    } catch {
-      deferredPrompt = null;
-      installing = false;
-      guideOpen = true;
-      emitChange();
-      return 'guide';
-    }
-  }
-
-  guideOpen = true;
-  emitChange();
-  return 'guide';
-}
-
-async function registerPwaServiceWorker(): Promise<ServiceWorkerRegistration | null> {
-  if (typeof window === 'undefined' || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
-    return null;
-  }
-  if (!window.isSecureContext && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
-    return null;
-  }
-  try {
-    // `updateViaCache: 'none'` : le worker lui-même est toujours revalidé, sinon
-    // un `sw.js` en cache HTTP peut retarder la découverte d’un nouveau build.
-    const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
-    if (registration.waiting) {
-      registration.waiting.postMessage({ type: 'SKIP_WAITING' });
-    }
-    registration.addEventListener?.('updatefound', () => {
-      const installingWorker = registration.installing;
-      if (!installingWorker) return;
-      installingWorker.addEventListener('statechange', () => {
-        if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
-          installingWorker.postMessage({ type: 'SKIP_WAITING' });
-        }
-      });
-    });
-    return registration;
-  } catch (error) {
-    logger.warn('PWA service worker registration failed.', error);
-    return null;
-  }
-}
-
-/** Reloads existing clients only after a replacement worker takes control. */
-export function watchPwaControllerChanges(
-  serviceWorker: Pick<ServiceWorkerContainer, 'controller' | 'addEventListener' | 'removeEventListener'>,
-  schedule: (action: () => void) => () => void,
-  reload: () => void,
-): () => void {
-  let hasHadController = Boolean(serviceWorker.controller);
-  let cancelReload: (() => void) | undefined;
-  let stopped = false;
-  const onControllerChange = () => {
-    if (!hasHadController) {
-      hasHadController = Boolean(serviceWorker.controller);
-      return;
-    }
-    if (stopped || cancelReload) return;
-    cancelReload = schedule(() => {
-      cancelReload = undefined;
-      reload();
-    });
-  };
-  serviceWorker.addEventListener('controllerchange', onControllerChange);
+  listeners.add(listener);
   return () => {
-    stopped = true;
-    serviceWorker.removeEventListener('controllerchange', onControllerChange);
-    cancelReload?.();
-    cancelReload = undefined;
+    listeners.delete(listener);
   };
 }
 
 export function initPwaInstall(): () => void {
   if (typeof window === 'undefined') return () => {};
-
-  const initialSnapshot = computeSnapshot();
-  syncRootAttributes(initialSnapshot);
-  pwaInstallStore.setState({ snapshot: initialSnapshot });
-
-  const onBeforeInstallPrompt = (event: Event) => {
-    // Do not call event.preventDefault() so desktop/mobile browsers also display
-    // the native "App available" / "Installer" chip in the browser address bar
-    // while keeping event.prompt() available for our in-app robot button.
-    deferredPrompt = event as BeforeInstallPromptEvent;
-    // A fresh browser install prompt after uninstall invalidates the old flag.
-    // Check the actual display mode, not our own persisted/DOM snapshot.
-    if (!isStandaloneDisplay(window, navigator, document)) {
-      manualInstalled = false;
-      try { localStorage.removeItem(PWA_INSTALLED_STORAGE_KEY); } catch { /* Storage unavailable. */ }
-    }
-    emitChange();
+  const onBeforeInstall = (event: Event) => {
+    event.preventDefault();
+    deferredPrompt = event as unknown as typeof deferredPrompt;
+    update({ canPrompt: true, shouldAskInstall: !snapshot.installed });
   };
-
-  const onAppInstalled = () => {
-    markPwaInstalled();
+  const onInstalled = () => {
+    deferredPrompt = null;
+    update({ installed: true, canPrompt: false, shouldAskInstall: false, guideOpen: false });
   };
-
-  const onDisplayModeChange = () => {
-    if (
-      window.matchMedia?.('(display-mode: standalone)')?.matches ||
-      window.matchMedia?.('(display-mode: fullscreen)')?.matches
-    ) {
-      markPwaInstalled();
-    } else {
-      emitChange();
-    }
-  };
-
-  window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
-  window.addEventListener('appinstalled', onAppInstalled);
-
-  const mediaQuery = window.matchMedia?.('(display-mode: standalone)');
-  mediaQuery?.addEventListener?.('change', onDisplayModeChange);
-
-  let stopControllerWatch = () => {};
-  let stopUpdateChecks = () => {};
-  let disposed = false;
-  if ('serviceWorker' in navigator) {
-    stopControllerWatch = watchPwaControllerChanges(
-      navigator.serviceWorker,
-      action => scheduleSafePwaReload(action),
-      () => window.location.reload(),
-    );
-  }
-  void registerPwaServiceWorker().then(registration => {
-    if (!registration || disposed) return;
-    // Une PWA installée peut rester ouverte plusieurs jours : on revalide le
-    // worker au retour au premier plan et au retour du réseau, pas seulement
-    // au démarrage. La mise à jour reste silencieuse et n'interrompt pas la saisie.
-    const check = () => {
-      if (document.visibilityState === 'visible' && navigator.onLine) {
-        void registration.update().catch(() => {});
-      }
-    };
-    const timer = window.setInterval(check, 30 * 60_000);
-    window.addEventListener('online', check);
-    document.addEventListener('visibilitychange', check);
-    stopUpdateChecks = () => {
-      window.clearInterval(timer);
-      window.removeEventListener('online', check);
-      document.removeEventListener('visibilitychange', check);
-    };
-  });
-
+  window.addEventListener('beforeinstallprompt', onBeforeInstall);
+  window.addEventListener('appinstalled', onInstalled);
   return () => {
-    disposed = true;
-    stopUpdateChecks();
-    window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
-    window.removeEventListener('appinstalled', onAppInstalled);
-    mediaQuery?.removeEventListener?.('change', onDisplayModeChange);
-    stopControllerWatch();
+    window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+    window.removeEventListener('appinstalled', onInstalled);
   };
+}
+
+export function setPwaGuideOpen(open: boolean): void {
+  update({ guideOpen: open });
+}
+
+export function markPwaInstalled(): void {
+  update({ installed: true, shouldAskInstall: false, guideOpen: false });
+}
+
+export async function triggerPwaInstall(): Promise<void> {
+  if (deferredPrompt) {
+    try {
+      await deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        markPwaInstalled();
+      }
+      deferredPrompt = null;
+      return;
+    } catch {
+      deferredPrompt = null;
+    }
+  }
+  setPwaGuideOpen(true);
 }

@@ -1,5 +1,5 @@
 import { clamp } from 'es-toolkit';
-import type { NotificationSettings } from '../../types.js';
+import type { NotificationSettings } from '../../types/index.js';
 
 export const DEFAULT_SESSION_REMINDER_MINUTES = 5;
 

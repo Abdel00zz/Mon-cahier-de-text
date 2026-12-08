@@ -1,116 +1,94 @@
-import { FullBackup, buildFullBackup, serializeBackup } from './backup.js';
-import { getBundledCalendar, getEffectiveSchoolYear, todayInMorocco } from '../../domain/calendar/calendar.js';
-
-/**
- * Archives des années scolaires PASSÉES.
- *
- * Une archive est un instantané COMPLET (même format que la sauvegarde
- * totale : config + classes + cahiers + journaux + mémoire d'impression)
- * figé au moment de l'archivage et étiqueté par année scolaire. Elle est
- * conservée sur l'appareil, consultable, téléchargeable et restaurable via
- * Paramètres ▸ Données, le prof garde ainsi la trace de ses années écoulées
- * après avoir reparti sur un cahier neuf.
- */
-
-const INDEX_KEY = 'archives_v1_index';
-const entryKey = (id: string) => `archive_v1_${id}`;
+import { readStoredClasses } from './localClassStorage';
+import { readCachedConfig } from './configStorage';
+import { readStoredNotebook } from './notebookStorage';
 
 export interface ArchiveMeta {
-    id: string;
-    /** libellé de l'année scolaire archivée, ex. « 2025-2026 » */
-    yearLabel: string;
-    createdAt: string;
-    classCount: number;
-    /** Taille du fichier JSON en octets UTF-8. */
-    bytes: number;
+  id: string;
+  yearLabel: string;
+  createdAt: string;
+  classCount: number;
+  bytes: number;
 }
 
-export const listArchives = (): ArchiveMeta[] => {
-    try {
-        const raw = localStorage.getItem(INDEX_KEY);
-        const list = raw ? (JSON.parse(raw) as ArchiveMeta[]) : [];
-        return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    } catch {
-        return [];
+const INDEX_KEY = 'cdt_archives_index_v1';
+const DATA_PREFIX = 'cdt_archive_data_v1_';
+
+export function currentYearLabel(schoolYearStart?: string): string {
+  const year = schoolYearStart && /^\d{4}/.test(schoolYearStart)
+    ? Number(schoolYearStart.slice(0, 4))
+    : (() => {
+        const now = new Date();
+        return now.getMonth() >= 7 ? now.getFullYear() : now.getFullYear() - 1;
+      })();
+  return `${year}-${year + 1}`;
+}
+
+export function listArchives(): ArchiveMeta[] {
+  if (typeof localStorage === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(INDEX_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function createArchive(yearLabel: string): ArchiveMeta | null {
+  if (typeof localStorage === 'undefined') return null;
+  try {
+    const classes = readStoredClasses();
+    const config = readCachedConfig();
+    const notebooks: Record<string, unknown> = {};
+    for (const c of classes) {
+      notebooks[c.id] = readStoredNotebook(c.id);
     }
-};
+    const payload = JSON.stringify({
+      version: 1,
+      yearLabel,
+      exportedAt: new Date().toISOString(),
+      config,
+      classes,
+      notebooks,
+    });
+    const id = `arch_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    localStorage.setItem(DATA_PREFIX + id, payload);
+    const meta: ArchiveMeta = {
+      id,
+      yearLabel,
+      createdAt: new Date().toISOString(),
+      classCount: classes.length,
+      bytes: new Blob([payload]).size,
+    };
+    const next = [meta, ...listArchives()];
+    localStorage.setItem(INDEX_KEY, JSON.stringify(next));
+    return meta;
+  } catch {
+    return null;
+  }
+}
 
-const writeIndex = (list: ArchiveMeta[]): void => {
-    localStorage.setItem(INDEX_KEY, JSON.stringify(list));
-};
+export function deleteArchive(id: string): void {
+  if (typeof localStorage === 'undefined') return;
+  try {
+    localStorage.removeItem(DATA_PREFIX + id);
+    const next = listArchives().filter(item => item.id !== id);
+    localStorage.setItem(INDEX_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+}
 
-/** Libellé de l'année scolaire effective (rentrée choisie ou calendrier officiel). */
-export const currentYearLabel = (schoolYearStart?: string): string => {
-    try {
-        const calendar = getBundledCalendar();
-        return getEffectiveSchoolYear(calendar, schoolYearStart, todayInMorocco()).libelle;
-    } catch {
-        const year = new Date().getFullYear();
-        return `${year}-${year + 1}`;
-    }
-};
-
-/**
- * Archive l'état COMPLET actuel sous le libellé d'année donné.
- * Peut échouer si le stockage local est plein (retourne null).
- */
-export const createArchive = (yearLabel: string): ArchiveMeta | null => {
-    let writtenId: string | null = null;
-    try {
-        const backup = buildFullBackup();
-        const payload = serializeBackup(backup);
-        const meta: ArchiveMeta = {
-            id: `${yearLabel.replace(/[^0-9-]/g, '')}-${Date.now().toString(36)}`,
-            yearLabel,
-            createdAt: new Date().toISOString(),
-            classCount: backup.classes.length,
-            bytes: new TextEncoder().encode(payload).byteLength,
-        };
-        localStorage.setItem(entryKey(meta.id), payload);
-        writtenId = meta.id;
-        writeIndex([...listArchives(), meta]);
-        return meta;
-    } catch {
-        // quota dépassé : proposer plutôt le téléchargement du fichier
-        try {
-            if (writtenId) localStorage.removeItem(entryKey(writtenId));
-        } catch { /* rien à nettoyer */ }
-        return null;
-    }
-};
-
-const readArchive = (id: string): FullBackup | null => {
-    try {
-        const raw = localStorage.getItem(entryKey(id));
-        return raw ? (JSON.parse(raw) as FullBackup) : null;
-    } catch {
-        return null;
-    }
-};
-
-export const deleteArchive = (id: string): void => {
-    try {
-        localStorage.removeItem(entryKey(id));
-        writeIndex(listArchives().filter(a => a.id !== id));
-    } catch {
-        // index incohérent : au pire l'entrée orpheline sera écrasée plus tard
-    }
-};
-
-/** Télécharge une archive en fichier JSON (même format que la sauvegarde totale, ré-importable). */
-export const downloadArchive = (meta: ArchiveMeta): boolean => {
-    const backup = readArchive(meta.id);
-    if (!backup) return false;
-    let payload: string;
-    try { payload = serializeBackup(backup); } catch { return false; }
-    const blob = new Blob([payload], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `cahier-archive-${meta.yearLabel}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    return true;
-};
+export function downloadArchive(meta: ArchiveMeta): boolean {
+  if (typeof localStorage === 'undefined' || typeof document === 'undefined') return false;
+  const payload = localStorage.getItem(DATA_PREFIX + meta.id);
+  if (!payload) return false;
+  const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = `archive-cahier-${meta.yearLabel}.json`;
+  anchor.click();
+  URL.revokeObjectURL(url);
+  return true;
+}

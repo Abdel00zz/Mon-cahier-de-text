@@ -1,19 +1,28 @@
-import type { AppConfig, ContentDirection, LessonsData } from '../../types';
+import type { AppConfig, ClassInfo } from '../../types';
+import { readCachedConfig } from '../storage/configStorage';
 import { readStoredClasses } from '../storage/localClassStorage';
-import { LocalSyncDataError, readLocalJson } from '../storage/localJson';
-import { readStoredNotebook } from '../storage/notebookStorage';
+import { readStoredNotebook, type StoredNotebook } from '../storage/notebookStorage';
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-  value !== null && typeof value === 'object' && !Array.isArray(value);
+export interface LocalSyncSnapshot {
+    classes: ClassInfo[];
+    config: AppConfig;
+    notebooks: Map<string, StoredNotebook>;
+}
 
-/** Validate the whole local snapshot before any cloud send or pull overwrite. */
-export function readLocalSyncSnapshot(storage: Pick<Storage, 'getItem'> = localStorage, options: { includeNotebooks?: boolean } = {}) {
-  const classes = readStoredClasses(storage);
-  const config = readLocalJson('appConfig_v1', {}, storage);
-  if (!isRecord(config)) throw new LocalSyncDataError('appConfig_v1');
-  const notebooks = new Map<string, { lessonsData: LessonsData; contentDirection?: ContentDirection }>();
-  for (const classInfo of options.includeNotebooks === false ? [] : classes) {
-    notebooks.set(classInfo.id, readStoredNotebook(classInfo.id, storage));
-  }
-  return { classes, config: config as Partial<AppConfig>, notebooks };
+export function readLocalSyncSnapshot(
+    storage: Storage = typeof localStorage !== 'undefined' ? localStorage : ({} as Storage),
+    options: { includeNotebooks?: boolean } = { includeNotebooks: true },
+): LocalSyncSnapshot {
+    void storage;
+    const classes = readStoredClasses();
+    const config = readCachedConfig();
+    const notebooks = new Map<string, StoredNotebook>();
+
+    if (options.includeNotebooks !== false) {
+        for (const classInfo of classes) {
+            notebooks.set(classInfo.id, readStoredNotebook(classInfo.id));
+        }
+    }
+
+    return { classes, config, notebooks };
 }

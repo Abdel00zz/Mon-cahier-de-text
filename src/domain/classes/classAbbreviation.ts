@@ -1,4 +1,4 @@
-import type { AppLocale } from '../../types.js';
+import type { AppLocale } from '../../types/index.js';
 import { formatCompactTierLabel, formatStreamSigla, formatLocalizedClassDisplayName, type ClassTierKey } from '../../constants/class-levels.js';
 import { toDisplayText } from '../../lib/text/textValue.js';
 

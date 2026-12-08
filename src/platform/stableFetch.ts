@@ -1,57 +1,23 @@
-/*
- * Certains aperçus embarqués, extensions et SDK instrumentent `window.fetch`.
- * Quand ce wrapper échoue dans SON propre code (par exemple
- * `undefined.M_ID`), toutes les requêtes de l'application tombent alors que le
- * fetch natif fonctionne encore. On garde donc l'implémentation native sous la
- * main et on ne retente qu'une fois, en natif, quand l'échec vient du wrapper.
- */
-export type AdoptableFetch = typeof fetch;
+export function createStableFetch(nativeFetch: typeof fetch) {
+  let wrapper: typeof fetch | null = null;
 
-export interface StableFetch {
-  /** Fonction exposée comme `window.fetch` : wrapper adopté, repli natif. */
-  fetch: AdoptableFetch;
-  /** Adopte un wrapper tiers ; le natif reste le filet de sécurité. */
-  adopt(next: unknown): void;
-}
-
-const NETWORK_FAILURE = /failed to fetch|networkerror|network error|load failed|aborted|abort/i;
-
-/**
- * Une TypeError levée par le code du wrapper (« undefined.M_ID ») n'est pas une
- * panne réseau : la requête n'a jamais atteint le serveur et peut être rejouée.
- */
-export function isWrapperFailure(error: unknown): boolean {
-  return error instanceof TypeError && !NETWORK_FAILURE.test(error.message);
-}
-
-const methodOf = (input: RequestInfo | URL, init?: RequestInit): string => {
-  if (init?.method) return init.method.toUpperCase();
-  if (typeof Request !== 'undefined' && input instanceof Request) return input.method.toUpperCase();
-  return 'GET';
-};
-
-export function createStableFetch(nativeFetch: AdoptableFetch): StableFetch {
-  let adopted: AdoptableFetch | null = null;
-
-  const stable = (async (input: RequestInfo | URL, init?: RequestInit) => {
-    if (!adopted || adopted === nativeFetch) return nativeFetch(input, init);
-    try {
-      return await adopted(input, init);
-    } catch (error) {
-      const idempotent = methodOf(input, init).match(/^(GET|HEAD)$/) !== null;
-      // Une écriture n'est rejouée que si le wrapper a échoué avant le réseau.
-      if (!idempotent && !isWrapperFailure(error)) throw error;
-      // Le wrapper est abandonné pour le reste de la session : une seule
-      // reprise native, jamais deux appels réseau pour une même écriture.
-      adopted = null;
-      return nativeFetch(input, init);
+  const stableFetch: typeof fetch = async (input, init) => {
+    if (wrapper) {
+      try {
+        return await wrapper(input, init);
+      } catch {
+        wrapper = null;
+      }
     }
-  }) as AdoptableFetch;
+    return nativeFetch(input, init);
+  };
 
   return {
-    fetch: stable,
-    adopt(next) {
-      if (typeof next === 'function' && next !== stable) adopted = next as AdoptableFetch;
+    fetch: stableFetch,
+    adopt(candidate: unknown) {
+      if (typeof candidate === 'function' && candidate !== stableFetch && candidate !== nativeFetch) {
+        wrapper = candidate as typeof fetch;
+      }
     },
   };
 }

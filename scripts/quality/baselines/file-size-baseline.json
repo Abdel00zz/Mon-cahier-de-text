@@ -1,0 +1,22 @@
+{
+  "max": 400,
+  "files": {
+    "src/admin/components/TeacherDetail.tsx": 1376,
+    "src/features/editor/Editor.tsx": 1312,
+    "src/features/editor/modals/AssignDateModal.tsx": 861,
+    "src/contexts/SyncContext.tsx": 811,
+    "src/features/dashboard/modals/CreateClassModal.tsx": 790,
+    "src/styles/editor-surface.css": 736,
+    "src/components/ui/sidebar.tsx": 724,
+    "scripts/server/mockApi.ts": 711,
+    "src/admin/components/TeacherList.tsx": 680,
+    "src/features/dashboard/Dashboard.tsx": 632,
+    "api/_lib/validate.ts": 579,
+    "api/_admin/teachers.ts": 556,
+    "src/features/evaluations/DevoirsView.tsx": 516,
+    "src/features/editor/MainTable.tsx": 440,
+    "src/app/App.tsx": 435,
+    "src/features/editor/useEditorRowReorder.ts": 434,
+    "src/styles/admin-workspace.css": 408
+  }
+}

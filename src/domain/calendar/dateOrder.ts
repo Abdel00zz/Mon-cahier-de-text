@@ -1,4 +1,4 @@
-import type { AppLocale, Indices, LessonsData } from '../../types.js';
+import type { AppLocale, Indices, LessonsData } from '../../types/index.js';
 import { translateLocaleMessage } from '../../i18n/messages.js';
 import { isNonCourseActivity, validChapterDate } from '../curriculum/chapterLifecycle.js';
 import { buildLessonRows, indicesKey, type LessonRow } from '../notebook/lessonRows.js';

@@ -1,7 +1,7 @@
 // Imports RELATIFS avec extension : ce module est aussi chargé par l'API, où
 // l'alias `@/` n'existe pas (voir `check:api`), comme `importPipeline.ts`.
 import { MAX_CONTENT_DOCUMENT_CHARS } from '../../constants/contentDocument.js';
-import type { AppConfig, ContentDocument, PedagogicalEvent, PedagogicalEventType } from '../../types.js';
+import type { AppConfig, ContentDocument, PedagogicalEvent, PedagogicalEventType } from '../../types/index.js';
 
 /*
  * Ce que la direction relit du travail écrit d'un professeur.

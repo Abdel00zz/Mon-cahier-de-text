@@ -1,32 +1,16 @@
-/**
- * Production-safe logger utility
- */
-
-const isDevelopment = process.env.NODE_ENV !== 'production';
+const isDev = typeof import.meta !== 'undefined' && Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV);
 
 export const logger = {
-  error: (message: string, ...args: any[]) => {
-    if (isDevelopment) {
-      console.error(`[ERROR] ${message}`, ...args);
-    }
-    // En production, vous pourriez envoyer vers un service de logging
+  debug: (...args: unknown[]) => {
+    if (isDev) console.debug('[cdt]', ...args);
   },
-  
-  warn: (message: string, ...args: any[]) => {
-    if (isDevelopment) {
-      console.warn(`[WARN] ${message}`, ...args);
-    }
+  info: (...args: unknown[]) => {
+    if (isDev) console.info('[cdt]', ...args);
   },
-  
-  info: (message: string, ...args: any[]) => {
-    if (isDevelopment) {
-      console.info(`[INFO] ${message}`, ...args);
-    }
+  warn: (...args: unknown[]) => {
+    console.warn('[cdt]', ...args);
   },
-  
-  debug: (message: string, ...args: any[]) => {
-    if (isDevelopment) {
-      console.debug(`[DEBUG] ${message}`, ...args);
-    }
-  }
+  error: (...args: unknown[]) => {
+    console.error('[cdt]', ...args);
+  },
 };

@@ -1,30 +1,16 @@
-/**
- * La grille et les cahiers sont enregistrés localement sans attendre le cloud.
- * Les changements synchronisables sont regroupés dans un cycle cloud espacé.
- */
-export const CLOUD_SYNC_INTERVAL_MS = 3 * 60_000;
+import { SYNCABLE_KEYS } from './syncSettings';
 
-/** Clés de configuration qui doivent rejoindre la file de synchronisation cloud. */
-const SYNCABLE_SETTINGS_KEYS: ReadonlySet<string> = new Set([
-    'timetable',
-    'schedules',
-    'classRosters',
-    'pedagogicalEvents',
-    'manualAssessments',
-    'assessmentDates',
-    'assessmentParticipants',
-    'assessmentDocuments',
-    'assessmentAbsences',
-    'removedAssessments',
-    'sessionRemarkOverrides',
-    'printHistory',
-]);
+export const CLOUD_SYNC_INTERVAL_MS = 12_000;
 
-export const touchesSyncableSettings = (keys: readonly string[] | undefined): boolean =>
-    Boolean(keys?.some(key => SYNCABLE_SETTINGS_KEYS.has(key)));
+const SYNCABLE_KEY_SET = new Set<string>(SYNCABLE_KEYS as readonly string[]);
 
-/** Temps restant avant la prochaine fenêtre cloud; la première fenêtre s'ouvre dans trois minutes. */
-export const cloudSyncDelay = (now: number, lastRequestAt: number): number =>
-    lastRequestAt > 0
-        ? Math.max(0, lastRequestAt + CLOUD_SYNC_INTERVAL_MS - now)
-        : CLOUD_SYNC_INTERVAL_MS;
+export function cloudSyncDelay(nowMs: number, lastCloudRequestAtMs: number): number {
+    if (!lastCloudRequestAtMs || lastCloudRequestAtMs <= 0) return 0;
+    const elapsed = nowMs - lastCloudRequestAtMs;
+    return elapsed >= CLOUD_SYNC_INTERVAL_MS ? 0 : CLOUD_SYNC_INTERVAL_MS - elapsed;
+}
+
+export function touchesSyncableSettings(keys?: string[]): boolean {
+    if (!keys || keys.length === 0) return true;
+    return keys.some(key => SYNCABLE_KEY_SET.has(key));
+}

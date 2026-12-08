@@ -49,7 +49,7 @@ for (const file of files.filter(file => relative(file).startsWith('src/domain/')
     seen.add(current);
     for (const dependency of dependencies.get(current) ?? []) {
       const next = [...chain, dependency.module];
-      if (/^(react|react-dom|framer-motion)(\/|$)/.test(dependency.module) || dependency.target && /^src\/(features|components|contexts|admin|app)\//.test(relative(dependency.target))) {
+      if (/^(react|react-dom|framer-motion|motion)(\/|$)/.test(dependency.module) || dependency.target && /^src\/(features|components|state|contexts|admin|app)\//.test(relative(dependency.target))) {
         violations.push(`${relative(file)} dépend de l’interface : ${next.join(' → ')}.`);
       } else if (dependency.target && dependencies.has(dependency.target)) visit(dependency.target, next);
     }

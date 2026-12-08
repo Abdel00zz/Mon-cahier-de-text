@@ -1,0 +1,160 @@
+/* Sélecteur de collection typographique du cahier : chaque carte rend un
+   véritable aperçu de la hiérarchie éditoriale (--notebook-display,
+   --app-font-mono et --notebook-reading). */
+.font-picker {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 0.625rem;
+  padding-top: 0.125rem;
+}
+
+@media (min-width: 34rem) {
+  .font-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56rem) {
+  .font-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.font-choice {
+  display: flex;
+  min-width: 0;
+  min-height: var(--touch-min, 44px);
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid hsl(var(--border) / 0.85);
+  border-radius: 0.875rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast, 160ms) var(--ease-out-quart, ease),
+    background-color var(--motion-fast, 160ms) var(--ease-out-quart, ease),
+    transform var(--motion-fast, 160ms) var(--ease-out-quart, ease);
+}
+
+.font-choice:hover {
+  background: hsl(var(--muted) / 0.55);
+  border-color: hsl(var(--foreground) / 0.22);
+}
+
+.font-choice:active {
+  transform: scale(0.985);
+}
+
+.font-choice:focus-visible {
+  outline: 2px solid hsl(var(--ring) / 0.6);
+  outline-offset: 2px;
+}
+
+.font-choice[aria-pressed='true'] {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary) / 0.06);
+  box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.18);
+}
+
+.font-choice__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.125rem;
+}
+
+.font-choice__glyph {
+  font-family: var(--notebook-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: hsl(var(--foreground));
+}
+
+.font-choice__check {
+  display: inline-grid;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.font-choice__name {
+  font-family: var(--notebook-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: hsl(var(--foreground));
+}
+
+.font-choice__pair {
+  font-family: var(--app-font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: hsl(var(--muted-foreground));
+}
+
+.font-choice__sample {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  margin-top: 0.3rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid hsl(var(--border) / 0.55);
+  font-family: var(--notebook-reading);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--foreground) / 0.86);
+}
+
+.font-choice__badge {
+  flex: none;
+  padding: 0.08rem 0.32rem;
+  border-radius: 4px;
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary));
+  font-family: var(--app-font-mono);
+  font-size: 0.625rem;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-choice__badge[dir='rtl'] {
+  font-family: var(--notebook-arabic-body), var(--app-font-sans);
+  letter-spacing: 0;
+}
+
+.font-choice__sample-text {
+  min-width: 0;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[dir='rtl'] .font-choice__glyph {
+  letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .font-choice {
+    transition: none;
+  }
+  .font-choice:active {
+    transform: none;
+  }
+}

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import type { AppLocale, ClassInfo } from '../../types';
-import { useTeacherMessaging } from '../../contexts/TeacherMessagingContext';
+import { useTeacherMessaging } from '@/state/TeacherMessagingContext';
 import { isClassMatureForContentOffer } from '../../domain/assistant/contentSuggestion';
 import { WhatsAppContact } from './WhatsAppContact';
 import { conversationCopy } from './conversationCopy';

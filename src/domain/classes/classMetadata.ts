@@ -1,4 +1,4 @@
-import type { ClassInfo } from '../../types.js';
+import type { ClassInfo } from '../../types/index.js';
 import { withTeacherClassSettings } from './classTeacherSettings.js';
 import { dequal } from 'dequal';
 

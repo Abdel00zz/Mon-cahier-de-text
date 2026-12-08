@@ -31,8 +31,8 @@ try {
 }
 
 import App from './App';
-import { AuthProvider } from '../contexts/AuthContext';
-import { SyncProvider } from '../contexts/SyncContext';
+import { AuthProvider } from '../state/AuthContext';
+import { SyncProvider } from '../state/SyncContext';
 import { startAppUpdateChecks } from '../platform/appUpdates';
 import { initAppViewport } from '../platform/appViewport';
 import { initPwaInstall } from '../platform/pwaInstall';

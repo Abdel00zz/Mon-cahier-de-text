@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/state/AuthContext';
 import { DesktopSidebar } from './DesktopSidebar';
 import { MobileTabBar } from './MobileTabBar';
 import { NAV_COPY, type TabType } from './navigationConfig';

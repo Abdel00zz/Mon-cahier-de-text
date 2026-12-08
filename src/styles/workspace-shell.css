@@ -1,177 +1,68 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   4. WORKSPACE SHELL, SIDEBAR, MOBILE TAB BAR, SCROLLBAR & PRINT UTILITIES
-   ═══════════════════════════════════════════════════════════════════════════ */
+/* Shared workspace design tokens, z-index layers, and CTA styling */
+:root {
+  --z-header: 20;
+  --z-sidebar: 30;
+  --z-overlay: 50;
+  --z-toast: 60;
 
-.modern-scrollbar {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-gutter: stable;
-}
+  --touch-min: 44px;
+  --spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --spring-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-golden: cubic-bezier(0.22, 1, 0.36, 1);
 
-/* Mise en valeur élégante d'une séance ou ligne ciblée lors d'un focus ou d'une suggestion */
-.action-source-highlight {
-  position: relative;
-  animation: action-source-pulse 2.2s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes action-source-pulse {
-  0% {
-    background-color: hsl(var(--primary) / 0.18);
-    box-shadow: inset 0 0 0 2px hsl(var(--primary) / 0.7), 0 0 20px hsl(var(--primary) / 0.25);
-  }
-  50% {
-    background-color: hsl(var(--primary) / 0.10);
-    box-shadow: inset 0 0 0 1.5px hsl(var(--primary) / 0.4), 0 0 12px hsl(var(--primary) / 0.15);
-  }
-  100% {
-    background-color: transparent;
-    box-shadow: none;
-  }
+  --serenite-bg: hsl(var(--background));
+  --serenite-sheet: hsl(var(--card));
+  --serenite-glass: hsl(var(--card) / 0.92);
+  --serenite-line: hsl(var(--border));
+  --serenite-ink: hsl(var(--foreground));
+  --serenite-mute: hsl(var(--muted-foreground));
+  --serenite-solid: hsl(var(--primary));
+  --serenite-g1: hsl(var(--primary));
+  --serenite-g2: hsl(224 72% 40%);
+  --serenite-grad: linear-gradient(135deg, var(--serenite-g1), var(--serenite-g2));
+  --serenite-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ui-glass-border: hsl(var(--border) / 0.8);
 }
 
-@media (max-width: 639px) {
-  *::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
-  }
-
-  *::-webkit-scrollbar-thumb {
-    border-width: 1px;
-  }
-
-  .modern-scrollbar {
-    scrollbar-gutter: auto;
-  }
-}
-
-[data-dashboard-surface] [data-dashboard-root] {
-  background: transparent;
-}
-
-/* The sidebar shares the dashboard palette; navigation geometry lives in navigation.css. */
-[data-app-sidebar] {
-  --sidebar-shadow-x: 5px;
-  --sidebar-radius: 20px;
-  --sidebar-body-bg: var(--serenite-sheet);
-  background: var(--serenite-sheet);
-  border-inline-end: 1px solid var(--serenite-line);
-  border-start-end-radius: var(--sidebar-radius);
-  border-end-end-radius: var(--sidebar-radius);
-  box-shadow: var(--sidebar-shadow-x) 0 24px -6px hsl(var(--foreground) / .05);
-}
-[dir='rtl'] [data-app-sidebar] {
-  --sidebar-shadow-x: -5px;
-}
-.dark [data-app-sidebar] {
-  box-shadow: inset -1px 0 0 hsl(var(--foreground) / .04), var(--sidebar-shadow-x) 0 24px -6px hsl(var(--background) / .8);
-}
-.dark[dir='rtl'] [data-app-sidebar] {
-  box-shadow: inset 1px 0 0 hsl(var(--foreground) / .04), var(--sidebar-shadow-x) 0 24px -6px hsl(var(--background) / .8);
-}
-@media (min-width: 768px) and (max-width: 1023px) {
-  [data-app-sidebar] {
-    --sidebar-radius: 16px;
-  }
-}
-[data-app-sidebar] [aria-current='page'] { color: hsl(var(--primary)); }
-[data-app-sidebar] [aria-current='page'] :is(svg, .workspace-nav-label) { color: inherit; }
-[data-app-sidebar] .workspace-nav-active {
-  background: hsl(var(--card));
-  border: 1px solid hsl(var(--border) / 0.8);
-  border-radius: 0.875rem;
-  box-shadow: 0 1px 2px hsl(var(--foreground) / .06);
-}
-.dark [data-app-sidebar] [aria-current='page'] { color: hsl(var(--primary)); }
-.dark [data-app-sidebar] .workspace-nav-active {
-  background: hsl(var(--card));
-  border-color: hsl(var(--border));
-  box-shadow: 0 1px 2px hsl(var(--background) / .6);
-}
-@media (prefers-reduced-motion: reduce) {
-  [data-app-sidebar], [data-app-sidebar] * { transition: none !important; animation: none !important; }
-}
-/* ── Fin de la feuille : aucune couleur hors palette ─────────────────── */
-
-.dark .artistic-dot-grid {
-  background-image: radial-gradient(hsl(var(--foreground) / 0.09) 1.5px, transparent 1.5px);
-  background-size: 11px 11px;
+.dark {
+  --serenite-bg: hsl(var(--background));
+  --serenite-sheet: hsl(var(--card));
+  --serenite-glass: hsl(var(--card) / 0.9);
+  --serenite-line: hsl(var(--border));
+  --serenite-ink: hsl(var(--foreground));
+  --serenite-mute: hsl(var(--muted-foreground));
+  --serenite-solid: hsl(var(--primary));
+  --serenite-g1: hsl(var(--primary));
+  --serenite-g2: hsl(221 76% 50%);
+  --serenite-grad: linear-gradient(135deg, var(--serenite-g1), var(--serenite-g2));
+  --ui-glass-border: hsl(var(--border) / 0.9);
 }
 
 .artistic-cta-button {
-  background-color: hsl(var(--primary));
-  /* Encre du bouton décidée par le thème : claire sur la terre cuite foncée,
-     sombre sur la terre cuite éclaircie du mode sombre. */
-  color: hsl(var(--primary-foreground)) !important;
-  border-radius: 8px;
-  font-weight: 600;
-  box-shadow: 0 4px 14px 0 hsl(var(--primary) / .28);
-  transition: all 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: var(--serenite-grad);
+  color: hsl(var(--primary-foreground));
+  border: 1px solid hsl(var(--primary) / 0.25);
 }
 
-.artistic-cta-button:hover {
-  background-color: hsl(var(--primary) / .9);
-  box-shadow: 0 6px 20px 0 hsl(var(--primary) / 0.32);
-  transform: translateY(-1px);
+.artistic-cta-button:disabled {
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  border-color: hsl(var(--border));
 }
 
-.artistic-cta-button:active {
-  transform: scale(0.96);
-  box-shadow: 0 2px 8px 0 hsl(var(--primary) / .22);
+.modern-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
 }
-
-@media screen {
-  .print-hidden { display: block !important; }
-  .print-only { display: none !important; }
+.modern-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
 }
-
-@media print {
-  .print-hidden { display: none !important; }
-  .print-only { display: block !important; }
+.modern-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 9999px;
 }
-
-/* ── Mobile keyboard ────────────────────────────────────────────────────── */
-
-html[data-keyboard='open'] .mobile-tab-bar {
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(0, calc(100% + 2rem), 0);
-}
-
-/* ── Mouvement des modales : voir `components/ui/modal-motion.css` ───────
-   Le socle modal possède son entrée/sortie (`modal-scrim-in`, `modal-sheet-in`,
-   `modal-dialog-in`) et le glissement n'écrit que `--sheet-drag-y`. Seul
-   `--animate-fade-in` reste ici, parce qu'il est encore utilisé. */
-
-@theme {
-  /* Les jetons `--ease-modal-*`, `--animate-overlay-*`, `--animate-sheet-in-*`,
-     `--animate-pop-in` et `--animate-class-step-*` ont été retirés avec leurs
-     @keyframes : plus aucun écran ne les référençait depuis la refonte du socle
-     modal (voir `components/ui/modal-motion.css`). */
-  --animate-fade-in: fade-in 200ms ease-out backwards;
-
-  @keyframes fade-in {
-    from { opacity: 0; }
-  }
-
-  @keyframes advanced-blink {
-    0%, 100% { opacity: 1; text-shadow: 0 0 6px hsl(var(--destructive) / .4); transform: scale(1); }
-    50% { opacity: 0.5; text-shadow: none; transform: scale(0.99); }
-  }
-
-  @keyframes advanced-alert-pulse {
-    0%, 100% { background-color: hsl(var(--destructive) / .15); box-shadow: 0 0 0 0 hsl(var(--destructive) / .4); }
-    50% { background-color: hsl(var(--destructive) / .05); box-shadow: 0 0 0 6px hsl(var(--destructive) / 0); }
-  }
-
-  --animate-advanced-blink: advanced-blink 1.5s ease-in-out infinite;
-  --animate-advanced-alert: advanced-alert-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-
-  @keyframes bounce-x {
-    0%, 100% {
-      transform: translateX(0);
-    }
-    50% {
-      transform: translateX(4px);
-    }
-  }
-  --animate-bounce-x: bounce-x 1s ease-in-out infinite;
+.modern-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
 }

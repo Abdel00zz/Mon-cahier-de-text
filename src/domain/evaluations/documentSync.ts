@@ -1,4 +1,4 @@
-import type { AppConfig, ContentDocument } from '../../types.js';
+import type { AppConfig, ContentDocument } from '../../types/index.js';
 import { homeworkDocumentOwnerId } from './homeworkIds.js';
 
 type DocumentSettings = Pick<Partial<AppConfig>, 'assessmentDocuments' | 'pedagogicalEvents' | 'removedAssessments'>;

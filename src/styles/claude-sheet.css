@@ -1,385 +1,252 @@
-
-.claude-stepper-btn:hover:not(:disabled) {
-  background-color: var(--cm-border);
+/* Desktop dialog & mobile bottom sheet surface rules */
+.modal-motion-overlay {
+  background: rgba(15, 23, 42, 0.46);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
-.claude-stepper-btn:active:not(:disabled) {
-  transform: scale(0.92);
+.dark .modal-motion-overlay {
+  background: rgba(2, 6, 23, 0.68);
 }
 
-.claude-stepper-btn:disabled {
-  opacity: 0.35;
-  cursor: not-allowed;
+.modal-pro-surface {
+  background-color: hsl(var(--card));
+  color: hsl(var(--foreground));
+  border: 1px solid hsl(var(--border));
+  box-shadow: var(--modal-shadow, 0 24px 64px -16px rgba(15, 23, 42, 0.22));
 }
 
-.claude-stepper-value {
-  font-family: var(--cm-font-sans);
-  font-size: 20px;
-  font-weight: 600;
-  min-width: 48px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  color: var(--cm-text);
+.modal-motion-surface[data-mobile-presentation="dialog"] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: calc(100% - 2rem);
+  max-height: min(90dvh, 840px);
+  border-radius: var(--modal-radius, 1.375rem);
 }
 
-/* ── 7. PASTILLES DE COULEURS OKLCH (42x42px, anneau 2px) ── */
-.claude-swatches {
+.modal-motion-surface[data-mobile-presentation="sheet"] {
+  border-top-left-radius: 1.5rem;
+  border-top-right-radius: 1.5rem;
+  max-height: calc(var(--sheet-max-height, 0.94) * var(--app-viewport-height, 100dvh));
+}
+
+.modal-handle-region {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 4px 0;
-}
-
-.claude-swatch {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 0;
-  cursor: pointer;
-  position: relative;
-  transition: transform 180ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 180ms ease;
-  touch-action: manipulation;
-}
-
-.claude-swatch:active {
-  transform: scale(0.9);
-}
-
-.claude-swatch[data-selected='true'] {
-  box-shadow: 0 0 0 2.5px var(--cm-sheet), 0 0 0 4.5px currentColor;
-  transform: scale(1.08);
-}
-
-/* ── 8. ACCORDÉONS CLAUDE MOBILE (Modal 4) ── */
-.claude-accordion {
-  border-radius: 18px;
-  overflow: hidden;
-  margin-bottom: 12px;
-  border: 1px solid var(--acc-border);
-  background-color: var(--acc-bg);
-  transition: background-color 200ms ease, border-color 200ms ease;
-}
-
-.claude-accordion-header {
-  min-height: 60px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 18px;
-  background: transparent;
-  border: 0;
-  text-align: start;
-  cursor: pointer;
-  color: var(--acc-text);
-  font-family: var(--cm-font-sans);
-  touch-action: manipulation;
-}
-
-.claude-accordion-title {
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--acc-text);
-}
-
-.claude-accordion-count {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  background-color: var(--acc-pill-bg);
-  color: var(--acc-pill-text);
-  margin-inline-start: 8px;
-}
-
-.claude-accordion-chevron {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--acc-text);
-  transition: transform 380ms cubic-bezier(.165, .85, .45, 1);
-}
-
-.claude-accordion[data-state='open'] .claude-accordion-chevron {
-  transform: rotate(180deg);
-}
-
-/* ── 9. PASTILLES DE DATE (52x50px) & CARTES DE DEVOIRS ── */
-.claude-homework-card {
-  background-color: var(--cm-surface);
-  border-radius: 16px;
-  padding: 14px 16px;
-  margin-bottom: 10px;
-  border: 1px solid var(--cm-border-subtle);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  position: relative;
-}
-
-.claude-homework-card--remediation {
-  margin-inline-start: 28px;
-}
-
-.claude-homework-card--remediation::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: -18px;
-  top: -12px;
-  width: 14px;
-  height: calc(50% + 12px);
-  border-inline-start: 2px solid var(--cm-border);
-  border-bottom: 2px solid var(--cm-border);
-  border-end-start-radius: 10px;
-}
-
-.claude-date-badge {
-  width: 52px;
-  height: 50px;
-  border-radius: 12px;
-  background-color: var(--cm-sunken);
-  color: var(--cm-text);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  line-height: 1;
+  padding: 0.625rem 0 0.25rem;
 }
 
-.claude-date-badge__day {
-  font-size: 17px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  margin-bottom: 3px;
-}
-
-.claude-date-badge__month {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--cm-text-muted);
-}
-
-.claude-action-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  border: 0;
-  background-color: var(--cm-sunken);
-  color: var(--cm-text-sec);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 150ms ease, background-color 150ms ease;
-  position: relative;
-  touch-action: manipulation;
-}
-
-.claude-action-btn:hover {
-  background-color: var(--cm-border);
-  color: var(--cm-text);
-}
-
-.claude-action-btn:active {
-  transform: scale(0.92);
-}
-
-.claude-action-badge {
-  position: absolute;
-  top: -4px;
-  inset-inline-end: -4px;
-  min-width: 18px;
-  height: 18px;
+.modal-drag-indicator {
+  width: 36px;
+  height: 4px;
   border-radius: 9999px;
-  background-color: var(--cm-accent);
-  color: #FFFFFF;
-  font-size: 11px;
-  font-weight: 600;
-  display: grid;
-  place-items: center;
-  padding: 0 4px;
+  background: hsl(var(--border));
 }
 
-/* ── 10. PROGRESSION MULTISTEP NUMÉROTÉE (motif « Progress Steps ») ── */
-.claude-circuit-steps {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  position: relative;
-  gap: 4px;
-  padding: 8px 4px 14px;
+.modal-header,
+.modal-pro-header {
+  padding: 1.25rem 1.5rem 0.875rem;
+  border-bottom: 1px solid hsl(var(--border) / 0.7);
+  flex-shrink: 0;
+}
+
+.modal-header--closable {
+  padding-inline-end: 3.5rem;
+}
+
+.modal-header [data-ui-title] {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: hsl(var(--foreground));
   margin: 0;
 }
 
-/* Rail vide : 4px, entre les centres des nœuds (inset posé en inline style). */
-.claude-circuit-track {
-  position: absolute;
-  top: 21px;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background-color: var(--cm-border);
-  z-index: 1;
+.modal-header [data-description] {
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
 }
 
-/* Remplissage : pousse depuis le début logique (droite en RTL). */
-.claude-circuit-fill {
+.modal-body {
+  padding: 1.25rem 1.5rem;
+}
+
+.modal-body--untitled {
+  padding-top: 1.5rem;
+}
+
+.modal-footer,
+.modal-pro-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.625rem;
+  padding: 0.875rem 1.5rem 1.25rem;
+  border-top: 1px solid hsl(var(--border) / 0.7);
+  flex-shrink: 0;
+}
+
+.dialog-close {
+  top: 0.875rem;
+  inset-inline-end: 0.875rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 9999px;
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  transition: background-color 150ms ease, color 150ms ease;
+  cursor: pointer;
+}
+
+.dialog-close:hover {
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+}
+
+.dialog-close:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* Modal design tokens (--cm-*) */
+:root {
+  --cm-accent: hsl(var(--primary));
+  --cm-border: hsl(var(--border));
+  --cm-sheet: hsl(var(--card));
+  --cm-surface: hsl(var(--muted) / 0.45);
+  --cm-text-muted: hsl(var(--muted-foreground));
+}
+
+.dark {
+  --cm-surface: hsl(var(--muted) / 0.25);
+}
+
+/* Horizontal multi-step circuit stepper (ClassCreationProgress) */
+.claude-circuit-steps {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.claude-circuit-track {
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
+  top: calc(0.25rem + 15px);
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--cm-border, hsl(var(--border)));
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.claude-circuit-fill {
   height: 100%;
-  border-radius: inherit;
-  background-color: var(--cm-accent);
-  transition: width 400ms ease;
+  border-radius: 9999px;
+  background: var(--cm-accent, hsl(var(--primary)));
+  transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .claude-circuit-step {
   position: relative;
-  z-index: 2;
+  z-index: 1;
+  flex: 1 1 0%;
+  min-width: 0;
   display: flex;
-  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  min-width: 0;
-  cursor: default;
-  background: transparent;
-  border: 0;
-  padding: 0;
+  text-align: center;
 }
 
-.claude-circuit-step[data-state='complete'] { cursor: pointer; }
-
-/* Nœud : 30px, bordure 3px — géométrie du motif progress-steps. */
 .claude-circuit-node {
+  display: inline-grid;
+  place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 50%;
-  background-color: var(--cm-sheet);
-  border: 3px solid var(--cm-border);
-  color: var(--cm-text-muted);
-  font-size: 13px;
-  font-weight: 600;
+  border-radius: 9999px;
+  border: 2px solid var(--cm-border, hsl(var(--border)));
+  background: var(--cm-sheet, hsl(var(--card)));
+  color: var(--cm-text-muted, hsl(var(--muted-foreground)));
+  font-size: 0.78rem;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  display: grid;
-  place-items: center;
-  transition: border-color 400ms ease, background-color 400ms ease, color 400ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
 }
 
-/* Étape atteinte : bordure accentuée. */
-.claude-circuit-step[data-state='complete'] .claude-circuit-node {
-  border-color: var(--cm-accent);
-  color: var(--cm-accent);
-}
-
-/* Étape courante : pastille pleine. */
-.claude-circuit-step[data-state='current'] .claude-circuit-node {
-  border-color: var(--cm-accent);
-  background-color: var(--cm-accent);
+.claude-circuit-step[data-state="current"] .claude-circuit-node {
+  border-color: var(--cm-accent, hsl(var(--primary)));
+  background: var(--cm-accent, hsl(var(--primary)));
   color: hsl(var(--primary-foreground));
+  box-shadow: 0 0 0 4px hsl(var(--primary) / 0.14);
+}
+
+.claude-circuit-step[data-state="complete"] .claude-circuit-node {
+  border-color: var(--cm-accent, hsl(var(--primary)));
+  color: var(--cm-accent, hsl(var(--primary)));
 }
 
 .claude-circuit-label {
-  max-width: 6rem;
-  color: var(--cm-text-muted);
-  font-size: clamp(10px, 2.8vw, 12px);
+  font-size: 0.72rem;
   font-weight: 500;
   line-height: 1.25;
-  text-align: center;
-  white-space: normal;
-  transition: color 200ms ease;
+  color: var(--cm-text-muted, hsl(var(--muted-foreground)));
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.claude-circuit-step[data-state='current'] .claude-circuit-label {
-  color: var(--cm-text);
+.claude-circuit-step[data-state="current"] .claude-circuit-label,
+.claude-circuit-step[data-state="complete"] .claude-circuit-label {
+  color: hsl(var(--foreground));
   font-weight: 600;
 }
 
-/* Pointeur fin : survol discret du nœud atteint (retour cliquable). */
-@media (hover: hover) and (pointer: fine) {
-  .claude-circuit-step[data-state='complete'] button:hover .claude-circuit-node {
-    background-color: color-mix(in srgb, var(--cm-accent) 10%, var(--cm-sheet));
-  }
-}
-
-/* ── 11. CARTES DE CHOIX SANS FLÈCHES (Step 1 & Step 2) ── */
-.claude-sheet-dialog .modal-body {
-  overflow-wrap: normal !important;
-  word-break: normal !important;
-}
-
-.claude-choice-card {
-  width: 100%;
-  min-height: 56px;
-  border-radius: 20px;
-  border: 1px solid var(--cm-border);
-  background-color: var(--cm-surface);
-  color: var(--cm-text);
-  font-family: var(--cm-font-sans);
-  font-size: 16px; font-weight: 500;
-  padding: 14px 18px;
-  text-align: start;
-  cursor: pointer;
-  display: flex;
+/* Base modal action buttons */
+.claude-btn-primary,
+.claude-btn-secondary,
+.claude-btn-danger {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  overflow-wrap: normal;
-  word-break: normal;
-  transition: background-color 160ms ease, border-color 160ms ease, transform 180ms cubic-bezier(.2,.8,.2,1);
-  touch-action: manipulation;
-}
-
-.claude-choice-card:hover {
-  background-color: var(--cm-sunken);
-}
-
-.claude-choice-card:active { transform: scale(0.96); }
-
-.claude-choice-card[data-selected='true'] {
-  border-color: var(--cm-accent);
-  background-color: color-mix(in srgb, var(--cm-accent) 9%, var(--cm-surface));
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 600;
-  color: var(--cm-accent);
+  cursor: pointer;
+  transition: background-color 150ms ease, filter 150ms ease, transform 120ms ease, opacity 150ms ease;
 }
 
-.claude-choice-check {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--cm-accent-grad, var(--cm-accent));
-  color: #FFFFFF;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
+.claude-btn-primary {
+  border: 0;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
 }
 
-/* ── 12. OPTIMISATION RESPONSIVE TÉLÉPHONE & TABLETTE ── */
-@media (min-width: 640px) and (max-width: 1023px) {
-  .claude-sheet-dialog--wide {
-    max-width: min(92vw, 600px);
-  }
+.claude-btn-secondary {
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
 }
 
-@media (max-width: 639px) {
-  .claude-sheet-dialog--wide,
-  .claude-sheet-dialog--eval {
-    max-width: 100%;
-  }
-
-  .claude-sheet-header { padding: 10px 16px 12px; }
-  .claude-grouped-list { margin: 0 14px; }
-  .claude-tabs { margin: 0 14px 12px; }
-  .claude-choice-card { min-height: 52px; padding: 12px 15px; border-radius: 18px; }
+.claude-btn-danger {
+  border: 1px solid hsl(var(--destructive) / 0.28);
+  background: hsl(var(--destructive) / 0.08);
+  color: hsl(var(--destructive));
 }
 
-@media (max-width: 420px) {
-  .claude-circuit-track { top: 21px; inset-inline: 1.5rem; }
-  .claude-circuit-node { width: 30px; height: 30px; font-size: 12px; }
-  .claude-circuit-label { max-width: 4.5rem; font-size: 10px; }
+:is(.claude-btn-primary, .claude-btn-secondary, .claude-btn-danger):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
+

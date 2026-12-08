@@ -24,7 +24,7 @@ import { dashboardTitleStyle } from '@/constants/classTitleTypography';
 import { deriveSchedules } from '@/domain/calendar/timetable';
 import { collectTeacherSubjects, subjectKey } from '@/domain/classes/subjectScope';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth } from '@/state/AuthContext';
 import { prioritizeActiveClasses, resolveDashboardClassOrder } from '@/domain/classes/classOrder';
 import './dashboardCanvas.css';
 import { ClassroomWelcomeIllustration, LessonSearchIllustration } from '@/components/ui/DynamicIllustration';

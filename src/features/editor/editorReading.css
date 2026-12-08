@@ -2,6 +2,10 @@
    selection, date/remark handlers, ordering and print composition stay shared. */
 @media screen {
   .editor-reading-table[data-editor-table] {
+    --cdt-table-cols: clamp(5.5rem, 11%, 7.5rem) minmax(0, 1fr) clamp(11.5rem, 25%, 19rem);
+    --editor-indent-1: 0.75rem;
+    --editor-indent-2: 1.75rem;
+    --editor-indent-3: 2.75rem;
     --reading-mute: hsl(var(--muted-foreground));
     --reading-teal: var(--editor-accent-ink, hsl(var(--primary)));
     --reading-date: var(--editor-accent-ink, hsl(var(--primary)));
@@ -14,30 +18,12 @@
     box-shadow: none;
     overflow: hidden;
   }
+  .editor-reading-table .editor-indent-1 { margin-inline-start: var(--editor-indent-1); }
+  .editor-reading-table .editor-indent-2 { margin-inline-start: var(--editor-indent-2); }
+  .editor-reading-table .editor-indent-3 { margin-inline-start: var(--editor-indent-3); }
   .dark .editor-reading-table[data-editor-table] {
     --border: var(--editor-rule-hsl, 224 21% 21.5%);
     background: hsl(var(--card));
-  }
-  .editor-reading-table, .editor-reading-table :is([dir], [data-row-content]) {
-    --font-latin-display: var(--font-latin-body);
-    --font-arabic-display: var(--font-arabic-body);
-    --font-content: var(--font-latin-body), var(--font-arabic-body), sans-serif;
-    --font-editor-title: var(--font-latin-body), var(--font-arabic-body), sans-serif;
-    --font-display: var(--font-editor-title);
-    --font-sans: var(--font-content);
-  }
-  .editor-reading-table :is(.editor-type-item-title, .editor-type-description, .editor-free-content, .editor-session-note, .editor-type-remark) {
-    font-family: var(--font-content);
-    font-style: normal;
-    font-weight: 400;
-    line-height: 1.65;
-  }
-  .editor-reading-table :is(.editor-type-chapter, .editor-type-top, .editor-type-evaluation, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection),
-  .editor-reading-table :is(.editor-type-chapter, .editor-type-top, .editor-type-evaluation, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection) [dir]:not(.katex, .katex *) {
-    font-family: var(--font-editor-title);
-    font-style: normal;
-    font-weight: 600;
-    line-height: 1.4;
   }
   .editor-reading-table [data-editor-table-header] {
     display: block;
@@ -46,9 +32,10 @@
   }
   .editor-reading-table [data-editor-table-header] .editor-type-table-side,
   .editor-reading-table [data-editor-table-header] .editor-type-table-main {
-    font: 500 .75rem/1.5 var(--font-content);
-    letter-spacing: normal;
-    text-transform: none;
+    font-family: var(--app-font-sans);
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 1.45;
   }
   .editor-reading-table [data-editor-table-header] .sr-only {
     position: static;
@@ -103,11 +90,8 @@
   .editor-reading-table[data-editor-table] .editor-kind-badge {
     margin-inline-end: .45rem;
     border-radius: 4px !important;
-    font-family: var(--font-content);
-    font-weight: 550 !important;
     font-size: var(--editor-fs-badge, 10.5px);
     line-height: 1.4;
-    letter-spacing: .02em;
     font-variant-numeric: tabular-nums;
     box-shadow: none;
   }
@@ -122,7 +106,7 @@
   .editor-reading-table .editor-date-value {
     display: grid; justify-items: center; gap: 2px; position: relative;
     width: fit-content; max-width: 100%; margin: .2rem auto;
-    font: 500 .65rem/1.2 var(--font-content); text-align: center;
+    font-size: .65rem; line-height: 1.2; text-align: center;
     font-variant-numeric: tabular-nums;
   }
   .editor-reading-table [data-editor-cell='date'] > div:has(.editor-date-value) { background-color: transparent; }
@@ -151,6 +135,7 @@
   .editor-reading-table [data-editor-dragging='true'] { box-shadow: 0 10px 28px -16px hsl(var(--foreground) / .3); }
   
   .editor-reading-table .editor-table-grid {
+    grid-template-columns: var(--cdt-table-cols);
     transition: background-color 160ms ease;
   }
   .editor-reading-table :is([data-row-state~="selected"]) {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSync } from '@/contexts/SyncContext';
+import { useSync } from '@/state/SyncContext';
 import { useSyncProgress } from '@/hooks/useSyncProgress';
 import { syncStatusLabel } from '@/domain/sync/syncStatusLabel';
 import { useLocale } from '@/i18n/LocaleProvider';

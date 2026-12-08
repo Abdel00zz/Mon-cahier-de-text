@@ -17,7 +17,7 @@ Upstash Redis), application web installable (PWA) avec Web Push.
   calendar, notify, official-events) + `api/_lib/` (validation, Firebase
   Admin, Redis, écriture atomique, auth scrypt + cookie HttpOnly).
 - `server/` — serveur de développement Express avec API mockée
-  (`server/dev/mockApi.ts`).
+  (`scripts/server/mockApi.ts`).
 - `public/sw.js` — service worker (précache, réécrit au build par
   `scripts/vite/pwa-offline-assets.ts`).
 
@@ -25,16 +25,15 @@ Upstash Redis), application web installable (PWA) avec Web Push.
 
 - Le contrat tableau ↔ évaluations :
   [`workflow-evaluations.md`](./workflow-evaluations.md) — il évolue dans le
-  même lot que `notebookSyncBridge.ts` et `tests/test-evaluations-capture.ts`.
-- La trajectoire backend Rust, noyau partagé et front moderne :
-  [`rust-migration-plan.md`](./rust-migration-plan.md) — phases, critères
-  d'arrêt et périmètre exclu.
+  même lot que `notebookSyncBridge.ts` et `tests/domain/test-evaluations-capture.ts`.
+- La feuille de route technique (socle, front moderne, Rust/WASM et backend) :
+  [`ROADMAP.md`](../ROADMAP.md) — phases, critères de sortie, métriques et périmètre exclu.
 
 ## Qualité
 
 - `npm run check` — secrets, en-têtes, données, architecture (tsc
   `--noUnusedLocals` + `check-architecture`), budget de bundle, knip, i18n.
-- `npm test` — 180+ suites Node (domaine, UI rendue en statique, intégration
-  Firebase émulateur).
+- `npm test` — suites Node regroupées par domaine (`tests/domain/`, `tests/ui/`,
+  `tests/design/`, `tests/platform/`, `tests/api/`).
 - `npm run quality` — cliquets de taille de fichiers, cycles, code mort
-  (baseline `quality/*.json`).
+  (baselines `scripts/quality/baselines/*.json`).

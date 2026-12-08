@@ -1,84 +1,71 @@
-const CLASS_HOLD_MS = 550;
-const CLASS_MOVE_TOLERANCE = 12;
-
-export interface PressPoint {
+export interface LongPressStartEvent {
   pointerId: number;
   pointerType: string;
-  clientX: number;
-  clientY: number;
   isPrimary: boolean;
   button: number;
+  clientX: number;
+  clientY: number;
 }
-export interface PressClock {
-  start: (callback: () => void, delay: number) => unknown;
-  stop: (handle: unknown) => void;
-}
-const clock: PressClock = {
-  start: (callback, delay) => setTimeout(callback, delay),
-  stop: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
-};
 
-/** No interval or global listener: a single timer exists only during a touch. */
-export function createLongPress(onHold: () => void, timer: PressClock = clock) {
-  let origin: PressPoint | null = null;
-  let handle: unknown = null;
-  let blocked = false;
-  let fired = false;
-  const stop = () => {
-    if (handle !== null) timer.stop(handle);
-    handle = null;
-    origin = null;
+export interface LongPressMoveEvent {
+  pointerId: number;
+  clientX: number;
+  clientY: number;
+}
+
+export function createLongPress(onLongPress: () => void, delayMs = 460) {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let activePointerId: number | null = null;
+  let originX = 0;
+  let originY = 0;
+  let triggered = false;
+
+  const clearTimer = () => {
+    if (timer !== null) {
+      clearTimeout(timer);
+      timer = null;
+    }
+    activePointerId = null;
   };
+
   return {
-    start(point: PressPoint) {
-      stop();
-      blocked = false;
-      fired = false;
-      if (
-        !point.isPrimary ||
-        point.button !== 0 ||
-        !['touch', 'pen'].includes(point.pointerType)
-      )
-        return;
-      origin = point;
-      handle = timer.start(() => {
-        handle = null;
-        blocked = true;
-        fired = true;
-        onHold();
-      }, CLASS_HOLD_MS);
+    start(event: LongPressStartEvent) {
+      if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      clearTimer();
+      triggered = false;
+      activePointerId = event.pointerId;
+      originX = event.clientX;
+      originY = event.clientY;
+      timer = setTimeout(() => {
+        timer = null;
+        triggered = true;
+        onLongPress();
+      }, delayMs);
     },
-    move(point: Pick<PressPoint, 'pointerId' | 'clientX' | 'clientY'>) {
-      if (
-        origin &&
-        (point.pointerId !== origin.pointerId ||
-          Math.hypot(
-            point.clientX - origin.clientX,
-            point.clientY - origin.clientY,
-          ) > CLASS_MOVE_TOLERANCE)
-      ) {
-        blocked = true;
-        stop();
-      }
+    move(event: LongPressMoveEvent) {
+      if (activePointerId !== event.pointerId || timer === null) return;
+      const dx = event.clientX - originX;
+      const dy = event.clientY - originY;
+      if (Math.hypot(dx, dy) > 10) clearTimer();
     },
-    end: stop,
+    end() {
+      clearTimer();
+    },
     cancel() {
-      if (origin) blocked = true;
-      stop();
+      clearTimer();
     },
     context() {
-      stop();
-      blocked = true;
-      if (!fired) {
-        fired = true;
-        onHold();
-      }
+      clearTimer();
+      triggered = true;
+      onLongPress();
     },
     consumeClick() {
-      const value = blocked;
-      blocked = false;
-      return value;
+      if (!triggered) return false;
+      triggered = false;
+      return true;
     },
-    dispose: stop,
+    dispose() {
+      clearTimer();
+    },
   };
 }

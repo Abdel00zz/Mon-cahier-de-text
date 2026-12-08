@@ -1,8 +1,15 @@
-// Portals can be siblings in React. Allocate by opening order, not DOM ancestry.
-const activeLayers = new Set<number>();
+let topLayer = 0;
 
-export function acquireModalLayer() {
-  const layer = activeLayers.size ? Math.max(...activeLayers) + 1 : 0;
-  activeLayers.add(layer);
-  return { layer, release: () => { activeLayers.delete(layer); } };
+export function acquireModalLayer(): { layer: number; release: () => void } {
+  topLayer += 1;
+  const layer = topLayer;
+  let released = false;
+  return {
+    layer,
+    release: () => {
+      if (released) return;
+      released = true;
+      if (topLayer === layer) topLayer = Math.max(0, topLayer - 1);
+    },
+  };
 }

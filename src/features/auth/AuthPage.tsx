@@ -6,7 +6,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import { useAuth } from "@/contexts/AuthContext";
+import { useAuth } from "@/state/AuthContext";
 import type { AppLocale } from "@/types";
 import { AUTH_COPY, type AuthLocale } from "./authCopy";
 import { RegistrationOnboarding } from "./RegistrationOnboarding";

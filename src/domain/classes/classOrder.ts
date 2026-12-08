@@ -1,4 +1,4 @@
-import type { ClassInfo } from '../../types.js';
+import type { ClassInfo } from '../../types/index.js';
 
 /** Temporary presentation order, never persisted: O(n), stable in both groups.
  * When a session ends, the original order is restored without a settings write.

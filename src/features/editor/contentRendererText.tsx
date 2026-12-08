@@ -1,7 +1,7 @@
 import React from 'react';
 import { splitMathText } from '@/lib/text/math';
 import { MathText } from '@/components/ui/math-text';
-import { renderKatexHtml } from '@/config/katex';
+import { renderKatexHtml } from '@/lib/config/katex';
 import { toDisplayText } from '@/lib/text/textValue';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
 
@@ -97,12 +97,12 @@ export const renderChapterTitleStyled = (text: string) => {
 
     return (
       <span dir={textDirectionAttribute(trimmed)} className="inline-flex flex-wrap items-center justify-center gap-x-2 text-center leading-snug">
-        <span dir={textDirectionAttribute(chapterPrefix)} className="text-[1em] font-bold text-inherit tracking-tight">
+        <span dir={textDirectionAttribute(chapterPrefix)} className="editor-chapter-prefix text-[1em] font-bold text-inherit">
           {renderChapterLabel(chapterPrefix)}
-          {separator ? <span className="ms-1 opacity-80">{separator}</span> : null}
+          {separator ? <span className="ms-1 opacity-75">{separator}</span> : null}
         </span>
         {restTitle ? (
-          <span dir={textDirectionAttribute(restTitle)} className="text-[0.94em] font-semibold text-inherit">
+          <span dir={textDirectionAttribute(restTitle)} className="editor-chapter-subtitle text-[0.95em] text-inherit">
             {restTitle}
           </span>
         ) : null}

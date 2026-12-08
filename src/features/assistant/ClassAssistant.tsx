@@ -1,5 +1,5 @@
 import type { SessionScheduleStatus } from '@/domain/calendar/sessionScheduleStatus';
-import { useTeacherMessaging } from '@/contexts/TeacherMessagingContext';
+import { useTeacherMessaging } from '@/state/TeacherMessagingContext';
 import { conversationCopy } from '@/features/messages/conversationCopy';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { AppConfig, AppLocale, ClassEvaluationEntry, ClassInfo, LessonsData } from '@/types';
@@ -11,7 +11,7 @@ import { AssistantPopover } from './AssistantPopover';
 import { PwaInstallModal } from './PwaInstallModal';
 import { useCompanionRevision } from './useCompanionRevision';
 import { useSyncProgress } from '@/hooks/useSyncProgress';
-import { useSync } from '@/contexts/SyncContext';
+import { useSync } from '@/state/SyncContext';
 import { isNetworkOnline } from '@/platform/networkStatus';
 import { useNetworkOnline } from '@/hooks/useNetworkOnline';
 import {

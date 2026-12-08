@@ -4,6 +4,7 @@ import { dequal } from 'dequal';
 import { AppConfig, AppLocale, NotificationSettings } from '../types';
 import { logger } from '../lib/logger';
 import { normalizeThemePalette } from '../constants/themePalettes';
+import { DEFAULT_FONT_PRESET, normalizeFontPreset } from '../constants/fontPresets';
 import { DEFAULT_TIMETABLE_CLOCK, effectiveSchedules, normalizeTimetableClock } from '../domain/calendar/timetable';
 import { EMPTY_EVALUATION_POLICY, normalizeEvaluationPolicy } from '../domain/evaluations/evaluationPolicy';
 import { SYNCABLE_KEYS } from '../infrastructure/sync/syncSettings';
@@ -55,6 +56,7 @@ const normalizeNotificationSettings = (value: unknown): NotificationSettings => 
 const defaultConfig: AppConfig = {
     theme: 'light',
     palette: 'ardoise',
+    fontPreset: DEFAULT_FONT_PRESET,
     appTextSize: 'md',
     applicationLocale: 'ar',
     establishmentName: '',
@@ -156,6 +158,7 @@ const parseStoredConfig = (storedConfig: string | null): AppConfig => {
             schoolYearStart: loadedConfig.schoolYearStart,
             theme: loadedConfig.theme ?? 'light',
             palette: normalizeThemePalette(loadedConfig.palette),
+            fontPreset: normalizeFontPreset(loadedConfig.fontPreset),
             appTextSize: loadedConfig.appTextSize === 'sm' || loadedConfig.appTextSize === 'lg' || loadedConfig.appTextSize === 'xl'
                 ? loadedConfig.appTextSize
                 : 'md',

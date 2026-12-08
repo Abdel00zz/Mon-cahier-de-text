@@ -1,19 +1,32 @@
-import { createNotebookActivityMemory } from '../../domain/assistant/notebookActivity';
-import { readSyncMeta } from '../sync/syncBus';
-import { WORKSPACE_SCOPE_KEY } from './accountWorkspace';
+import { createNotebookActivityMemory, type NotebookActivity } from '../../domain/assistant/notebookActivity';
+import { readWorkspaceScope } from './accountWorkspace';
 
 const memory = createNotebookActivityMemory();
 
-/** Call only after durable storage succeeds. No persistent history, request or content copy. */
-export function rememberNotebookActivity(classId: string, operation: string | undefined, historyAction: string): void {
-  try {
-    const revision = readSyncMeta()[classId]?.localUpdatedAt;
-    if (revision) memory.record(localStorage.getItem(WORKSPACE_SCOPE_KEY) ?? 'guest', classId, revision, operation, historyAction, Date.now());
-  } catch { /* Optional session context never blocks notebook saving. */ }
+function currentScopeKey(): string {
+  const scope = readWorkspaceScope();
+  return `${scope?.owner ?? 'local'}:${scope?.revision ?? 0}`;
 }
 
-export function readNotebookActivity(classId: string) {
-  try {
-    return memory.read(localStorage.getItem(WORKSPACE_SCOPE_KEY) ?? 'guest', classId, readSyncMeta()[classId]?.localUpdatedAt, Date.now());
-  } catch { return undefined; }
+export function rememberNotebookActivity(
+  classId: string,
+  operationOrRevision: string | undefined,
+  historyAction?: string,
+  extraAction?: string,
+  now = Date.now(),
+): void {
+  const scope = currentScopeKey();
+  if (extraAction !== undefined) {
+    memory.record(scope, classId, operationOrRevision ?? '', historyAction, extraAction, now);
+    return;
+  }
+  memory.record(scope, classId, '', operationOrRevision, historyAction ?? 'edit', now);
+}
+
+export function readNotebookActivity(
+  classId: string,
+  revision?: string,
+  now = Date.now(),
+): NotebookActivity | undefined {
+  return memory.read(currentScopeKey(), classId, revision, now);
 }

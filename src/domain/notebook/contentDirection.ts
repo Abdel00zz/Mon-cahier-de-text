@@ -1,4 +1,4 @@
-import type { AppLocale, ContentDirection } from '../../types.js';
+import type { AppLocale, ContentDirection } from '../../types/index.js';
 import { detectTextDirection } from '../../lib/text/textDirection.js';
 import { directionProse } from '../../lib/text/directionProse.js';
 

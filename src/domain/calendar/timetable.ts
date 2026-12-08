@@ -1,5 +1,5 @@
 import { uniq } from 'es-toolkit';
-import { ClassSchedule, TimetableClockAssignment, TimetableClockPolicy, TimetableEntry } from '../../types.js';
+import { ClassSchedule, TimetableClockAssignment, TimetableClockPolicy, TimetableEntry } from '../../types/index.js';
 
 /** Créneaux horaires de la grille (sans la colonne « 24 h » du modèle papier). */
 export interface HourSlot {

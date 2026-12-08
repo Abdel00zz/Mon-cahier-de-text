@@ -1,43 +1,43 @@
-import { applyAppBadge, nextInboxBadge, type InboxBadgeState } from '../../domain/notifications/appBadge';
-import { readWorkspaceScope, captureWorkspaceLease } from '../storage/accountWorkspace';
+let badgeEnabled = true;
+let lastBadgeUpdatedAt = 0;
 
-type BadgingNavigator = Navigator & Parameters<typeof applyAppBadge>[0];
-let queue = Promise.resolve();
-let lastState: InboxBadgeState | null = null;
-let generation = 0;
-let blockedRevision: string | undefined;
-export function enableInboxBadge(): void { blockedRevision = undefined; }
+type BadgeNavigator = {
+    setAppBadge?: (count?: number) => Promise<void>;
+    clearAppBadge?: () => Promise<void>;
+};
 
-/** Serialize clear/update so a delayed notification cannot restore a signed-out badge. */
-export function syncInboxBadge(owner: string, count: number, updatedAt: number): Promise<void> {
-  const current = captureWorkspaceLease();
-  const expected = generation;
-  queue = queue.catch(() => {}).then(async () => {
-    if (!current() || expected !== generation || readWorkspaceScope()?.owner !== owner
-      || readWorkspaceScope()?.revision === blockedRevision) return;
-    const state = nextInboxBadge(lastState, { owner, count, updatedAt });
-    if (!state) return;
-    lastState = state;
-    if (!current()) return;
-    const registration = await navigator.serviceWorker?.getRegistration();
-    if (!current()) return;
-    if (registration?.active) registration.active.postMessage({ type: 'INBOX_BADGE', ...state });
-    else await applyAppBadge(navigator as BadgingNavigator, state.count);
-  });
-  return queue.catch(() => {});
+export function enableInboxBadge(): void {
+    badgeEnabled = true;
 }
 
-export function clearInboxBadge(): Promise<void> {
-  // Invalidate queued updates immediately, before any slow unsubscribe request.
-  lastState = null;
-  generation++;
-  blockedRevision = readWorkspaceScope()?.revision;
-  const current = captureWorkspaceLease();
-  queue = queue.catch(() => {}).then(async () => {
-    if (!current()) return;
-    await applyAppBadge(navigator as BadgingNavigator, 0);
-    const registration = await navigator.serviceWorker?.getRegistration();
-    if (current()) registration?.active?.postMessage({ type: 'CLEAR_INBOX_BADGE' });
-  });
-  return queue.catch(() => {});
+export async function clearInboxBadge(): Promise<void> {
+    badgeEnabled = false;
+    lastBadgeUpdatedAt = Date.now();
+    if (typeof navigator === 'undefined') return;
+    const nav = navigator as BadgeNavigator;
+    try {
+        await nav.clearAppBadge?.();
+    } catch {
+        // Unsupported on this browser
+    }
+}
+
+export async function syncInboxBadge(
+    _owner: string,
+    unreadCount: number,
+    updatedAt: number = Date.now(),
+): Promise<void> {
+    if (!badgeEnabled || updatedAt < lastBadgeUpdatedAt) return;
+    lastBadgeUpdatedAt = updatedAt;
+    if (typeof navigator === 'undefined') return;
+    const nav = navigator as BadgeNavigator;
+    try {
+        if (unreadCount > 0) {
+            await nav.setAppBadge?.(unreadCount);
+        } else {
+            await nav.clearAppBadge?.();
+        }
+    } catch {
+        // Unsupported on this browser
+    }
 }

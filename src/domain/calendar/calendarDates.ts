@@ -1,4 +1,4 @@
-import type { ScheduleSlot } from '../../types.js';
+import type { ScheduleSlot } from '../../types/index.js';
 import { getBundledCalendar, isValidISODate, type AnneeScolaire, type HolidayCalendar } from './calendarData.js';
 
 const toISODate = (d: Date): string => {

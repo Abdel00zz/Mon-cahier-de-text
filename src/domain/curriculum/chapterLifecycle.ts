@@ -1,4 +1,4 @@
-import type { LessonsData } from '../../types.js';
+import type { LessonsData } from '../../types/index.js';
 import { normalizeContentType } from '../../constants/type-keys.js';
 import { buildLessonRows } from '../notebook/lessonRows.js';
 import { isFreeContent } from '../notebook/freeLineType.js';

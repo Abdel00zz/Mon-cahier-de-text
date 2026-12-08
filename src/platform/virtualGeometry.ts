@@ -1,26 +1,36 @@
-/** Intersection of a window viewport with a document-positioned list. */
-export function listViewport(tableTop: number, tableHeight: number, windowHeight: number, margin = 0) {
-  const top = Math.max(0, -tableTop + margin);
-  const bottom = Math.min(tableHeight, Math.max(0, windowHeight - tableTop + margin));
-  return { top, height: Math.max(0, bottom - top) };
+export function listViewport(
+  rectTop: number,
+  rectHeight: number,
+  windowHeight: number,
+  scrollMargin = 0,
+): { top: number; height: number } {
+  const top = Math.max(0, -rectTop - scrollMargin);
+  const visibleBottom = Math.min(rectHeight, windowHeight - rectTop);
+  const height = Math.max(0, visibleBottom - Math.max(0, -rectTop));
+  return { top, height: height || windowHeight };
 }
 
-function nearest(offsets: number[], value: number) {
-  let low = 0;
-  let high = Math.max(0, offsets.length - 1);
-  while (low < high) {
-    const mid = (low + high) >>> 1;
-    if (offsets[mid] <= value) low = mid + 1;
-    else high = mid;
+export function visibleRange(
+  offsets: readonly number[],
+  viewportTop: number,
+  viewportHeight: number,
+  overscan = 8,
+): { start: number; end: number } {
+  const count = Math.max(0, offsets.length - 1);
+  if (count === 0) return { start: 0, end: -1 };
+
+  const bottom = viewportTop + viewportHeight;
+  let start = 0;
+  while (start < count - 1 && offsets[start + 1] < viewportTop) {
+    start += 1;
   }
-  return Math.max(0, low - 1);
-}
+  let end = start;
+  while (end < count - 1 && offsets[end + 1] < bottom) {
+    end += 1;
+  }
 
-export function visibleRange(offsets: number[], top: number, height: number, overscan: number) {
-  const count = offsets.length - 1;
-  if (count <= 0 || height <= 0) return { start: 0, end: -1 };
   return {
-    start: Math.max(0, nearest(offsets, top) - overscan),
-    end: Math.min(count - 1, nearest(offsets, top + height) + overscan),
+    start: Math.max(0, start - overscan),
+    end: Math.min(count - 1, end + overscan),
   };
 }

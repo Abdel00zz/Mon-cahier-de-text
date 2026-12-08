@@ -1,4 +1,4 @@
-import type { AppLocale } from '../../types.js';
+import type { AppLocale } from '../../types/index.js';
 
 /**
  * Textes des notifications envoyées par le serveur (Web Push de la PWA).

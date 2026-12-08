@@ -1,44 +1,271 @@
-/* Screen typography only. Printing and KaTeX retain their own composition. */
+/* ============================================================================
+   Editor, Table & Content Typography (Screen Only)
+   Wise, element-aware editorial hierarchy for the teacher's living notebook:
+   - Display voice (--notebook-display): notebook title, chapters, sections,
+     subsections, evaluation callouts, and calendar day numerals.
+   - Reading voice (--notebook-reading): lesson titles, descriptions, free text,
+     marginal remarks, and content editor inputs (WYSIWYG).
+   - Technical precision (--app-font-mono): structural index stamps (A / 1 / i),
+     Latin kind badges (EXO / DÉF), and page numbers with tabular numerals.
+   - Architectural chrome (--app-font-sans): table headers & date metadata.
+   - Sanctuaries untouched: KaTeX formulas (.katex) and @media print.
+   - Bilingual discipline: automatic LTR/RTL stack inversion, zero letter-spacing
+     and zero synthetic italics on Arabic text ([dir='rtl']).
+   ============================================================================ */
+
 @media screen {
   :is([data-editor-root], [data-editor-table], .content-fields) {
-    /* Le cahier suit la police de l'interface (Geist / Alexandria) ; la
-       police de titres d'un thème (Manuscrit, Révision…) ne s'y applique pas. */
-    --font-latin-display: var(--font-latin-body);
-    --font-arabic-display: var(--font-arabic-body);
-    --notebook-heading: var(--font-latin-body), var(--font-arabic-body), sans-serif;
-    --notebook-reading: var(--font-latin-body), var(--font-arabic-body), sans-serif;
+    --notebook-heading: var(--notebook-display);
     font-family: var(--notebook-reading);
     font-weight: 400;
     font-kerning: normal;
+    font-optical-sizing: auto;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  [data-editor-table] :is(.editor-type-chapter, .editor-type-top, .editor-type-evaluation, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection),
-  [data-editor-table] :is(.editor-type-chapter, .editor-type-top, .editor-type-evaluation, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection) :not(.katex, .katex *) {
-    font-family: var(--notebook-heading);
+
+  /* 1. Notebook header title */
+  [data-editor-root] .editor-heading__title,
+  [data-editor-root] .editor-title-editable {
+    font-family: var(--notebook-display);
+    font-weight: 680;
+    letter-spacing: -0.025em;
+    font-synthesis: none;
+  }
+
+  /* 2. Architectural table column headers (Date / Contenu / Remarque) */
+  [data-editor-table] [data-editor-table-header],
+  [data-editor-table] [data-editor-table-header] :is(.editor-type-table-side, .editor-type-table-main) {
+    font-family: var(--app-font-sans);
+    font-size: 0.72rem;
     font-weight: 600;
+    line-height: 1.45;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* 3. Chapters — primary editorial voice with subtle oblique subtitle contrast in Latin */
+  [data-editor-table] .editor-type-chapter,
+  [data-editor-table] .editor-type-chapter :not(.katex, .katex *) {
+    font-family: var(--notebook-display);
+    font-synthesis: none;
+  }
+  [data-editor-table] .editor-type-chapter {
+    font-size: clamp(1.06rem, 1.45vw, 1.26rem);
+    font-weight: 700;
+    line-height: 1.32;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  [data-editor-table] .editor-chapter-prefix {
+    font-weight: 700;
     font-style: normal;
+  }
+  [data-editor-table] .editor-chapter-subtitle {
+    font-weight: 560;
+    font-style: italic;
     letter-spacing: -0.01em;
   }
-  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content, .editor-list, .editor-item-body, .editor-type-table-main, .editor-type-remark, .editor-session-note, .editor-type-page, .editor-doc-chip, .editor-document-highlight, .editor-kind-badge, .editor-type-badge, .editor-date-value),
-  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content, .editor-type-remark, .editor-session-note) :not(.katex, .katex *),
+
+  /* 4. Assessments & top-level milestone blocks */
+  [data-editor-table] :is(.editor-type-top, .editor-type-evaluation, .editor-assessment-pill),
+  [data-editor-table] :is(.editor-type-top, .editor-type-evaluation, .editor-assessment-pill) :not(.katex, .katex *) {
+    font-family: var(--notebook-display);
+    font-weight: 640;
+    font-style: normal;
+    letter-spacing: -0.012em;
+    font-synthesis: none;
+  }
+
+  /* 5. Section (A, B) & Subsection (1, 2) structural hierarchy */
+  [data-editor-table] .editor-type-section,
+  [data-editor-table] .editor-type-section :not(.katex, .katex *, .editor-section-letter) {
+    font-family: var(--notebook-display);
+    font-size: clamp(0.96rem, 1.2vw, 1.06rem);
+    font-weight: 650;
+    font-style: normal;
+    line-height: 1.38;
+    letter-spacing: -0.015em;
+  }
+  [data-editor-table] .editor-type-subsection,
+  [data-editor-table] .editor-type-subsection :not(.katex, .katex *, bdi) {
+    font-family: var(--notebook-display);
+    font-size: 0.94rem;
+    font-weight: 600;
+    font-style: normal;
+    line-height: 1.42;
+    letter-spacing: -0.01em;
+  }
+
+  /* 6. Sub-subsection (i, ii) — refined secondary heading, upright in Arabic */
+  [data-editor-table] .editor-type-subsubsection,
+  [data-editor-table] .editor-type-subsubsection :not(.katex, .katex *, bdi) {
+    font-family: var(--notebook-reading);
+    font-size: 0.9rem;
+    font-weight: 550;
+    line-height: 1.48;
+    letter-spacing: -0.005em;
+  }
+
+  /* 7. Structural index stamps (A, 1, i) — crisp monospace geometry */
+  [data-editor-table] .editor-section-letter,
+  [data-editor-table] .editor-type-subsection > bdi,
+  [data-editor-table] .editor-type-subsubsection > bdi {
+    font-family: var(--app-font-mono);
+    font-weight: 700;
+    font-style: normal;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* 8. Kind badges (EXO, DÉF, PROPR, THM…) — Swiss tabular precision in Latin, native sans in Arabic */
+  [data-editor-table] :is(.editor-kind-badge, .editor-type-badge) {
+    font-family: var(--app-font-mono);
+    font-weight: 650;
+    font-style: normal;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  [data-editor-table] :is(.editor-kind-badge, .editor-type-badge)[dir='rtl'] {
+    font-family: var(--notebook-arabic-body), var(--app-font-sans);
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+
+  /* 9. Lesson item titles — scannable primary reading voice */
+  [data-editor-table] .editor-type-item-title,
+  [data-editor-table] .editor-type-item-title :not(.katex, .katex *) {
+    font-family: var(--notebook-reading);
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: -0.004em;
+    line-height: 1.62;
+  }
+
+  /* 10. Descriptions, free prose & lists — comfortable long-form reading voice */
+  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content, .editor-list, .editor-item-body, .editor-doc-chip, .editor-document-highlight),
+  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content) :not(.katex, .katex *) {
+    font-family: var(--notebook-reading);
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: normal;
+    line-height: 1.68;
+  }
+  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content) :is(strong, b):not(.katex, .katex *) {
+    font-weight: 600;
+  }
+  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content) :is(em, i, .italic):not(.katex, .katex *) {
+    font-style: italic;
+  }
+
+  /* 11. Page reference (p. 42) — clean tabular marginal numeral */
+  [data-editor-table] .editor-type-page {
+    font-family: var(--app-font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    font-style: normal;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 12. Date column — sculptural display numeral + quiet UI month/weekday */
+  [data-editor-table] .editor-date-value {
+    font-family: var(--app-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-editor-table] .editor-date-stamp .editor-date-day {
+    font-family: var(--notebook-display);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.03em;
+  }
+  [data-editor-table] .editor-date-stamp :is(.editor-date-month, .editor-date-weekday),
+  [data-editor-table] .editor-date-join {
+    font-family: var(--app-font-sans);
+  }
+
+  /* 13. Remarks & session annotations — calm marginal note voice */
+  [data-editor-table] :is(.editor-type-remark, .editor-session-note),
+  [data-editor-table] :is(.editor-type-remark, .editor-session-note) :not(.katex, .katex *) {
+    font-family: var(--notebook-reading);
+    font-weight: 450;
+    font-style: normal;
+    letter-spacing: normal;
+  }
+  [data-editor-table] .editor-session-note {
+    font-weight: 550;
+  }
+  [data-editor-table] :is(.editor-type-remark, .editor-session-note) {
+    font-size: var(--editor-fs-remark, 0.8125rem);
+    line-height: 1.54;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+  [data-editor-table] .editor-type-remark :is(strong, b):not(.katex, .katex *) {
+    font-weight: 600;
+  }
+
+  /* 14. Content editor fields — WYSIWYG parity with the notebook table */
   .content-fields :is(input, textarea, [role='combobox']) {
     font-family: var(--notebook-reading);
     font-weight: 400;
     font-style: normal;
     letter-spacing: normal;
-  }
-  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content) :is(strong, b):not(.katex, .katex *) { font-weight: 600; }
-  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content) :is(em, i, .italic):not(.katex, .katex *) { font-style: italic; }
-  [data-editor-table] :is(.editor-type-remark, .editor-session-note) {
-    font-size: var(--editor-fs-remark);
     line-height: 1.6;
-    word-break: normal;
-    overflow-wrap: anywhere;
   }
-  /* Lignes de contenu : graisse 500, plus fine que les titres de section. */
-  [data-editor-table] .editor-type-item-title { font-family: var(--notebook-heading); font-weight: 500; letter-spacing: -0.005em; line-height: 1.6; }
-  [data-editor-table] .editor-type-description { line-height: 1.65; }
-  [data-editor-table] :is(.editor-kind-badge, .editor-type-badge, .editor-date-value) { font-weight: 550; }
+
+  /* 15. Bilingual RTL discipline — never break Arabic ligatures or slant Arabic text */
+  [data-editor-root] [dir='rtl'],
+  [data-editor-table] [dir='rtl'],
+  [data-editor-table][dir='rtl'] :is(
+    .editor-type-table-side,
+    .editor-type-table-main,
+    .editor-date-month,
+    .editor-date-weekday,
+    .editor-date-join,
+    .editor-type-chapter,
+    .editor-chapter-prefix,
+    .editor-chapter-subtitle,
+    .editor-type-top,
+    .editor-type-evaluation,
+    .editor-assessment-pill,
+    .editor-type-section,
+    .editor-type-subsection,
+    .editor-type-subsubsection,
+    .editor-type-item-title,
+    .editor-type-description,
+    .editor-item-description,
+    .editor-free-content,
+    .editor-type-remark,
+    .editor-session-note
+  ),
+  [data-editor-table] :is(
+    .editor-type-chapter,
+    .editor-chapter-subtitle,
+    .editor-type-top,
+    .editor-type-section,
+    .editor-type-subsection,
+    .editor-type-subsubsection,
+    .editor-type-item-title,
+    .editor-type-description,
+    .editor-item-description,
+    .editor-free-content,
+    .editor-type-remark
+  )[dir='rtl'] {
+    letter-spacing: 0 !important;
+    text-transform: none;
+  }
+
+  [data-editor-table][dir='rtl'] :is(.editor-chapter-subtitle, .editor-type-subsubsection),
+  [data-editor-table] :is(.editor-chapter-subtitle, .editor-type-subsubsection)[dir='rtl'],
+  [data-editor-table][dir='rtl'] :is(.editor-chapter-subtitle, em, i, .italic):not(.katex, .katex *),
+  [data-editor-table] [dir='rtl'] :is(.editor-chapter-subtitle, em, i, .italic):not(.katex, .katex *) {
+    font-style: normal !important;
+  }
+
+  [data-editor-table][dir='rtl'] :is(.editor-type-description, .editor-item-description, .editor-free-content),
+  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content)[dir='rtl'] {
+    line-height: 1.78;
+  }
 }

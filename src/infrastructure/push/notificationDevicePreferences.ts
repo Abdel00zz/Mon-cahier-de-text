@@ -1,16 +1,7 @@
-/** Device-local preference shared with the service worker, including offline. */
-const CACHE = 'notification-device-preferences-v1';
-const KEY = '/__notification-device-preferences__';
+import { writeStorageItem } from '../storage/safeStorage';
 
-let pendingWrite = Promise.resolve();
-export function writeNotificationVibration(enabled: boolean): Promise<void> {
-  pendingWrite = pendingWrite.then(async () => {
-    try {
-      const cache = await caches.open(CACHE);
-      await cache.put(KEY, new Response(JSON.stringify({ vibration: enabled })));
-    } catch { /* Storage unavailable: the worker defaults to no vibration. */ }
-  });
-  return pendingWrite;
+const VIBRATION_PREF_KEY = 'cdt_notification_vibration_v1';
+
+export async function writeNotificationVibration(enabled: boolean): Promise<void> {
+    writeStorageItem(VIBRATION_PREF_KEY, enabled ? '1' : '0');
 }
-
-/** Device-local preference shared with the service worker, including offline. */

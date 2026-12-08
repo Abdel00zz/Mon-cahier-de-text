@@ -7,7 +7,7 @@ import { getRedis, KEYS } from '../_lib/redis.js';
 import { enforceAdminLoginLimit } from '../_lib/adminLoginLimit.js';
 import { readAdminAudit } from '../_lib/adminAudit.js';
 import { ADMIN_COOKIE, ADMIN_MAX_AGE, safeEqualStrings, setCookie, signSession } from '../_lib/auth.js';
-import type { AdminMessage, TeacherSnapshot } from '../../src/types.js';
+import type { AdminMessage, TeacherSnapshot } from '../../src/types/index.js';
 import type { AdminBody, ClassesBlob, StoredUser } from './shared.js';
 
 /** Connexion, vue d'ensemble et journal de la console. */

@@ -1,28 +1,43 @@
-import { createStore } from 'zustand/vanilla';
 import { IDLE_BOOTSTRAP, type BootstrapSignals } from '../../domain/sync/bootstrapProgress';
 
-/**
- * Signaux du premier chargement, partagés hors React via Zustand vanilla :
- * la synchronisation les marque depuis un contexte, l'écran de chargement les lit.
- * Les étapes ne reviennent jamais en arrière pendant la session, sinon la barre reculerait.
- */
-const vanillaBootstrapStore = createStore<BootstrapSignals>(() => IDLE_BOOTSTRAP);
+type Listener = () => void;
 
-const publish = (next: BootstrapSignals) => {
-    const current = vanillaBootstrapStore.getState();
-    if (next.timetable === current.timetable && next.classes === current.classes) return;
-    vanillaBootstrapStore.setState(next, true);
-};
+const listeners = new Set<Listener>();
+let signals: BootstrapSignals = { ...IDLE_BOOTSTRAP };
+
+function emit(): void {
+    for (const listener of Array.from(listeners)) {
+        try {
+            listener();
+        } catch {
+            // Ignore listener errors
+        }
+    }
+}
 
 export const bootstrapStore = {
-    subscribe(listener: () => void): () => void {
-        return vanillaBootstrapStore.subscribe(() => listener());
+    getSnapshot(): BootstrapSignals {
+        return signals;
     },
-    getSnapshot: (): BootstrapSignals => vanillaBootstrapStore.getState(),
-    /** L'emploi du temps et les réglages viennent d'être appliqués localement. */
-    markTimetable: () => publish({ ...vanillaBootstrapStore.getState(), timetable: true }),
-    /** La liste des classes vient d'être appliquée localement. */
-    markClasses: () => publish({ ...vanillaBootstrapStore.getState(), classes: true }),
-    /** Déconnexion ou changement de compte : le prochain chargement repart de zéro. */
-    reset: () => publish(IDLE_BOOTSTRAP),
+    subscribe(listener: Listener): () => void {
+        listeners.add(listener);
+        return () => {
+            listeners.delete(listener);
+        };
+    },
+    markTimetable(): void {
+        if (signals.timetable) return;
+        signals = { ...signals, timetable: true };
+        emit();
+    },
+    markClasses(): void {
+        if (signals.classes) return;
+        signals = { ...signals, classes: true };
+        emit();
+    },
+    reset(): void {
+        if (!signals.timetable && !signals.classes) return;
+        signals = { ...IDLE_BOOTSTRAP };
+        emit();
+    },
 };
