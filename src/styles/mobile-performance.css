@@ -101,7 +101,9 @@ html[data-platform="android"] {
     max-width: min(100vw - 20px, 720px);
     max-height: min(90dvh, 760px);
   }
-  :is([role='dialog'], [role='alertdialog']) button {
+  /* Les pastilles radio, cases et interrupteurs gardent leur dessin : leur
+     cible tactile est la rangée (label) qui les contient. */
+  :is([role='dialog'], [role='alertdialog']) button:where(:not([data-slot='radio-group-item'], [data-slot='checkbox'], [data-slot='switch'])) {
     min-height: 44px;
   }
   img, svg, video, canvas { max-width: 100%; }

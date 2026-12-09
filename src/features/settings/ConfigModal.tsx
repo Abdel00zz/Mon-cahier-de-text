@@ -91,12 +91,12 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
 
   const footer = (
     <div className="grid w-full grid-cols-2 gap-2.5">
-      <Button variant="secondary" onClick={profile.reset}
-        className="h-auto min-h-11 whitespace-normal rounded-xl px-3 py-2 text-sm">
+      <Button variant="secondary" size="modal" onClick={profile.reset}
+        className="h-auto whitespace-normal py-2">
         <Undo2 aria-hidden className="shrink-0" />
         <span>{t('settings.resetDraft')}</span>
       </Button>
-      <Button onClick={profile.save} className="h-auto min-h-11 whitespace-normal rounded-xl px-3 py-2 text-sm">
+      <Button size="modal" onClick={profile.save} className="h-auto whitespace-normal py-2">
         <Save aria-hidden className="shrink-0" />
         <span>{t('settings.saveProfile')}</span>
       </Button>

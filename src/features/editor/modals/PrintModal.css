@@ -2,11 +2,15 @@
    Surfaces et couleurs des variables du thème. Une seule couleur d'accent :
    le bouton d'impression et le choix sélectionné. Rangées à filets fins. */
 .print-sheet { --pm-line: hsl(var(--border) / .8); --pm-ease: cubic-bezier(.22, 1, .36, 1); }
-.print-sheet .print-head { padding: 1.1rem 1.25rem .9rem; border-bottom: 1px solid var(--pm-line); text-align: start; gap: .2rem; }
-.print-sheet .print-head [data-slot$='title'] { font-size: 1rem; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+/* Même gabarit que les autres fenêtres : rayon, en-tête, croix, voile et boutons partagés. */
+.print-sheet[data-slot='dialog-content'] { border-radius: var(--modal-radius, 16px); background: hsl(var(--card)); box-shadow: var(--modal-shadow-high); }
+.print-sheet[data-slot='dialog-content'][data-state='open'] { animation: modal-dialog-in var(--modal-timing-surface, 260ms) var(--modal-spring-smooth, cubic-bezier(.22, 1, .36, 1)) both; }
+.print-sheet[data-slot='drawer-content'] { border-radius: var(--modal-sheet-radius, 22px) var(--modal-sheet-radius, 22px) 0 0; background: hsl(var(--card)); }
+.print-sheet .print-head { min-height: var(--modal-header-h, 56px); justify-content: center; padding-block: 10px; padding-inline: var(--modal-pad, 20px) 60px; border-bottom: .5px solid var(--pm-line); text-align: start; gap: 2px; }
+.print-sheet .print-head [data-slot$='title'] { font-size: var(--modal-title-size, 1.0625rem); font-weight: 600; letter-spacing: -.01em; line-height: 1.35; }
 .print-sheet .print-head [data-slot$='description'] { font-size: .8125rem; }
 .print-sheet .print-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
-.print-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; min-width: 0; margin: 0; padding: 1rem 1.25rem 1.25rem; border: 0; }
+.print-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; min-width: 0; margin: 0; padding: 1rem var(--modal-pad, 20px) 1.25rem; border: 0; }
 @media (min-width: 768px) { .print-body { grid-template-columns: minmax(0, 1fr) 11.5rem; align-items: start; } }
 .print-main { display: grid; gap: 1.1rem; min-width: 0; }
 .print-section-label { margin: 0 0 .5rem; font-family: var(--font-sans); color: hsl(var(--muted-foreground)); font-size: .75rem; font-weight: 500; letter-spacing: .01em; }
@@ -54,23 +58,23 @@
 .print-setting-hint { color: hsl(var(--muted-foreground)); font-size: .75rem; line-height: 1.35; }
 .print-setting-control { display: inline-flex; flex-shrink: 0; }
 label.print-setting-row { cursor: pointer; }
-.print-sheet .paper-segments { padding: 2px; border-radius: var(--radius-md, .5rem); }
-.print-sheet .paper-segments [role='radio'] { min-width: max-content; min-height: 34px; padding-inline: .65rem; border-radius: calc(var(--radius-md, .5rem) - 2px); font-size: .75rem; white-space: nowrap; }
+.print-sheet .paper-segments [role='radio'] { min-width: max-content; min-height: 32px; padding-inline: .65rem; font-size: .75rem; white-space: nowrap; }
 @media (pointer: coarse) { .print-sheet .paper-segments [role='radio'] { min-height: 44px; } }
 
 /* Pied : la phrase du moteur, puis Annuler et l'unique accent. */
-.print-sheet .print-foot { flex-direction: column; align-items: stretch; gap: .6rem; padding: .85rem 1.25rem 1rem; border-top: 1px solid var(--pm-line); }
+.print-sheet .print-foot { flex-direction: column; align-items: stretch; gap: .6rem; padding: 14px var(--modal-pad, 20px) max(14px, env(safe-area-inset-bottom, 0px)); border-top: .5px solid var(--pm-line); }
 .print-engine-note { margin: 0; color: hsl(var(--muted-foreground)); font-size: .75rem; line-height: 1.4; text-wrap: pretty; }
-.print-actions { display: flex; justify-content: flex-end; gap: .5rem; }
+.print-actions { display: flex; justify-content: flex-end; gap: var(--modal-footer-gap, 12px); }
 .print-cta { min-width: 11rem; }
 @media (min-width: 768px) {
   .print-sheet .print-foot { flex-direction: row; align-items: center; justify-content: space-between; }
   .print-engine-note { max-width: 24rem; }
 }
+.print-sheet--drawer { margin-inline: auto; }
 .print-sheet--drawer .print-actions { flex-direction: column-reverse; }
-.print-sheet--drawer .print-actions > * { width: 100%; }
+.print-sheet--drawer .print-actions > * { width: 100%; min-height: var(--modal-btn-h-compact, 50px); border-radius: var(--modal-btn-radius-compact, 14px); }
 /* Fermeture du côté logique de fin : à gauche en arabe. */
-.print-sheet > [data-slot='dialog-close'] { right: auto; inset-inline-end: 1rem; }
+.print-sheet > [data-slot='dialog-close'] { top: calc((var(--modal-header-h, 56px) - var(--touch-min, 44px)) / 2 + 4px); right: auto; inset-inline-end: 8px; }
 @media (max-width: 639px) {
   /* Les sélecteurs passent sous leur libellé, pleine largeur ; les interrupteurs restent à côté. */
   .print-setting-row:has(.paper-segments) { flex-direction: column; align-items: stretch; gap: .45rem; }

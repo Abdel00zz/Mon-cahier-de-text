@@ -9,6 +9,7 @@ import { detectDocumentContentDirection, parseDocumentSheet } from '../../domain
 import { resolveDocumentDirection, textDirectionAttribute } from '../../lib/text/textDirection';
 import { useLocale } from '../../i18n/LocaleProvider';
 import { cn } from '../../lib/utils';
+import { buttonVariants } from '../ui/button';
 import { DocumentSheetHeader } from './DocumentSheetHeader';
 import '../../styles/printFonts.css';
 import './documentPrint.css';
@@ -78,8 +79,8 @@ export function DocumentPrintButton({ source, title, classLabel, className, show
       title={t('documentPreview.printA5')}
       aria-label={t('documentPreview.printA5')}
       className={cn(
-        'doc-icon-btn',
-        showLabel && 'doc-icon-btn--labeled',
+        // Avec libellé, c'est une action de pied de fenêtre : même gabarit que « Enregistrer ».
+        showLabel ? cn(buttonVariants({ variant: 'tinted', size: 'modal' }), 'doc-print-action') : 'doc-icon-btn',
         className
       )}
     >

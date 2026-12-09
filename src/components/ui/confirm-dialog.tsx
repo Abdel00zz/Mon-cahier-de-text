@@ -149,7 +149,7 @@ export function ConfirmDialog({
                     onClick={(e) => e.stopPropagation()}
                     className={cn(
                         isRtl ? 'rtl-flow' : 'ltr-flow',
-                        'modal-pro-surface modal-motion-surface fixed inset-0 z-[110] m-auto flex h-fit min-h-0 w-[calc(100vw-2rem)] max-w-md flex-col gap-0 overflow-hidden overscroll-contain rounded-[24px] border border-border bg-card text-foreground shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary/20'
+                        'modal-pro-surface modal-motion-surface fixed inset-0 z-[110] m-auto flex h-fit min-h-0 w-[calc(100vw-2rem)] max-w-[30rem] flex-col gap-0 overflow-hidden overscroll-contain border border-border bg-card text-foreground shadow-2xl outline-none focus-visible:ring-2 focus-visible:ring-primary/20'
                     )}
                 >
                     <div className="modal-header modal-pro-header relative z-10 flex shrink-0 flex-col justify-center bg-transparent px-5 py-3.5 text-start text-foreground sm:px-7 sm:py-4.5">
@@ -209,9 +209,10 @@ export function ConfirmDialog({
                                     ref={cancelBtnRef}
                                     type="button"
                                     variant="secondary"
+                                    size="modal"
                                     onClick={handleCancel}
                                     disabled={pending}
-                                    className="h-auto min-h-11 whitespace-normal rounded-xl px-4 py-2 text-sm font-semibold"
+                                    className="h-auto whitespace-normal py-2"
                                 >
                                     {cancelLabel ?? t('common.cancel')}
                                 </Button>
@@ -224,17 +225,18 @@ export function ConfirmDialog({
                                     onAction={() => void handleConfirm()}
                                     disabled={!confirmationIsValid || pending}
                                     aria-busy={pending}
-                                    className="glow-pulse-danger h-auto min-h-11 w-full whitespace-normal rounded-xl px-5 py-2 text-sm font-semibold shadow-sm"
+                                    className="glow-pulse-danger h-auto min-h-11 w-full whitespace-normal rounded-[var(--modal-btn-radius,12px)] px-5 py-2 text-[15px] font-semibold"
                                 />
                             ) : (
                                 <AlertDialogPrimitive.Action asChild>
                                     <Button
                                         type="button"
                                         variant="default"
+                                        size="modal"
                                         onClick={handleConfirm}
                                         disabled={!confirmationIsValid || pending}
                                         aria-busy={pending}
-                                        className="glow-pulse-primary h-auto min-h-11 whitespace-normal rounded-xl px-5 py-2 text-sm font-semibold shadow-sm"
+                                        className="glow-pulse-primary h-auto whitespace-normal py-2"
                                     >
                                         {pending ? t('common.loading') : confirmLabel ?? t('common.confirm')}
                                     </Button>

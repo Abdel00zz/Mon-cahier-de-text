@@ -161,36 +161,41 @@
   box-shadow: none;
 }
 
-/* Bouton de fermeture circulaire en médaillon antique */
+/* Fermeture : même croix que toutes les fenêtres (disque de 30 px, cible de 44 px). */
 .remark-close-btn {
+  position: relative;
+  isolation: isolate;
   width: 44px;
   height: 44px;
   min-width: 44px;
   min-height: 44px;
+  border: 0;
   border-radius: 9999px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--remark-chip-default-bg);
-  border: 1px solid var(--remark-chip-default-border);
-  color: var(--remark-chip-default-text);
+  background: transparent;
+  color: var(--modal-close-ink, hsl(var(--muted-foreground)));
   cursor: pointer;
-  box-shadow: 0 1px 3px 0 rgb(28 26 22 / 0.06);
-  transition: transform 280ms cubic-bezier(0.18, 1.01, 0.24, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
-
-.remark-close-btn:hover {
-  background-color: var(--remark-chip-default-hover);
-  color: hsl(var(--foreground));
-  transform: scale(1.06);
-  box-shadow: 0 3px 8px -2px color-mix(in srgb, hsl(var(--primary)) 20%, transparent);
+.remark-close-btn::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 7px;
+  border-radius: 9999px;
+  background: var(--modal-close-bg, hsl(var(--muted) / .7));
+  transition: transform 160ms var(--modal-spring-snappy, ease), filter 160ms ease;
 }
-
-.remark-close-btn:active {
-  background-color: #fef1ef;
-  color: #c4473a;
-  transform: scale(0.92);
+@media (hover: hover) and (pointer: fine) {
+  .remark-close-btn:hover { color: hsl(var(--foreground)); }
+  .remark-close-btn:hover::before { filter: brightness(.94); }
+  .dark .remark-close-btn:hover::before { filter: brightness(1.18); }
 }
+.remark-close-btn:active::before,
+.remark-close-btn:active svg { transform: scale(.92); }
+.remark-close-btn:focus-visible { outline: 0; }
+.remark-close-btn:focus-visible::before { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
 
 /* Pastille de date en en-tête */
 .remark-date-badge {
@@ -218,6 +223,7 @@
   .remark-clear-btn,
   .remark-textarea,
   .remark-close-btn,
+  .remark-close-btn::before,
   .remark-date-badge,
   .animate-draw-check {
     transition: none !important;

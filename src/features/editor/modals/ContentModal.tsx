@@ -283,33 +283,30 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
         : t('addContent.subtitle')}
       maxWidth="2xl"
       className={stage === 'select' ? "paper-form-modal sm:max-w-2xl" : "paper-form-modal content-form-modal sm:max-w-xl"}
-      headerClassName="border-b border-border px-6 pt-5 pb-4"
-      bodyClassName="px-6 py-5 sm:px-7 sm:py-6"
-      footerClassName="border-t border-border px-6 py-4"
       footer={
         stage === 'form' ? (
-          <div className="content-modal__actions flex w-full flex-wrap items-center justify-end gap-3">
+          <div className="content-modal__actions modal-actions">
             {edit && (
               <Button
                 type="button"
-                variant="ghost"
-                className="me-auto max-w-full px-2 text-xs"
+                variant="tinted"
+                size="modal"
+                className="modal-actions__lead"
                 disabled={!isDirty}
                 onClick={() => setFormData(original ?? {})}
               >
                 {t('editContent.reset')}
               </Button>
             )}
-            <div className="flex w-full sm:w-auto items-center justify-end gap-3">
-              <Button 
-                type="submit" 
-                form={formId}
-                disabled={isEditing && !isDirty}
-                className="btn-submit rounded-[14px] bg-primary hover:bg-primary/90 font-semibold px-7 h-11 text-sm shadow-sm text-primary-foreground active:scale-95 transition-all flex-1 sm:flex-initial"
-              >
-                {t(edit ? 'common.save' : 'addContent.insert')}
-              </Button>
-            </div>
+            <Button
+              type="submit"
+              form={formId}
+              size="modal"
+              disabled={isEditing && !isDirty}
+              className="btn-submit modal-actions__primary"
+            >
+              {t(edit ? 'common.save' : 'addContent.insert')}
+            </Button>
           </div>
         ) : undefined
       }

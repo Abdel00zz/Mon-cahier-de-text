@@ -36,12 +36,40 @@
   --modal-header-bg: hsl(var(--card));
   --modal-footer-bg: hsl(var(--card));
   --modal-border-artistic: hsl(var(--border));
-  --modal-scrim-bg: color-mix(in srgb, hsl(var(--foreground)) 48%, transparent);
+  --modal-scrim-bg: color-mix(in srgb, hsl(var(--foreground)) 40%, transparent);
+
+  /* ── Gabarit commun (proportions des feuilles et dialogues iOS/macOS) ──── */
+  --modal-radius: 16px;
+  --modal-sheet-radius: 22px;
+  --modal-card-radius: 20px;
+  --modal-header-h: 56px;
+  --modal-title-size: 1.0625rem;
+  --modal-pad: 20px;
+  --modal-pad-compact: 16px;
+  --modal-footer-gap: 12px;
+  --modal-btn-h: 44px;
+  --modal-btn-h-compact: 50px;
+  --modal-btn-radius: 12px;
+  --modal-btn-radius-compact: 14px;
+  --modal-btn-font: .9375rem;
+  --modal-tinted-bg: color-mix(in srgb, hsl(var(--primary)) 12%, hsl(var(--card)));
+  --modal-tinted-bg-hover: color-mix(in srgb, hsl(var(--primary)) 17%, hsl(var(--card)));
+  --modal-tinted-ink: color-mix(in srgb, hsl(var(--primary)) 88%, hsl(var(--foreground)));
+
+  /* ── Contrôle segmenté : piste discrète, pastille carte qui glisse ─────── */
+  --segment-track: color-mix(in srgb, hsl(var(--muted)) 82%, hsl(var(--foreground) / .04));
+  --segment-track-radius: 9px;
+  --segment-inset: 2px;
+  --segment-thumb: hsl(var(--card));
+  --segment-thumb-radius: 7px;
+  --segment-thumb-shadow: 0 3px 8px hsl(var(--foreground) / .12), 0 3px 1px hsl(var(--foreground) / .04);
+  --segment-h: 36px;
 
   /* ── Close button ─────────────────────────────────────────────────────── */
-  --modal-close-size: 44px;
+  --modal-close-size: 30px;
   --modal-close-radius: 9999px;
-  --modal-close-bg: color-mix(in srgb, hsl(var(--card)) 85%, hsl(var(--muted) / 0.5));
+  --modal-close-bg: color-mix(in srgb, hsl(var(--muted)) 70%, transparent);
+  --modal-close-ink: hsl(var(--muted-foreground));
   --modal-close-border: color-mix(in srgb, hsl(var(--border)) 78%, transparent);
   --modal-close-hover-bg: color-mix(in srgb, hsl(var(--primary)) 8.5%, hsl(var(--card)));
   --modal-close-hover-border: color-mix(in srgb, hsl(var(--primary)) 36%, hsl(var(--border)));
@@ -70,10 +98,18 @@
   --modal-header-bg: hsl(var(--card));
   --modal-footer-bg: hsl(var(--card));
   --modal-border-artistic: hsl(var(--border));
-  --modal-scrim-bg: hsl(var(--background) / .72);
+  --modal-scrim-bg: hsl(var(--background) / .7);
+
+  /* ── Dark segmented / tinted ─────────────────────────────────────────── */
+  --segment-track: color-mix(in srgb, hsl(var(--muted)) 88%, hsl(var(--background)));
+  --segment-thumb: color-mix(in srgb, hsl(var(--card)) 70%, hsl(var(--foreground) / .18));
+  --segment-thumb-shadow: 0 3px 8px hsl(var(--background) / .5), inset 0 .5px 0 hsl(var(--foreground) / .08);
+  --modal-tinted-bg: color-mix(in srgb, hsl(var(--primary)) 18%, hsl(var(--card)));
+  --modal-tinted-bg-hover: color-mix(in srgb, hsl(var(--primary)) 24%, hsl(var(--card)));
+  --modal-tinted-ink: color-mix(in srgb, hsl(var(--primary)) 70%, hsl(var(--foreground)));
 
   /* ── Dark close button ────────────────────────────────────────────────── */
-  --modal-close-bg: hsl(var(--muted));
+  --modal-close-bg: color-mix(in srgb, hsl(var(--muted)) 85%, transparent);
   --modal-close-border: color-mix(in srgb, hsl(var(--border)) 82%, transparent);
   --modal-close-hover-bg: color-mix(in srgb, hsl(var(--primary)) 16%, hsl(var(--card)));
   --modal-close-hover-border: color-mix(in srgb, hsl(var(--primary)) 45%, hsl(var(--border)));

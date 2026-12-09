@@ -80,11 +80,11 @@ export const AdminDocumentPreview: React.FC<AdminDocumentPreviewProps> = ({
                         <p className="py-10 text-center text-xs text-muted-foreground">{emptyLabel}</p>
                     )}
                 </div>
-                <div className="flex items-center justify-between gap-3 border-t border-border/60 pt-3">
-                    <DocumentPrintButton source={source} title={sheet.title ?? heading} classLabel={sheet.classLabel ?? classLabel} showLabel />
-                    <Button type="button" variant="outline" onClick={onClose} className="rounded-xl px-5 h-11 text-xs font-semibold">
+                <div className="modal-actions border-t border-border/60 pt-3">
+                    <Button type="button" variant="secondary" size="modal" onClick={onClose}>
                         {t('common.close')}
                     </Button>
+                    <DocumentPrintButton source={source} title={sheet.title ?? heading} classLabel={sheet.classLabel ?? classLabel} showLabel className="modal-actions__primary" />
                 </div>
             </div>
         </Modal>

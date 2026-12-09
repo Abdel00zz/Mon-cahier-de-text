@@ -75,6 +75,12 @@ test('la modale de document est un éditeur à deux onglets, borné', () => {
   assert.match(source, /SUPPORTED_HTML_TAGS/, 'l’aide liste les balises réellement acceptées');
   // L'aperçu n'est composé que lorsque son onglet est visible.
   assert.match(source, /tab === 'preview' && source\.trim\(\)/, 'aucune composition KaTeX pendant la frappe');
+  // Une seule pastille : le contrôle segmenté partagé, plus de ::before local qui doublait l'onglet actif.
+  assert.match(source, /<TabsList variant="segmented"/, 'onglets en contrôle segmenté partagé');
+  assert.doesNotMatch(readFileSync('src/features/evaluations/components/contentDocument.css', 'utf8'), /content-document-tabs::before/,
+    'aucune seconde pastille locale');
+  assert.match(source, /size="modal"/, 'Enregistrer suit le gabarit des boutons de fenêtre');
+  assert.match(source, /modal-actions__lead/, 'Imprimer au début, Enregistrer côté pouce');
 });
 
 test('un seul éditeur d’élèves pour les absents et les cahiers contrôlés', () => {

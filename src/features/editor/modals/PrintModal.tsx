@@ -136,8 +136,8 @@ export const PrintModal: React.FC<PrintModalProps> = ({
     <>
       <p className="print-engine-note" aria-live="polite">{engineNote}</p>
       <div className="print-actions">
-        <Button type="button" variant="ghost" onClick={onClose} disabled={isPrinting}>{t('common.cancel')}</Button>
-        <Button ref={ctaRef} type="button" disabled={cannotPrint} onClick={submit} className="print-cta">
+        <Button type="button" variant="secondary" size="modal" onClick={onClose} disabled={isPrinting}>{t('common.cancel')}</Button>
+        <Button ref={ctaRef} type="button" size="modal" disabled={cannotPrint} onClick={submit} className="print-cta">
           {isPrinting ? <Loader2 className="animate-spin" aria-hidden="true" /> : <Printer aria-hidden="true" />}
           <span role={isPrinting ? 'status' : undefined}>{isPrinting ? t('print.preparing') : <>{t('print.print')} · {amountLabel}</>}</span>
         </Button>

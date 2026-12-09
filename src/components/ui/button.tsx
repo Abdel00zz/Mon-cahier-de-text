@@ -18,6 +18,9 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // Action secondaire des fenêtres : teinte d'accent légère, texte d'accent (AGENTS.md §9).
+        tinted:
+          "bg-[var(--modal-tinted-bg)] text-[var(--modal-tinted-ink)] hover:bg-[var(--modal-tinted-bg-hover)]",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
@@ -30,6 +33,8 @@ const buttonVariants = cva(
         "icon-lg": "size-10",
         // Cible tactile de 44 px (loi de Fitts, AGENTS.md §2).
         touch: "h-11 min-w-11 px-4 has-[>svg]:px-3",
+        // Pied de fenêtre : 44 px, rayon 12 px, 15 px semi-gras (gabarit commun des modales).
+        modal: "h-11 min-w-11 rounded-[var(--modal-btn-radius,12px)] px-[18px] text-[15px] font-semibold has-[>svg]:px-4",
       },
     },
     defaultVariants: {

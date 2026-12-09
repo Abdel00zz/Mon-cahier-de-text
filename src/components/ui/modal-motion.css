@@ -37,12 +37,12 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
   --modal-footer-bg: transparent;
   height: fit-content;
   max-height: calc(var(--modal-visible-height) - max(16px, env(safe-area-inset-top, 0px)) - max(16px, env(safe-area-inset-bottom, 0px)));
-  border-radius: 28px;
+  border-radius: var(--modal-card-radius, 20px);
   border-color: color-mix(in srgb, hsl(var(--foreground)) 9%, transparent);
   background-color: hsl(var(--card));
   box-shadow: 0 24px 60px -32px hsl(var(--foreground) / .3);
 }
-.modal-motion-surface.liquid-modal:not([data-sheet-library]) { border-radius: 28px; }
+.modal-motion-surface.liquid-modal:not([data-sheet-library]) { border-radius: var(--modal-card-radius, 20px); }
 .dark .modal-motion-surface.liquid-modal {
   border-color: hsl(var(--border));
   background-color: hsl(var(--card));
@@ -60,7 +60,7 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
   width: calc(100vw - 2rem);
   height: fit-content;
   max-height: calc(var(--modal-visible-height) - 2rem);
-  border-radius: 22px;
+  border-radius: var(--modal-radius, 16px);
 }
 .modal-motion-surface:not([data-sheet-library])[data-state="open"] { animation: modal-dialog-in var(--modal-timing-surface, 260ms) var(--modal-spring-smooth, cubic-bezier(.22, 1, .36, 1)) both; }
 .modal-motion-surface:not([data-sheet-library])[data-state="closed"] { animation: modal-dialog-out var(--modal-timing-content, 180ms) ease-in both; pointer-events: none; }
@@ -72,14 +72,14 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
 .modal-sheet-viewport { --modal-sheet-gutter: max(0px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 .modal-sheet-viewport .modal-motion-surface[data-sheet-library] {
   max-height: min(calc(var(--modal-visible-height) * var(--sheet-max-height, .94)), calc(var(--modal-visible-height) - max(12px, env(safe-area-inset-top, 0px)))) !important;
-  border-radius: 26px 26px 0 0;
+  border-radius: var(--modal-sheet-radius, 22px) var(--modal-sheet-radius, 22px) 0 0;
   padding: 0;
 }
 .modal-sheet-overlay[data-state] { animation: none; }
 .modal-sheet-heading { flex-shrink: 0; }
-.modal-handle-region { display: flex; justify-content: center; align-items: center; height: 24px; touch-action: none; }
+.modal-handle-region { display: flex; justify-content: center; align-items: center; height: 20px; touch-action: none; }
 .modal-drag-indicator { display: flex; }
-.modal-drag-indicator > span { width: 38px; height: 4.5px; border-radius: 9999px; background: hsl(var(--muted-foreground) / .32); }
+.modal-drag-indicator > span { width: 36px; height: 5px; border-radius: 9999px; background: hsl(var(--muted-foreground) / .3); }
 
 .modal-pro-header {
   position: relative;
@@ -87,51 +87,79 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
-  min-height: 64px;
-  padding: 12px 18px;
+  gap: 2px;
+  min-height: var(--modal-header-h, 56px);
+  padding: 10px var(--modal-pad, 20px);
   border-bottom: 0;
   background: var(--modal-header-bg, hsl(var(--card)));
   text-align: start;
 }
-.modal-header--closable { padding-inline-end: 64px; }
+.modal-header--closable { padding-inline-end: 60px; }
 .modal-motion-surface .modal-header [data-ui-title] {
-  font-family: var(--font-sans); font-size: .9375rem; font-weight: 600;
-  line-height: 1.4; letter-spacing: normal; min-width: 0; overflow-wrap: anywhere;
+  font-family: var(--font-sans); font-size: var(--modal-title-size, 1.0625rem); font-weight: 600;
+  line-height: 1.35; letter-spacing: -.01em; min-width: 0; overflow-wrap: anywhere;
 }
 .modal-header [data-ui-title] :is(h1, h2, h3) { font-size: inherit; }
 .modal-header [data-ui-title] :is(div, span) { min-width: 0; }
 .modal-motion-surface .modal-header [data-description] { font-size: .8125rem; line-height: 1.5; color: hsl(var(--muted-foreground)); text-wrap: pretty; }
 .modal-header [data-ui-title] svg { flex-shrink: 0; width: 18px; height: 18px; }
-.modal-motion-surface .modal-body { padding: 12px 18px; overflow-wrap: anywhere; scroll-padding-block: 20px; touch-action: pan-y pinch-zoom; }
-.modal-motion-surface .modal-body--untitled { padding-top: 52px; }
-.modal-motion-surface .modal-body:last-child { padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
+.modal-motion-surface .modal-body { padding: 12px var(--modal-pad, 20px) 16px; overflow-wrap: anywhere; scroll-padding-block: 20px; touch-action: pan-y pinch-zoom; }
+.modal-motion-surface .modal-body--untitled { padding-top: var(--modal-header-h, 56px); }
+.modal-motion-surface .modal-body:last-child { padding-bottom: max(var(--modal-pad, 20px), env(safe-area-inset-bottom, 0px)); }
 .modal-pro-footer {
   position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end;
-  flex-shrink: 0; gap: 10px; padding: 12px 22px max(12px, env(safe-area-inset-bottom, 0px));
-  border-top: 0;
+  flex-shrink: 0; gap: var(--modal-footer-gap, 12px);
+  padding: 14px var(--modal-pad, 20px) max(14px, env(safe-area-inset-bottom, 0px));
+  border-top: .5px solid hsl(var(--border) / .7);
   background: var(--modal-footer-bg, hsl(var(--card)));
 }
 .modal-pro-footer > * { min-width: 0; }
-.modal-motion-surface .modal-pro-footer button { font-size: .875rem; line-height: 1.4; min-height: var(--touch-min, 44px); height: auto; white-space: normal; }
-.modal-pro-footer button svg { width: 16px; height: 16px; flex-shrink: 0; }
-.modal-motion-surface :is(button:not([role="checkbox"]), summary) { min-width: var(--touch-min, 44px); min-height: var(--touch-min, 44px); }
+/* Un seul gabarit d'action : même hauteur, même rayon, même graisse partout. */
+.modal-motion-surface .modal-pro-footer button:not([role="checkbox"]):not([role="switch"]):not([role="radio"]) {
+  font-size: var(--modal-btn-font, .9375rem); line-height: 1.3;
+  min-height: max(var(--modal-btn-h, 44px), var(--touch-min, 44px)); height: auto; white-space: normal;
+}
+.modal-motion-surface .modal-pro-footer :is([data-slot="button"], .doc-print-action, .del-btn, .claude-btn-primary, .claude-btn-secondary, .claude-btn-danger, .modal-actions button) {
+  font-weight: 600; letter-spacing: -.005em; padding-inline: 18px;
+  border-radius: var(--modal-btn-radius, 12px); box-shadow: none;
+}
+.modal-pro-footer button svg { width: 17px; height: 17px; flex-shrink: 0; }
+/* Icône + libellé long (Supprimer la classe) : marge un peu plus serrée pour tenir sur une ligne. */
+.modal-motion-surface .modal-pro-footer button:is(.del-btn, :has(> svg)) { padding-inline: 14px; }
+/* Rangée d'actions partagée : l'action secondaire au début, la principale à la fin (côté pouce). */
+.modal-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--modal-footer-gap, 12px); width: 100%; }
+.modal-actions > .modal-actions__lead { margin-inline-end: auto; }
+.modal-actions__group { display: flex; align-items: center; gap: var(--modal-footer-gap, 12px); }
+.modal-actions__primary { order: 99; }
+.modal-motion-surface :is(button:not([role="checkbox"]):where(:not([data-slot="radio-group-item"], [data-slot="switch"])), summary) { min-width: var(--touch-min, 44px); min-height: var(--touch-min, 44px); }
 .modal-motion-surface summary { align-content: center; cursor: pointer; }
 .modal-motion-surface :is(input:not([type="checkbox"]):not([type="radio"]), select, label:has([role="radio"]), label:has([role="checkbox"]), label:has(input[type="radio"])) { min-height: var(--touch-min, 44px); }
 .modal-motion-surface :is([role="radio"], input[type="radio"]) { accent-color: hsl(var(--primary)); }
-.modal-motion-surface .dialog-close {
-  top: 10px; inset-inline-end: 12px; width: var(--touch-min, 44px); height: var(--touch-min, 44px); border-radius: 9999px;
-  color: hsl(var(--muted-foreground)); border: 1px solid var(--modal-border-artistic, transparent);
-  background: var(--modal-close-bg, hsl(var(--muted) / .35));
-  transition: transform 260ms cubic-bezier(.2, .8, .2, 1), background-color 180ms ease, color 180ms ease;
+/* Croix : un disque discret de 30 px, une cible tactile de 44 px autour. */
+.dialog-close {
+  top: calc((var(--modal-header-h, 56px) - var(--touch-min, 44px)) / 2); inset-inline-end: 8px;
+  width: var(--touch-min, 44px); height: var(--touch-min, 44px); border-radius: 9999px;
+  color: var(--modal-close-ink, hsl(var(--muted-foreground))); border: 0; background: transparent;
+  isolation: isolate;
 }
-.modal-motion-surface .dialog-close:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: -2px; }
-.modal-motion-surface .dialog-close:disabled { opacity: .5; pointer-events: none; }
+.dialog-close::before {
+  content: ''; position: absolute; z-index: -1; inset: 50% auto auto 50%;
+  width: var(--modal-close-size, 30px); height: var(--modal-close-size, 30px); margin: calc(var(--modal-close-size, 30px) / -2) 0 0 calc(var(--modal-close-size, 30px) / -2);
+  border-radius: var(--modal-close-radius, 9999px); background: var(--modal-close-bg, hsl(var(--muted) / .7));
+  transition: transform 160ms var(--modal-spring-snappy, ease), filter 160ms ease, background-color 160ms ease;
+}
+.dialog-close svg { transition: transform 160ms var(--modal-spring-snappy, ease); }
+.dialog-close:focus-visible { outline: 0; }
+.dialog-close:focus-visible::before { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+.dialog-close:disabled { opacity: .5; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) {
-  .modal-motion-surface .dialog-close:hover { transform: rotate(90deg); color: hsl(var(--foreground)); background: hsl(var(--muted)); }
+  .dialog-close:hover { color: hsl(var(--foreground)); }
+  .dialog-close:hover::before { filter: brightness(.94); }
+  .dark .dialog-close:hover::before { filter: brightness(1.18); }
 }
-.modal-motion-surface .dialog-close:active { transform: scale(.94); }
-.modal-motion-surface[data-has-handle="true"] .dialog-close { top: 27px; }
+.dialog-close:active::before,
+.dialog-close:active svg { transform: scale(.92); }
+.modal-motion-surface[data-has-handle="true"] .dialog-close { top: calc(20px + (var(--modal-header-h, 56px) - var(--touch-min, 44px)) / 2); }
 
 /* Semantic attention remains visible with subtle halo pulse. */
 .glow-pulse-primary { outline: 2px solid hsl(var(--primary) / .3); outline-offset: 1px; animation: modal-glow-pulse 2.4s ease-in-out infinite; }
@@ -145,18 +173,20 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
 }
 
 @media (max-width: 1023px), ((pointer: coarse) and (max-width: 1180px)) {
-  .modal-pro-header { min-height: 56px; padding: 12px 16px; }
-  .modal-header--closable { padding-inline-end: 60px; }
-  .modal-motion-surface .modal-body { padding: 10px 14px; }
-  .modal-motion-surface .modal-body--untitled { padding-top: 50px; }
-  .modal-pro-footer { padding-inline: 16px; gap: 8px; }
+  .modal-pro-header { min-height: 52px; padding: 8px var(--modal-pad-compact, 16px); }
+  .modal-header--closable { padding-inline-end: 56px; }
+  .modal-motion-surface .modal-body { padding: 10px var(--modal-pad-compact, 16px) 14px; }
+  .modal-motion-surface .modal-body--untitled { padding-top: 52px; }
+  .modal-pro-footer { padding-inline: var(--modal-pad-compact, 16px); gap: 10px; }
+  .modal-motion-surface .dialog-close { top: 4px; inset-inline-end: 6px; }
+  .modal-motion-surface[data-has-handle="true"] .dialog-close { top: 24px; }
   .modal-motion-surface :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) { font-size: 16px; }
 }
 @media (min-width: 640px) {
   .modal-sheet-viewport { --modal-sheet-gutter: max(16px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
   .modal-sheet-viewport .modal-motion-surface[data-sheet-library] {
     max-width: min(46rem, calc(100vw - 2rem));
-    border-radius: 28px 28px 0 0;
+    border-radius: var(--modal-sheet-radius, 22px) var(--modal-sheet-radius, 22px) 0 0;
   }
   .modal-sheet-viewport .modal-motion-surface.settings-modal-frame[data-sheet-library],
   .modal-sheet-viewport .modal-motion-surface.learning-guide-modal[data-sheet-library] {
@@ -167,13 +197,14 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
 }
 @media (max-height: 500px) {
   .modal-handle-region { height: 16px; }
-  .modal-pro-header { min-height: 52px; padding-block: 8px; }
+  .modal-pro-header { min-height: 48px; padding-block: 6px; }
   .modal-pro-footer { padding-block: 8px; }
-  .modal-motion-surface[data-has-handle="true"] .dialog-close { top: 20px; }
+  .modal-motion-surface .dialog-close { top: 2px; }
+  .modal-motion-surface[data-has-handle="true"] .dialog-close { top: 18px; }
 }
 @keyframes modal-scrim-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes modal-scrim-out { from { opacity: 1; } to { opacity: 0; } }
-@keyframes modal-dialog-in { from { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes modal-dialog-in { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(.96); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
 @keyframes modal-dialog-out { from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } to { opacity: 0; transform: translate3d(0, 8px, 0) scale(.99); } }
 @keyframes modal-fullscreen-in { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 @keyframes modal-mobile-card-in {
@@ -253,7 +284,20 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
     border-top: 0;
   }
   .modal-motion-surface .modal-handle-region { display: none; }
-  .modal-motion-surface[data-has-handle="true"] .dialog-close { top: 10px; }
+  .modal-motion-surface[data-has-handle="true"] .dialog-close { top: 4px; }
+  /* Titre simple centré, comme une feuille : la croix garde sa place symétrique. */
+  .modal-motion-surface .modal-header--closable:has(> [data-codex-title]:only-child) {
+    padding-inline: 56px; text-align: center; align-items: center;
+  }
+  /* Actions au pouce : boutons de 50 px qui se partagent la largeur. */
+  .modal-motion-surface .modal-pro-footer :is([data-slot="button"], .doc-print-action, .del-btn, .claude-btn-primary, .claude-btn-secondary, .claude-btn-danger, .modal-actions button):not([role="checkbox"]):not([role="switch"]):not([role="radio"]) {
+    min-height: max(var(--modal-btn-h-compact, 50px), var(--touch-min, 44px));
+    border-radius: var(--modal-btn-radius-compact, 14px);
+  }
+  .modal-actions { flex-wrap: nowrap; }
+  .modal-actions > :is(button, .modal-actions__group),
+  .modal-actions__group > button { flex: 1 1 0; min-width: 0; }
+  .modal-actions > .modal-actions__lead { margin-inline-end: 0; }
   /* Le verre reste réservé aux barres collantes : le corps, lui, est opaque. */
   .modal-motion-surface.liquid-modal {
     background-color: hsl(var(--card));
@@ -305,7 +349,8 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .modal-motion-surface[data-state], .command-palette-surface[data-state], .modal-motion-overlay[data-state], .modal-motion-surface .dialog-close, .glow-pulse-primary, .glow-pulse-danger, .glow-pulse-success, .glow-pulse-warning { animation: none; transition: none; }
-  .modal-motion-surface .dialog-close:is(:hover, :active) { transform: none; }
+  .dialog-close::before, .dialog-close svg { transition: none; }
+  .dialog-close:active svg, .dialog-close:active::before { transform: none; }
 }
 @media (forced-colors: active) {
   .modal-motion-overlay { backdrop-filter: none; }

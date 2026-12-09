@@ -165,10 +165,7 @@ export const ClassJsonImportModal: React.FC<ClassJsonImportModalProps> = ({
             onClose={safeClose}
             blockDismiss={isImporting}
             maxWidth="3xl"
-            className="sm:max-w-3xl sm:rounded-2xl"
-            headerClassName="border-b border-border/50 bg-card/60"
-            bodyClassName="px-5 py-5 sm:px-7 sm:py-6"
-            footerClassName="border-t border-border/50 bg-card/60"
+            className="sm:max-w-3xl"
             title={
                 <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary shadow-xs">
@@ -181,19 +178,20 @@ export const ClassJsonImportModal: React.FC<ClassJsonImportModalProps> = ({
             }
             description="La destination est verrouillée sur la classe choisie ; l’identifiant éventuellement présent dans le fichier est ignoré."
             footer={(
-                <div className="flex w-full items-center justify-end gap-2.5">
+                <div className="modal-actions">
                     {preview ? (
                         <Button
                             type="button"
                             onClick={() => void confirmImport()}
                             disabled={isImporting || isLoadingVersion}
                             aria-busy={isImporting}
-                            className="rounded-xl h-10 px-5 text-xs font-bold sm:text-sm shadow-sm"
+                            size="modal"
+                            className="modal-actions__primary"
                         >
                             {isImporting ? 'Import en cours…' : `Importer dans ${classInfo?.name ?? 'la classe'}`}
                         </Button>
                     ) : (
-                        <Button type="button" onClick={analyze} disabled={!jsonText || isLoadingVersion} className="rounded-xl h-10 px-5 text-xs font-bold sm:text-sm shadow-sm">
+                        <Button type="button" size="modal" onClick={analyze} disabled={!jsonText || isLoadingVersion} className="modal-actions__primary">
                             Vérifier le JSON
                         </Button>
                     )}

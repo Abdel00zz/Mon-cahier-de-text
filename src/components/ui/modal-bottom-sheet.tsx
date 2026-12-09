@@ -137,7 +137,7 @@ export function ModalBottomSheet({
   </>;
   const close = !hideClose && <Dialog.Close aria-label={closeLabel} disabled={closeDisabled || blockDismiss}
     className="dialog-close absolute z-30 inline-flex items-center justify-center touch-manipulation">
-    <X className="size-4" strokeWidth={1.5} aria-hidden="true" />
+    <X className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
   </Dialog.Close>;
   const bodyClass = cn('modal-body modern-scrollbar min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain',
     !(title || description) && 'modal-body--untitled', bodyClassName);

@@ -38,10 +38,7 @@ export const AdminMessageModal: React.FC<AdminMessageModalProps> = ({ message, o
             hideClose
             blockDismiss
             maxWidth="lg"
-            className="sm:max-w-xl sm:rounded-2xl"
-            headerClassName="border-b-0 bg-background/60"
-            bodyClassName="px-5 py-4 sm:px-6"
-            footerClassName="border-t-0 bg-background/60"
+            className="sm:max-w-xl"
             title={
                 <div className="flex items-center gap-2.5">
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-primary/10 text-primary">
@@ -53,13 +50,14 @@ export const AdminMessageModal: React.FC<AdminMessageModalProps> = ({ message, o
                 </div>
             }
             footer={(
-                <div className="flex w-full flex-wrap items-center justify-end gap-2">
-                    {onReply && <Button type="button" variant="outline" disabled={isSending} onClick={() => void acknowledge(true)} className="min-h-11 rounded-xl px-4 text-[0.8125rem] font-medium">{conversationCopy(locale).answer}</Button>}
+                <div className="modal-actions">
+                    {onReply && <Button type="button" variant="tinted" size="modal" disabled={isSending} onClick={() => void acknowledge(true)}>{conversationCopy(locale).answer}</Button>}
                     <Button
                         type="button"
                         onClick={() => void acknowledge()}
+                        size="modal"
                         disabled={isSending}
-                        className="min-h-11 rounded-xl bg-primary px-5 text-[0.8125rem] font-medium text-primary-foreground hover:brightness-110 active:brightness-90"
+                        className="modal-actions__primary"
                     >
                         {isSending ? t('adminMessage.confirming') : t('adminMessage.acknowledge')}
                     </Button>

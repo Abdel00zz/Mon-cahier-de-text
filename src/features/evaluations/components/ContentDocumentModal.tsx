@@ -174,24 +174,18 @@ export const ContentDocumentModal: React.FC<ContentDocumentModalProps> = ({
       className="document-modal-frame evaluation-modal content-document-modal"
       bodyClassName="content-document-body"
       footerClassName="content-document-footer"
-      footer={<div className="document-editor-actions flex flex-wrap items-center justify-between gap-3 w-full">
-          <div className="flex items-center">
-            <DocumentPrintButton source={source} title={headerTitle} classLabel={resolvedClassLabel} showLabel />
-          </div>
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="default"
-              size="sm"
-              onClick={handleSave}
-              disabled={isTooLong}
-              className="rounded-lg px-5 text-xs font-semibold shadow-xs"
-            >
-              {t('common.save')}
-            </Button>
-          </div>
+      footer={<div className="document-editor-actions modal-actions">
+          <DocumentPrintButton source={source} title={headerTitle} classLabel={resolvedClassLabel} showLabel className="modal-actions__lead" />
+          <Button
+            type="button"
+            size="modal"
+            onClick={handleSave}
+            disabled={isTooLong}
+            className="modal-actions__primary"
+          >
+            {t('common.save')}
+          </Button>
         </div>}
-      headerClassName="border-b border-border/70"
       title={heading ?? t('documentPreview.heading')}
     >
       <Tabs value={tab} onValueChange={value => setTab(value as 'source' | 'preview')} dir={isRtl ? 'rtl' : 'ltr'} className="content-document-workspace">
@@ -200,10 +194,10 @@ export const ContentDocumentModal: React.FC<ContentDocumentModalProps> = ({
           confirmLabel={t('evaluations.doc.keepDraft')} onConfirm={commit} />
         {/* Deux onglets plutôt que deux colonnes : sur téléphone, la feuille est
             haute et étroite — on commence par l'aperçu, puis on bascule sur la rédaction. */}
-        <TabsList aria-label={heading ?? t('documentPreview.heading')}
-          dir={isRtl ? 'rtl' : 'ltr'} data-tab={tab} className="content-document-tabs">
+        <TabsList variant="segmented" aria-label={heading ?? t('documentPreview.heading')}
+          dir={isRtl ? 'rtl' : 'ltr'} className="content-document-tabs">
           {(['preview', 'source'] as const).map(value => (
-            <TabsTrigger key={value} value={value} className="content-document-tab">
+            <TabsTrigger key={value} value={value}>
               {t(value === 'preview' ? 'evaluations.doc.preview' : 'evaluations.doc.source')}
             </TabsTrigger>
           ))}

@@ -113,21 +113,19 @@ export const ImportPlatformModal: React.FC<ImportPlatformModalProps> = ({ isOpen
       maxWidth="xl"
       elevation="high"
       glow={isConfirmed ? 'danger' : undefined}
-      className="sm:max-w-2xl sm:rounded-2xl"
-      headerClassName="border-b-0 bg-background/60"
-      bodyClassName="px-5 py-4 sm:px-7 sm:py-5"
-      footerClassName="border-t-0 bg-background/60"
+      className="sm:max-w-2xl"
       footer={
-        <div className="flex w-full items-center justify-end gap-3">
+        <div className="modal-actions">
           <Button
             variant="destructive"
+            size="modal"
             onClick={() => {
               haptics.onDelete();
               void handleImport();
             }}
             disabled={!preview || !isConfirmed || isReading || isImporting}
             aria-busy={isImporting}
-            className={isConfirmed ? 'glow-pulse-danger' : undefined}
+            className={isConfirmed ? 'modal-actions__primary glow-pulse-danger' : 'modal-actions__primary'}
           >
             {isImporting ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none"/> : <HardDriveUpload aria-hidden />}{t(isImporting ? 'common.loading' : 'settings.importModal.importAction')}
           </Button>

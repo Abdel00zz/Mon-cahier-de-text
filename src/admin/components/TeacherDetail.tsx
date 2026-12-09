@@ -1021,10 +1021,9 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
                         title="Message à l’enseignant"
                         description="Le professeur le recevra sous la signature « Direction administrative » et devra confirmer sa lecture."
                         maxWidth="lg"
-                        className="sm:rounded-2xl"
                         footer={(
-                            <div className="flex w-full justify-end gap-2">
-                                <Button type="button" onClick={() => void handleSendMessage()} disabled={busy || !messageBody.trim()} className="rounded-xl">
+                            <div className="modal-actions">
+                                <Button type="button" size="modal" onClick={() => void handleSendMessage()} disabled={busy || !messageBody.trim()} className="modal-actions__primary">
                                     {busy ? 'Envoi…' : 'Envoyer'}
                                 </Button>
                             </div>

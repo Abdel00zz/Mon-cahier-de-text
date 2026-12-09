@@ -29,6 +29,8 @@ const tabsListVariants = cva(
       variant: {
         default: "bg-muted",
         line: "gap-1 bg-transparent",
+        // Piste + pastille glissante unique : voir paper-controls.css.
+        segmented: "",
       },
     },
     defaultVariants: {

@@ -316,7 +316,7 @@ mark.doc-hl .katex-display > .katex {
 /* A shared document surface: restrained corners, quiet chrome and one reading
    column. Keep the standard modal gestures and accessible entry/exit motion. */
 .document-modal-frame.modal-motion-surface {
-  border-radius: 12px;
+  border-radius: var(--modal-radius, 16px);
   border-color: hsl(var(--border) / .9);
 }
 .document-modal-frame.modal-motion-surface[data-state='open'] {
@@ -329,7 +329,6 @@ mark.doc-hl .katex-display > .katex {
   background: hsl(var(--card) / .95);
   box-shadow: inset 0 1px 0 hsl(var(--foreground) / .035);
 }
-.document-modal-frame .dialog-close { border-radius: 9999px; }
 .document-modal-frame .modal-body {
   background: color-mix(in srgb, hsl(var(--muted)) 28%, hsl(var(--card)));
   scrollbar-gutter: stable;
@@ -345,7 +344,6 @@ mark.doc-hl .katex-display > .katex {
   box-shadow: 0 2px 8px hsl(var(--foreground) / .035);
 }
 .document-modal-frame .modal-pro-footer {
-  border-top: 1px solid hsl(var(--border) / .7);
   background: hsl(var(--card));
 }
 @media (max-width: 639px) and (orientation: portrait) {

@@ -30,8 +30,7 @@
     -webkit-text-fill-color: hsl(var(--foreground));
     caret-color: hsl(var(--foreground));
   }
-  .paper-segments { background: hsl(var(--muted) / .7); box-shadow: inset 0 1px 3px hsl(var(--foreground) / .035); }
-  .paper-segments [data-state='on'] { color: hsl(var(--primary)); border-color: hsl(var(--primary) / .2); }
+  .paper-segments { box-shadow: none; }
   .paper-menu { 
     background-color: hsl(var(--popover) / .96);
     backdrop-filter: blur(16px);
@@ -55,4 +54,90 @@
     .paper-button, .paper-field, .paper-segments button { transition: none; }
     .paper-button:not(:disabled):is(:hover, :active) { transform: none; }
   }
+}
+
+/* ── Contrôle segmenté (onglets) ─────────────────────────────────────────
+   Une piste discrète et UNE pastille qui glisse sous l'onglet actif, à la
+   manière des contrôles segmentés des systèmes mobiles. Hors couche : ces
+   règles l'emportent sur les utilitaires par défaut des onglets (hauteur
+   fixe, fond et ombre de l'onglet actif) qui dessinaient une seconde pastille.
+   Le rang de l'onglet actif est lu par :has(), sans JavaScript. */
+[data-slot='tabs-list'][data-variant='segmented'] {
+  --segment-count: 2;
+  --segment-index: 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  width: 100%;
+  height: auto;
+  padding: var(--segment-inset, 2px);
+  border: 0;
+  border-radius: var(--segment-track-radius, 9px);
+  background: var(--segment-track, hsl(var(--muted)));
+}
+[data-slot='tabs-list'][data-variant='segmented']:has(> :nth-child(3)) { --segment-count: 3; }
+[data-slot='tabs-list'][data-variant='segmented']:has(> :nth-child(4)) { --segment-count: 4; }
+[data-slot='tabs-list'][data-variant='segmented']:has(> :nth-child(5)) { --segment-count: 5; }
+[data-slot='tabs-list'][data-variant='segmented']:has(> [data-state='active']:nth-child(2)) { --segment-index: 1; }
+[data-slot='tabs-list'][data-variant='segmented']:has(> [data-state='active']:nth-child(3)) { --segment-index: 2; }
+[data-slot='tabs-list'][data-variant='segmented']:has(> [data-state='active']:nth-child(4)) { --segment-index: 3; }
+[data-slot='tabs-list'][data-variant='segmented']:has(> [data-state='active']:nth-child(5)) { --segment-index: 4; }
+[data-slot='tabs-list'][data-variant='segmented']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: var(--segment-inset, 2px);
+  inset-inline-start: var(--segment-inset, 2px);
+  width: calc((100% - 2 * var(--segment-inset, 2px)) / var(--segment-count));
+  border-radius: var(--segment-thumb-radius, 7px);
+  background: var(--segment-thumb, hsl(var(--card)));
+  box-shadow: var(--segment-thumb-shadow, 0 1px 3px hsl(var(--foreground) / .1));
+  transform: translateX(calc(100% * var(--segment-index)));
+  transition: transform 260ms var(--modal-spring-smooth, cubic-bezier(.22, 1, .36, 1));
+  pointer-events: none;
+}
+[data-slot='tabs-list'][data-variant='segmented']:dir(rtl)::before {
+  transform: translateX(calc(-100% * var(--segment-index)));
+}
+[data-slot='tabs-list'][data-variant='segmented']:not(:has(> [data-state='active']))::before { opacity: 0; }
+[data-slot='tabs-list'][data-variant='segmented'] > [data-slot='tabs-trigger'] {
+  height: auto;
+  min-height: var(--segment-h, 36px);
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--segment-thumb-radius, 7px);
+  background: transparent;
+  box-shadow: none;
+  color: hsl(var(--muted-foreground));
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+  transition: color 160ms ease, transform 160ms var(--modal-spring-snappy, ease);
+}
+[data-slot='tabs-list'][data-variant='segmented'] > [data-slot='tabs-trigger'][data-state='active'] {
+  background: transparent;
+  box-shadow: none;
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+[data-slot='tabs-list'][data-variant='segmented'] > [data-slot='tabs-trigger']::after { content: none; }
+@media (hover: hover) and (pointer: fine) {
+  [data-slot='tabs-list'][data-variant='segmented'] > [data-slot='tabs-trigger']:not([data-state='active']):hover { color: hsl(var(--foreground)); }
+}
+[data-slot='tabs-list'][data-variant='segmented'] > [data-slot='tabs-trigger']:active { transform: scale(.97); }
+@media (pointer: coarse) {
+  [data-slot='tabs-list'][data-variant='segmented'] > [data-slot='tabs-trigger'] { min-height: var(--touch-min, 44px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='tabs-list'][data-variant='segmented']::before,
+  [data-slot='tabs-list'][data-variant='segmented'] > [data-slot='tabs-trigger'] { transition: none; }
+  [data-slot='tabs-list'][data-variant='segmented'] > [data-slot='tabs-trigger']:active { transform: none; }
+}
+@media (forced-colors: active) {
+  [data-slot='tabs-list'][data-variant='segmented']::before { border: 2px solid Highlight; background: Canvas; }
 }

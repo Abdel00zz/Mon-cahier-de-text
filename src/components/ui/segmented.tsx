@@ -44,7 +44,7 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
       onValueChange={next => { if (next) onChange(next as T); }}
       ref={containerRef}
       aria-label={ariaLabel}
-      className={cn('paper-segments inline-flex max-w-full items-center overflow-x-auto no-scrollbar rounded-xl border border-border/70 bg-muted/60 p-1', className)}
+      className={cn('paper-segments inline-flex max-w-full items-center gap-0.5 overflow-x-auto no-scrollbar rounded-[var(--segment-track-radius,9px)] bg-[var(--segment-track)] p-[var(--segment-inset,2px)]', className)}
     >
       {options.map(option => {
         const active = value === option.value;
@@ -57,10 +57,10 @@ export function Segmented<T extends string>({ value, onChange, options, classNam
             disabled={option.disabled}
             onFocus={() => { if (!active && !option.disabled) onChange(option.value as T); }}
             className={cn(
-              'flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-medium transition-colors duration-200 motion-reduce:transition-none active:scale-[0.98] cursor-pointer',
+              'flex min-h-11 shrink-0 whitespace-nowrap items-center justify-center gap-1.5 rounded-[var(--segment-thumb-radius,7px)] px-3 text-xs font-medium transition-[color,background-color,box-shadow,transform] duration-200 motion-reduce:transition-none active:scale-[0.97] cursor-pointer',
               active
-                ? 'border border-border/80 bg-card text-foreground shadow-xs font-semibold'
-                : 'text-muted-foreground hover:text-foreground hover:bg-muted/40',
+                ? 'bg-[var(--segment-thumb)] text-foreground shadow-[var(--segment-thumb-shadow)] font-semibold'
+                : 'text-muted-foreground hover:text-foreground',
               option.disabled && 'cursor-not-allowed opacity-40'
             )}
           >

@@ -194,26 +194,7 @@
   background-color: color-mix(in srgb, var(--hero-secondary) 30%, transparent) !important;
 }
 
-.evaluation-reference .dialog-close {
-  width: max(44px, 2.75rem) !important;
-  height: max(44px, 2.75rem) !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  border-radius: 50% !important;
-  background: hsl(var(--muted)) !important;
-  color: hsl(var(--foreground)) !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  transition: transform 0.3s cubic-bezier(0.3, 1.35, 0.5, 1), background-color 0.15s ease;
-}
-
-.evaluation-reference .dialog-close:hover {
-  background: hsl(var(--muted) / .7) !important;
-}
-
-.evaluation-reference .dialog-close:active {
-  transform: scale(0.95);
-}
+/* La croix suit le gabarit commun (disque de 30 px, cible de 44 px) : voir modal-motion.css. */
 
 .course-hero-shapes,
 .eval-hero-wave {

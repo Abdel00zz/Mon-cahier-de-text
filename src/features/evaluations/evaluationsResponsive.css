@@ -1,9 +1,9 @@
 /* Shared treatment for the workspace and its nested sheets. */
-.evaluation-modal .modal-header [data-ui-title] { font-size: 16px; line-height: 1.5; }
+.evaluation-modal .modal-header [data-ui-title] { font-size: var(--modal-title-size, 1.0625rem); line-height: 1.35; }
 .evaluation-modal .modal-header [data-ui-title] p { font-size: 12px; font-weight: 400; }
 .evaluation-modal .modal-header svg { stroke-width: 1.8; }
 .evaluation-modal .modal-body { scrollbar-gutter: stable; }
-.evaluation-modal.document-modal-frame.modal-motion-surface { border-radius: 16px; }
+.evaluation-modal.document-modal-frame.modal-motion-surface { border-radius: var(--modal-radius, 16px); }
 .evaluation-modal :is(input:not([type='checkbox']), textarea, [role='combobox']) { min-width: 0; min-height: 44px; }
 .evaluation-modal .modal-body button:not([role='tab']):not(.ev-action):not(.ev-icon-btn):not(.del-btn):not(.ev-accordion__toggle):not(.ev-row button) { min-height: 44px; }
 .evaluation-workspace .ev-row__id button { white-space: normal; overflow: visible; }
@@ -11,7 +11,6 @@
 @media (max-width: 639px) {
   .evaluation-modal.document-modal-frame.modal-motion-surface[data-mobile-presentation='sheet'],
   .evaluation-modal.modal-motion-surface[data-mobile-presentation='sheet'] { border-radius: 24px 24px 0 0; }
-  .evaluation-modal .modal-header [data-ui-title] { font-size: 15px; line-height: 1.35; }
   .evaluation-modal .modal-body { padding-inline: 10px; }
   .evaluation-modal :is(input:not([type='checkbox']), textarea, [role='combobox']) { font-size: 16px; }
   .evaluation-modal .modal-header [data-ui-title] > div { gap: 8px; }

@@ -19,8 +19,9 @@
 .paper-form-modal .modal-pro-header,
 .paper-form-modal > .modal-footer { background: var(--form-surface); border-color: var(--form-line); }
 .paper-form-modal .modal-body { background: transparent; }
-.paper-form-modal :is(.dialog-close, .btn-back, .remark-close-btn) { color: var(--control-ink); }
-.paper-form-modal :is(.dialog-close, .btn-back, .remark-close-btn):hover { background: var(--control-wash); color: var(--control-ink-hover); }
+.paper-form-modal .btn-back { color: var(--control-ink); }
+/* Les croix restent neutres (charte §9.1) : elles suivent le gabarit commun. */
+.paper-form-modal .btn-back:hover { background: var(--control-wash); color: var(--control-ink-hover); }
 .paper-form-modal .insertion-point-box { padding: 12px 16px; border-radius: 12px; background: var(--form-well); border-color: var(--form-line); box-shadow: none; }
 .paper-form-modal .icon-pin-wrap { background: var(--form-surface); color: var(--control-ink); box-shadow: none; }
 /* Sélecteur de nature : menu compact « à la Notion ». Rangées sans cadre,
@@ -104,9 +105,7 @@
 .content-date-field .date-card-label svg { color: var(--control-ink); }
 .content-date-field input[type="date"] { min-width: 0; width: 100%; text-align: start; }
 .paper-form-modal .btn-cancel { background: var(--form-well); color: hsl(var(--foreground)); }
-.paper-form-modal :is(.btn-cancel, .btn-submit) { border-radius: 10px; box-shadow: none; }
-.paper-form-modal .content-modal__actions { justify-content: flex-end; }
-.paper-form-modal .content-modal__actions > div:last-child { margin-inline-start: auto; }
+.paper-form-modal :is(.btn-cancel, .btn-submit) { border-radius: var(--modal-btn-radius, 12px); box-shadow: none; }
 @media (min-width: 640px) {
   .paper-form-modal { border-radius: 18px; }
   .content-form-modal { max-width: 580px; }

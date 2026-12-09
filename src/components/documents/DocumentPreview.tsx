@@ -67,19 +67,18 @@ export const DocumentPreview: React.FC<DocumentPreviewProps> = ({
             onClose={onClose}
             maxWidth="2xl"
             className="document-modal-frame"
-            headerClassName="border-b border-border/70"
             bodyClassName="document-preview-body overflow-y-auto"
             footer={
-                <div className="flex w-full items-center justify-between gap-3">
-                    <DocumentPrintButton source={source} title={sheet.title ?? title} classLabel={sheet.classLabel ?? classLabel} showLabel />
+                <div className="modal-actions">
                     <Button
                         type="button"
-                        variant="outline"
+                        variant="secondary"
+                        size="modal"
                         onClick={onClose}
-                        className="rounded-xl px-5 h-11 text-xs font-semibold"
                     >
                         {t('common.close')}
                     </Button>
+                    <DocumentPrintButton source={source} title={sheet.title ?? title} classLabel={sheet.classLabel ?? classLabel} showLabel className="modal-actions__primary" />
                 </div>
             }
             /* Le document commence directement : aucun contexte ajouté. */

@@ -194,18 +194,15 @@ export const DataTransferModal: React.FC<DataTransferModalProps> = ({ isOpen, on
         </div>
       }
       maxWidth="xl"
-      className="sm:max-w-2xl sm:rounded-2xl"
-      headerClassName="border-b-0 bg-background"
-      bodyClassName="px-5 py-4 sm:px-7 sm:py-5"
-      footerClassName="border-t-0 bg-background"
+      className="sm:max-w-2xl"
       footer={
-        <div className="flex w-full items-center justify-end gap-3">
+        <div className="modal-actions">
           {panel === 'export'
-            ? <Button onClick={() => onExport(exportChapters)} disabled={exportDisabled}>
+            ? <Button size="modal" className="modal-actions__primary" onClick={() => onExport(exportChapters)} disabled={exportDisabled}>
                 <HardDriveDownload aria-hidden />
                 {scope === 'all' ? t('transfer.export') : t('transfer.exportSelected')}
               </Button>
-            : <Button onClick={() => void handleImport()} disabled={!preview || (importMode === 'replace' && !replacementConfirmed) || isReading || isImporting} aria-busy={isImporting}>
+            : <Button size="modal" className="modal-actions__primary" onClick={() => void handleImport()} disabled={!preview || (importMode === 'replace' && !replacementConfirmed) || isReading || isImporting} aria-busy={isImporting}>
                 {isImporting ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" /> : <HardDriveUpload aria-hidden />}
                 {isImporting ? t('common.loading') : t('transfer.import')}
               </Button>}

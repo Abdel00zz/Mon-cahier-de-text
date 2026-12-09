@@ -29,7 +29,7 @@
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--create-edge) !important;
-  border-radius: 1.5rem !important;
+  border-radius: var(--modal-radius, 16px) !important;
   box-shadow: 0 1px 2px hsl(var(--foreground) / 0.04), 0 18px 44px -30px hsl(var(--foreground) / 0.28) !important;
 }
 
@@ -37,7 +37,7 @@
   .class-create-modal.modal-motion-surface {
     width: min(100%, 36rem);
     max-width: min(100%, 36rem) !important;
-    border-radius: 1.5rem !important;
+    border-radius: var(--modal-radius, 16px) !important;
   }
 }
 
@@ -269,8 +269,8 @@
 
 /* Actions : une primaire pleine, une secondaire discrète, une danger lisible. */
 .class-create-modal :is(.claude-btn-primary, .claude-btn-secondary, .claude-btn-danger) {
-  min-height: 2.75rem;
-  border-radius: 0.8rem;
+  min-height: var(--modal-btn-h, 44px);
+  border-radius: var(--modal-btn-radius, 12px);
   font-weight: 600;
   box-shadow: none;
 }

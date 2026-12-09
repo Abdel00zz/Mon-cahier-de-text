@@ -558,26 +558,24 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
               title={t('common.close')}
               aria-label={t('common.close')}
             >
-              <X className="size-4 stroke-[2.2]" />
+              <X className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
             </button>
           </div>
         </div>
       }
       maxWidth="lg"
       className="paper-form-modal sm:max-w-xl"
-      headerClassName="py-3 px-5 sm:px-6 min-h-0 border-b border-border/30 bg-background/95 backdrop-blur-md"
-      bodyClassName="px-5 py-4 sm:px-6 sm:py-5"
-      footerClassName="py-3 px-5 sm:px-6 border-t border-border/30 bg-background/95 backdrop-blur-md"
+      headerClassName="min-h-0"
       footer={
         intent === 'remark' ? (
-          <div className="flex w-full items-center justify-center gap-3">
+          <div className="modal-actions">
             <motion.button
               type="button"
               whileTap={{ scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 500, damping: 28 }}
               onClick={handleApplyWithFeedback}
               disabled={isSuccessSaved}
-              className="rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-7 h-11 text-sm shadow-sm min-w-[120px] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="modal-actions__primary bg-primary hover:brightness-110 text-primary-foreground min-w-[120px] inline-flex items-center justify-center gap-2 cursor-pointer transition-[filter,background-color] disabled:opacity-50"
             >
               {isSuccessSaved ? (
                 <span className="inline-flex items-center gap-1.5 animate-in fade-in duration-150">
@@ -592,14 +590,14 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
             </motion.button>
           </div>
         ) : (
-          <div className="flex w-full items-center justify-end">
+          <div className="modal-actions">
             <motion.button
               type="button"
               whileTap={{ scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 500, damping: 28 }}
               onClick={handleApplyWithFeedback}
               disabled={invalidDate || isSuccessSaved}
-              className={`rounded-xl h-10 flex-1 text-xs sm:text-sm font-bold shadow-sm inline-flex items-center justify-center gap-2 cursor-pointer transition-all duration-150 ${
+              className={`modal-actions__primary flex-1 inline-flex items-center justify-center gap-2 cursor-pointer transition-[filter,background-color] duration-150 hover:brightness-110 disabled:opacity-50 ${
                 actionType === 'associate'
                   ? 'bg-primary hover:bg-primary/90 text-primary-foreground'
                   : 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'

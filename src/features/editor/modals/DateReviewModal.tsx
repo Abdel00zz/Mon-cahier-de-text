@@ -41,16 +41,13 @@ export const DateReviewModal: React.FC<DateReviewModalProps> = ({ isOpen, date, 
         date: new Intl.DateTimeFormat(locale === 'ar' ? 'ar-MA' : locale === 'en' ? 'en-GB' : 'fr-MA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Casablanca' }).format(selectedDate),
       }) : undefined}
       maxWidth="md"
-      className="sm:max-w-lg sm:rounded-2xl"
-      headerClassName="border-b-0 bg-background/85 backdrop-blur-md"
-      bodyClassName="px-5 py-4 sm:px-7 sm:py-5"
-      footerClassName="border-t-0 bg-background/85 backdrop-blur-md"
+      className="sm:max-w-lg"
       footer={
-        <div className="flex w-full flex-wrap items-center justify-end gap-2.5">
-          <Button type="button" variant="secondary" onClick={onModify} className="rounded-xl min-h-11 px-4 text-xs font-semibold sm:text-sm">
+        <div className="modal-actions">
+          <Button type="button" variant="tinted" size="modal" onClick={onModify}>
             {t('dateReview.modify')}
           </Button>
-          <Button type="button" onClick={onConfirm} disabled={!validDate || blocked} className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-5 min-h-11 text-xs sm:text-sm shadow-sm" aria-label={t('dateReview.confirmAria')}>
+          <Button type="button" size="modal" onClick={onConfirm} disabled={!validDate || blocked} className="modal-actions__primary" aria-label={t('dateReview.confirmAria')}>
             {t('dateReview.confirmAria')}
           </Button>
         </div>

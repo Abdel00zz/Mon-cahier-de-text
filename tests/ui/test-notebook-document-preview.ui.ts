@@ -105,7 +105,7 @@ test('la fenêtre affiche une phrase et le document sans contexte ajouté', () =
     // La barre de la fenêtre porte la phrase de cadrage, et rien d’autre :
     // ni nom du devoir, ni classe, ni date — ces données appartiennent au document.
     assert.match(source, /title=\{t\('documentPreview\.heading'\)\}/, 'la barre porte la phrase');
-    assert.match(source, /footer=\{[\s\S]*?<DocumentPrintButton[\s\S]*?<Button[^>]*onClick=\{onClose\}/, 'le pied de page porte l’impression et la fermeture sur la même ligne');
+    assert.match(source, /footer=\{\s*<div className="modal-actions">\s*<Button[^>]*onClick=\{onClose\}[\s\S]*?<DocumentPrintButton[^>]*modal-actions__primary/, 'le pied de page porte la fermeture puis l’impression, côté pouce, sur la même ligne');
     assert.doesNotMatch(source, /FileText className="h-5 w-5"/, 'plus de grand cartouche d’en-tête');
     for (const path of ['src/components/documents/DocumentPreview.tsx', 'src/features/evaluations/components/ContentDocumentModal.tsx', 'src/admin/components/AdminDocumentPreview.tsx']) {
         const documentModal = readFileSync(path, 'utf8');

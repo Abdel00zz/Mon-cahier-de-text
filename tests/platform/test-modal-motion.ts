@@ -92,3 +92,32 @@ test('shared modal entry and exit animate only composited properties', () => {
   assert.match(css.toString(), /command-palette-surface\[data-state="open"\]/);
   assert.match(css.toString(), /prefers-reduced-transparency: reduce/);
 });
+
+test('gabarit commun des fenêtres : mesures partagées, croix discrète, segmenté unique', () => {
+  const tokens = readFileSync('src/styles/modal-premium-tokens.css', 'utf8');
+  for (const token of ['--modal-radius', '--modal-header-h', '--modal-btn-h', '--modal-btn-radius', '--segment-thumb', '--segment-track'])
+    assert.match(tokens, new RegExp(`${token}:`), `jeton ${token}`);
+  assert.match(tokens, /--modal-close-size: 30px;/, 'disque de fermeture de 30 px');
+
+  const motion = readFileSync('src/components/ui/modal-motion.css', 'utf8');
+  assert.match(motion, /\.dialog-close \{[^}]*width: var\(--touch-min, 44px\)/, 'cible tactile de 44 px autour de la croix');
+  assert.doesNotMatch(motion, /rotate\(90deg\)/, 'la croix ne tourne plus au survol');
+  assert.match(motion, /border-radius: var\(--modal-radius, 16px\)/, 'rayon des dialogues issu du jeton');
+  assert.match(motion, /\.modal-actions__primary \{ order: 99; \}/, 'action principale à la fin, côté pouce');
+
+  const tabs = readFileSync('src/components/ui/tabs.tsx', 'utf8');
+  assert.match(tabs, /segmented: ""/, 'variante segmentée des onglets');
+  const controls = readFileSync('src/components/ui/paper-controls.css', 'utf8');
+  assert.match(controls, /\[data-variant='segmented'\]::before/, 'une seule pastille glissante');
+  assert.match(controls, /\[data-variant='segmented'\] > \[data-slot='tabs-trigger'\]\[data-state='active'\] \{[^}]*background: transparent;[^}]*box-shadow: none;/,
+    'l’onglet actif ne dessine pas de seconde pastille');
+  assert.match(controls, /:dir\(rtl\)::before/, 'la pastille glisse dans le bon sens en arabe');
+
+  const button = readFileSync('src/components/ui/button.tsx', 'utf8');
+  assert.match(button, /modal: "h-11/, 'taille de bouton de fenêtre');
+  assert.match(button, /tinted:/, 'variante teintée pour l’action secondaire');
+
+  const dialog = readFileSync('src/components/ui/dialog.tsx', 'utf8');
+  assert.doesNotMatch(dialog, />Close</, 'plus de libellé anglais codé en dur');
+  assert.doesNotMatch(dialog, /right-4/, 'croix positionnée en propriété logique (RTL)');
+});

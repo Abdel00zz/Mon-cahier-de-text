@@ -108,19 +108,20 @@ export function PwaInstallModal({
       mobilePresentation="dialog"
       dir={locale === 'ar' ? 'rtl' : 'ltr'}
       footer={
-        <div className="flex w-full flex-col gap-2 sm:flex-row-reverse">
-          <Button
-            type="button"
-            onClick={onConfirmInstalled}
-            className="min-h-11 flex-1 rounded-xl text-xs font-semibold"
-          >
-            {copy.confirmInstalled}
-          </Button>
+        <div className="modal-actions">
           <Dialog.Close asChild>
-            <Button type="button" variant="outline" className="min-h-11 rounded-xl text-xs font-medium">
+            <Button type="button" variant="secondary" size="modal">
               {copy.close}
             </Button>
           </Dialog.Close>
+          <Button
+            type="button"
+            size="modal"
+            onClick={onConfirmInstalled}
+            className="modal-actions__primary"
+          >
+            {copy.confirmInstalled}
+          </Button>
         </div>
       }
     >
@@ -129,11 +130,11 @@ export function PwaInstallModal({
         onValueChange={val => setActiveTab(val as 'ios' | 'android')}
         dir={locale === 'ar' ? 'rtl' : 'ltr'}
       >
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="ios" className="min-h-11 text-xs">
+        <TabsList variant="segmented">
+          <TabsTrigger value="ios">
             {copy.iosTab}
           </TabsTrigger>
-          <TabsTrigger value="android" className="min-h-11 text-xs">
+          <TabsTrigger value="android">
             {copy.androidTab}
           </TabsTrigger>
         </TabsList>
