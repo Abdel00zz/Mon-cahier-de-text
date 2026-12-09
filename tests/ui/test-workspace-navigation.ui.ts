@@ -63,7 +63,8 @@ test('mobile bottom navigation stays compact, safe-area aware and visually restr
   assert.match(styles, /\.mobile-tab-bar--modal \{[^}]*position:\s*relative/, 'la barre de la modale reste dans son flux');
   assert.match(styles, /@media \(max-width: 1023px\) \{\s*\.modal-bottom-navigation \{ display: block !important; \}/,
     'la barre intégrée apparaît dans la fenêtre sur téléphone et tablette');
-  assert.match(styles, /width:\s*min\(72px, calc\(100% - 8px\)\)/);
+  // Pastille active de 64 × 32 autour de l'icône, comme sur le rail.
+  assert.match(styles, /\.workspace-nav-button--mobile \.workspace-nav-active \{\s*inset: 4px auto auto 50%; width: 64px; height: 32px;/);
   assert.match(styles, /padding-bottom:\s*calc\(4\.5rem \+ env\(safe-area-inset-bottom, 0px\)\)/);
   assert.match(performanceStyles, /html:root \.mobile-tab-bar\s*\{[^}]*backdrop-filter:\s*blur\(8px\)/s);
 });

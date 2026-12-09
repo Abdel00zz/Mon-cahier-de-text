@@ -29,11 +29,13 @@ export function NavigationButton({ tab, active, onSelect, copy, expanded = true,
       aria-hidden
       className={cn(
         'relative z-10 grid shrink-0 place-items-center',
-        mobile ? 'size-[22px]' : (tab === 'help' ? 'size-7' : 'size-[22px]')
+        mobile || !expanded ? 'size-[22px]' : (tab === 'help' ? 'size-7' : 'size-[22px]')
       )}
     >
       <Icon strokeWidth={mobile ? 1.8 : 1.25} absoluteStrokeWidth className="size-full" />
     </span>
-    {(mobile || expanded) && <span className={cn('workspace-nav-label relative z-10 min-w-0', mobile ? 'mobile-tab-label' : 'truncate text-sm')}>{copy[tab]}</span>}
+    {(mobile || expanded)
+      ? <span className={cn('workspace-nav-label relative z-10 min-w-0', mobile ? 'mobile-tab-label' : 'truncate text-sm')}>{copy[tab]}</span>
+      : <span aria-hidden className="workspace-rail-label relative z-10">{copy[tab]}</span>}
   </motion.button>;
 }

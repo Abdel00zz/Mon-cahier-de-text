@@ -68,6 +68,7 @@ const ClassCardComponent: FC<ClassCardProps> = ({
                 ref={surfaceRef}
                 {...surfaceHandlers}
                 dir={isRtl ? 'rtl' : 'ltr'}
+                data-class-id={classInfo.id}
                 {...colorAttrs}
                 data-session-active={isActiveSession ? 'true' : undefined}
                 data-session-state={scheduleStatus?.state && scheduleStatus.state !== 'none' ? scheduleStatus.state : undefined}

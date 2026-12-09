@@ -1,0 +1,53 @@
+/*
+ * Transitions d'écran natives (View Transitions API), pilotées par
+ * src/platform/viewTransition.ts.
+ *
+ * - Axe partagé horizontal : l'ancien écran glisse de 28 px et s'efface,
+ *   le nouveau arrive du côté opposé. Le sens s'inverse au retour et en arabe.
+ * - Élément partagé : le titre de la carte touchée devient le titre du cahier.
+ * - La navigation (barre du bas, rail, barre latérale) et les notifications
+ *   restent immobiles.
+ * Durées 120–280 ms, courbe « emphasized decelerate » ; aucune animation
+ * avec prefers-reduced-motion (le script ne lance même pas la transition).
+ */
+:root {
+  --vt-shift: 28px;
+  --vt-ease-out: cubic-bezier(.05, .7, .1, 1);
+  --vt-ease-in: cubic-bezier(.3, 0, .8, .15);
+}
+html[lang='ar'] { --vt-shift: -28px; }
+
+.editor-heading__title { view-transition-name: class-title; }
+.mobile-tab-bar:not(.mobile-tab-bar--modal) { view-transition-name: app-tab-bar; }
+.workspace-sidebar { view-transition-name: app-rail; }
+[data-sonner-toaster] { view-transition-name: app-toasts; }
+
+::view-transition-group(app-tab-bar),
+::view-transition-group(app-rail),
+::view-transition-group(app-toasts) { animation: none; z-index: 2; }
+
+::view-transition-old(root) { animation: 120ms var(--vt-ease-in) both vt-axis-out; }
+::view-transition-new(root) { animation: 280ms var(--vt-ease-out) 60ms both vt-axis-in; }
+html[data-nav-direction='back']::view-transition-old(root) { animation-name: vt-axis-out-back; }
+html[data-nav-direction='back']::view-transition-new(root) { animation-name: vt-axis-in-back; }
+
+::view-transition-group(class-title) { animation-duration: 280ms; animation-timing-function: var(--vt-ease-out); z-index: 3; }
+::view-transition-old(class-title),
+::view-transition-new(class-title) { height: 100%; width: auto; object-fit: contain; object-position: left center; }
+html[lang='ar']::view-transition-old(class-title),
+html[lang='ar']::view-transition-new(class-title) { object-position: right center; }
+::view-transition-old(class-title) { animation: 140ms var(--vt-ease-in) both vt-fade-out; }
+::view-transition-new(class-title) { animation: 280ms var(--vt-ease-out) both vt-fade-in; }
+
+@keyframes vt-axis-out { to { opacity: 0; transform: translateX(calc(var(--vt-shift) * -1)); } }
+@keyframes vt-axis-in { from { opacity: 0; transform: translateX(var(--vt-shift)); } }
+@keyframes vt-axis-out-back { to { opacity: 0; transform: translateX(var(--vt-shift)); } }
+@keyframes vt-axis-in-back { from { opacity: 0; transform: translateX(calc(var(--vt-shift) * -1)); } }
+@keyframes vt-fade-out { to { opacity: 0; } }
+@keyframes vt-fade-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

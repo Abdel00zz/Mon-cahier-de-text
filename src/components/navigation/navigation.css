@@ -1,5 +1,5 @@
 /* One navigation surface shared by the rail and the phone dock. */
-.workspace-shell { --workspace-rail-width: 76px; --workspace-expanded-width: 236px; }
+.workspace-shell { --workspace-rail-width: 80px; --workspace-expanded-width: 236px; }
 :root {
   --mobile-tab-accent: hsl(var(--primary));
   --mobile-tab-accent-wash: hsl(var(--primary) / .09);
@@ -64,18 +64,25 @@
 .workspace-nav-button--mobile svg {
   transition: transform 250ms var(--spring, cubic-bezier(.34, 1.4, .5, 1));
 }
-.workspace-nav-button--mobile[aria-current='page'] svg {
-  transform: translateY(-1px) scale(1.12);
-}
+.workspace-nav-button--mobile[aria-current='page'] svg { transform: scale(1.04); }
 .workspace-nav-button--mobile:active { transform: scale(.92); }
 .workspace-nav-button--mobile:focus-visible { outline-offset: -2px; }
 .mobile-tab-bar .mobile-tab-label { max-width: 100%; text-align: center; overflow-wrap: anywhere; font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: .01em; }
 .workspace-nav-active { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+/* Barre du bas : même grammaire que le rail — pastille de 64 × 32 autour de
+   l'icône, libellé dessous, calque d'état sur la pastille. */
+.workspace-nav-button--mobile { justify-content: flex-start; gap: 7px; padding: 8px 4px 6px; }
+.workspace-nav-button--mobile::before,
 .workspace-nav-button--mobile .workspace-nav-active {
-  inset: 0 auto 0 50%;
-  width: min(72px, calc(100% - 8px));
-  translate: -50% 0;
-  background: var(--mobile-tab-accent-wash);
+  inset: 4px auto auto 50%; width: 64px; height: 32px; translate: -50% 0; border-radius: 16px;
+}
+.workspace-nav-button--mobile::before {
+  content: ''; position: absolute; pointer-events: none;
+  background: hsl(var(--foreground) / 0); transition: background-color 160ms ease;
+}
+.workspace-nav-button--mobile:active::before { background: hsl(var(--foreground) / .08); }
+.workspace-nav-button--mobile .workspace-nav-active {
+  background: var(--rail-indicator, var(--mobile-tab-accent-wash));
   box-shadow: none;
 }
 .workspace-nav-button--mobile[aria-current='page'],
@@ -113,15 +120,49 @@
   padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
 }
 @media (max-height: 500px) and (orientation: landscape) {
-  .workspace-shell[data-phone-navigation='true'] .workspace-nav-button--mobile { min-height: var(--touch-min, 44px); flex-direction: row; gap: .375rem; }
+  .workspace-shell[data-phone-navigation='true'] .workspace-nav-button--mobile { min-height: var(--touch-min, 44px); flex-direction: row; justify-content: center; gap: .375rem; padding: 4px; }
+  .workspace-shell[data-phone-navigation='true'] .workspace-nav-button--mobile::before,
+  .workspace-shell[data-phone-navigation='true'] .workspace-nav-button--mobile .workspace-nav-active { inset: 4px; width: auto; height: auto; translate: none; }
 }
 html[data-keyboard='open'] .mobile-tab-bar { visibility: hidden; }
 html[data-keyboard='open'] .workspace-shell[data-phone-navigation='true'] .app-settings-parent[data-workspace-navigation='true'] { padding-bottom: 1rem; }
 @media (max-width: 767px) { html[data-keyboard='open'] .app-settings-parent[data-workspace-navigation='true'] { padding-bottom: 1rem; } }
 html[lang='ar'] .workspace-nav-button--desktop .workspace-nav-label { font-size: 15px; }
 html[lang='ar'] .workspace-sidebar [dir='auto'] { font-size: 13px; }
+/*
+ * Rail de navigation (barre latérale repliée, tablette et bureau) :
+ * icône dans une pastille de 56 × 32, libellé court dessous, calque d'état
+ * sur la pastille. La pastille active glisse d'un onglet à l'autre (layoutId).
+ */
+:root { --rail-indicator: hsl(var(--primary) / .13); }
+.dark { --rail-indicator: hsl(var(--primary) / .22); }
+.workspace-sidebar .workspace-nav-button--compact {
+  flex-direction: column; justify-content: flex-start; gap: 9px;
+  min-height: 64px; padding: 9px 0 6px; border-radius: 16px; background: transparent;
+}
+.workspace-sidebar .workspace-nav-button--compact:hover { background: transparent; }
+.workspace-sidebar .workspace-nav-button--compact::before,
+.workspace-sidebar .workspace-nav-button--compact .workspace-nav-active {
+  inset: 4px auto auto 50%; width: 56px; height: 32px; translate: -50% 0; border-radius: 16px;
+}
+.workspace-sidebar .workspace-nav-button--compact::before {
+  content: ''; position: absolute; pointer-events: none;
+  background: hsl(var(--foreground) / 0); transition: background-color 160ms ease;
+}
+.workspace-sidebar .workspace-nav-button--compact:hover::before { background: hsl(var(--foreground) / .06); }
+.workspace-sidebar .workspace-nav-button--compact:active::before { background: hsl(var(--foreground) / .1); }
+.workspace-sidebar .workspace-nav-button--compact .workspace-nav-active { background: var(--rail-indicator); border: 0; box-shadow: none; }
+.workspace-sidebar .workspace-nav-button--compact[aria-current='page'] { color: hsl(var(--primary)); }
+.workspace-sidebar .workspace-nav-button--compact[aria-current='page'] .workspace-rail-label { font-weight: 600; }
+.workspace-rail-label {
+  max-width: calc(var(--workspace-rail-width) - 6px); overflow: hidden; text-align: center;
+  white-space: nowrap; text-overflow: ellipsis;
+  font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: 0;
+}
+html[lang='ar'] .workspace-rail-label { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) {
-  .workspace-sidebar, .workspace-nav-button, .workspace-nav-button--mobile svg { transition: none; }
+  .workspace-sidebar, .workspace-nav-button, .workspace-nav-button--mobile svg, .workspace-nav-button--compact::before { transition: none; }
   .workspace-nav-button--mobile:active { transform: none; }
+  .workspace-nav-button--mobile::before { transition: none; }
 }
 @media print { .workspace-sidebar, .mobile-tab-bar, .workspace-shell[data-phone-navigation='true'] .mobile-tab-bar { display: none !important; } }

@@ -218,7 +218,16 @@ Les seuils sont déclarés une seule fois sous forme de jetons, puis utilisés p
 - **Typographie :** polices variables Geist et Alexandria, coupées en sous-ensembles ; `text-wrap: balance` sur les titres et `pretty` sur les paragraphes.
 
 **Livrables**
-- [ ] Vague 1 : coquille adaptative (rail sur tablette), transitions d'écran, calques d'état, barre qui se replie.
+- [x] Vague 1 (déc. 2026) :
+  - rail de 80 px replié par défaut sous 1200 px, avec pastille et libellé ;
+  - barre du bas à pastille de 64 × 32 ;
+  - transitions d'écran à axe partagé ;
+  - titre partagé entre la carte de classe et le cahier ;
+  - calques d'état ;
+  - boutons qui se compriment à la pression ;
+  - barre de l'éditeur qui s'élève au défilement.
+
+  Fichiers : `src/platform/viewTransition.ts`, `src/styles/view-transitions.css`, `tests/design/test-native-shell.ts`.
 - [ ] Vague 2 : feuilles en bas d'écran pour les modales sur téléphone, deux volets liste/détail sur tablette en paysage.
 - [ ] Vague 3 : palettes OKLCH et paliers d'élévation, icônes PWA adaptatives.
 - [ ] Atelier de captures de référence : téléphone (390 px), tablette portrait (820 px) et tablette paysage (1180 px) ; clair et sombre ; FR et AR.

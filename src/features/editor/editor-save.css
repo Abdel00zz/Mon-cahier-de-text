@@ -275,3 +275,31 @@ html[data-platform='android'] [data-editor-root] .editor-back-button {
     transition: none;
   }
 }
+/*
+ * Barre d'application qui s'élève quand le tableau défile dessous : surface
+ * légèrement teintée et liseré, titre un peu plus compact. Pilotée par le
+ * défilement (CSS seul) ; sans prise en charge, la barre reste à plat.
+ */
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .editor-sticky-head {
+      animation: editor-app-bar-lift linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 56px;
+    }
+    .editor-sticky-head .editor-heading__title {
+      transform-origin: left center;
+      animation: editor-app-bar-title linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 56px;
+    }
+  }
+}
+.editor-heading__title:dir(rtl) { transform-origin: right center; }
+@keyframes editor-app-bar-lift {
+  to {
+    background: color-mix(in oklab, hsl(var(--background)), hsl(var(--primary)) 4%);
+    box-shadow: 0 1px 0 hsl(var(--border) / .9), 0 6px 18px -14px hsl(var(--foreground) / .35);
+  }
+}
+@keyframes editor-app-bar-title { to { transform: scale(.94); } }

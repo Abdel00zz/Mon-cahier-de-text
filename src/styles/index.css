@@ -10,6 +10,7 @@
 
 /* Shared controls and modal surfaces. */
 @import "../components/ui/modal-motion.css";
+@import "./view-transitions.css";
 @import "../components/ui/liquid-modal.css";
 @import "../components/ui/paper-controls.css";
 @import "../components/ui/switch.css";

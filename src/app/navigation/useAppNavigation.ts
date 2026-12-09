@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClassInfo } from '../../types';
 import { latestClassOpening } from '../../infrastructure/storage/classOpening';
+import { nameClassCardTitle, runViewTransition } from '../../platform/viewTransition';
 import { classRoute, DASHBOARD_HASH, DASHBOARD_ROUTE, HELP_HASH, readAppRoute, scrollKey, SETTINGS_HASH } from './appRoutes';
 
 const isOverlayView = (view: string) => view === 'settings' || view === 'help';
@@ -12,6 +13,7 @@ export function useAppNavigation(updateClass: (id: string, patch: Partial<ClassI
   const [route, setRoute] = useState(initial);
   const [settingsOrigin, setSettingsOrigin] = useState(() => isOverlayView(initial.view) ? DASHBOARD_ROUTE : initial);
   const positions = useRef<Record<string, number>>({});
+  const animating = useRef<string | null>(null);
   const backgroundRoute = overlayWorkspaceViews && isOverlayView(route.view) ? settingsOrigin : route;
   const saveScroll = useCallback(() => { positions.current[scrollKey(backgroundRoute)] = window.scrollY; }, [backgroundRoute]);
 
@@ -28,15 +30,17 @@ export function useAppNavigation(updateClass: (id: string, patch: Partial<ClassI
     if (openedAt && openedAt !== classInfo.lastOpenedAt) updateClass(classInfo.id, { lastOpenedAt: openedAt });
     markSessionHandled(classInfo.id);
     const nextRoute = { view: 'editor' as const, activeClass: openedAt ? { ...classInfo, lastOpenedAt: openedAt } : classInfo };
-    setSettingsOrigin(nextRoute);
-    setRoute(nextRoute);
+    // Le titre de la carte touchée devient le titre du cahier (élément partagé).
+    runViewTransition(() => { setSettingsOrigin(nextRoute); setRoute(nextRoute); },
+      { direction: 'forward', before: () => nameClassCardTitle(classInfo.id) });
     window.history.pushState({ route: 'editor', classId: classInfo.id }, '', classRoute(classInfo.id));
   }, [saveScroll, updateClass, markSessionHandled]);
 
   const handleBackToDashboard = useCallback(() => {
-    markSessionHandled(backgroundRoute.activeClass?.id ?? route.activeClass?.id);
+    const classId = backgroundRoute.activeClass?.id ?? route.activeClass?.id;
+    markSessionHandled(classId);
     saveScroll();
-    resetNavigation();
+    runViewTransition(resetNavigation, { direction: 'back', after: () => nameClassCardTitle(classId) });
   }, [backgroundRoute.activeClass?.id, route.activeClass?.id, markSessionHandled, saveScroll, resetNavigation]);
 
   const handleOpenSettings = useCallback(() => {
@@ -97,7 +101,20 @@ export function useAppNavigation(updateClass: (id: string, patch: Partial<ClassI
       if (next.view === 'dashboard' && window.location.hash !== DASHBOARD_HASH) {
         window.history.replaceState({ route: 'dashboard' }, '', DASHBOARD_HASH);
       }
-      setRoute(next);
+      // popstate et hashchange arrivent ensemble : seule une vraie navigation
+      // entre le tableau de bord et un cahier est animée.
+      const pageChange = next.view !== route.view || next.activeClass?.id !== route.activeClass?.id;
+      const animated = pageChange && !isOverlayView(next.view) && !isOverlayView(route.view);
+      const key = `${next.view}:${next.activeClass?.id ?? ''}`;
+      if (animating.current === key) return;
+      if (!animated) { setRoute(next); return; }
+      animating.current = key;
+      window.setTimeout(() => { if (animating.current === key) animating.current = null; }, 400);
+      const leavingClass = route.activeClass?.id;
+      const enteringClass = next.activeClass?.id;
+      runViewTransition(() => setRoute(next), next.view === 'dashboard'
+        ? { direction: 'back', after: () => nameClassCardTitle(leavingClass) }
+        : { direction: 'forward', before: () => nameClassCardTitle(enteringClass) });
     };
     window.addEventListener('popstate', restoreRoute);
     window.addEventListener('hashchange', restoreRoute);

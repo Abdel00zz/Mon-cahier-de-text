@@ -61,7 +61,9 @@ const App: React.FC = () => {
       const stored = localStorage.getItem('cdt_sidebar_expanded_v1');
       if (stored !== null) return stored === 'true';
     } catch {}
-    return true; // Développée par défaut sur PC
+    // Rail replié par défaut sur tablette (fenêtre moyenne), barre développée
+    // sur grand écran ; un choix explicite de l'enseignant reste prioritaire.
+    return typeof window === 'undefined' || window.matchMedia?.('(min-width: 1200px)').matches !== false;
   });
   const [isOnboardingVisible, setOnboardingVisible] = useState(false);
 
