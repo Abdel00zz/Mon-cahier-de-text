@@ -359,13 +359,19 @@ test('un nouveau signal d’installation efface le marqueur périmé après dés
   dispose();
 });
 
-test('PWA : les fontes des thèmes facultatifs se chargent à la demande, les autres restent pré-téléchargées', async () => {
+test('PWA : les fontes des styles facultatifs se chargent à la demande, interface et style par défaut pré-téléchargés', async () => {
   const { isPrecachedAsset } = await import('../../scripts/vite/pwa-offline-assets');
-  assert.equal(isPrecachedAsset('assets/playpen-sans-latin-wght-normal-Ab12.woff2'), false);
-  assert.equal(isPrecachedAsset('assets/playpen-sans-arabic-arabic-wght-normal-Cd34.woff2'), false);
-  assert.equal(isPrecachedAsset('assets/nunito-latin-wght-normal-Ef56.woff2'), false);
-  assert.equal(isPrecachedAsset('assets/geist-latin-wght-normal-Gh78.woff2'), true);
+  assert.equal(isPrecachedAsset('assets/fira-sans-latin-400-normal-Ab12.woff2'), false);
+  assert.equal(isPrecachedAsset('assets/cairo-arabic-wght-normal-Cd34.woff2'), false);
+  assert.equal(isPrecachedAsset('assets/source-serif-4-latin-wght-normal-Ef56.woff2'), false);
+  assert.equal(isPrecachedAsset('assets/geist-latin-wght-normal-Gh78.woff2'), false);
+  for (const file of ['dm-sans-latin-wght-normal', 'outfit-latin-wght-normal', 'manrope-latin-wght-normal', 'source-sans-3-latin-wght-normal', 'readex-pro-arabic-wght-normal']) {
+    assert.equal(isPrecachedAsset(`assets/${file}-Zz99.woff2`), false, file);
+  }
   assert.equal(isPrecachedAsset('assets/inter-latin-wght-normal-Ij90.woff2'), true);
+  assert.equal(isPrecachedAsset('assets/plus-jakarta-sans-latin-wght-normal-Mn34.woff2'), true);
+  assert.equal(isPrecachedAsset('assets/alexandria-arabic-wght-normal-Op56.woff2'), true);
+  assert.equal(isPrecachedAsset('assets/jetbrains-mono-latin-wght-normal-Qr78.woff2'), true);
   assert.equal(isPrecachedAsset('fonts/ibm-plex-sans-arabic-400.woff2'), true);
   assert.equal(isPrecachedAsset('assets/index-Kl12.js'), true);
 });

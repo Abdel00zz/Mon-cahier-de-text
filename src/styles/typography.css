@@ -1,15 +1,27 @@
 /* Politique commune à toute l'application. Les composants choisissent un rôle,
-   jamais une famille locale : titres, interface, sous-titres ou contenu. */
+   jamais une famille locale : titres, interface, sous-titres ou contenu.
+
+   Deux familles de polices cohabitent :
+   - l'INTERFACE (menus, en-têtes de colonnes, réglages, fenêtres) est fixe :
+     Plus Jakarta Sans + Inter en latin, Alexandria + IBM Plex Sans Arabic en
+     arabe, JetBrains Mono pour les repères techniques (sigles, A/1/i, pages,
+     horaires) ;
+   - le CONTENU (cahier, tableau, documents, impression) suit le style
+     typographique choisi dans Réglages › Apparence (`data-typography` sur
+     <html>, `constants/contentTypography.ts`). Le thème ne change que les
+     couleurs. */
 :root {
-  /* Thème Ardoise : une seule famille moderne par écriture, Geist (latin) et
-     Alexandria (arabe), pour l'interface, les titres et le cahier à l'écran.
-     Les documents imprimés gardent leurs propres polices (print.css). */
-  --font-latin-body: 'Geist', 'Inter', system-ui;
-  --font-latin-display: 'Geist', 'Inter', system-ui;
-  --font-latin-reading: 'Geist', 'Inter', system-ui;
-  --font-arabic-body: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
-  --font-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
-  --font-arabic-secondary: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
+  --ui-latin-display: 'Plus Jakarta Sans', 'Inter', system-ui;
+  --ui-latin-body: 'Inter', system-ui;
+  --ui-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
+  --ui-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+
+  --font-latin-body: var(--ui-latin-body);
+  --font-latin-display: var(--ui-latin-display);
+  --font-latin-reading: var(--ui-latin-body);
+  --font-arabic-body: var(--ui-arabic-body);
+  --font-arabic-display: var(--ui-arabic-display);
+  --font-arabic-secondary: var(--ui-arabic-body);
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-feedback: var(--font-sans);
   --content-font-latin: var(--font-latin-reading);
@@ -18,13 +30,75 @@
   --ui-font-latin: var(--font-latin-body);
 }
 
-/* Le thème choisi change la police des titres de l'interface
-   (`styles/palettes/`). Les documents gardent la leur : feuilles de devoir et
-   impression ne bougent pas d'un thème à l'autre. Les rôles dérivés
-   (`--font-display`…) sont recalculés sur ces racines plus bas. */
+/* Style typographique du contenu : « Jakarta & Inter » par défaut. Chaque bloc
+   peint aussi l'aperçu correspondant du sélecteur (`data-typography-preview`). */
+:root,
+[data-typography-preview='jakarta-inter'] {
+  --typo-latin-display: 'Plus Jakarta Sans', 'Inter', system-ui;
+  --typo-latin-body: 'Inter', system-ui;
+  --typo-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
+  --typo-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+}
+
+html[data-typography='fira'],
+[data-typography-preview='fira'] {
+  --typo-latin-display: 'Fira Sans', 'Inter', system-ui;
+  --typo-latin-body: 'Fira Sans', 'Inter', system-ui;
+  --typo-arabic-display: 'Cairo', 'IBM Plex Sans Arabic', system-ui;
+  --typo-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+}
+html[data-typography='jakarta-dm'],
+[data-typography-preview='jakarta-dm'] {
+  --typo-latin-display: 'Plus Jakarta Sans', 'Inter', system-ui;
+  --typo-latin-body: 'DM Sans', 'Inter', system-ui;
+  --typo-arabic-display: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui;
+  --typo-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+}
+html[data-typography='outfit-manrope'],
+[data-typography-preview='outfit-manrope'] {
+  --typo-latin-display: 'Outfit', 'Inter', system-ui;
+  --typo-latin-body: 'Manrope', 'Inter', system-ui;
+  --typo-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
+  --typo-arabic-body: 'Cairo', 'IBM Plex Sans Arabic', system-ui;
+}
+html[data-typography='editorial'],
+[data-typography-preview='editorial'] {
+  --typo-latin-display: 'Source Serif 4', Georgia, serif;
+  --typo-latin-body: 'Source Sans 3', 'Inter', system-ui;
+  --typo-arabic-display: 'Cairo', 'IBM Plex Sans Arabic', system-ui;
+  --typo-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+}
+html[data-typography='geist'],
+[data-typography-preview='geist'] {
+  --typo-latin-display: 'Geist', 'Inter', system-ui;
+  --typo-latin-body: 'Inter', system-ui;
+  --typo-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
+  --typo-arabic-body: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui;
+}
+
+/* Portée « contenu » : le cahier à l'écran, la fenêtre Contenu, le titre de la
+   classe, les feuilles de devoir et l'impression. Les racines y prennent le
+   style choisi ; les rôles dérivés (`--font-display`…) sont recalculés plus bas. */
+:where([data-editor-table], .content-fields, .editor-heading__title, .devoir-document, .doc-sheet-header, .pedagogical-print-root, .print-document) {
+  --font-latin-body: var(--typo-latin-body);
+  --font-latin-reading: var(--typo-latin-body);
+  --font-latin-display: var(--typo-latin-display);
+  --font-arabic-body: var(--typo-arabic-body);
+  --font-arabic-secondary: var(--typo-arabic-body);
+  --font-arabic-display: var(--typo-arabic-display);
+  --content-font-latin: var(--typo-latin-body);
+  --content-font-arabic: var(--typo-arabic-body);
+}
+/* Les en-têtes de colonnes du tableau restent dans la police de l'interface. */
+:where([data-editor-table-header]) {
+  --font-latin-body: var(--ui-latin-body);
+  --font-latin-reading: var(--ui-latin-body);
+  --font-latin-display: var(--ui-latin-display);
+  --font-arabic-body: var(--ui-arabic-body);
+  --font-arabic-secondary: var(--ui-arabic-body);
+  --font-arabic-display: var(--ui-arabic-display);
+}
 :where(.devoir-document, .doc-sheet-header, .pedagogical-print-root) {
-  --font-latin-display: 'Source Serif 4', Georgia;
-  --font-arabic-display: 'IBM Plex Sans Arabic', system-ui;
   --cm-font-serif: var(--font-display);
 }
 
@@ -69,7 +143,7 @@ html[lang='ar'] body,
    de l'application (et inversement pour un contenu arabe en interface française). */
 :root,
 :where([lang]),
-:where(.devoir-document, .doc-sheet-header, .pedagogical-print-root),
+:where([data-editor-table], .content-fields, .editor-heading__title, .devoir-document, .doc-sheet-header, .pedagogical-print-root, .print-document, [data-editor-table-header]),
 :where([data-content-direction='ltr']),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item):where([dir='ltr']),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item) :where([dir='ltr']):not(.katex, .katex *) {
@@ -82,7 +156,8 @@ html[lang='ar'] body,
 }
 
 :root:lang(ar),
-:root:lang(ar) :where(.devoir-document, .doc-sheet-header, .pedagogical-print-root),
+:root:lang(ar) :where([data-editor-table], .content-fields, .editor-heading__title, .devoir-document, .doc-sheet-header, .pedagogical-print-root, .print-document, [data-editor-table-header]):not([dir='ltr']),
+:where([data-editor-table], .content-fields, .editor-heading__title, .devoir-document, .doc-sheet-header, .pedagogical-print-root, .print-document, [data-editor-table-header]):where([dir='rtl']),
 :where([lang|='ar' i]),
 :where([data-content-direction='rtl']),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item):where([dir='rtl']),
@@ -98,7 +173,7 @@ html[lang='ar'] body,
 /* Alias historiques partagés par les cartes et les utilitaires existants. */
 :root,
 :where([lang]),
-:where(.devoir-document, .doc-sheet-header, .pedagogical-print-root),
+:where([data-editor-table], .content-fields, .editor-heading__title, .devoir-document, .doc-sheet-header, .pedagogical-print-root, .print-document, [data-editor-table-header]),
 :where([data-content-direction]),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item):where([dir]),
 :where([data-editor-table], .editor-lesson-row, .editor-type-chapter, .editor-type-top, .editor-type-section, .editor-type-subsection, .editor-type-subsubsection, .editor-free-content, .content-fields, .devoir-document, .print-lesson-item) :where([dir]):not(.katex, .katex *) {

@@ -55,7 +55,7 @@ test('impression : formule invalide bloquée avant impression', async context =>
   assert.equal(document.decoded(), false); assert.equal(document.timers.size, 0);
 });
 
-test('impression : les fontes PDF embarquées sont chargées avant la composition finale', async context => {
+test('impression : les fontes du style choisi sont chargées avant la composition finale', async context => {
   const document = fixture(context);
   const requested: string[] = [];
   let finish = () => {};
@@ -68,8 +68,9 @@ test('impression : les fontes PDF embarquées sont chargées avant la compositio
   const preparation = preparePrintContent(document.root);
   await Promise.resolve();
   assert.equal(document.decoded(), false);
-  assert.deepEqual(requested, ['400 10pt "Latin Modern Sans"', '700 10pt "Latin Modern Sans"',
-    'italic 400 10pt "Latin Modern Sans"', '400 10pt "IBM Plex Sans Arabic"']);
+  // Sans `data-typography`, le style par défaut « Jakarta & Inter » s'applique.
+  assert.deepEqual(requested, ['600 10pt "Plus Jakarta Sans"', '400 10pt "Inter"',
+    '600 10pt "Alexandria"', '400 10pt "IBM Plex Sans Arabic"', '500 10pt "JetBrains Mono"']);
   finish();
   await preparation;
   assert.equal(document.decoded(), true);

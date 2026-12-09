@@ -98,36 +98,27 @@ test('la feuille de style porte la mise en page, hors @layer', () => {
   assert.equal(/^\.doc-heading\s*\{/m.test(css), false);
 });
 
-test('le texte de la feuille est composé par une fonte de document', () => {
+test('le texte de la feuille est composé dans le style typographique choisi', () => {
   const css = readIndexCss();
-  // La fonte demandée d'abord, son relais ensuite, la fonte arabe en dernier
-  // recours — c'est la plage de caractères qui départage les écritures.
-  assert.match(css, /--font-document: 'Latin Modern Sans', 'Source Sans 3', var\(--font-latin-body\), var\(--font-arabic-body\), sans-serif/);
+  // Le corps du style choisi d'abord, sa contrepartie arabe ensuite : c'est la
+  // plage de caractères qui départage les écritures.
+  assert.match(css, /--font-document: var\(--typo-latin-body\), var\(--typo-arabic-body\), sans-serif/);
+  assert.match(readFileSync('src/components/documents/documentPrint.css', 'utf8'), /\.pedagogical-print-root :is\(\.doc-title, \.doc-heading, \.doc-subheading, \.doc-sheet-header__title\) \{\s*font-family: var\(--typo-latin-display\), var\(--typo-arabic-display\)/);
   const fonts = readFileSync('src/styles/fonts.css', 'utf8');
-  // Latin Modern Sans : embarquée (aucune requête réseau), trois graisses.
-  for (const file of ['lmsans10-regular.woff2', 'lmsans10-bold.woff2', 'lmsans10-oblique.woff2']) {
-    assert.ok(fonts.includes(`/fonts/${file}`), `${file} est déclarée`);
-  }
-  assert.equal((fonts.match(/font-family: 'Latin Modern Sans'/g) ?? []).length, 3);
   // Source Sans 3 : un fichier VARIABLE, pas cinq graisses statiques.
   assert.match(fonts, /source-sans-3-latin-wght-normal\.woff2/);
   assert.match(fonts, /font-family: 'Source Sans 3'[^}]*font-weight: 200 900/);
-  // Les deux sont limitées au latin : l'arabe du document ne peut pas tomber
-  // dessus (leçon des fontes arabes composant du latin illisible).
-  for (const family of ['Latin Modern Sans', 'Source Sans 3']) {
+  // Les fontes latines des styles sont limitées au latin : l'arabe du document
+  // ne peut pas tomber dessus (leçon des fontes arabes composant du latin illisible).
+  for (const family of ['Plus Jakarta Sans', 'Inter', 'Fira Sans', 'DM Sans', 'Outfit', 'Manrope', 'Source Serif 4', 'Source Sans 3', 'Geist', 'JetBrains Mono']) {
     const blocks = fonts.split(`font-family: '${family}'`).slice(1);
-    blocks.forEach((_, index) => {
-      const block = fonts.split(`font-family: '${family}'`)[index + 1].split('}')[0];
-      assert.match(block, /unicode-range: U\+0000-00FF/, `${family} est limitée au latin`);
-    });
+    assert.ok(blocks.length > 0, `${family} est déclarée`);
+    for (const block of blocks) assert.match(block.split('}')[0], /unicode-range: U\+0000-00FF/, `${family} est limitée au latin`);
   }
-  // Les fichiers sont présents, en WOFF2 à contours TrueType : Chrome embarque
-  // ces fontes telles quelles dans le PDF (une fonte CFF ou variable sortait
-  // en Type 3, sans contours de fonte réels).
-  const fonds = ['lmsans10-regular.woff2', 'lmsans10-bold.woff2', 'lmsans10-oblique.woff2'].map(file => readFileSync(`public/fonts/${file}`));
-  for (const buffer of fonds) {
-    assert.equal(buffer.subarray(0, 4).toString('latin1'), 'wOF2');
-    assert.equal(buffer.readUInt32BE(4), 0x00010000, 'contours TrueType, pas CFF');
+  // Fichiers embarqués : chaque source locale est un vrai WOFF2.
+  for (const [, source] of fonts.matchAll(/url\('([^']+\.woff2)'\)/g)) {
+    const path = source.startsWith('/') ? `public${source}` : `node_modules/${source}`;
+    assert.equal(readFileSync(path).subarray(0, 4).toString('latin1'), 'wOF2', path);
   }
 });
 

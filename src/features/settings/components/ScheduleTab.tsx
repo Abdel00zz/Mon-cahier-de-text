@@ -296,7 +296,7 @@ export const ScheduleTab: React.FC<ScheduleTabProps> = ({ classes, config, onCha
                                                                 {scheduleClassLabel(classIdentityFor(classInfo.name, locale), locale, true)}
                                                             </span>
                                                             <span className="schedule-cell__meta">
-                                                                <span dir="auto">{span} {locale === 'ar' ? 'س' : 'h'}</span>
+                                                                <span dir="auto" className="schedule-cell__hours">{span} {locale === 'ar' ? 'س' : 'h'}</span>
                                                                 {showSubjectLabels && (
                                                                     <span className="schedule-cell__subject">{subjectLabel(classInfo.subject)}</span>
                                                                 )}

@@ -187,7 +187,7 @@ test('balancePrintLayout : compacte une 2e page presque vide (mode nouvelles sé
   assert.ok(Number(root.dataset.printFillFactor) < 1 && Number(root.dataset.printFillFactor) >= 0.8);
 });
 
-test('finition du papier : filets exacts, barres de fraction de TeX, une seule famille de fontes', () => {
+test('finition du papier : filets exacts, barres de fraction de TeX, fontes du style choisi', () => {
   const rules = readFileSync('src/features/editor/printRules.css', 'utf8');
   const base = ['print.css', 'printRows.css'].map(file => readFileSync(`src/features/editor/${file}`, 'utf8')).join('\n');
   // Chrome arrondit une bordure au pixel (0,75 pt) : aucun filet du tableau n'est une bordure.
@@ -205,6 +205,12 @@ test('finition du papier : filets exacts, barres de fraction de TeX, une seule f
   assert.match(base, /--print-ink: #000;/);
   assert.match(rules, /hyphens: auto;/);
   assert.match(readFileSync('src/features/editor/PrintView.tsx', 'utf8'), /lang=\{isRtlPrint \? 'ar' : 'fr'\}/);
-  // Les rôles de fonte de l'écran (fonte variable → Type 3 dans le PDF) sont remplacés partout.
-  assert.match(base, /\.print-document :is\(\[dir\], \[lang\], \[data-content-direction\]\) \{[^}]*--font-display: var\(--content-font-latin\);[^}]*--font-feedback:/);
+  // Les rôles de fonte sont redéclarés sur chaque élément orienté : le papier suit
+  // le style typographique choisi (titres, corps), les repères sont en chasse fixe.
+  assert.match(base, /\.print-document :is\(\[dir\], \[lang\], \[data-content-direction\]\) \{[^}]*--font-display: var\(--content-font-display\);[^}]*--font-feedback:/);
+  assert.match(base, /--content-font-latin: var\(--typo-latin-body\), var\(--typo-arabic-body\), sans-serif;/);
+  assert.match(base, /--content-font-display: var\(--typo-latin-display\), var\(--typo-arabic-display\), sans-serif;/);
+  assert.match(base, /\.print-document \.print-item-kind \{[^}]*font-family: var\(--font-mono\);/, 'sigles DÉF, EXO en chasse fixe');
+  assert.match(base, /\.print-document \.editor-type-subsection > bdi \{[^}]*font-family: var\(--font-mono\);/, 'repères 1, 2… en chasse fixe');
+  assert.doesNotMatch(base, /Latin Modern/, 'plus de fonte de composition imposée');
 });

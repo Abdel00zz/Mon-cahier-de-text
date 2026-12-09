@@ -589,13 +589,12 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
   min-width: 30px;
   padding: 2px 5px;
   border-radius: 0 !important;
-  /* Sigle académique : la fonte de composition (Latin Modern Sans) donne au
-     jeton la voix d'un ouvrage, pas celle d'un bouton. Chiffres à chasse fixe
-     pour que « EXO 1 » et « EXO 11 » s'alignent d'une ligne à l'autre. */
-  font-family: var(--font-document);
+  /* Sigle technique en chasse fixe (JetBrains Mono) : « EXO 1 » et « EXO 11 »
+     s'alignent d'une ligne à l'autre, sur toutes les surfaces. */
+  font-family: var(--font-mono);
   font-size: 10px;
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
 }
 

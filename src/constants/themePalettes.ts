@@ -1,8 +1,8 @@
 import type { AppConfig, ThemeMode, ThemePalette } from '../types';
 
 /**
- * Les six thèmes de l'interface. Chacun change les couleurs et la police des
- * titres ; le tableau du cahier et l'impression gardent leur typographie.
+ * Les six thèmes de l'interface. Chacun ne change que les couleurs : les
+ * polices suivent l'interface et le style typographique (`contentTypography.ts`).
  * L'ordre est celui du sélecteur dans Réglages › Apparence.
  */
 export const THEME_PALETTES: readonly ThemePalette[] = ['ardoise', 'minerale', 'manuscrit', 'nuit', 'epure', 'revision'];

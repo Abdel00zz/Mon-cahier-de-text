@@ -9,7 +9,7 @@ const read = (path: string) => readFileSync(path, 'utf8');
 const tokens = (block: string) => new Set([...block.matchAll(/--([a-z0-9-]+):/g)].map(([, name]) => name));
 const lightness = (block: string, token: string) => Number(block.match(new RegExp(`--${token}: [\\d.]+ [\\d.]+% ([\\d.]+)%`))![1]);
 /** Mode-independent tokens live in the light block only. */
-const SHARED = new Set(['font-latin-display', 'font-arabic-display', 'font-dashboard-title', 'radius']);
+const SHARED = new Set(['radius']);
 
 test('thèmes : chaque palette redéfinit tous les jetons de couleur d’Ardoise, en clair et en sombre', () => {
   const palettes = readPalettes();
@@ -97,19 +97,15 @@ test('thèmes : réglage local, jamais synchronisé ; valeur inconnue ramenée �
   assert.deepEqual(paletteSelectionPatch('epure', 'light'), { palette: 'epure' });
 });
 
-test('thèmes : les documents gardent leur police de titres, les fontes des thèmes sont déclarées', () => {
+test('thèmes : couleurs seulement, les documents suivent le style typographique', () => {
   const typography = read('src/styles/typography.css');
-  const pin = typography.slice(typography.indexOf(':where(.devoir-document, .doc-sheet-header, .pedagogical-print-root) {'));
-  assert.match(pin, /--font-latin-display: 'Source Serif 4', Georgia;/);
-  assert.match(pin, /--font-arabic-display: 'IBM Plex Sans Arabic', system-ui;/);
-  assert.match(read('src/features/editor/print.css'), /--font-display: var\(--content-font-latin\);/);
-  assert.match(read('src/features/editor/editorTypography.css'), /--font-latin-display: var\(--font-latin-body\);/);
-  const fonts = read('src/styles/fonts.css');
-  for (const family of ['Geist', 'Alexandria', 'Playpen Sans', 'Playpen Sans Arabic', 'Nunito', 'Source Sans 3', 'Inter', 'Source Serif 4']) {
-    assert.match(fonts, new RegExp(`font-family: '${family}';`), family);
-  }
+  const scope = typography.slice(typography.indexOf(':where([data-editor-table], .content-fields, .editor-heading__title, .devoir-document'));
+  assert.match(scope, /--font-latin-display: var\(--typo-latin-display\);/, 'documents et cahier : titres du style choisi');
+  assert.match(scope, /--font-arabic-display: var\(--typo-arabic-display\);/);
+  assert.match(read('src/features/editor/print.css'), /--font-display: var\(--content-font-display\);/);
+  assert.doesNotMatch(read('src/features/editor/editorTypography.css'), /--font-latin-display: var\(--font-latin-body\);/, 'plus de neutralisation des polices de thème');
   for (const id of THEME_PALETTES.filter(palette => palette !== 'ardoise')) {
-    const families = read(`src/styles/palettes/${id}.css`).match(/--font-latin-display: '([^']+)'/)![1];
-    assert.match(fonts, new RegExp(`font-family: '${families}';`), `${id} : ${families} déclarée`);
+    assert.doesNotMatch(read(`src/styles/palettes/${id}.css`), /--font-[a-z-]+:/, `${id} : aucune police`);
   }
+  assert.doesNotMatch(read('src/features/settings/components/palettePicker.css'), /--font-latin-display/, 'l’aperçu des thèmes ne fige aucune police');
 });

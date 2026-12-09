@@ -126,6 +126,10 @@
   justify-content: center;
   gap: 0 .16em;
   line-height: 1.25;
+  /* Horaires en chasse fixe : les colonnes d'heures s'alignent au chiffre près. */
+  font-family: var(--font-mono);
+  font-size: .9em;
+  letter-spacing: -.01em;
   font-variant-numeric: tabular-nums;
 }
 .schedule-hour-label > span { white-space: nowrap; }
@@ -222,6 +226,7 @@
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
+.schedule-cell__hours { font-family: var(--font-mono); letter-spacing: -.01em; }
 .schedule-cell__subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .schedule-cell__subject::before { content: '· '; }
 

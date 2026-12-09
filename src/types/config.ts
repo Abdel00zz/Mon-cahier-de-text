@@ -1,10 +1,12 @@
-import type { AppLocale, AppTextSize, ContentNumbering, Cycle, ThemeMode, ThemePalette } from './base';
+import type { AppLocale, AppTextSize, ContentNumbering, ContentTypography, Cycle, ThemeMode, ThemePalette } from './base';
 
 export interface AppConfig {
   /** Mode d'affichage (Clair / Sombre / Système). */
   theme?: ThemeMode;
-  /** Thème visuel (couleurs et police des titres), propre à l'appareil. */
+  /** Thème visuel (couleurs seulement), propre à l'appareil. */
   palette?: ThemePalette;
+  /** Style typographique du contenu (cahier, documents, impression), propre à l'appareil. */
+  contentTypography?: ContentTypography;
   /** Densité du texte de l'interface (petit, normal, grand, très grand). */
   appTextSize?: AppTextSize;
   /** Langue de l'interface, partagée avec le compte enseignant. */

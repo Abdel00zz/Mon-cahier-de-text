@@ -1,14 +1,12 @@
-/* Thème « Manuscrit » : papier clair à peine crème, encre bleue de stylo-plume, titres en écriture scolaire.
+/* Thème « Manuscrit » : papier clair à peine crème, encre bleue de stylo-plume.
    Règles hors couche : elles l'emportent sur les jetons d'Atelier
    (`theme-palette.css`, `@layer base`). Le bloc clair s'applique aussi en
    sombre, d'où un bloc sombre qui redéfinit chaque couleur.
-   Les documents (cahier, devoirs, impression) gardent leurs polices.
+   Un thème ne change que les couleurs : les polices suivent l'interface et
+   le style typographique choisi (`typography.css`).
    `data-palette-preview` peint les aperçus du choix de thème. */
 :root[data-palette='manuscrit'],
 [data-palette-preview='manuscrit'] {
-  --font-latin-display: 'Playpen Sans', 'Geist', system-ui;
-  --font-arabic-display: 'Playpen Sans Arabic', 'Alexandria', system-ui;
-  --font-dashboard-title: var(--font-display);
   --background: 40 28% 96%;
   --foreground: 225 40% 16%;
   --card: 40 40% 99.3%;

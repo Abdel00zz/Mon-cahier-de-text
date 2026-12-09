@@ -1,0 +1,126 @@
+/* Choix du style typographique : une grille de cartes, chacune composée dans
+   ses propres polices (`data-typography-preview`, `styles/typography.css`). */
+.typography-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .625rem;
+  padding-top: .125rem;
+}
+@media (min-width: 40rem) {
+  .typography-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.typography-choice {
+  display: flex;
+  min-width: 0;
+  min-height: var(--touch-min, 44px);
+  flex-direction: column;
+  align-items: stretch;
+  gap: .125rem;
+  padding: .375rem .375rem .625rem;
+  border: 1px solid hsl(var(--border) / .8);
+  border-radius: .875rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-out-quart), background-color var(--motion-fast) var(--ease-out-quart), transform var(--motion-fast) var(--ease-out-quart);
+}
+.typography-choice:hover { background: hsl(var(--muted) / .6); }
+.typography-choice:active { transform: scale(.98); }
+.typography-choice:focus-visible { outline: 2px solid hsl(var(--ring) / .55); outline-offset: 2px; }
+.typography-choice[aria-pressed='true'] {
+  border-color: hsl(var(--foreground) / .45);
+  background: hsl(var(--foreground) / .04);
+}
+@media (prefers-reduced-motion: reduce) {
+  .typography-choice { transition: none; }
+  .typography-choice:active { transform: none; }
+}
+
+/* Rayon intérieur = rayon extérieur − marge (.875rem − .375rem). */
+.typography-choice__preview {
+  position: relative;
+  display: flex;
+  min-height: 4.5rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: .25rem;
+  overflow: hidden;
+  margin-bottom: .375rem;
+  padding: .625rem .75rem;
+  border: 1px solid hsl(var(--border) / .7);
+  border-radius: .5rem;
+  background: hsl(var(--card));
+}
+.typography-choice__title {
+  font-family: var(--typo-latin-display), var(--typo-arabic-display), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  white-space: nowrap;
+}
+.typography-choice__body {
+  overflow: hidden;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--typo-latin-body), var(--typo-arabic-body), sans-serif;
+  font-size: .8125rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Les échantillons portent `lang` (lecteurs d'écran, formes arabes) : sans
+   cela, la règle de base `[lang]` leur rendrait la police de l'interface. */
+.typography-choice__preview bdi { font-family: inherit; }
+.typography-choice__check {
+  position: absolute;
+  inset-block-start: .3125rem;
+  inset-inline-end: .3125rem;
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  place-items: center;
+  border-radius: 999px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+}
+.typography-choice__name {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .125rem .375rem;
+  padding-inline: .375rem;
+  font-size: .875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.typography-choice__default {
+  flex: none;
+  padding: 0 .375rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 999px;
+  color: hsl(var(--muted-foreground));
+  font-size: .6875rem;
+  font-weight: 500;
+  line-height: 1.45;
+}
+/* Noms des familles : repères techniques, en chasse fixe. */
+.typography-choice__fonts {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding-inline: .375rem;
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-mono);
+  font-size: .625rem;
+  letter-spacing: -.01em;
+  line-height: 1.5;
+}
+.typography-choice__fonts > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:dir(rtl) .typography-choice__fonts { text-align: end; }

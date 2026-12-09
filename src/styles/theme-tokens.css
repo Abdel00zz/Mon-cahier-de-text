@@ -106,8 +106,8 @@
   --radius-3xl: calc(var(--radius) + 12px);
 
   /* Les rôles et les langues sont centralisés dans typography.css.
-     La composition des documents garde sa pile dédiée. */
-  --font-document: 'Latin Modern Sans', 'Source Sans 3', var(--font-latin-body), var(--font-arabic-body), sans-serif;
+     Les documents suivent le style typographique choisi. */
+  --font-document: var(--typo-latin-body), var(--typo-arabic-body), sans-serif;
   --font-mono: var(--font-mono);
 
   /* La densité de texte ne redimensionne jamais les espacements ou les cibles. */

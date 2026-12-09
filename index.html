@@ -77,6 +77,9 @@
         var palettes = ['ardoise', 'minerale', 'manuscrit', 'nuit', 'epure', 'revision'];
         var palette = palettes.indexOf(stored.palette) >= 0 ? stored.palette : 'ardoise';
         html.setAttribute('data-palette', palette);
+        // Style typographique du contenu (liste identique à CONTENT_TYPOGRAPHIES).
+        var typographies = ['jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist'];
+        html.setAttribute('data-typography', typographies.indexOf(stored.contentTypography) >= 0 ? stored.contentTypography : 'jakarta-inter');
         var dark = stored.theme === 'dark' || (stored.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) { html.classList.add('dark'); html.style.colorScheme = 'only dark'; }
         // Barres système et schéma natif alignés sur le fond du thème dès le
@@ -100,7 +103,7 @@
 
   <!--
     Aucune feuille de style distante : les familles utilisées par l'interface
-    (Geist, Alexandria, Latin Modern, source documentaire, polices arabes) sont
+    (interface, styles typographiques, JetBrains Mono, polices arabes) sont
     embarquées dans src/styles/fonts.css. Charger Google Fonts ici ajoutait
     deux connexions tierces et une requête bloquante pour des familles
     (Barlow, Open Sans, IBM Plex, Noto Naskh) qu'aucune règle n'utilise.

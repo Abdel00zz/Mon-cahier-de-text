@@ -1643,7 +1643,7 @@ test('pastilles de type : une forme commune, une famille de couleur par nature',
   assert.doesNotMatch(shape, /ring-1/, 'un lavis seul, sans anneau');
   assert.match(shape, /rounded-none/);
   // La géométrie vit dans `.content-badge` (index.css), partagée par l'éditeur,
-  // la modale de séance et les réglages : sigle académique (fonte de document),
+  // la modale de séance et les réglages : sigle en chasse fixe (JetBrains Mono),
   // 10 px de corps, 5 px de rembourrage en ligne, 30 px de largeur au minimum,
   // chiffres à chasse fixe. Non layerisée, donc elle tient même lorsqu'un bouton
   // voisin porte ses propres utilitaires de rembourrage.
@@ -1652,7 +1652,7 @@ test('pastilles de type : une forme commune, une famille de couleur par nature',
   const rule = css.slice(css.indexOf('.content-badge {'), css.indexOf('}', css.indexOf('.content-badge {')));
   assert.match(rule, /min-width: 30px/);
   assert.match(rule, /padding: 2px 5px/);
-  assert.match(rule, /font-family: var\(--font-document\)/);
+  assert.match(rule, /font-family: var\(--font-mono\)/);
   assert.match(rule, /font-size: 10px/);
   assert.match(rule, /line-height: 1/);
   assert.match(rule, /font-variant-numeric: tabular-nums/);

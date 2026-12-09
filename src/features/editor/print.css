@@ -3,12 +3,12 @@
 /* Le plan se lit aussi sur le papier : un cran de marge par niveau.
    Aucun filet vertical : le retrait suffit à marquer la profondeur. */
 .print-document {
-    --content-font-latin: 'Latin Modern Sans', 'IBM Plex Sans Arabic', sans-serif;
-    --content-font-arabic: 'Latin Modern Sans', 'IBM Plex Sans Arabic', sans-serif;
+    /* Le papier suit le style typographique choisi (Réglages › Apparence). */
+    --content-font-latin: var(--typo-latin-body), var(--typo-arabic-body), sans-serif;
+    --content-font-arabic: var(--typo-arabic-body), var(--typo-latin-body), sans-serif;
+    --content-font-display: var(--typo-latin-display), var(--typo-arabic-display), sans-serif;
     --font-sans: var(--content-font-latin);
     --font-document: var(--content-font-latin);
-    --font-arabic-body: 'IBM Plex Sans Arabic', sans-serif;
-    --font-arabic-display: var(--font-arabic-body);
     --editor-indent-1: 4mm;
     --editor-indent-2: 8mm;
     --editor-indent-3: 12mm;
@@ -19,15 +19,14 @@
     --print-rule-w: 0.72pt;
     --print-frame-w: 0.96pt;
 }
-/* Une seule famille sur le papier, comme un document LaTeX : titres et
-   numéros de liste ne reprennent pas la fonte variable de l'écran, que Chrome
-   embarque en Type 3 (glyphes dessinés, sans fonte réelle). Les rôles sont
-   redéclarés sur chaque élément orienté (typography.css) : on les fixe aussi. */
+/* Deux voix sur le papier, celles du style choisi : titres et corps. Les rôles
+   sont redéclarés sur chaque élément orienté (typography.css) : on les fixe
+   aussi. Les repères techniques passent en chasse fixe (`--font-mono`). */
 .print-document,
 .print-document :is([dir], [lang], [data-content-direction]) {
     --font-sans: var(--content-font-latin);
-    --font-display: var(--content-font-latin);
-    --font-editor-title: var(--content-font-latin);
+    --font-display: var(--content-font-display);
+    --font-editor-title: var(--content-font-display);
     --font-secondary: var(--content-font-latin);
     --font-content: var(--content-font-latin);
     --font-feedback: var(--content-font-arabic);
@@ -61,7 +60,7 @@
     border-radius: 2.5pt !important;
     background-color: transparent !important;
     color: var(--print-ink) !important;
-    font-family: var(--content-font-latin), Arial, sans-serif;
+    font-family: var(--font-mono);
     font-size: 7.6pt; font-weight: 800; letter-spacing: 0.02em; line-height: 1;
     justify-self: start; align-self: center;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -81,7 +80,7 @@
     min-width: 1.5em; height: 1.38em; padding: 0 0.22em;
     border: var(--print-hair) solid #899198; --frame-c: #899198; border-radius: 1.5pt !important;
     background-color: #f8f9fa !important; color: var(--print-ink) !important;
-    font-family: var(--content-font-latin), Arial, sans-serif;
+    font-family: var(--font-mono);
     font-size: 7pt; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
     justify-self: start; align-self: center;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -101,7 +100,7 @@
     min-width: 1.45em; height: 1.32em; padding: 0 0.2em;
     border: var(--print-hair) solid #9ca3af; --frame-c: #9ca3af; border-radius: 1.5pt !important;
     background-color: #fafafa !important; color: #374151 !important;
-    font-family: var(--content-font-latin), Arial, sans-serif;
+    font-family: var(--font-mono);
     font-size: 6.6pt; font-weight: 600; font-style: normal; line-height: 1; font-variant-numeric: tabular-nums;
     justify-self: start; align-self: center;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
@@ -126,7 +125,7 @@
     margin: 0 !important; padding: 1.3pt 2.5pt 1.1pt !important;
     border: var(--print-hair) solid #646e78 !important; --frame-c: #646e78 !important; border-radius: 1.5pt !important;
     background-color: #f4f5f7 !important; color: #1f2937;
-    font-family: var(--content-font-latin), Arial, sans-serif;
+    font-family: var(--font-mono);
     font-size: 6.4pt !important; font-weight: 700 !important; line-height: 1.05 !important;
     letter-spacing: 0.025em !important; text-transform: uppercase; text-align: center;
     white-space: nowrap !important; font-variant-numeric: tabular-nums;
@@ -136,7 +135,7 @@
 .print-document .print-item-title {
     grid-column: 2; min-width: 0; font-weight: 600; color: var(--print-ink); text-indent: 0;
 }
-.print-document .print-item-page { grid-column: 2; font-size: 0.88em; }
+.print-document .print-item-page { grid-column: 2; font-size: 0.88em; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .print-document .print-item-description {
     grid-column: 2; margin-inline-start: 0 !important; text-indent: 0 !important;
     border-width: var(--print-hair) !important; --frame-w: var(--print-hair) !important; border-radius: 1.5pt !important; padding: 2.5pt 6pt !important;

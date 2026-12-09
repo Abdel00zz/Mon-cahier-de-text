@@ -23,8 +23,9 @@
 
   /* ── Pastilles de nature (EXO, DÉF, PROPR…) ─────────────────────────────
      Un lavis de la couleur de la famille, sans aucune ligne : ni liseré, ni
-     anneau, ni filet avant le numéro. Compactes, en chiffres tabulaires.
-     Dessin symétrique, donc identique en LTR et RTL. */
+     anneau, ni filet avant le numéro. Compactes, en chasse fixe (JetBrains
+     Mono) : « EXO 1 » et « EXO 11 » s'alignent. Dessin symétrique, donc
+     identique en LTR et RTL. */
   .editor-reading-table[data-editor-table] .editor-kind-badge {
     position: relative;
     gap: 0;
@@ -33,10 +34,10 @@
     border-radius: 4px !important;
     background: color-mix(in srgb, currentColor 10%, transparent) !important;
     box-shadow: none !important;
-    font-family: var(--font-content);
+    font-family: var(--font-mono);
     font-size: max(.625rem, var(--editor-fs-badge, 10.5px)) !important;
     font-weight: 550 !important;
-    letter-spacing: .02em;
+    letter-spacing: 0;
     line-height: 1.4 !important;
     padding-inline: var(--editor-badge-padding-inline) !important;
     transition: background-color var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);

@@ -14,6 +14,8 @@
 }
 .print-chapter-row .font-bold,
 .print-chapter-row .font-extrabold {
+    /* Chapitres et évaluations : la voix des titres du style choisi, comme à l'écran. */
+    font-family: var(--font-display);
     font-size: calc(var(--print-size-chapter) * var(--print-fill)) !important;
     font-weight: bold !important;
     color: var(--print-ink) !important;

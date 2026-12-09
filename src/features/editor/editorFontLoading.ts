@@ -1,35 +1,34 @@
+import type { ContentTypography } from '@/types';
+import { activeContentTypography, contentFontRequests } from '@/constants/contentTypography';
+
 type FontLoader = Pick<FontFaceSet, 'load'>;
 
-const EDITOR_FONT_REQUESTS = [
-  { descriptor: '400 16px "Geist"', sample: 'Notebook' },
-  { descriptor: '400 16px "Alexandria"', sample: 'دفتر' },
-  { descriptor: '500 16px "Computer Modern Sans Serif Medium"', sample: 'Lesson content' },
-  { descriptor: '600 16px "Computer Modern Sans Serif Medium"', sample: 'Chapter title' },
-  { descriptor: '600 16px "Computer Modern Sans Serif Demi Condensed"', sample: 'Section title' },
-  { descriptor: 'italic 500 16px "Computer Modern Sans Serif Oblique"', sample: 'Academic title' },
-] as const;
-
-const pendingLoads = new WeakMap<FontLoader, Promise<void>>();
+const pendingLoads = new WeakMap<FontLoader, Map<ContentTypography, Promise<void>>>();
 
 /**
- * Fetches the exact typefaces used by the notebook before its table is shown.
- * The requests run together and are shared by concurrent editor mounts.
+ * Fetches the typefaces of the active content style (titles, body, Arabic and
+ * the monospace badges) before the notebook table is shown. The requests run
+ * together and are shared by concurrent editor mounts of the same style.
  */
-export function preloadEditorFonts(fontSet: FontLoader | undefined =
-  typeof document === 'undefined' ? undefined : document.fonts): Promise<void> {
+export function preloadEditorFonts(
+  fontSet: FontLoader | undefined = typeof document === 'undefined' ? undefined : document.fonts,
+  style: ContentTypography = activeContentTypography(),
+): Promise<void> {
   if (!fontSet) return Promise.resolve();
 
-  const pending = pendingLoads.get(fontSet);
+  let byStyle = pendingLoads.get(fontSet);
+  if (!byStyle) pendingLoads.set(fontSet, byStyle = new Map());
+  const pending = byStyle.get(style);
   if (pending) return pending;
 
-  const loading = Promise.all(EDITOR_FONT_REQUESTS.map(async ({ descriptor, sample }) => {
+  const loading = Promise.all(contentFontRequests(style).map(async ({ descriptor, sample }) => {
     const loadedFaces = await fontSet.load(descriptor, sample);
     if (loadedFaces.length === 0) {
       throw new Error(`No editor font face matched "${descriptor}"`);
     }
   })).then(() => undefined);
 
-  pendingLoads.set(fontSet, loading);
-  void loading.catch(() => pendingLoads.delete(fontSet));
+  byStyle.set(style, loading);
+  void loading.catch(() => byStyle.delete(style));
   return loading;
 }

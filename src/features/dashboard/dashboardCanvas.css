@@ -66,7 +66,7 @@
 .dashboard-header-title {
   display: inline-flex; align-items: baseline; min-width: 0; margin: 0;
   /* Ardoise : la police de l'interface ; les autres thèmes y mettent leur police de titres. */
-  font: 700 clamp(1.625rem, 6.8vw, 2.125rem)/1.25 var(--font-dashboard-title, var(--font-sans)) !important;
+  font: 700 clamp(1.625rem, 6.8vw, 2.125rem)/1.25 var(--font-display) !important;
   color: var(--dash-header-ink) !important; letter-spacing: -.018em !important;
   text-wrap: balance;
 }

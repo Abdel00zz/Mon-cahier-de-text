@@ -1,4 +1,5 @@
 import { hasMathSyntax } from '../../lib/text/math';
+import { activeContentTypography, contentFontRequests } from '../../constants/contentTypography';
 import { balancePrintLayout } from './pagination';
 
 export type PrintOutcome = 'completed' | 'confirmation-required' | 'cancelled' | 'failed';
@@ -21,13 +22,10 @@ export const preparePrintContent = async (root: HTMLElement, timeoutMs = 12000):
     const prepare = (async () => {
       if (!root.isConnected || root.getBoundingClientRect().width === 0) throw new Error('Print surface is not measurable');
       // This also loads ordinary text fonts when the document contains no formula.
+      // Faces du style typographique choisi : la pagination mesure le texte réel.
       if (document.fonts?.load) {
-        await Promise.all([
-          document.fonts.load('400 10pt "Latin Modern Sans"', 'Cours Équation'),
-          document.fonts.load('700 10pt "Latin Modern Sans"', 'Cours Équation'),
-          document.fonts.load('italic 400 10pt "Latin Modern Sans"', 'Cours Équation'),
-          document.fonts.load('400 10pt "IBM Plex Sans Arabic"', 'الدرس'),
-        ]);
+        await Promise.all(contentFontRequests(activeContentTypography(), '10pt')
+          .map(({ descriptor, sample }) => document.fonts.load(descriptor, sample)));
       }
       await document.fonts?.ready;
       // KaTeX has already composed the formula during React's render. There is

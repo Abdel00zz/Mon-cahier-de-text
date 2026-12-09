@@ -24,8 +24,8 @@ test('les titres des cartes, listes et pages respectent la politique commune de 
 });
 
 test('les fontes arabes et latines ont des plages unicode disjointes sans mélange', () => {
-  const arabicFamilies = new Set(['IBM Plex Sans Arabic', 'Alexandria', 'Playpen Sans Arabic']);
-  const latinFamilies = new Set(['Latin Modern Sans', 'Source Sans 3', 'Inter', 'Source Serif 4', 'Geist', 'Playpen Sans', 'Nunito']);
+  const arabicFamilies = new Set(['IBM Plex Sans Arabic', 'Alexandria', 'Cairo', 'Readex Pro']);
+  const latinFamilies = new Set(['Plus Jakarta Sans', 'Inter', 'JetBrains Mono', 'Fira Sans', 'DM Sans', 'Outfit', 'Manrope', 'Source Serif 4', 'Source Sans 3', 'Geist']);
   const seenArabic = new Set<string>();
   const seenLatin = new Set<string>();
   postcss.parse(readFileSync('src/styles/fonts.css', 'utf8')).walkAtRules('font-face', face => {
@@ -55,23 +55,26 @@ test('les fontes arabes et latines ont des plages unicode disjointes sans mélan
   assert.deepEqual(seenLatin, latinFamilies);
 });
 
-test('le tableau suit la police de l’interface (Geist / Alexandria) hors ligne, une seule famille latine', () => {
+test('le tableau suit le style typographique choisi, l’interface garde ses polices fixes', () => {
   const editor = readFileSync('src/features/editor/editorTypography.css', 'utf8');
   const reading = readFileSync('src/features/editor/editorReading.css', 'utf8');
   const fonts = readFileSync('src/styles/fonts.css', 'utf8');
-  assert.match(editor, /--notebook-heading:\s*var\(--font-latin-body\), var\(--font-arabic-body\)/);
-  assert.match(editor, /--notebook-reading:\s*var\(--font-latin-body\), var\(--font-arabic-body\)/);
-  assert.match(editor, /--font-latin-display: var\(--font-latin-body\);/, 'la police de titres d’un thème ne touche pas le cahier');
+  assert.match(editor, /--notebook-heading:\s*var\(--typo-latin-display\), var\(--typo-arabic-display\)/);
+  assert.match(editor, /--notebook-reading:\s*var\(--typo-latin-body\), var\(--typo-arabic-body\)/);
+  assert.doesNotMatch(editor, /:is\(\[data-editor-root\], \[data-editor-table\]/, 'la barre d’outils de l’éditeur garde la police de l’interface');
   assert.match(editor, /-webkit-font-smoothing: antialiased/, 'trait lissé');
   assert.doesNotMatch(editor, /Computer Modern|font-family:.*!important/, 'aucune ancienne pile ne masque le nouveau choix');
-  for (const source of [editor, reading, fonts]) assert.doesNotMatch(source, /Lexend|Bricolage/, 'anciennes fontes retirées');
-  assert.ok(fonts.includes("font-family: 'Geist'"));
-  assert.ok(fonts.includes('@fontsource-variable/geist/files/geist-latin-wght-normal.woff2'));
-  assert.ok(fonts.includes("font-family: 'Alexandria'"));
-  assert.doesNotMatch(fonts + editor + reading, /Figtree|Readex Pro/, 'anciennes polices du cahier retirées');
+  for (const source of [editor, reading, fonts]) assert.doesNotMatch(source, /Lexend|Bricolage|Figtree|Playpen|Nunito|Latin Modern/, 'anciennes fontes retirées');
+  assert.ok(fonts.includes('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2'));
+  assert.ok(fonts.includes('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'));
   const typography = readFileSync('src/styles/typography.css', 'utf8');
-  assert.match(typography, /--font-latin-body: 'Geist'/);
-  assert.match(typography, /--font-arabic-body: 'Alexandria'/);
+  const root = typography.slice(typography.indexOf(':root {'), typography.indexOf('}', typography.indexOf(':root {')));
+  assert.match(root, /--ui-latin-display: 'Plus Jakarta Sans', 'Inter'/, 'titres de l’interface');
+  assert.match(root, /--ui-latin-body: 'Inter'/, 'corps de l’interface');
+  assert.match(root, /--ui-arabic-display: 'Alexandria'/, 'titres arabes de l’interface');
+  assert.match(root, /--ui-arabic-body: 'IBM Plex Sans Arabic'/, 'corps arabe de l’interface');
+  assert.match(root, /--font-mono: 'JetBrains Mono'/, 'chasse fixe');
+  assert.match(typography, /:where\(\[data-editor-table-header\]\) \{[^}]*--font-latin-body: var\(--ui-latin-body\);/, 'les en-têtes de colonnes restent dans la police de l’interface');
   assert.ok(fonts.includes("font-family: 'IBM Plex Sans Arabic'"));
   for (const file of ['ibm-plex-sans-arabic-400', 'ibm-plex-sans-arabic-600']) {
     assert.ok(fonts.includes(`/fonts/${file}.woff2`));
@@ -164,7 +167,7 @@ test('les remarques suivent la lecture du cahier et les retours système restent
   const editor = readFileSync('src/features/editor/editorTypography.css', 'utf8');
   assert.ok(typography.includes('--font-feedback: var(--font-sans)'));
   assert.ok(!typography.includes(".editor-type-remark[dir='rtl']"));
-  assert.ok(editor.includes('--notebook-reading: var(--font-latin-body), var(--font-arabic-body), sans-serif'));
+  assert.ok(editor.includes('--notebook-reading: var(--typo-latin-body), var(--typo-arabic-body), sans-serif'));
   assert.ok(editor.includes('.editor-type-remark, .editor-session-note'));
   assert.ok(editor.includes(':not(.katex, .katex *)'), 'les fontes mathématiques restent autonomes');
 });

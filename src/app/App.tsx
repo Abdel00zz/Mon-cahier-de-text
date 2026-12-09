@@ -81,7 +81,7 @@ const App: React.FC = () => {
 
   const { classes, addClass, updateClass } = useClassManager();
   const { config, updateConfig, isLoading: isConfigLoading } = useConfigManager();
-  const { resolvedTheme } = useTheme(config.theme, config.appTextSize, config.palette);
+  const { resolvedTheme } = useTheme(config.theme, config.appTextSize, config.palette, config.contentTypography);
   const { status: authStatus, user: authUser, sessionNotice } = useAuth();
   const authOwner = authUser ? accountOwner(authUser) : undefined;
   const messaging = useAdminMessages(authStatus === 'authenticated', authOwner, config.applicationLocale ?? 'ar');

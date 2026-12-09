@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
-import type { AppTextSize, ThemeMode, ThemePalette } from '@/types';
+import type { AppTextSize, ContentTypography, ThemeMode, ThemePalette } from '@/types';
 import { normalizeThemePalette } from '@/constants/themePalettes';
+import { normalizeContentTypography } from '@/constants/contentTypography';
 import { readThemeBackground } from '@/platform/themeColor';
 import { useMediaQuery } from './useMediaQuery';
 
@@ -21,13 +22,15 @@ const TEXT_SIZE_SCALE: Record<AppTextSize, number> = {
 };
 
 /**
- * Contrôleur d'apparence : thème (palette), mode clair/sombre/système et échelle de texte.
+ * Contrôleur d'apparence : thème (palette), mode clair/sombre/système, style
+ * typographique du contenu et échelle de texte.
  *
  * Utilise `useMediaQuery` pour un suivi instantané sans réabonnement inutile,
  * et applique le thème via `useLayoutEffect` pour éliminer tout flash visuel au montage.
  */
-export function useTheme(configTheme?: ThemeMode, appTextSize?: AppTextSize, configPalette?: ThemePalette) {
+export function useTheme(configTheme?: ThemeMode, appTextSize?: AppTextSize, configPalette?: ThemePalette, configTypography?: ContentTypography) {
   const palette = normalizeThemePalette(configPalette);
+  const typography = normalizeContentTypography(configTypography);
   const activeTheme: ThemeMode = configTheme ?? 'light';
   const systemIsDark = useMediaQuery('(prefers-color-scheme: dark)');
 
@@ -60,6 +63,13 @@ export function useTheme(configTheme?: ThemeMode, appTextSize?: AppTextSize, con
       metaColorScheme.setAttribute('content', isDark ? 'dark' : 'light');
     }
   }, [isDark, palette]);
+
+  // Style typographique du contenu (`typography.css`), déjà posé par le script
+  // de démarrage : aucun saut de police à l'ouverture.
+  useIsomorphicLayoutEffect(() => {
+    if (typeof document === 'undefined') return;
+    document.documentElement.dataset.typography = typography;
+  }, [typography]);
 
   // Densité de texte : posée immédiatement sur le root pour éviter le CLS
   useIsomorphicLayoutEffect(() => {

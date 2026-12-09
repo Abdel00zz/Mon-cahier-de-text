@@ -1,12 +1,17 @@
 /* Screen typography only. Printing and KaTeX retain their own composition. */
 @media screen {
-  :is([data-editor-root], [data-editor-table], .content-fields) {
-    /* Le cahier suit la police de l'interface (Geist / Alexandria) ; la
-       police de titres d'un thème (Manuscrit, Révision…) ne s'y applique pas. */
-    --font-latin-display: var(--font-latin-body);
-    --font-arabic-display: var(--font-arabic-body);
-    --notebook-heading: var(--font-latin-body), var(--font-arabic-body), sans-serif;
-    --notebook-reading: var(--font-latin-body), var(--font-arabic-body), sans-serif;
+  [data-editor-root] {
+    font-kerning: normal;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Le cahier suit le style typographique choisi (Réglages › Apparence,
+     `typography.css`) ; la barre d'outils et les en-têtes de colonnes gardent
+     la police de l'interface. */
+  :is([data-editor-table], .content-fields) {
+    --notebook-heading: var(--typo-latin-display), var(--typo-arabic-display), sans-serif;
+    --notebook-reading: var(--typo-latin-body), var(--typo-arabic-body), sans-serif;
     font-family: var(--notebook-reading);
     font-weight: 400;
     font-kerning: normal;
@@ -21,7 +26,7 @@
     font-style: normal;
     letter-spacing: -0.01em;
   }
-  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content, .editor-list, .editor-item-body, .editor-type-table-main, .editor-type-remark, .editor-session-note, .editor-type-page, .editor-doc-chip, .editor-document-highlight, .editor-kind-badge, .editor-type-badge, .editor-date-value),
+  [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content, .editor-list, .editor-item-body, .editor-type-table-main, .editor-type-remark, .editor-session-note, .editor-doc-chip, .editor-document-highlight, .editor-date-value),
   [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content, .editor-type-remark, .editor-session-note) :not(.katex, .katex *),
   .content-fields :is(input, textarea, [role='combobox']) {
     font-family: var(--notebook-reading);
@@ -40,5 +45,13 @@
   /* Lignes de contenu : graisse 500, plus fine que les titres de section. */
   [data-editor-table] .editor-type-item-title { font-family: var(--notebook-heading); font-weight: 500; letter-spacing: -0.005em; line-height: 1.6; }
   [data-editor-table] .editor-type-description { line-height: 1.65; }
-  [data-editor-table] :is(.editor-kind-badge, .editor-type-badge, .editor-date-value) { font-weight: 550; }
+  [data-editor-table] .editor-date-value { font-weight: 550; }
+  /* Repères techniques en chasse fixe : sigles DÉF, EXO… et pages du manuel. */
+  [data-editor-table] :is(.editor-kind-badge, .editor-type-badge, .editor-type-page) {
+    font-family: var(--font-mono);
+    font-style: normal;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
 }

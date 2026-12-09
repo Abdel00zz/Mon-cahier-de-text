@@ -18,11 +18,11 @@
     --border: var(--editor-rule-hsl, 224 21% 21.5%);
     background: hsl(var(--card));
   }
+  /* Deux voix, celles du style typographique choisi : titres (display) et
+     corps. Les racines arrivent déjà remappées par `typography.css`. */
   .editor-reading-table, .editor-reading-table :is([dir], [data-row-content]) {
-    --font-latin-display: var(--font-latin-body);
-    --font-arabic-display: var(--font-arabic-body);
     --font-content: var(--font-latin-body), var(--font-arabic-body), sans-serif;
-    --font-editor-title: var(--font-latin-body), var(--font-arabic-body), sans-serif;
+    --font-editor-title: var(--font-latin-display), var(--font-arabic-display), sans-serif;
     --font-display: var(--font-editor-title);
     --font-sans: var(--font-content);
   }
@@ -38,6 +38,11 @@
     font-style: normal;
     font-weight: 600;
     line-height: 1.4;
+  }
+  /* Repères A, 1, i : chasse fixe, quelle que soit la voix des titres. */
+  .editor-reading-table[data-editor-table] :is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection) > bdi[dir] {
+    font-family: var(--font-mono);
+    font-style: normal;
   }
   .editor-reading-table [data-editor-table-header] {
     display: block;
@@ -103,7 +108,6 @@
   .editor-reading-table[data-editor-table] .editor-kind-badge {
     margin-inline-end: .45rem;
     border-radius: 4px !important;
-    font-family: var(--font-content);
     font-weight: 550 !important;
     font-size: var(--editor-fs-badge, 10.5px);
     line-height: 1.4;

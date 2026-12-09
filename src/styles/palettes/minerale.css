@@ -1,14 +1,12 @@
-/* Thème « Minérale » : gris ardoise froid, accent sauge franc, titres en Geist.
+/* Thème « Minérale » : gris ardoise froid, accent sauge franc.
    Règles hors couche : elles l'emportent sur les jetons d'Atelier
    (`theme-palette.css`, `@layer base`). Le bloc clair s'applique aussi en
    sombre, d'où un bloc sombre qui redéfinit chaque couleur.
-   Les documents (cahier, devoirs, impression) gardent leurs polices.
+   Un thème ne change que les couleurs : les polices suivent l'interface et
+   le style typographique choisi (`typography.css`).
    `data-palette-preview` peint les aperçus du choix de thème. */
 :root[data-palette='minerale'],
 [data-palette-preview='minerale'] {
-  --font-latin-display: 'Geist', 'Inter', system-ui;
-  --font-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
-  --font-dashboard-title: var(--font-display);
   --background: 200 16% 97%;
   --foreground: 205 30% 12%;
   --card: 200 25% 99.5%;
