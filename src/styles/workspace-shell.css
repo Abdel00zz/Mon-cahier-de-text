@@ -126,6 +126,10 @@
 @media print {
   .print-hidden { display: none !important; }
   .print-only { display: block !important; }
+  /* Les libellés réservés aux lecteurs d'écran n'ont rien à faire sur le
+     papier : dans un PDF, ils deviendraient du texte caché, repris au
+     copier-coller et à la recherche. */
+  .sr-only { display: none !important; }
 }
 
 /* ── Mobile keyboard ────────────────────────────────────────────────────── */

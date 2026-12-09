@@ -7,6 +7,7 @@ import {
   DEFAULT_CONTENT_TYPOGRAPHY,
   contentFontRequests,
   normalizeContentTypography,
+  printFamily,
 } from '../../src/constants/contentTypography';
 import { SYNCABLE_KEYS } from '../../src/infrastructure/sync/syncSettings';
 import { THEME_PALETTES } from '../../src/constants/themePalettes';
@@ -108,11 +109,48 @@ test('repères techniques en JetBrains Mono : pastilles, sigles imprimés, pages
     assert.match(print.slice(start, print.indexOf('}', start)), /font-family: var\(--font-mono\);/, selector);
   }
   assert.match(print, /\.print-item-page \{[^}]*font-family: var\(--font-mono\)/, 'pages du manuel');
-  assert.match(read('src/features/editor/printViewModel.ts'), /@bottom-center[^\n]*font-family: 'JetBrains Mono'/, 'numéros de page');
+  assert.match(read('src/features/editor/printViewModel.ts'), /@bottom-center[^\n]*font-family: 'JetBrains Mono Print', 'JetBrains Mono'/, 'numéros de page');
   assert.match(read('src/features/settings/components/schedule.css'), /\.schedule-hour-label \{[^}]*font-family: var\(--font-mono\);/, 'horaires');
 });
 
 test('les fontes à charger suivent le style : titres, corps, arabe et chasse fixe', () => {
   const requests = contentFontRequests('editorial', '10pt').map(({ descriptor }) => descriptor);
   assert.deepEqual(requests, ['600 10pt "Source Serif 4"', '400 10pt "Source Sans 3"', '600 10pt "Cairo"', '400 10pt "IBM Plex Sans Arabic"', '500 10pt "JetBrains Mono"']);
+});
+
+test('papier : chaque famille imprimée a ses instances statiques, déclarées et câblées', () => {
+  const printFonts = read('src/styles/printFonts.css');
+  const declared = new Set([...printFonts.matchAll(/font-family: '([^']+)'/g)].map(match => match[1]));
+  for (const style of CONTENT_TYPOGRAPHIES) {
+    const families = Object.values(CONTENT_TYPOGRAPHY_FAMILIES[style]).map(printFamily);
+    for (const family of families) {
+      if (family.endsWith(' Print')) assert.ok(declared.has(family), `${family} déclarée (${style})`);
+      // Le bloc du style place la famille du papier en tête de chaque jeton imprimé.
+      assert.match(styleBlock(style), new RegExp(`--typo-print-[a-z-]+: '${family}'`), `${family} en tête (${style})`);
+    }
+    // Les rôles demandés au chargement sont ceux de la pile imprimée.
+    for (const { descriptor } of contentFontRequests(style, '10pt', { print: true })) {
+      const family = /"([^"]+)"/.exec(descriptor)![1];
+      assert.ok(declared.has(family) || family === 'Fira Sans' || family === 'IBM Plex Sans Arabic', descriptor);
+    }
+  }
+  // Instances statiques seulement (une graisse par face) : jamais de plage variable.
+  assert.doesNotMatch(printFonts, /font-weight: \d+ \d+/);
+  assert.doesNotMatch(printFonts, /fontsource-variable/);
+  // Le papier bascule sur ces jetons ; l'écran n'en télécharge aucun.
+  assert.match(typography, /\.print-document,\n\.pedagogical-print-root \{\n  --typo-latin-display: var\(--typo-print-latin-display\);/);
+  assert.match(read('src/features/editor/PrintView.tsx'), /import '@\/styles\/printFonts\.css';/);
+  assert.match(read('src/components/documents/DocumentPrintButton.tsx'), /printFonts\.css';/);
+});
+
+test('papier : pied de page visible et aucune feuille blanche finale', () => {
+  // La police du pied `@page` est chargée avant l'impression : une boîte de
+  // marge ne la charge jamais elle-même et son texte resterait invisible.
+  const footer = /@bottom-center \{[\s\S]*?font-family: '([^']+)'/.exec(read('src/features/editor/printViewModel.ts'))![1];
+  const requests = contentFontRequests(DEFAULT_CONTENT_TYPOGRAPHY, '10pt', { print: true }).map(({ descriptor }) => descriptor);
+  assert.ok(requests.includes(`400 8pt "${footer}"`), footer);
+  assert.ok(!contentFontRequests(DEFAULT_CONTENT_TYPOGRAPHY).some(({ descriptor }) => descriptor.includes('8pt')), 'rien de plus à l’écran');
+  // Tout le corps partage la page nommée : un élément placé après le
+  // document ne force plus de changement de page (feuille blanche).
+  assert.match(read('src/features/editor/printRows.css'), /html:has\(\.print-document\.print-only\), body:has\(\.print-document\.print-only\) \{ page: cahier; \}/);
 });

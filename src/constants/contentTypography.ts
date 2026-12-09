@@ -37,18 +37,41 @@ export function activeContentTypography(): ContentTypography {
   return normalizeContentTypography(typeof document === 'undefined' ? undefined : document.documentElement?.dataset?.typography);
 }
 
+/** Familles déjà statiques : elles servent telles quelles sur le papier. */
+const STATIC_FAMILIES: ReadonlySet<string> = new Set(['Fira Sans', 'IBM Plex Sans Arabic']);
+
+/**
+ * Nom de la famille utilisée sur le papier : l'instance statique « … Print »
+ * (`styles/printFonts.css`), que Chrome intègre au PDF en vraie police
+ * TrueType, là où une police variable devient un dessin Type 3.
+ */
+export function printFamily(family: string): string {
+  return STATIC_FAMILIES.has(family) ? family : `${family} Print`;
+}
+
 /**
  * Faces à charger avant de mesurer ou d'afficher le contenu : titres (600) et
  * corps (400) dans chaque écriture, avec un échantillon qui force la bonne
- * plage Unicode. `size` suit l'usage : 16px à l'écran, 10pt sur papier.
+ * plage Unicode. `size` suit l'usage : 16px à l'écran, 10pt sur papier, où
+ * `print` demande les instances statiques du PDF.
  */
-export function contentFontRequests(style: ContentTypography, size = '16px'): Array<{ descriptor: string; sample: string }> {
-  const { latinDisplay, latinBody, arabicDisplay, arabicBody } = CONTENT_TYPOGRAPHY_FAMILIES[style];
+export function contentFontRequests(style: ContentTypography, size = '16px', { print = false } = {}): Array<{ descriptor: string; sample: string }> {
+  const name = print ? printFamily : (family: string) => family;
+  const { latinDisplay, latinBody, arabicDisplay, arabicBody } = Object.fromEntries(
+    Object.entries(CONTENT_TYPOGRAPHY_FAMILIES[style]).map(([role, family]) => [role, name(family)]),
+  ) as unknown as ContentTypographyFamilies;
   return [
     { descriptor: `600 ${size} "${latinDisplay}"`, sample: 'Chapitre' },
     { descriptor: `400 ${size} "${latinBody}"`, sample: 'Cours Équation' },
     { descriptor: `600 ${size} "${arabicDisplay}"`, sample: 'الدرس' },
     { descriptor: `400 ${size} "${arabicBody}"`, sample: 'دفتر' },
-    { descriptor: `500 ${size} "JetBrains Mono"`, sample: 'DÉF 12' },
+    { descriptor: `500 ${size} "${name('JetBrains Mono')}"`, sample: 'DÉF 12' },
+    // Pied de page `@page` (« Page n », « الصفحة n ») : une boîte de marge ne
+    // déclenche jamais elle-même le chargement de sa police, qui resterait
+    // invisible. On charge donc ses faces, absentes du corps du document.
+    ...(print ? [
+      { descriptor: `400 8pt "${name('JetBrains Mono')}"`, sample: 'Page 0123456789' },
+      { descriptor: '400 8pt "IBM Plex Sans Arabic"', sample: 'الصفحة' },
+    ] : []),
   ];
 }

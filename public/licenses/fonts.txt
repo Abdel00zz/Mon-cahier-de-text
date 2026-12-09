@@ -4,7 +4,10 @@ Polices embarquées dans l'application
 Toutes les polices sont distribuées sous SIL Open Font License 1.1 (texte
 intégral en fin de fichier). Fichiers woff2 issus des paquets Fontsource,
 sans modification ; IBM Plex Sans Arabic est dans public/fonts/ avec sa
-licence (OFL-ibm-plex-sans-arabic.txt).
+licence (OFL-ibm-plex-sans-arabic.txt). Les instances statiques du papier
+(paquets @fontsource/<famille>, fichiers « …-400-normal ») sont les mêmes
+dessins, des mêmes auteurs, sous la même licence que les paquets
+@fontsource-variable/<famille> cités ci-dessous.
 
 - Interface : Plus Jakarta Sans, Inter, Alexandria, IBM Plex Sans Arabic.
 - Repères techniques (chasse fixe) : JetBrains Mono.

@@ -233,6 +233,11 @@
 @media print {
   @page cahier { size: A4; margin: 10mm 5mm 12mm; }
   .print-document { page: cahier; display: block !important; width: auto; position: static; }
+  /* Tout le corps partage la page nommée du cahier : un élément vide placé
+     après le document (zone de notifications, portail) relevait sinon de la
+     page par défaut, et le changement de page nommée ouvrait une dernière
+     feuille blanche. */
+  html:has(.print-document.print-only), body:has(.print-document.print-only) { page: cahier; }
   /* Composition virtuelle du cahier complet : sert au calcul des pages, jamais au papier. */
   .print-document.print-measure { display: none !important; }
   .print-hidden, [data-sonner-toaster], [role="dialog"], .modal-motion-overlay, .sync-strip { display: none !important; }

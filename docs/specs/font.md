@@ -113,10 +113,20 @@ les faces du style actif** : titres et corps dans chaque écriture, plus
 JetBrains Mono. Sans cette attente, la première page pourrait sortir dans une
 police de substitution.
 
-**Limite connue :** Chrome intègre les polices *variables* au PDF sous forme de
-glyphes vectoriels (Type 3) et non comme fontes réelles. Le rendu imprimé reste
-net ; seule la nature des fontes dans le fichier PDF change. Fira Sans, en
-fichiers statiques, n’est pas concernée.
+**Fontes réelles dans le PDF.** Chrome intègre une police *variable* au PDF
+sous forme de glyphes vectoriels (Type 3) : sans hinting, le texte est moins
+net dans Acrobat ou Aperçu. Le papier utilise donc des **instances statiques**
+des mêmes dessins (`src/styles/printFonts.css`, familles « … Print », paquets
+`@fontsource/*`), que Chrome intègre comme vraies polices TrueType (CID),
+sélectionnables et nettes à toute échelle. Fira Sans et IBM Plex Sans Arabic,
+déjà statiques, servent telles quelles.
+
+| Règle | Détail |
+|---|---|
+| Portée | `.print-document` et `.pedagogical-print-root` basculent sur les jetons `--typo-print-*` ; l’écran n’en télécharge aucune |
+| Chargement | `preparePrintContent` charge les faces du style (`contentFontRequests(…, { print: true })`), plus celles du pied de page, qu’une boîte de marge `@page` ne charge jamais seule |
+| Hors ligne | Instances mises en cache à l’usage ; à défaut, le papier retombe sur les faces de l’écran |
+| Contrôle | `pdffonts` sur un PDF du cahier : aucune police « Type 3 » |
 
 ---
 
@@ -127,7 +137,7 @@ fichiers statiques, n’est pas concernée.
 | **Aucun service distant** | Toutes les polices sont embarquées (`fonts.css`) |
 | **Affichage immédiat** | `font-display: swap` sur chaque face |
 | **Plage déclarée** | Le navigateur ne télécharge que les faces réellement employées |
-| **Hors ligne** | Interface, style par défaut et JetBrains Mono sont pré-téléchargés ; les familles des autres styles sont chargées à la demande puis gardées en cache |
+| **Hors ligne** | Interface, style par défaut et JetBrains Mono sont pré-téléchargés ; les familles des autres styles et les instances statiques du papier sont chargées à la demande puis gardées en cache |
 
 ---
 

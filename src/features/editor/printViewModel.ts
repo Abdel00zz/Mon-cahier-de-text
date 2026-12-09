@@ -63,7 +63,7 @@ export const printPageRule = (pageNumbers: boolean, rtl: boolean, start = 1): st
     // counter-increment remplace l'incrément implicite de la première page :
     // la feuille 1 du tirage affiche donc exactement « first ».
     const offset = pageNumbers && first > 1 ? ` @page cahier:first { counter-increment: page ${first}; }` : '';
-    return `@media print { @page cahier { @bottom-center { content: ${content}; font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', monospace; font-size: 8pt; color: #515a63; } }${offset} }`;
+    return `@media print { @page cahier { @bottom-center { content: ${content}; font-family: 'JetBrains Mono Print', 'JetBrains Mono', 'IBM Plex Sans Arabic', monospace; font-size: 8pt; color: #515a63; } }${offset} }`;
 };
 
 export const getSchoolYearLabel = (schoolYearStart: string | undefined, fallbackDate: string | undefined): string => {

@@ -24,8 +24,10 @@ export const preparePrintContent = async (root: HTMLElement, timeoutMs = 12000):
       // This also loads ordinary text fonts when the document contains no formula.
       // Faces du style typographique choisi : la pagination mesure le texte réel.
       if (document.fonts?.load) {
-        await Promise.all(contentFontRequests(activeContentTypography(), '10pt')
-          .map(({ descriptor, sample }) => document.fonts.load(descriptor, sample)));
+        await Promise.all(contentFontRequests(activeContentTypography(), '10pt', { print: true })
+          // Hors ligne, une instance statique jamais mise en cache retombe sur
+          // la face variable de l'écran : l'impression ne s'arrête pas pour autant.
+          .map(({ descriptor, sample }) => document.fonts.load(descriptor, sample).catch(() => [])));
       }
       await document.fonts?.ready;
       // KaTeX has already composed the formula during React's render. There is

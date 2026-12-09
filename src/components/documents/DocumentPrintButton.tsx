@@ -10,6 +10,7 @@ import { resolveDocumentDirection, textDirectionAttribute } from '../../lib/text
 import { useLocale } from '../../i18n/LocaleProvider';
 import { cn } from '../../lib/utils';
 import { DocumentSheetHeader } from './DocumentSheetHeader';
+import '../../styles/printFonts.css';
 import './documentPrint.css';
 import './documentSheet.css';
 

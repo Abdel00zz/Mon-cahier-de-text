@@ -7,9 +7,11 @@ import type { Plugin } from 'vite';
  * Fontes des styles typographiques facultatifs (Réglages › Apparence) :
  * chargées à la demande quand le style est choisi, puis gardées par le cache
  * d'exécution du service worker. Les polices de l'interface, du style par
- * défaut (Jakarta & Inter) et JetBrains Mono restent pré-téléchargées.
+ * défaut (Jakarta & Inter) et JetBrains Mono restent pré-téléchargées. Les
+ * instances statiques du papier (`printFonts.css`, « …-400-normal ») suivent
+ * le même chemin : hors ligne, le PDF retombe sur les faces de l'écran.
  */
-const ON_DEMAND_FONT = /^assets\/(?:fira-sans|dm-sans|outfit|manrope|source-serif-4|source-sans-3|geist|cairo|readex-pro)-.*\.woff2$/;
+const ON_DEMAND_FONT = /^assets\/(?:(?:fira-sans|dm-sans|outfit|manrope|source-serif-4|source-sans-3|geist|cairo|readex-pro)-.*|[a-z0-9-]+-[1-9]00-(?:normal|italic)-[\w-]+)\.woff2$/;
 
 export const isPrecachedAsset = (file: string) => !ON_DEMAND_FONT.test(file);
 

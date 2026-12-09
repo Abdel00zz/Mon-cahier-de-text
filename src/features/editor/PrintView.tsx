@@ -3,6 +3,7 @@ import { hasOnlyPristineStarterDiagnostic } from '@/domain/notebook/starterDiagn
 import { buildAbsenceSessions, withAbsenceRows, absenceRemarkGroups } from '@/domain/notebook/absenceSessions';
 import { normalizeDateForMerge } from '@/domain/notebook/classSessionDates';
 import React, { useMemo, useRef } from 'react';
+import '@/styles/printFonts.css';
 import './print.css';
 import './printRows.css';
 import './printRules.css';

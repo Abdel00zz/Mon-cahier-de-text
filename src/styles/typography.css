@@ -38,6 +38,10 @@
   --typo-latin-body: 'Inter', system-ui;
   --typo-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
   --typo-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-latin-display: 'Plus Jakarta Sans Print', 'Plus Jakarta Sans', 'Inter', system-ui;
+  --typo-print-latin-body: 'Inter Print', 'Inter', system-ui;
+  --typo-print-arabic-display: 'Alexandria Print', 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-arabic-body: 'IBM Plex Sans Arabic', system-ui;
 }
 
 html[data-typography='fira'],
@@ -46,6 +50,10 @@ html[data-typography='fira'],
   --typo-latin-body: 'Fira Sans', 'Inter', system-ui;
   --typo-arabic-display: 'Cairo', 'IBM Plex Sans Arabic', system-ui;
   --typo-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-latin-display: 'Fira Sans', 'Inter', system-ui;
+  --typo-print-latin-body: 'Fira Sans', 'Inter', system-ui;
+  --typo-print-arabic-display: 'Cairo Print', 'Cairo', 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-arabic-body: 'IBM Plex Sans Arabic', system-ui;
 }
 html[data-typography='jakarta-dm'],
 [data-typography-preview='jakarta-dm'] {
@@ -53,6 +61,10 @@ html[data-typography='jakarta-dm'],
   --typo-latin-body: 'DM Sans', 'Inter', system-ui;
   --typo-arabic-display: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui;
   --typo-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-latin-display: 'Plus Jakarta Sans Print', 'Plus Jakarta Sans', 'Inter', system-ui;
+  --typo-print-latin-body: 'DM Sans Print', 'DM Sans', 'Inter', system-ui;
+  --typo-print-arabic-display: 'Readex Pro Print', 'Readex Pro', 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-arabic-body: 'IBM Plex Sans Arabic', system-ui;
 }
 html[data-typography='outfit-manrope'],
 [data-typography-preview='outfit-manrope'] {
@@ -60,6 +72,10 @@ html[data-typography='outfit-manrope'],
   --typo-latin-body: 'Manrope', 'Inter', system-ui;
   --typo-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
   --typo-arabic-body: 'Cairo', 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-latin-display: 'Outfit Print', 'Outfit', 'Inter', system-ui;
+  --typo-print-latin-body: 'Manrope Print', 'Manrope', 'Inter', system-ui;
+  --typo-print-arabic-display: 'Alexandria Print', 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-arabic-body: 'Cairo Print', 'Cairo', 'IBM Plex Sans Arabic', system-ui;
 }
 html[data-typography='editorial'],
 [data-typography-preview='editorial'] {
@@ -67,6 +83,10 @@ html[data-typography='editorial'],
   --typo-latin-body: 'Source Sans 3', 'Inter', system-ui;
   --typo-arabic-display: 'Cairo', 'IBM Plex Sans Arabic', system-ui;
   --typo-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-latin-display: 'Source Serif 4 Print', 'Source Serif 4', Georgia, serif;
+  --typo-print-latin-body: 'Source Sans 3 Print', 'Source Sans 3', 'Inter', system-ui;
+  --typo-print-arabic-display: 'Cairo Print', 'Cairo', 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-arabic-body: 'IBM Plex Sans Arabic', system-ui;
 }
 html[data-typography='geist'],
 [data-typography-preview='geist'] {
@@ -74,6 +94,21 @@ html[data-typography='geist'],
   --typo-latin-body: 'Inter', system-ui;
   --typo-arabic-display: 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
   --typo-arabic-body: 'Readex Pro', 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-latin-display: 'Geist Print', 'Geist', 'Inter', system-ui;
+  --typo-print-latin-body: 'Inter Print', 'Inter', system-ui;
+  --typo-print-arabic-display: 'Alexandria Print', 'Alexandria', 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-arabic-body: 'Readex Pro Print', 'Readex Pro', 'IBM Plex Sans Arabic', system-ui;
+}
+
+/* Papier : les mêmes dessins en instances statiques (`printFonts.css`), pour
+   que le PDF intègre de vraies polices TrueType plutôt que des tracés Type 3. */
+.print-document,
+.pedagogical-print-root {
+  --typo-latin-display: var(--typo-print-latin-display);
+  --typo-latin-body: var(--typo-print-latin-body);
+  --typo-arabic-display: var(--typo-print-arabic-display);
+  --typo-arabic-body: var(--typo-print-arabic-body);
+  --font-mono: 'JetBrains Mono Print', 'JetBrains Mono', ui-monospace, monospace;
 }
 
 /* Portée « contenu » : le cahier à l'écran, la fenêtre Contenu, le titre de la
