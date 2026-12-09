@@ -296,8 +296,12 @@
      Chapitre (1.38) > Bloc/Évaluation (1.19) > Section (1.10) > Sous-section (1.03)
      > Sous-sous-section (0.97) > Titre de contenu Déf/Prop/Exo (0.93)
      > Description/Corps (0.86) > Remarque (0.80) > En-tête/Page (0.71) > Badge (0.65). */
+  /* Le plancher de lisibilité s'applique AVANT le réglage « Taille du texte » :
+     chaque cran (Petit → Très grand) agit donc partout, téléphone compris.
+     Avant, le plancher rattrapait « Petit » et « Normal » sur téléphone (même
+     rendu) et absorbait une partie de « Grand ». */
   [data-editor-table] {
-    --editor-scale: max(0.875rem, calc(clamp(0.9375rem, calc(0.875rem + 0.2vw), 1rem) * var(--app-text-scale, 1)));
+    --editor-scale: calc(max(0.875rem, calc(clamp(0.9375rem, calc(0.875rem + 0.2vw), 1rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
     --cdt-table-cols: minmax(5rem, 17%) minmax(0, 1fr) minmax(3.5rem, 19%);
     --editor-fs-chapter: calc(var(--editor-scale) * 1.38);
     --editor-fs-top: calc(var(--editor-scale) * 1.19);
@@ -341,7 +345,7 @@
       --cdt-table-cols: minmax(3.5rem, 12.3%) minmax(0, 1fr) minmax(3rem, 13.5%);
       --editor-description-indent: 0px;
       --editor-description-padding: 6px;
-      --editor-scale: max(0.73rem, calc(clamp(0.725rem, calc(0.725rem + 0.12vmin), 0.78rem) * var(--app-text-scale, 1)));
+      --editor-scale: calc(max(0.73rem, calc(clamp(0.725rem, calc(0.725rem + 0.12vmin), 0.78rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
       --editor-fs-chapter: calc(var(--editor-scale) * 1.38);
       --editor-fs-top: calc(var(--editor-scale) * 1.24);
       --editor-fs-section: calc(var(--editor-scale) * 1.13);
@@ -396,7 +400,7 @@
   @media (pointer: coarse) {
     [data-editor-table] {
       /* vmin garde l’échelle stable lors d’une rotation du téléphone. */
-      --editor-scale: max(0.875rem, calc(clamp(0.9375rem, calc(0.875rem + 0.2vmin), 1rem) * var(--app-text-scale, 1)));
+      --editor-scale: calc(max(0.875rem, calc(clamp(0.9375rem, calc(0.875rem + 0.2vmin), 1rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
     }
   }
 
@@ -414,7 +418,7 @@
          suivant, soit un minimum de 0,7 px à l’écran (jamais le glissement
          d’un pixel qui rendait les niveaux indiscernables). Le réglage de
          taille de l’application reste appliqué par-dessus. */
-      --editor-scale: max(0.73rem, calc(clamp(0.725rem, calc(0.725rem + 0.12vmin), 0.78rem) * var(--app-text-scale, 1)));
+      --editor-scale: calc(max(0.73rem, calc(clamp(0.725rem, calc(0.725rem + 0.12vmin), 0.78rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
       --editor-fs-chapter: calc(var(--editor-scale) * 1.38);
       --editor-fs-top: calc(var(--editor-scale) * 1.24);
       --editor-fs-section: calc(var(--editor-scale) * 1.13);

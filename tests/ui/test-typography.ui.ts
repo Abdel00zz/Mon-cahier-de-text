@@ -102,7 +102,7 @@ test('les cellules de date restent centrées et la typographie du cahier s’ada
 
   assert.match(surface, /--editor-fs-date:\s*calc\(var\(--editor-scale\)\s*\*\s*0\.88\)/, 'les dates suivent la même échelle typographique');
   const phone = surface.slice(surface.indexOf('@media (max-width: 639px) and (pointer: coarse)'));
-  assert.match(phone, /--editor-scale:\s*max\(0\.73rem,[\s\S]*?var\(--app-text-scale, 1\)/, 'le texte du téléphone descend sous 14 px sans ignorer le réglage de taille');
+  assert.match(phone, /--editor-scale:\s*calc\(max\(0\.73rem,[\s\S]*?var\(--app-text-scale-base, 1\)\)\) \* var\(--app-text-density, 1\)\)/, 'le texte du téléphone descend sous 14 px sans ignorer le réglage de taille');
   const phoneLadder = ['--editor-fs-chapter', '--editor-fs-top', '--editor-fs-section', '--editor-fs-subsection',
     '--editor-fs-subsubsection', '--editor-fs-item-title', '--editor-fs-description', '--editor-fs-remark',
     '--editor-fs-table-main', '--editor-fs-table-side', '--editor-fs-badge'].map(token => {

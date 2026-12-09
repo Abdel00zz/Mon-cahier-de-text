@@ -51,7 +51,7 @@
   }
   .editor-reading-table [data-editor-table-header] .editor-type-table-side,
   .editor-reading-table [data-editor-table-header] .editor-type-table-main {
-    font: 500 .75rem/1.5 var(--font-content);
+    font: 500 calc(.75rem * var(--app-text-density, 1))/1.5 var(--font-content);
     letter-spacing: normal;
     text-transform: none;
   }
@@ -92,7 +92,9 @@
   }
   .editor-reading-table :is(.editor-type-chapter, .editor-type-top) { padding-block: .18rem; }
   .editor-reading-table .editor-lesson-row { gap: .65rem; }
-  .editor-reading-table .editor-type-item-title { font-size: max(.875rem, var(--editor-fs-item-title)); }
+  /* Plancher de lisibilité des titres d'éléments, MULTIPLIÉ par le réglage
+     « Taille du texte » : « Normal » garde son rendu, les autres crans agissent. */
+  .editor-reading-table .editor-type-item-title { font-size: max(calc(.875rem * var(--app-text-density, 1)), var(--editor-fs-item-title)); }
   .editor-reading-table .editor-item-description { font-style: normal; box-shadow: none; }
   .editor-reading-table :is(.editor-item-description, .editor-assessment-pill) { border-radius: 0 !important; }
   /* Pastilles de type : AÉRÉES et nettes. Avant : 5px/1px de rembourrage et un

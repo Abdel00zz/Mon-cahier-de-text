@@ -2,7 +2,7 @@
   isolation: isolate;
 }
 .editor-heading__title {
-  font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+  font-size: calc(clamp(1.0625rem, 1.6vw, 1.25rem) * var(--app-text-density, 1));
 }
 
 /* Le titre éditable reste une cible tactile confortable sur téléphone. */

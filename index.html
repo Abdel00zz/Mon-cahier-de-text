@@ -80,6 +80,9 @@
         // Style typographique du contenu (liste identique à CONTENT_TYPOGRAPHIES).
         var typographies = ['jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist'];
         html.setAttribute('data-typography', typographies.indexOf(stored.contentTypography) >= 0 ? stored.contentTypography : 'jakarta-inter');
+        // Taille du texte (Réglages) : posée avant le premier rendu, sans saut.
+        var densities = { sm: 0.94, md: 1, lg: 1.08, xl: 1.16 };
+        if (densities[stored.appTextSize]) html.style.setProperty('--app-text-density', String(densities[stored.appTextSize]));
         var dark = stored.theme === 'dark' || (stored.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) { html.classList.add('dark'); html.style.colorScheme = 'only dark'; }
         // Barres système et schéma natif alignés sur le fond du thème dès le
