@@ -1,7 +1,7 @@
 import React from 'react';
 import { splitMathText } from '@/lib/text/math';
 import { MathText } from '@/components/ui/math-text';
-import { renderKatexHtml } from '@/config/katex';
+import { renderKatexHtml } from '@/lib/config/katex';
 import { toDisplayText } from '@/lib/text/textValue';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
 

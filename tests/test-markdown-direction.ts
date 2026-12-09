@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { renderKatexHtml } from '../src/config/katex';
+import { renderKatexHtml } from '../src/lib/config/katex';
 import { detectTextDirection } from '../src/lib/text/textDirection';
 import { detectContentDirection, titleDirection } from '../src/domain/notebook/contentDirection';
 

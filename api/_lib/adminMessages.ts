@@ -1,5 +1,5 @@
 import { pendingAdminMessages } from '../../src/domain/messages/conversation.js';
-import type { AdminMessage } from '../../src/types.js';
+import type { AdminMessage } from '../../src/types/index.js';
 import { KEYS, isFirestoreStore, type RedisClient } from './redis.js';
 import { HttpError } from './http.js';
 

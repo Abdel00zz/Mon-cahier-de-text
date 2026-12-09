@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../../src/styles/index.css';
-import { AuthProvider } from '../../src/contexts/AuthContext';
+import { AuthProvider } from '../../src/state/AuthContext';
 import { AuthPage } from '../../src/features/auth/AuthPage';
 import { LocaleProvider } from '../../src/i18n/LocaleProvider';
 

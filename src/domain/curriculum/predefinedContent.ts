@@ -1,4 +1,4 @@
-import { ClassInfo } from '../../types.js';
+import { ClassInfo } from '../../types/index.js';
 import { prepareImportedLessons, type ImportPreparationResult } from '../notebook/importPipeline.js';
 import { normalizeOfficialClassName } from '../../constants/class-levels.js';
 

@@ -28,8 +28,8 @@ import { buildLessonRows } from '../src/domain/notebook/lessonRows.js';
 import { lastDatedContentKey } from '../src/domain/notebook/notebookOpening.js';
 import { buildSessionActivityRemarks } from '../src/domain/evaluations/sessionActivityRemarks.js';
 import { translateLocaleMessage } from '../src/i18n/messages.js';
-import type { AppConfig, ClassInfo, ClassRoster } from '../src/types.js';
-import type { LessonsData } from '../src/types.js';
+import type { AppConfig, ClassInfo, ClassRoster } from '../src/types/index.js';
+import type { LessonsData } from '../src/types/index.js';
 import { extractSyncableSettings, mergeSyncableSettings, type SyncableSettings } from '../src/infrastructure/sync/syncSettings.js';
 
 if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST) throw new Error('Emulators required; refusing production integration tests');
@@ -556,7 +556,7 @@ test('companion requests round-trip through authenticated accounts, admin dashbo
   const sent = await send({ ...draft, phone: '0617779922', sender: 'admin', answeredAt: 'fake' });
   assert.equal(sent.status, 200);
   const inbox = await call(messagesHandler, { method: 'GET', headers });
-  const received = inbox.body as { messages: import('../src/types.js').AdminMessage[]; history: import('../src/types.js').AdminMessage[]; unreadCount: number };
+  const received = inbox.body as { messages: import('../src/types/index.js').AdminMessage[]; history: import('../src/types/index.js').AdminMessage[]; unreadCount: number };
   assert.equal(received.messages.length, 0, 'outbound requests are never shown as incoming admin messages');
   assert.equal(received.unreadCount, 0);
   assert.equal(received.history[0].sender, 'teacher');
@@ -594,7 +594,7 @@ test('companion requests round-trip through authenticated accounts, admin dashbo
   assert.equal((await send({ ...contact, classId: 'foreign-class' })).status, 409);
   const contactResponse = await send(contact);
   assert.equal(contactResponse.status, 200);
-  const event = (contactResponse.body as { message: import('../src/types.js').AdminMessage }).message;
+  const event = (contactResponse.body as { message: import('../src/types/index.js').AdminMessage }).message;
   assert.equal(event.event, 'whatsapp-contact');
   assert.equal(event.sender, 'teacher');
   assert.equal(event.requestKind, undefined);

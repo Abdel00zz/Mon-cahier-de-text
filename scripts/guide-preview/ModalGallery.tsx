@@ -4,7 +4,7 @@ import { ArrowDown } from 'lucide-react';
 import { Modal } from '../../src/components/ui/modal';
 import { DevoirsView } from '../../src/features/evaluations/DevoirsView';
 import { useCallback, useState } from 'react';
-import { AuthProvider } from '../../src/contexts/AuthContext';
+import { AuthProvider } from '../../src/state/AuthContext';
 import { Button } from '../../src/components/ui/button';
 import { ConfirmDialog } from '../../src/components/ui/confirm-dialog';
 import { CreateClassModal } from '../../src/features/dashboard/modals/CreateClassModal';

@@ -7,7 +7,7 @@ import { beginAccountWrite } from './_lib/atomicWrite.js';
 import { normalizeAdminMessages, readInboxSnapshot } from './_lib/adminMessages.js';
 import { requireUser } from './_lib/auth.js';
 import { getRedis, isFirestoreStore, KEYS } from './_lib/redis.js';
-import type { AdminMessage, TeacherSnapshot } from '../src/types.js';
+import type { AdminMessage, TeacherSnapshot } from '../src/types/index.js';
 import { assertWorkspaceOwner } from './_lib/workspaceOwner.js';
 import { waitUntil } from '@vercel/functions';
 import { sendNativeToOwner } from './_lib/nativePush.js';

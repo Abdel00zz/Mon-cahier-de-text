@@ -1,5 +1,5 @@
 import { sumBy } from 'es-toolkit';
-import { AppConfig, ClassInfo, ContentDirection, LessonsData } from '../../types.js';
+import { AppConfig, ClassInfo, ContentDirection, LessonsData } from '../../types/index.js';
 import { assignClassColors } from '../../domain/classes/classColors.js';
 import { assertNotebookStructure } from '../../domain/notebook/notebookValidation.js';
 import { MAX_JSON_FILE_BYTES } from '../../domain/notebook/jsonInput.js';

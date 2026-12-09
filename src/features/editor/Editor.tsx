@@ -62,7 +62,7 @@ import { hasOnlyPristineStarterDiagnostic, withStarterDiagnostic, withoutPristin
 import { useLocale } from '@/i18n/LocaleProvider';
 import { captureWorkspaceLease, registerWorkspaceWriter } from '@/infrastructure/storage/accountWorkspace';
 import { hasMathContent } from '@/lib/text/math';
-import { useSync } from '@/contexts/SyncContext';
+import { useSync } from '@/state/SyncContext';
 import { saveNotebook } from '@/infrastructure/storage/saveNotebook';
 import { recordNotebookOrigin } from '@/infrastructure/storage/notebookOrigin';
 import { rememberNotebookActivity } from '@/infrastructure/storage/companionActivity';

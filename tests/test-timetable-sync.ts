@@ -74,7 +74,7 @@ test('les mécanismes de séance et la file cloud espacée sont branchés sur co
   assert.match(config, /notifyConfigChanged\(configSourceRef\.current, Object\.keys\(newConfig\)\)/, 'les clés modifiées voyagent avec l’événement');
   assert.match(config, /touchesSyncable[\s\S]{0,200}markClassesListDirty\(\)/, 'l’emploi du temps reste dans la file de synchronisation');
 
-  const sync = read('src/contexts/SyncContext.tsx');
+  const sync = read('src/state/SyncContext.tsx');
   assert.match(sync, /subscribe\('config-changed', \(_source, keys\)[\s\S]{0,300}touchesSyncableSettings\(keys\)/, 'la file écoute les clés de réglages synchronisables');
   assert.match(sync, /cloudSyncDelay\(Date\.now\(\), lastCloudRequestAtRef\.current\)/, 'les envois automatiques respectent la fenêtre cloud');
   assert.match(sync, /interval:\s*CLOUD_SYNC_INTERVAL_MS/, 'le pull automatique suit la même cadence de trois minutes');

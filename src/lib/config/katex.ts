@@ -1,5 +1,5 @@
 import katex from 'katex';
-import { highlightMathSource } from '../lib/text/highlightMarkers';
+import { highlightMathSource } from '../text/highlightMarkers';
 
 /**
  * Moteur mathématique : KaTeX, embarqué dans le bundle (moteur + polices), donc

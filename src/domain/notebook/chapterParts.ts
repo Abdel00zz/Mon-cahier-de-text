@@ -1,4 +1,4 @@
-import type { LessonsData } from '../../types.js';
+import type { LessonsData } from '../../types/index.js';
 
 /**
  * Chapitre repris : un professeur commence le chapitre X, passe au chapitre Y

@@ -1,6 +1,6 @@
 // Import RELATIF avec extension : ce module doit aussi pouvoir être chargé hors du
 // bundle de l'application (l'alias `@/` n'existe pas dans l'API, voir `check:api`).
-import type { ContentDocument, DevoirType, EvaluationPolicy, PedagogicalEventType } from '../../types.js';
+import type { ContentDocument, DevoirType, EvaluationPolicy, PedagogicalEventType } from '../../types/index.js';
 import { documentRequirementFor, type DocumentRequirement } from './evaluationPolicy.js';
 
 export type { DocumentRequirement };

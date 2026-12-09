@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { AppConfig, ClassInfo, LessonsData } from '../../src/types';
-import { AuthProvider } from '../../src/contexts/AuthContext';
+import { AuthProvider } from '../../src/state/AuthContext';
 import { AuthPage } from '../../src/features/auth/AuthPage';
 import { OnboardingPage } from '../../src/features/dashboard/OnboardingPage';
 import { CreateClassModal } from '../../src/features/dashboard/modals/CreateClassModal';

@@ -1,6 +1,6 @@
 import { Draft } from 'immer';
 import { walkNotebook } from './notebookTraversal.js';
-import type { LessonsData, Indices, TopLevelItem, LessonItem, Section, SubSection, SubSubSection, EmbeddableTopLevelItem } from '../../types.js';
+import type { LessonsData, Indices, TopLevelItem, LessonItem, Section, SubSection, SubSubSection, EmbeddableTopLevelItem } from '../../types/index.js';
 
 export type DataItem = TopLevelItem | Section | SubSection | SubSubSection | LessonItem;
 

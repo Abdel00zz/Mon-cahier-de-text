@@ -1266,7 +1266,7 @@ test('mise en page : les commandes LaTeX de document sont traitées par la mise 
 
   // Macros de confort : déclarées côté KaTeX (les graphies \itshape, \itsize,
   // \itesize n'existent dans aucun moteur : elles viennent du terrain).
-  const katexConfig = readFileSync('src/config/katex.ts', 'utf8');
+  const katexConfig = readFileSync('src/lib/config/katex.ts', 'utf8');
   for (const macro of ['sout', 'itshape', 'itsize', 'itesize', 'ang', 'unit', 'abs', 'norme', 'vect']) {
     assert.match(katexConfig, new RegExp(`\\b${macro}`), `Macro ${macro} inconnue du moteur`);
   }

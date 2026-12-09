@@ -1,4 +1,4 @@
-import { ContentDirection, LessonsData } from '../../types.js';
+import { ContentDirection, LessonsData } from '../../types/index.js';
 import { migrateLessonsData } from '../../domain/notebook/dataUtils.js';
 import { assertNotebookStructure } from '../../domain/notebook/notebookValidation.js';
 import { isContentDirection } from '../../domain/notebook/contentDirection.js';

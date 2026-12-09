@@ -28,7 +28,7 @@ import type {
   ScheduleSlot,
   TeacherSnapshot,
   TimetableEntry,
-} from '../../src/types.js';
+} from '../../src/types/index.js';
 
 const MAX_BODY_BYTES = 950_000; // marge sous la limite ~1 MB des requêtes Upstash
 const VALID_CYCLES = new Set<string>(CycleSchema.options);

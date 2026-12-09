@@ -1,4 +1,4 @@
-import type { HomeworkOutcome } from '../../types.js';
+import type { HomeworkOutcome } from '../../types/index.js';
 
 /*
  * REMISE DES DEVOIRS — le suivi que réclame le métier.

@@ -1,5 +1,5 @@
 import { HttpError } from '../_lib/http.js';
-import type { AppConfig, ClassInfo, ClassSchedule, ClassSnapshot, Cycle, TimetableEntry, TeacherSnapshot } from '../../src/types.js';
+import type { AppConfig, ClassInfo, ClassSchedule, ClassSnapshot, Cycle, TimetableEntry, TeacherSnapshot } from '../../src/types/index.js';
 import type { HolidayCalendar } from '../../src/domain/calendar/calendar.js';
 import type { OfficialStudentEventsFile } from '../../src/domain/evaluations/officialStudentEvents.js';
 

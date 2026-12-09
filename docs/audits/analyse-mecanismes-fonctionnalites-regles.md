@@ -2,7 +2,7 @@
 
 **Projet :** Mon cahier de textes interactif (`v1.1.0`)
 **Périmètre :** application enseignant, administration, PWA, API serverless et référentiels officiels
-**Sources relues :** `README.md`, `docs/architecture/architecture.md`, `docs/audits/audit-parcours-professeur.md`, `docs/audits/pilotage-reference-audit.md`, `docs/operations/admin-sync-safety.md`, `docs/operations/notifications-push.md`, `docs/audits/progress-ui-audit.md`, `docs/audits/validation-entree-mobile.md`, `docs/guides/bulletin-officiel-json.md`, `docs/guides/contenus-json-fr.md`, `src/types.ts`, `utils/`, `api/`, `src/contexts/SyncContext.tsx`
+**Sources relues :** `README.md`, `docs/architecture/architecture.md`, `docs/audits/audit-parcours-professeur.md`, `docs/audits/pilotage-reference-audit.md`, `docs/operations/admin-sync-safety.md`, `docs/operations/notifications-push.md`, `docs/audits/progress-ui-audit.md`, `docs/audits/validation-entree-mobile.md`, `docs/guides/bulletin-officiel-json.md`, `docs/guides/contenus-json-fr.md`, `src/types/index.ts`, `utils/`, `api/`, `src/state/SyncContext.tsx`
 
 > Ce document décrit le fonctionnement réel du code. Il ne réécrit pas la charte UX (voir `AGENTS.md`) mais la relie aux implémentations.
 
@@ -31,7 +31,7 @@ L'application est une **PWA offline-first** pour enseignants marocains, organis�
 
 ## 2. Modèle de domaine
 
-Défini dans `src/types.ts`, il conditionne tous les mécanismes.
+Défini dans `src/types/index.ts`, il conditionne tous les mécanismes.
 
 ### 2.1 Entités principales
 

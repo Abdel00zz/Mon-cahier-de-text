@@ -1,4 +1,4 @@
-import { AppConfig } from '../../types.js';
+import { AppConfig } from '../../types/index.js';
 
 const CONFIG_STORAGE_KEY = 'appConfig_v1';
 

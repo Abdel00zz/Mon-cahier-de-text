@@ -3,7 +3,7 @@ import type { AppLocale, ClassInfo } from '../../types';
 import { Button } from '../../components/ui/button';
 import { Modal } from '../../components/ui/modal';
 import { Textarea } from '../../components/ui/textarea';
-import { useTeacherMessaging } from '../../contexts/TeacherMessagingContext';
+import { useTeacherMessaging } from '../../state/TeacherMessagingContext';
 import { SyncRequestError } from '../../infrastructure/sync/syncTransport';
 import { isNetworkOnline } from '../../platform/networkStatus';
 import { conversationCopy } from './conversationCopy';

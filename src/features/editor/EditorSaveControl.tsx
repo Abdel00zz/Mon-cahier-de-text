@@ -1,5 +1,5 @@
 import React from 'react';
-import { useSync } from '@/contexts/SyncContext';
+import { useSync } from '@/state/SyncContext';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { editorSyncTone } from '@/domain/sync/editorSyncTone';
 import './editor-save.css';

@@ -33,13 +33,13 @@ Résultat de la passe de rectification. Un finding s'est révélé être un **fa
 | **F-04** | Snapshot lié au 1er lot | **Faux positif — invalidé** | Si le 1er lot échoue, la boucle s'arrête, `pushedIds` reste vide et `clearPendingWork` n'est **pas** appelé : le travail demeure sale et le push suivant renvoie un snapshot recalculé. Aucune perte de donnée. |
 | **F-05** | Override admin sans sortie | **Ouvert — décision produit** | Cohérent avec « la direction possède l'identité ». À trancher explicitement plutôt qu'à corriger par défaut. |
 | **F-06** | Duplication du mock de dev | **Ouvert** | `scripts/server/index.ts` conserve sa réimplémentation, non couverte par `test:admin-sync`. |
-| **F-07** | `pushEnabled` ambigu | **Clos — documentaire** | Le type `TeacherSnapshot.notifyPrefs` et `assertValidTeacherSnapshot` le prévoient explicitement : c'est une remontée **en lecture seule** vers l'admin. Commentaires clarifiés dans `src/types.ts` et `src/infrastructure/sync/syncSettings.ts`. |
+| **F-07** | `pushEnabled` ambigu | **Clos — documentaire** | Le type `TeacherSnapshot.notifyPrefs` et `assertValidTeacherSnapshot` le prévoient explicitement : c'est une remontée **en lecture seule** vers l'admin. Commentaires clarifiés dans `src/types/index.ts` et `src/infrastructure/sync/syncSettings.ts`. |
 | **F-08** | Budget non bloquant | **Corrigé** | En mode `analyze`, le plugin appelle `this.error` au-delà de 320 kB. |
 | **F-09** | `analyze` sans analyseur | **Corrigé** | En mode `analyze`, rapport trié `[bundle-size]` par chunk, **sans nouvelle dépendance**. |
 | **F-10** | Orientation liée au viewport | **Clos** | `useDevice` s'appuie sur `screen.orientation` (stable sous clavier virtuel). `useOrientation`, jamais consommé, a été supprimé le 17/09/2026 : l'orientation n'est plus lue en JavaScript, seules les media queries CSS et `OrientationNudge` la portent. |
-| **F-11** | Haptique vs `sessionVibration` | **Clos — intentionnel** | `sessionVibration` ne régit que les rappels de séance. Les retours de boutons relèvent du confort d'interface ; leur portée est désormais explicitée dans `src/types.ts`. |
+| **F-11** | Haptique vs `sessionVibration` | **Clos — intentionnel** | `sessionVibration` ne régit que les rappels de séance. Les retours de boutons relèvent du confort d'interface ; leur portée est désormais explicitée dans `src/types/index.ts`. |
 | **F-12** | `[]` alloué à chaque rendu | **Corrigé** | Constante `NO_DESCRIPTION_TYPES` dans `src/features/editor/MainTable.tsx`. |
-| **F-13** | `devApiMockPlugin` fantôme | **Corrigé** | `src/config/features.ts` référence `setupMockApi` (`scripts/server/index.ts`). |
+| **F-13** | `devApiMockPlugin` fantôme | **Corrigé** | `src/lib/config/features.ts` référence `setupMockApi` (`scripts/server/index.ts`). |
 | **F-14** | Analytics annoncées, absentes | **Corrigé** | Mentions retirées de `README.md` et `docs/architecture/architecture.md`. |
 | **F-15** | 220 kB (doc) vs 320 kB (code) | **Corrigé** | `README.md` aligné sur `CHUNK_WARN_LIMIT_KB = 320`. |
 | **F-16** | `npm run analyze` inopérant | **Corrigé** | Voir F-08 et F-09. |
@@ -166,7 +166,7 @@ flowchart LR
 | Compte supprimé pendant l'écriture | `return -1` → 404 | `api/_lib/atomicWrite.ts:34` |
 | Propriétaire d'espace ≠ session | **409**, n'accorde **aucun** accès | `api/_lib/workspaceOwner.ts` |
 | Taille max du corps serveur | `MAX_BODY_BYTES = 950_000` | `api/_lib/validate.ts:14` |
-| Budget push client | `MAX_PUSH_BYTES = 700_000` | `src/contexts/SyncContext.tsx:42` |
+| Budget push client | `MAX_PUSH_BYTES = 700_000` | `src/state/SyncContext.tsx:42` |
 | Session professeur | 30 jours | `api/_lib/auth.ts:18` |
 | Session admin | 12 heures | `api/_lib/auth.ts:19` |
 | Login prof | **10** tentatives / **300 s** (reset au succès) | `api/auth.ts:32-33` |
@@ -193,7 +193,7 @@ flowchart LR
 3. **F-04 — Snapshot conditionné au premier lot** ✅ : le snapshot n'est transmis qu'avec `isFirst`. Un échec du premier lot laisse la vue admin figée sur un état ancien, sans signal.
 4. **F-05 — Override de classe sans sortie** ✅ : rien ne permet au professeur de récupérer la main sur une classe administrée. Une affectation admin est définitive.
 5. **F-06 — Duplication `scripts/server/index.ts` ↔ `api/`** ✅ : le mock de développement réimplémente `adminClassOverrides` et `adminLessonsUpdatedAt` (`scripts/server/index.ts:176-227`, `361-456`). Ces chemins ne sont **pas** couverts par `test:admin-sync`, qui teste `api/` → divergence possible entre dev et production.
-6. **F-07 — `pushEnabled` contradictoire** ✅ : déclaré « propre à l'appareil, exclu de la synchronisation cloud » (`src/types.ts`, `src/infrastructure/sync/syncSettings.ts`), mais inclus dans `notifyPrefs` de `computeTeacherSnapshot` (`src/domain/curriculum/progression.ts:132`) et donc poussé vers `admin:snapshots`.
+6. **F-07 — `pushEnabled` contradictoire** ✅ : déclaré « propre à l'appareil, exclu de la synchronisation cloud » (`src/types/index.ts`, `src/infrastructure/sync/syncSettings.ts`), mais inclus dans `notifyPrefs` de `computeTeacherSnapshot` (`src/domain/curriculum/progression.ts:132`) et donc poussé vers `admin:snapshots`.
 
 ---
 
@@ -417,7 +417,7 @@ Le snapshot n'est donc jamais perdu : il est renvoyé tel quel à la tentative s
 
 | # | Incohérence | Preuve | Correction |
 |---|---|---|---|
-| F-13 | `devApiMockPlugin` inexistant | ✅ `src/config/features.ts:7` | Référencer `setupMockApi` (`scripts/server/index.ts:23`) |
+| F-13 | `devApiMockPlugin` inexistant | ✅ `src/lib/config/features.ts:7` | Référencer `setupMockApi` (`scripts/server/index.ts:23`) |
 | F-14 | Analytics annoncées, absentes | ✅ `README.md:90`, `ARCHITECTURE.md:158` | Retirer la mention ou implémenter |
 | F-15 | Budget : 220 kB (doc) vs 320 kB (code) | ✅ `README.md` vs `build/optimization.ts` | Aligner le README sur la constante |
 | F-16 | Script `analyze` sans analyseur | ✅ `package.json:11` | Idem F-09 |

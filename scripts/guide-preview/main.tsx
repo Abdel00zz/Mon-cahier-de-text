@@ -39,7 +39,7 @@ import { PageTransitionLoader } from '../../src/components/ui/PageSkeleton';
 import { FeedbackPreview } from './FeedbackPreview';
 import { ModalGallery } from './ModalGallery';
 import { AuthPage } from '../../src/features/auth/AuthPage';
-import { AuthProvider } from '../../src/contexts/AuthContext';
+import { AuthProvider } from '../../src/state/AuthContext';
 import { defaultNotificationSettings } from '../../src/hooks/useConfigManager';
 import { buildLessonRows, indicesKey, filterLessonRows } from '../../src/domain/notebook/lessonRows';
 import { buildContentMoveTargets } from '../../src/domain/notebook/contentEditing';

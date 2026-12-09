@@ -4,7 +4,7 @@
 **Périmètre :** 559 fichiers, 82 682 lignes, 3 992 805 octets
 **Empreinte SHA-256 de l’instantané :** `ac8f7bc11dc3e0c3424013027bfe0f630ba18d5f00b8bf4fcd2d5a66d80d2f49`
 
-> **Mise à jour post-audit :** `src/i18n/messages.ts`, `src/types.ts` et
+> **Mise à jour post-audit :** `src/i18n/messages.ts`, `src/types/index.ts` et
 > `src/components/typography/textFormat.ts` ont depuis été découpés en modules
 > (voir [Workflow qualité](../quality/workflow.md)). Le présent tableau reste
 > la photographie de l’instantané 16:21:13 et sert de référence historique.
@@ -275,7 +275,7 @@ Chaque ligne est un fichier réel de l’instantané. `Statut` :
 
 | Fichier | Lignes | Imports | Statut | Contrôles |
 | --- | ---: | ---: | --- | --- |
-| `src/types.ts` | 573 | 0 | OK | — |
+| `src/types/index.ts` | 573 | 0 | OK | — |
 | `src/vite-env.d.ts` | 9 | 0 | OK | — |
 
 **admin** (22 fichiers)
@@ -402,8 +402,8 @@ Chaque ligne est un fichier réel de l’instantané. `Statut` :
 
 | Fichier | Lignes | Imports | Statut | Contrôles |
 | --- | ---: | ---: | --- | --- |
-| `src/config/features.ts` | 11 | 0 | OK | — |
-| `src/config/katex.ts` | 173 | 2 | OK | — |
+| `src/lib/config/features.ts` | 11 | 0 | OK | — |
+| `src/lib/config/katex.ts` | 173 | 2 | OK | — |
 
 **constants** (36 fichiers)
 
@@ -450,10 +450,10 @@ Chaque ligne est un fichier réel de l’instantané. `Statut` :
 
 | Fichier | Lignes | Imports | Statut | Contrôles |
 | --- | ---: | ---: | --- | --- |
-| `src/contexts/AuthContext.tsx` | 439 | 14 | INFO | localStorage |
-| `src/contexts/SubjectScopeContext.tsx` | 27 | 1 | OK | — |
-| `src/contexts/SyncContext.tsx` | 840 | 34 | INFO | localStorage |
-| `src/contexts/TeacherMessagingContext.tsx` | 7 | 3 | OK | — |
+| `src/state/AuthContext.tsx` | 439 | 14 | INFO | localStorage |
+| `src/state/SubjectScopeContext.tsx` | 27 | 1 | OK | — |
+| `src/state/SyncContext.tsx` | 840 | 34 | INFO | localStorage |
+| `src/state/TeacherMessagingContext.tsx` | 7 | 3 | OK | — |
 
 **domain** (113 fichiers)
 
@@ -886,7 +886,7 @@ Chaque ligne est un fichier réel de l’instantané. `Statut` :
 
 | Fichier | Lignes | Imports | Statut | Contrôles |
 | --- | ---: | ---: | --- | --- |
-| `src/stores/useCommandPaletteStore.ts` | 16 | 1 | OK | — |
+| `src/state/useCommandPaletteStore.ts` | 16 | 1 | OK | — |
 
 **styles** (17 fichiers)
 

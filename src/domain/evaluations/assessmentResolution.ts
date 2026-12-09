@@ -1,4 +1,4 @@
-import type { AppConfig, ClassInfo, DevoirType, ManualAssessment } from '../../types.js';
+import type { AppConfig, ClassInfo, DevoirType, ManualAssessment } from '../../types/index.js';
 import { getEffectiveSchoolYear, getPedagogicalWeek, schoolYearLabelFromDate, type HolidayCalendar } from '../calendar/calendar.js';
 import { findPlanFor, normalize, type Plan, type PlannedAssessment, type PlanningFile } from './assessmentPlanning';
 

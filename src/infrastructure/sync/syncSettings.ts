@@ -1,5 +1,5 @@
 import { reconcileClassRosters } from '../../domain/evaluations/classRosterSync.js';
-import { AppConfig } from '../../types.js';
+import { AppConfig } from '../../types/index.js';
 import { mergePedagogicalDocuments } from '../../domain/evaluations/documentSync.js';
 import { mergePrintHistory } from '../../domain/notebook/printHistory.js';
 

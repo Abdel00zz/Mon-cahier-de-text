@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AppLocale, ClassInfo } from '../../types';
-import { useTeacherMessaging } from '../../contexts/TeacherMessagingContext';
+import { useTeacherMessaging } from '../../state/TeacherMessagingContext';
 import { SupportWhatsAppBlock, SupportWhatsAppButton } from '../../components/support/SupportWhatsAppBlock';
 import { conversationCopy } from './conversationCopy';
 import { translateLocaleMessage } from '../../i18n/messages';

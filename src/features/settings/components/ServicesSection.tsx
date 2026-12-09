@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { BookOpen, ClipboardCheck, FileText, MessageCircle, Send } from 'lucide-react';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { useTeacherMessaging } from '@/contexts/TeacherMessagingContext';
+import { useTeacherMessaging } from '@/state/TeacherMessagingContext';
 import { WhatsAppContact } from '@/features/messages/WhatsAppContact';
 import { TeacherTeamIllustration } from '@/components/ui/DynamicIllustration';
 import { shareApp } from '@/platform/shareApp';

@@ -1,4 +1,4 @@
-import { AppConfig, AppLocale, ClassInfo } from '../../types.js';
+import { AppConfig, AppLocale, ClassInfo } from '../../types/index.js';
 import { formatLocalizedClassDisplayName } from '../../constants/class-levels.js';
 import {
     HolidayCalendar,

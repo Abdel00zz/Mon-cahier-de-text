@@ -46,9 +46,9 @@ La grille `timetable` est la source de vérité de l’emploi du temps. Les `sch
 | `src/domain/` | Modules métier par domaine : calendrier, classes, curriculum, cahier, évaluations et notifications |
 | `src/infrastructure/` | Stockage, synchronisation, push, notifications locales et impression |
 | `src/components/` | UI partagée : navigation, support et typographie |
-| `src/hooks/`, `src/contexts/` | État React partagé ; les hooks propres à un écran restent dans sa feature |
+| `src/hooks/`, `src/state/` | État React partagé ; les hooks propres à un écran restent dans sa feature |
 | `src/lib/`, `src/platform/` | Outils communs et intégration aux appareils |
-| `src/constants/`, `src/types.ts`, `src/i18n/` | Types, constantes, traductions et contexte de langue |
+| `src/constants/`, `src/types/index.ts`, `src/i18n/` | Types, constantes, traductions et contexte de langue |
 | `src/admin/` | Interface d’administration, compilée séparément |
 | `src/styles/` | Styles globaux : thème, jetons de design et animations |
 | `api/` | Fonctions serverless, authentification, Redis et push |

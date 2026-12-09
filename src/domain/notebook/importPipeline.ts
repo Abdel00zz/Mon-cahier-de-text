@@ -1,4 +1,4 @@
-import type { ContentDirection, LessonsData, TopLevelItem } from '../../types.js';
+import type { ContentDirection, LessonsData, TopLevelItem } from '../../types/index.js';
 import { withStarterDiagnostic } from './starterDiagnostic.js';
 import { logger } from '../../lib/logger.js';
 import { detectContentDirection, isContentDirection } from './contentDirection.js';

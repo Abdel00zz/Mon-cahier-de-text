@@ -15,7 +15,7 @@ import { normalizeStudentNames, rostersForClasses } from '../../src/domain/evalu
 import { composeAdminLessonImport, prepareImportedLessons, summarizeImportedLessons } from '../../src/domain/notebook/importPipeline.js';
 import { normalizeEvaluationAssignment, normalizeEvaluationPolicy, resolveEvaluationPolicy } from '../../src/domain/evaluations/evaluationPolicy.js';
 import { assertBodySize } from '../_lib/validate.js';
-import type { AdminMessage, AppConfig, ClassInfo, ClassSnapshot, Cycle, EvaluationPolicy, EvaluationPolicyAssignment, TeacherSnapshot } from '../../src/types.js';
+import type { AdminMessage, AppConfig, ClassInfo, ClassSnapshot, Cycle, EvaluationPolicy, EvaluationPolicyAssignment, TeacherSnapshot } from '../../src/types/index.js';
 import type { AdminBody, ClassesBlob, LessonsBlob, StoredUser } from './shared.js';
 import { VALID_CYCLES, cleanClassSettings, requirePhone, requiredText, revisionOf, updateSnapshotClass, validISO } from './shared.js';
 

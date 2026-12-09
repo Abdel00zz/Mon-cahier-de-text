@@ -1,5 +1,5 @@
 import { uniq } from 'es-toolkit';
-import type { ClassInfo, Cycle, DevoirType } from '../../types.js';
+import type { ClassInfo, Cycle, DevoirType } from '../../types/index.js';
 import { loadAssessmentReference } from './assessmentRules.js';
 import { normalizeOfficialClassName } from '../../constants/class-levels.js';
 

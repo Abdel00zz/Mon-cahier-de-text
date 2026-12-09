@@ -107,7 +107,7 @@ Après le premier lot de refactorisation :
 
 - `src/i18n/messages.ts` : 2 952 → 27 lignes (barrel) + 123 fichiers de
   traductions par domaine et par langue, tous sous 400 lignes ;
-- `src/types.ts` : 572 → 5 lignes (barrel) + 5 modules ;
+- `src/types/index.ts` : 572 → 5 lignes (barrel) + 5 modules ;
 - `src/components/typography/textFormat.ts` : 909 → 2 lignes (barrel) + 6 modules ;
 - 216 clés i18n mortes supprimées (648 lignes de données) ;
 - **3 → 0 cycle** d'imports : `ClassIdentity` sorti de `classAbbreviation`,

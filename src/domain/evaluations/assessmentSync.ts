@@ -1,4 +1,4 @@
-import { ContentDocument, Indices, LessonsData, Section, SubSection, SubSubSection, LessonItem, EmbeddableTopLevelItem, DevoirType } from '../../types.js';
+import { ContentDocument, Indices, LessonsData, Section, SubSection, SubSubSection, LessonItem, EmbeddableTopLevelItem, DevoirType } from '../../types/index.js';
 import { PlannedAssessment } from './assessments.js';
 import { indicesKey } from '../notebook/lessonRows.js';
 import { isLinkableDevoirType, LINKABLE_DEVOIR_TYPES } from './evaluationIdentity.js';

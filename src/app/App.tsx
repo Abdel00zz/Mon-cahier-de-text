@@ -1,5 +1,5 @@
 import type { AdminMessage } from '../types';
-import { TeacherMessagingContext } from '../contexts/TeacherMessagingContext';
+import { TeacherMessagingContext } from '../state/TeacherMessagingContext';
 import { hasCompletedOnboarding } from '../domain/auth/onboardingCompletion';
 import React, { Suspense, lazy, useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Toaster } from '../components/ui/sonner';
@@ -16,9 +16,9 @@ import { useSyncProgress } from '../hooks/useSyncProgress';
 import { shouldShowBootScreen } from '../domain/sync/bootScreen';
 import { startIdlePrefetch } from './prefetch';
 import { accountOwner } from '../domain/auth/accountIdentity';
-import { useAuth } from '../contexts/AuthContext';
-import { useSync } from '../contexts/SyncContext';
-import { AUTH_REQUIRED } from '../config/features';
+import { useAuth } from '../state/AuthContext';
+import { useSync } from '../state/SyncContext';
+import { AUTH_REQUIRED } from '../lib/config/features';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { useAdminMessages } from '../hooks/useAdminMessages';
 
@@ -35,9 +35,9 @@ import { DeferredMount } from '../components/ui/DeferredMount';
 import { markCurrentSessionHandled, sessionClaimedByClass } from '../infrastructure/notifications/currentSessionNavigation';
 import { teachesSeveralSubjects } from '../domain/classes/subjectScope';
 import { teacherDisplayName } from '../domain/classes/teacherIdentity';
-import { SubjectScopeProvider } from '../contexts/SubjectScopeContext';
+import { SubjectScopeProvider } from '../state/SubjectScopeContext';
 import { useAppNavigation } from './navigation/useAppNavigation';
-import { useCommandPaletteStore } from '../stores/useCommandPaletteStore';
+import { useCommandPaletteStore } from '../state/useCommandPaletteStore';
 
 const Dashboard = lazy(() => import('../features/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
 const Editor = lazy(() => import('../features/editor/Editor').then(module => ({ default: module.Editor })));

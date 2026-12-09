@@ -1,5 +1,5 @@
 import { sumBy } from 'es-toolkit';
-import { AbsencePeriod, AppLocale, ClassInfo, ClassSchedule, ClassSnapshot, LessonsData, NotificationSettings, ScheduleSlot, TeacherSnapshot } from '../../types.js';
+import { AbsencePeriod, AppLocale, ClassInfo, ClassSchedule, ClassSnapshot, LessonsData, NotificationSettings, ScheduleSlot, TeacherSnapshot } from '../../types/index.js';
 import { normalizeContentType } from '../../constants/type-keys.js';
 import { flattenLessons } from '../notebook/dataUtils.js';
 import { EVALUATION_TYPES } from '../notebook/contentNumbering.js';

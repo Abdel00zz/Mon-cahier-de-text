@@ -1,5 +1,5 @@
 import { clamp } from 'es-toolkit';
-import type { AppConfig, ClassInfo } from '../../types.js';
+import type { AppConfig, ClassInfo } from '../../types/index.js';
 import { getDaySessionBlocks, getDayTeachingBlocks, type SessionBlock } from '../calendar/timetable.js';
 import { deviceClockMinutes, getEffectiveSchoolYear, isHoliday, isVacation, isWeeklyRestDay, todayInMorocco, type HolidayCalendar } from '../calendar/calendar.js';
 import { dateTimeFormat } from '../../lib/formatters.js';

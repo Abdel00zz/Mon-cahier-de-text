@@ -1,7 +1,7 @@
 import { pickBy, uniq } from 'es-toolkit';
 import { decodePrinted, encodePrinted, mergePrintRecord, normalizePrintPrefs, sanitizePrintRecord, type PrintPrefs, type SyncedPrintRecord } from '../../domain/notebook/printHistory.js';
 import type { AbsenceSession } from '../../domain/notebook/absenceSessions';
-import { LessonsData } from '../../types.js';
+import { LessonsData } from '../../types/index.js';
 import { addDaysIso } from '../../domain/notebook/dataUtils.js';
 import { sessionDateKey, visibleNotebookRows } from '../../domain/evaluations/homeworkPlacement.js';
 import { buildContentNumbers, romanNumber } from '../../domain/notebook/contentNumbering.js';

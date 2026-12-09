@@ -278,7 +278,7 @@ test('la politique circule : API admin, pull, appareil — et ne repart jamais d
   const sync = read('api/sync.ts');
   assert.match(sync, /res\.status\(200\)\.json\(\{ \.\.\.blob, timetableClock, evaluationPolicy, revision \}\)/, 'livrée au pull, résolue côté serveur');
 
-  const context = read('src/contexts/SyncContext.tsx');
+  const context = read('src/state/SyncContext.tsx');
   assert.equal((context.match(/normalizeEvaluationPolicy\(server\.evaluationPolicy\)/g) ?? []).length, 2, 'appliquée aussi quand l’association du cahier est refusée');
 
   const syncSettings = read('src/infrastructure/sync/syncSettings.ts');

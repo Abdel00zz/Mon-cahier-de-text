@@ -1,7 +1,7 @@
 import React from 'react';
 import { splitMathText } from '../../lib/text/math';
 import { expandHtmlTags } from '../../lib/text/htmlTags';
-import { renderKatexHtml } from '../../config/katex';
+import { renderKatexHtml } from '../../lib/config/katex';
 import { toDisplayText } from '../../lib/text/textValue';
 import { nestHandTypedLists } from '../../lib/text/handLists';
 import { textDirectionAttribute } from '../../lib/text/textDirection';
