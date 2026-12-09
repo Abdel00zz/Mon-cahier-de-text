@@ -245,7 +245,7 @@ concurrente non validée (grille téléphone à `32rem`) alors que le test atten
 toujours `26rem`. Ce fichier n'appartient pas à ce deep dive et n'a pas été
 touché ici ; il doit être arbitré avec la refonte visuelle en cours.
 
-Le nouveau test [`test-startup-resources.ts`](../../tests/test-startup-resources.ts)
+Le nouveau test [`test-startup-resources.ts`](../../tests/platform/test-startup-resources.ts)
 verrouille les deux régressions les plus faciles à réintroduire : une ressource
 distante dans `index.html`, ou une fonte déclarée qui n'existe plus dans
 `public/`.

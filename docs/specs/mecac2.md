@@ -29,7 +29,7 @@ Vocabulaire employé :
 
 Le tableau fournit les blocs et remarques saisis par l’enseignant. La feuille
 reçoit ce que la capture reconnaît et porte le suivi de ces entrées. Voir
-[le contrat de capture](docs/architecture/workflow-evaluations.md).
+[le contrat de capture](../architecture/workflow-evaluations.md).
 
 | Donnée | Propriétaire | Reflétée ailleurs ? |
 |---|---|---|

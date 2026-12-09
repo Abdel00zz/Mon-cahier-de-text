@@ -116,7 +116,7 @@ Après le premier lot de refactorisation :
   `theme-base` 352 ; `onboarding.css` 154 → 111 ; `class-tones.css` 419 → 399 ;
 - palette claire/sombre affinée et testée WCAG (12/12), textes optiquement
   composés, focus et filets raffermis (voir
-  [`css-core-hd-2026-11-06.md`](../audits/css-core-hd-2026-11-06.md)) ;
+  [`css-core-hd-2026-11-06.md`](../css-core-hd-2026-11-06.md)) ;
 - le bloc CSS `registration-*` dupliqué de `onboarding.css` supprimé ;
 - fragment i18n : **64,1 → 53,8 Ko gzip** ; JS total **970,4 → 960,4 Ko gzip**.
 

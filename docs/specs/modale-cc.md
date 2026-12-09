@@ -6,7 +6,7 @@ qui relie un devoir au cahier, les listes d’élèves et leurs suivis, les docu
 imprimables, et tout ce qui la relie au reste de l’application.
 
 Voir [le tableau](tabel.md) pour la saisie et
-[le contrat de capture](docs/architecture/workflow-evaluations.md) pour la
+[le contrat de capture](../architecture/workflow-evaluations.md) pour la
 détection. Les autres fenêtres sont décrites dans [les modales de l’éditeur](modale.md).
 
 Vocabulaire employé :

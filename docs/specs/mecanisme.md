@@ -558,7 +558,7 @@ porté par le titre et, le cas échéant, un document.
 - Une **prévision** non confirmée (date déduite, non résolue) n’est pas un
   rendez-vous pris par l’enseignant : elle ne déclenche pas de conflit.
 
-Voir [le contrat de capture](docs/architecture/workflow-evaluations.md).
+Voir [le contrat de capture](../architecture/workflow-evaluations.md).
 
 ### Conflits détectés
 

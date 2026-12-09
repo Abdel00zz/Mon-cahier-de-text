@@ -97,7 +97,7 @@ pas, la fenêtre « date » ne change pas le type, l’aperçu ne modifie rien.
 d’activité saisis ici alimentent la feuille « Contrôle continu et activités ».
 Le contrôle des cahiers, la remédiation, le soutien et le rattrapage se
 saisissent dans la remarque de la séance. Voir
-[le contrat de capture](docs/architecture/workflow-evaluations.md).
+[le contrat de capture](../architecture/workflow-evaluations.md).
 
 ### 3.1 Étape 1 — choisir une nature
 

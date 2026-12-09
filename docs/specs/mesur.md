@@ -19,10 +19,10 @@
 
 ### Fichiers de référence
 
-- Tokens et couleurs : [`src/styles/theme-tokens.css`](src/styles/theme-tokens.css)
-- Polices et rôles typographiques : [`src/styles/typography.css`](src/styles/typography.css), [`src/styles/fonts.css`](src/styles/fonts.css)
-- Socle de modales : [`src/components/ui/modal-bottom-sheet.tsx`](src/components/ui/modal-bottom-sheet.tsx), [`src/components/ui/modal-motion.css`](src/components/ui/modal-motion.css), [`src/styles/modal-premium-tokens.css`](src/styles/modal-premium-tokens.css)
-- Navigation : [`src/components/navigation/navigation.css`](src/components/navigation/navigation.css)
+- Tokens et couleurs : [`src/styles/theme-tokens.css`](../../src/styles/theme-tokens.css)
+- Polices et rôles typographiques : [`src/styles/typography.css`](../../src/styles/typography.css), [`src/styles/fonts.css`](../../src/styles/fonts.css)
+- Socle de modales : [`src/components/ui/modal-bottom-sheet.tsx`](../../src/components/ui/modal-bottom-sheet.tsx), [`src/components/ui/modal-motion.css`](../../src/components/ui/modal-motion.css), [`src/styles/modal-premium-tokens.css`](../../src/styles/modal-premium-tokens.css)
+- Navigation : [`src/components/navigation/navigation.css`](../../src/components/navigation/navigation.css)
 
 ## 2. Socle visuel commun
 
@@ -161,7 +161,7 @@ Les espacements de contenu sont pilotés par l’échelle et les niveaux de retr
 
 **Mouvement :** les interactions document utilisent transitions de 150 ms et pression `scale(.97)`; la barre de sélection se place au-dessus de la barre mobile et respecte les safe areas. La hiérarchie du contenu ne dépend pas d’une animation.
 
-Références : [`src/styles/editor-surface.css`](src/styles/editor-surface.css), [`src/features/editor/editorTypography.css`](src/features/editor/editorTypography.css), [`src/features/editor/Header.tsx`](src/features/editor/Header.tsx).
+Références : [`src/styles/editor-surface.css`](../../src/styles/editor-surface.css), [`src/features/editor/editorTypography.css`](../../src/features/editor/editorTypography.css), [`src/features/editor/Header.tsx`](../../src/features/editor/Header.tsx).
 
 ### 4.3 Évaluations de classe
 
@@ -179,7 +179,7 @@ Références : [`src/styles/editor-surface.css`](src/styles/editor-surface.css),
 
 **Mouvement :** survol/focus de ligne en 160 ms; commandes de ligne en 150 ms avec pression `scale(.92)`. Le socle d’ouverture/fermeture de modale reste celui de la section 5.
 
-Références : [`src/features/evaluations/ClassEvaluationsSheet.tsx`](src/features/evaluations/ClassEvaluationsSheet.tsx), [`src/features/evaluations/evaluationsBoard.css`](src/features/evaluations/evaluationsBoard.css), [`src/features/evaluations/evaluationsResponsive.css`](src/features/evaluations/evaluationsResponsive.css).
+Références : [`src/features/evaluations/ClassEvaluationsSheet.tsx`](../../src/features/evaluations/ClassEvaluationsSheet.tsx), [`src/features/evaluations/evaluationsBoard.css`](../../src/features/evaluations/evaluationsBoard.css), [`src/features/evaluations/evaluationsResponsive.css`](../../src/features/evaluations/evaluationsResponsive.css).
 
 ### 4.4 Paramètres — accueil et catégories
 
@@ -203,7 +203,7 @@ Les sections sont des cartes bordées de rayon 16 px sur téléphone; padding **
 
 **Mouvement :** changement de section 180 ms avec translation verticale de 4 px et fondu; onglet actif déplacé avec spring Framer Motion (`stiffness 420`, `damping 34`); bande d’onglets défile pour révéler l’onglet sélectionné sans déplacer la page. « Réduire les animations » supprime ces effets.
 
-Références : [`src/features/settings/ConfigModal.tsx`](src/features/settings/ConfigModal.tsx), [`src/features/settings/settingsModal.css`](src/features/settings/settingsModal.css), [`src/styles/settings-hub.css`](src/styles/settings-hub.css), [`src/features/settings/components/SettingsPrimitives.tsx`](src/features/settings/components/SettingsPrimitives.tsx).
+Références : [`src/features/settings/ConfigModal.tsx`](../../src/features/settings/ConfigModal.tsx), [`src/features/settings/settingsModal.css`](../../src/features/settings/settingsModal.css), [`src/styles/settings-hub.css`](../../src/styles/settings-hub.css), [`src/features/settings/components/SettingsPrimitives.tsx`](../../src/features/settings/components/SettingsPrimitives.tsx).
 
 ### 4.5 Aide
 
@@ -224,7 +224,7 @@ Couleurs dédiées : encre `#292e2a`, secondaire `#606862`, surface `#fdfcf9`, s
 
 **Attention de mesure :** `guide.css` contient encore des règles compactes de fenêtre (94vw et hauteur de 76dvh, coins 28 px). Toutefois, Aide est rendue avec `mobilePresentation="dialog"` et le socle partagé impose une présentation plein écran jusqu’à 767 px avec des propriétés `!important`. Ce relevé retient donc la règle partagée comme comportement effectif à vérifier dans le navigateur, et signale les règles compactes comme divergence de CSS.
 
-Références : [`src/features/guide/GuideModal.tsx`](src/features/guide/GuideModal.tsx), [`src/features/guide/guide.css`](src/features/guide/guide.css).
+Références : [`src/features/guide/GuideModal.tsx`](../../src/features/guide/GuideModal.tsx), [`src/features/guide/guide.css`](../../src/features/guide/guide.css).
 
 ### 4.6 Connexion et onboarding
 
@@ -234,7 +234,7 @@ Références : [`src/features/guide/GuideModal.tsx`](src/features/guide/GuideMod
 
 **Mouvement :** transitions de vue 280 ms et révélation 220 ms; choix pressé à `scale(.98)`; sélection de langue/thème en spring (`500 / 32`); validation d’étape en 200 ms. Les transitions sont retirées avec `prefers-reduced-motion`.
 
-Références : [`src/features/auth/auth-layout.css`](src/features/auth/auth-layout.css), [`src/features/auth/authMotion.css`](src/features/auth/authMotion.css), [`src/styles/onboarding.css`](src/styles/onboarding.css), [`src/features/dashboard/onboarding/OnboardingShell.tsx`](src/features/dashboard/onboarding/OnboardingShell.tsx).
+Références : [`src/features/auth/auth-layout.css`](../../src/features/auth/auth-layout.css), [`src/features/auth/authMotion.css`](../../src/features/auth/authMotion.css), [`src/styles/onboarding.css`](../../src/styles/onboarding.css), [`src/features/dashboard/onboarding/OnboardingShell.tsx`](../../src/features/dashboard/onboarding/OnboardingShell.tsx).
 
 ## 5. Socle dimensionnel et animation des modales
 
@@ -284,7 +284,7 @@ Les presets correspondent aux classes `sm:max-w-*` appliquées à partir du brea
 
 `ConfirmDialog` utilise une largeur `calc(100vw - 32px)`, limitée à **448 px** (`max-w-md`), hauteur ajustée au texte et rayon **24 px**. Le titre mesure **17 px** (19 px au breakpoint sm); description **13 px** (13,5 px sm). Icône **20 px** dans une zone **32 px**. Le bouton destructive suit la couleur d’erreur; une suppression importante peut exiger la saisie de la phrase de confirmation. Ces alertes restent compactes sur téléphone.
 
-Référence : [`src/components/ui/confirm-dialog.tsx`](src/components/ui/confirm-dialog.tsx).
+Référence : [`src/components/ui/confirm-dialog.tsx`](../../src/components/ui/confirm-dialog.tsx).
 
 ## 6. Inventaire des modales métier
 
@@ -309,7 +309,7 @@ Les largeurs ci-dessous sont les contraintes de bureau déclarées. Sous 768 px,
 | Conversation enseignant | Jusqu’à **672 px** (`lg`) | Fil de messages et actions de réponse; texte hérité de l’interface et de la locale |
 | Modales de confirmation imbriquées | Jusqu’à **448 px** | Règles compactes de la section 5; focus ramené à la modale parente ou à son déclencheur |
 
-Références principales : [`src/features/editor/EditorModals.tsx`](src/features/editor/EditorModals.tsx), [`src/features/editor/modals/AssignDateModal.tsx`](src/features/editor/modals/AssignDateModal.tsx), [`src/features/editor/modals/ContentModal.tsx`](src/features/editor/modals/ContentModal.tsx), [`src/features/editor/modals/DataTransferModal.tsx`](src/features/editor/modals/DataTransferModal.tsx), [`src/features/editor/modals/ManageLessonsModal.tsx`](src/features/editor/modals/ManageLessonsModal.tsx), [`src/features/editor/modals/PrintModal.tsx`](src/features/editor/modals/PrintModal.tsx), [`src/features/dashboard/modals/CreateClassModal.tsx`](src/features/dashboard/modals/CreateClassModal.tsx), [`src/features/evaluations/components/EventDateModal.tsx`](src/features/evaluations/components/EventDateModal.tsx), [`src/features/assistant/PwaInstallModal.tsx`](src/features/assistant/PwaInstallModal.tsx).
+Références principales : [`src/features/editor/EditorModals.tsx`](../../src/features/editor/EditorModals.tsx), [`src/features/editor/modals/AssignDateModal.tsx`](../../src/features/editor/modals/AssignDateModal.tsx), [`src/features/editor/modals/ContentModal.tsx`](../../src/features/editor/modals/ContentModal.tsx), [`src/features/editor/modals/DataTransferModal.tsx`](../../src/features/editor/modals/DataTransferModal.tsx), [`src/features/editor/modals/ManageLessonsModal.tsx`](../../src/features/editor/modals/ManageLessonsModal.tsx), [`src/features/editor/modals/PrintModal.tsx`](../../src/features/editor/modals/PrintModal.tsx), [`src/features/dashboard/modals/CreateClassModal.tsx`](../../src/features/dashboard/modals/CreateClassModal.tsx), `src/features/evaluations/components/EventDateModal.tsx`, [`src/features/assistant/PwaInstallModal.tsx`](../../src/features/assistant/PwaInstallModal.tsx).
 
 ## 7. Couleurs et mouvements par composant
 
@@ -353,7 +353,7 @@ Les panneaux `SettingsSection` ont un rayon de 16 px (`rounded-2xl`), un contour
 - **Carte de créneau :** fond neutre avec teinte de palette de la classe, bordure fine, nom centré (13 px, arabe 14 px) et métadonnées matière/heure en 11 px; la couleur reste une aide à la lecture, non un fond fortement saturé.
 - **Interaction :** le choix de période utilise trois onglets à cibles de 44 px. Une modification déclenche un toast bref. Une classe suggérée absente de la grille est nommée avant la consigne de placement.
 
-Références : [`ScheduleTab.tsx`](src/features/settings/components/ScheduleTab.tsx), [`schedule.css`](src/features/settings/components/schedule.css).
+Références : [`ScheduleTab.tsx`](../../src/features/settings/components/ScheduleTab.tsx), [`schedule.css`](../../src/features/settings/components/schedule.css).
 
 ### 9.3 Absences administratives
 
@@ -361,7 +361,7 @@ La rubrique commence par les périodes déjà saisies, en liste compacte sur fon
 
 Le formulaire place début et fin en deux colonnes à partir de 640 px, en une colonne sur téléphone; le motif optionnel prend une ligne entière. Les dates ont une hauteur CSS de 50 px, le libellé et le champ sont espacés de 10 px, et le bouton Ajouter a au moins 48 px. Une fin antérieure au début déclenche un statut d’erreur accessible et désactive la validation. Une fin absente est ramenée à la date de début lors de l’enregistrement.
 
-Références : [`AbsencesTab.tsx`](src/features/settings/components/AbsencesTab.tsx), [`absencesTab.css`](src/features/settings/components/absencesTab.css).
+Références : [`AbsencesTab.tsx`](../../src/features/settings/components/AbsencesTab.tsx), [`absencesTab.css`](../../src/features/settings/components/absencesTab.css).
 
 ### 9.4 Profil professionnel et établissement
 
@@ -372,7 +372,7 @@ Le contenu est séparé en deux sections :
 
 Les champs suivent les primitives de Paramètres (44 px minimum, rayon 12 px, bordure `border`, fond `background/90`). Les choix sélectionnés utilisent un fond très légèrement teinté par l’encre et une coche primaire, et non une carte colorée pleine surface. Ces changements restent dans un brouillon tant que l’utilisateur n’a pas activé Enregistrer; réinitialisation et abandon sont des actions distinctes.
 
-Référence : [`ProfileTab.tsx`](src/features/settings/components/ProfileTab.tsx).
+Référence : [`ProfileTab.tsx`](../../src/features/settings/components/ProfileTab.tsx).
 
 ### 9.5 Apparence
 
@@ -384,7 +384,7 @@ Trois groupes à choix exclusif, avec une hiérarchie titre → commande → ape
 
 Les icônes restent fines et neutres au repos; le choix actif est annoncé par `aria-pressed`, bordure/fond, sans animation de layout. Les changements de thème, taille et langue sont appliqués en direct.
 
-Référence : [`AppearanceTab.tsx`](src/features/settings/components/AppearanceTab.tsx).
+Référence : [`AppearanceTab.tsx`](../../src/features/settings/components/AppearanceTab.tsx).
 
 ### 9.6 Notifications et rappels
 
@@ -396,7 +396,7 @@ Trois sections structurent la page :
 
 Chaque interrupteur est une ligne avec icône de 18 px, nom, libellé textuel Activé/Désactivé et switch; l’état ne repose donc pas sur la couleur seule. Les sélecteurs sont alignés à droite avec une largeur minimale de 104 px et les rangées gardent des cibles tactiles. Le bloc repliable « À savoir » explique quatre catégories (retard, fin de séance, absence de date, message administratif), puis les limites des notifications natives iOS/Android et du badge d’icône. L’activation d’une vibration donne un retour haptique système lorsque disponible.
 
-Références : [`NotificationsTab.tsx`](src/features/settings/components/NotificationsTab.tsx), [`NotificationControls.tsx`](src/features/settings/components/NotificationControls.tsx), [`PushActivationCard.tsx`](src/features/settings/components/PushActivationCard.tsx), [`settings-hub.css`](src/styles/settings-hub.css).
+Références : [`NotificationsTab.tsx`](../../src/features/settings/components/NotificationsTab.tsx), [`NotificationControls.tsx`](../../src/features/settings/components/NotificationControls.tsx), [`PushActivationCard.tsx`](../../src/features/settings/components/PushActivationCard.tsx), [`settings-hub.css`](../../src/styles/settings-hub.css).
 
 ### 9.7 Compte, sauvegardes et archives
 
@@ -406,7 +406,7 @@ Le panneau Compte assemble, dans cet ordre, la session du compte (identité et d
 
 Une archive est une ligne avec année scolaire, nombre de classes, taille et date de création, suivie de deux cibles d’icône de 44 px : télécharger et supprimer. L’état vide montre une icône d’archive de 28 px et un titre calme, tandis que le bouton de création reste dans l’en-tête de section. La suppression passe par `ConfirmDialog`; le téléchargement et la création produisent un toast de succès ou d’erreur explicite.
 
-Références : [`AccountDataTab.tsx`](src/features/settings/components/AccountDataTab.tsx), [`AccountTab.tsx`](src/features/settings/components/AccountTab.tsx), [`ArchivesSection.tsx`](src/features/settings/components/ArchivesSection.tsx), [`ImportPlatformModal.tsx`](src/features/settings/ImportPlatformModal.tsx).
+Références : [`AccountDataTab.tsx`](../../src/features/settings/components/AccountDataTab.tsx), [`AccountTab.tsx`](../../src/features/settings/components/AccountTab.tsx), [`ArchivesSection.tsx`](../../src/features/settings/components/ArchivesSection.tsx), [`ImportPlatformModal.tsx`](../../src/features/settings/ImportPlatformModal.tsx).
 
 ## 10. Classes — parcours de création et édition détaillé
 
@@ -439,13 +439,13 @@ Le fichier de style (1 152 lignes au relevé) comprend plusieurs générations d
 
 Le header utilise un dégradé vertical pastel vers transparent; le bouton de fermeture garde 44 px; le corps défile; les actions restent sticky. Le stepper, les boutons et les swatches utilisent des transitions de 150–350 ms et une entrée de contenu de 320 ms avec un déplacement de 10 px. `prefers-reduced-motion` coupe ces transformations et animations. Sous 480 px, le padding horizontal tombe à 16 px et les choix gardent une hauteur minimale de 54 px.
 
-Références : [`CreateClassModal.tsx`](src/features/dashboard/modals/CreateClassModal.tsx), [`createClassModal.css`](src/features/dashboard/modals/createClassModal.css), [`ClassCreationProgress.tsx`](src/features/dashboard/modals/ClassCreationProgress.tsx), [`ClassRosterFields.tsx`](src/features/dashboard/modals/ClassRosterFields.tsx).
+Références : [`CreateClassModal.tsx`](../../src/features/dashboard/modals/CreateClassModal.tsx), [`createClassModal.css`](../../src/features/dashboard/modals/createClassModal.css), [`ClassCreationProgress.tsx`](../../src/features/dashboard/modals/ClassCreationProgress.tsx), [`ClassRosterFields.tsx`](../../src/features/dashboard/modals/ClassRosterFields.tsx).
 
 ### 10.4 Menu d’actions de classe
 
 Le bouton `⋮` (cible 44 px) ouvre une feuille compacte avec titre « Actions de la classe » et une grille de tuiles à deux colonnes : Évaluations, Modifier et Supprimer (uniquement si l’action est permise). Les surfaces sont neutres; les icônes sont dans des pastilles colorées discrètes; Supprimer utilise le ton rose/destructif. Sur tablette tactile, la feuille peut rester limitée à 72 % du viewport. Sur téléphone, la règle globale plein écran sous 768 px prévaut sur cette hauteur demandée. L’action « emploi du temps » n’est pas présente dans ce menu.
 
-Références : [`ClassActionsMenu.tsx`](src/features/dashboard/ClassActionsMenu.tsx), [`classActionsSheet.css`](src/features/dashboard/classActionsSheet.css).
+Références : [`ClassActionsMenu.tsx`](../../src/features/dashboard/ClassActionsMenu.tsx), [`classActionsSheet.css`](../../src/features/dashboard/classActionsSheet.css).
 
 ## 11. Cahier — fiches détaillées des modales d’édition
 
@@ -459,7 +459,7 @@ Cette grande fenêtre (867 lignes TSX, 250 lignes de thème dédié) sert à deu
 
 Les puces ont 220 ms de transition de surface, les boutons spring `500/28`, pression autour de `.94–.97`; la coche de succès se dessine en 280 ms. Les transitions du thème remarque sont supprimées en réduction de mouvement. Couleurs sombres révisées : puce neutre `#242421`, vert en transparence, textarea `#141412`.
 
-Références : [`AssignDateModal.tsx`](src/features/editor/modals/AssignDateModal.tsx), [`AssignDateModal.premium.css`](src/features/editor/modals/AssignDateModal.premium.css), [`paperFormModal.css`](src/features/editor/modals/paperFormModal.css).
+Références : [`AssignDateModal.tsx`](../../src/features/editor/modals/AssignDateModal.tsx), [`AssignDateModal.premium.css`](../../src/features/editor/modals/AssignDateModal.premium.css), [`paperFormModal.css`](../../src/features/editor/modals/paperFormModal.css).
 
 ### 11.2 Ajout / modification de contenu (`ContentModal`)
 
@@ -469,7 +469,7 @@ Deux étapes se partagent la même fenêtre. **Sélection** présente un bandeau
 
 Les surfaces papier utilisent un mélange ivoire très légèrement teinté primaire, bordure sable, liseré supérieur et ombre modérée; en sombre, fond ardoise et liserés réduits. Les champs ont un rayon 12 px. Le contenu de document ou de math garde sa direction détectée et son formatage dédié.
 
-Références : [`ContentModal.tsx`](src/features/editor/modals/ContentModal.tsx), [`ContentFields.tsx`](src/features/editor/modals/ContentFields.tsx), [`ContextualDescriptionEditor.tsx`](src/features/editor/modals/ContextualDescriptionEditor.tsx), [`contextualDescriptionEditor.css`](src/features/editor/modals/contextualDescriptionEditor.css), [`paperFormModal.css`](src/features/editor/modals/paperFormModal.css).
+Références : [`ContentModal.tsx`](../../src/features/editor/modals/ContentModal.tsx), [`ContentFields.tsx`](../../src/features/editor/modals/ContentFields.tsx), [`ContextualDescriptionEditor.tsx`](../../src/features/editor/modals/ContextualDescriptionEditor.tsx), [`contextualDescriptionEditor.css`](../../src/features/editor/modals/contextualDescriptionEditor.css), [`paperFormModal.css`](../../src/features/editor/modals/paperFormModal.css).
 
 ### 11.3 Attribution, numérotation et transfert
 
@@ -479,7 +479,7 @@ Références : [`ContentModal.tsx`](src/features/editor/modals/ContentModal.tsx)
 | **Importer / exporter le cahier** | Segmented Importer / Exporter; Export : tout le cahier ou chapitres sélectionnés, liste cochable, sélection globale et estimation de taille. Import : fichier JSON ou texte collé, résumé du fichier, mode Remplacer / Ajouter, confirmation séparée si remplacement. | Largeur locale 672 px; chargement bloquant pendant import. Erreurs de lecture, validation et restauration sont distinctes; taille et nombre d’éléments sont annoncés. |
 | **Imprimer** | Trois modes si l’historique est disponible (tout / nouveautés / dates choisies), sinon deux; dates sélectionnées, taille texte S/M/L, interligne compact/normal/aéré, visibilité des descriptions, couleur du contenu, numéros de page, en-tête première page/toutes/pages/aucun. | Fenêtre 768 px max; aperçu « imprimante » de 220 px, papier de 196 px; liste de dates limitée à 192 px; bouton Imprimer décrit le nombre de séances. Pendant l’impression, formulaire désactivé et animation de reçu. |
 
-Références : [`ManageLessonsModal.tsx`](src/features/editor/modals/ManageLessonsModal.tsx), [`DataTransferModal.tsx`](src/features/editor/modals/DataTransferModal.tsx), [`PrintModal.tsx`](src/features/editor/modals/PrintModal.tsx), [`PrintModal.css`](src/features/editor/modals/PrintModal.css).
+Références : [`ManageLessonsModal.tsx`](../../src/features/editor/modals/ManageLessonsModal.tsx), [`DataTransferModal.tsx`](../../src/features/editor/modals/DataTransferModal.tsx), [`PrintModal.tsx`](../../src/features/editor/modals/PrintModal.tsx), [`PrintModal.css`](../../src/features/editor/modals/PrintModal.css).
 
 ### 11.4 Analyse pédagogique, date à vérifier et aide à l’emploi du temps
 
@@ -487,7 +487,7 @@ Références : [`ManageLessonsModal.tsx`](src/features/editor/modals/ManageLesso
 - **Relecture de date :** icône alerte ambre de 40 px, titre 16–20 px, date localisée dans la description, liste dédupliquée des avertissements et texte d’orientation; pied Modifier / Confirmer. Confirmer est désactivé si la date n’est pas valide ou si un blocage est présent. Les boutons font 44 px minimum.
 - **Nudge emploi du temps :** titre avec icône calendrier 40 px, phrase contextualisée au nom de la classe, CTA pleine largeur « Ajouter à l’emploi du temps », action secondaire « J’ai compris ». Modal volontairement non dismissable par scrim/Escape/glissement : l’enseignant choisit une des deux actions. L’invite n’est pas bloquante pour l’usage; le choix ignorer est mémorisé par classe et session.
 
-Références : [`DateReviewModal.tsx`](src/features/editor/modals/DateReviewModal.tsx), [`TimetableNudgeModal.tsx`](src/features/editor/modals/TimetableNudgeModal.tsx).
+Références : [`DateReviewModal.tsx`](../../src/features/editor/modals/DateReviewModal.tsx), [`TimetableNudgeModal.tsx`](../../src/features/editor/modals/TimetableNudgeModal.tsx).
 
 ## 12. Évaluations de classe — fenêtres, formulaires et suivis
 
@@ -497,7 +497,7 @@ La feuille occupe jusqu’à 1 152 px sur grand écran et demande 96 % du viewpo
 
 Chaque ligne garde des colonnes de date, nature, numéro, état et actions. Les entrées venant du cahier et les évaluations manuelles sont reliées; les conflits de date sont examinés avant écriture. Les documents attendus/présents et les états de remise utilisent des indications textuelles et des tons sémantiques. Sous 1024 px, les champs sont disposés sur deux lignes et l’en-tête de colonnes disparaît.
 
-Références : [`ClassEvaluationsSheet.tsx`](src/features/evaluations/ClassEvaluationsSheet.tsx), [`DevoirsView.tsx`](src/features/evaluations/DevoirsView.tsx), [`evaluationReference.css`](src/features/evaluations/evaluationReference.css), [`evaluationsBoard.css`](src/features/evaluations/evaluationsBoard.css), [`evaluationsResponsive.css`](src/features/evaluations/evaluationsResponsive.css).
+Références : [`ClassEvaluationsSheet.tsx`](../../src/features/evaluations/ClassEvaluationsSheet.tsx), [`DevoirsView.tsx`](../../src/features/evaluations/DevoirsView.tsx), [`evaluationReference.css`](../../src/features/evaluations/evaluationReference.css), [`evaluationsBoard.css`](../../src/features/evaluations/evaluationsBoard.css), [`evaluationsResponsive.css`](../../src/features/evaluations/evaluationsResponsive.css).
 
 ### 12.2 Modales métier montées par la feuille
 
@@ -514,7 +514,7 @@ Références : [`ClassEvaluationsSheet.tsx`](src/features/evaluations/ClassEvalu
 
 Les dialogues de suivi sont composés par un même cadre `StudentReviewDialog`; titre en serif 16–17 px, contexte en sans-serif 12,5–13 px. Pour un suivi élève, le corps de liste est une pile flex avec scroll interne; les actions de pied restent visibles. Les couleurs de statut sont explicites : vert pour acquis/rendu, ambre pour en cours/à accompagner, bleu pour certains suivis, rouge pour absent/suppression; en mode sombre, les versions sont assombries et le texte est éclairci.
 
-Fichiers principaux : [`DevoirsModals.tsx`](src/features/evaluations/components/DevoirsModals.tsx), [`ManualAssessmentEditor.tsx`](src/features/evaluations/components/ManualAssessmentEditor.tsx), [`EventDateModal.tsx`](src/features/evaluations/components/EventDateModal.tsx), [`StudentReviewDialog.tsx`](src/features/evaluations/components/StudentReviewDialog.tsx), [`StudentNamesEditor.tsx`](src/features/evaluations/components/StudentNamesEditor.tsx), [`NotebookConditionList.tsx`](src/features/evaluations/components/NotebookConditionList.tsx), [`notebookTracking.css`](src/features/evaluations/components/notebookTracking.css).
+Fichiers principaux : [`DevoirsModals.tsx`](../../src/features/evaluations/components/DevoirsModals.tsx), `ManualAssessmentEditor.tsx`, `EventDateModal.tsx`, [`StudentReviewDialog.tsx`](../../src/features/evaluations/components/StudentReviewDialog.tsx), [`StudentNamesEditor.tsx`](../../src/features/evaluations/components/StudentNamesEditor.tsx), [`NotebookConditionList.tsx`](../../src/features/evaluations/components/NotebookConditionList.tsx), [`notebookTracking.css`](../../src/features/evaluations/components/notebookTracking.css).
 
 ### 12.3 Palette de commandes et aperçu de document
 
@@ -522,7 +522,7 @@ La palette de commandes est un overlay distinct de la coque Modal, largeur maxim
 
 Les aperçus professeur et direction utilisent la même composition de document. La page est centrée et limitée à 896 px, dans un cadre `card` bordé; le contenu garde sa direction arabe/latine détectée. L’aperçu professeur propose Imprimer/Fermer dans le pied; celui de la direction est lecture seule, défile jusqu’à 60vh et affiche un état vide si aucune source n’existe.
 
-Références : [`CommandPalette.tsx`](src/components/ui/CommandPalette.tsx), [`DocumentPreview.tsx`](src/components/documents/DocumentPreview.tsx), [`AdminDocumentPreview.tsx`](src/admin/components/AdminDocumentPreview.tsx).
+Références : [`CommandPalette.tsx`](../../src/components/ui/CommandPalette.tsx), [`DocumentPreview.tsx`](../../src/components/documents/DocumentPreview.tsx), [`AdminDocumentPreview.tsx`](../../src/admin/components/AdminDocumentPreview.tsx).
 
 ## 13. Administration — pages de gestion et dialogues
 
@@ -542,7 +542,7 @@ Le détail peut ouvrir :
 - **Import JSON d’un cahier** : cible de classe verrouillée, modes Remplacer/Ajouter, textarea monospace de 8 lignes, limite de taille annoncée, résumé après validation et confirmation destructive avant remplacement.
 - **Aperçu de document** : même moteur que chez le professeur, lecture seule.
 
-Références : [`TeacherDetail.tsx`](src/admin/components/TeacherDetail.tsx), [`ClassRosterModal.tsx`](src/admin/components/ClassRosterModal.tsx), [`ClassJsonImportModal.tsx`](src/admin/components/ClassJsonImportModal.tsx), [`AdminDocumentPreview.tsx`](src/admin/components/AdminDocumentPreview.tsx).
+Références : [`TeacherDetail.tsx`](../../src/admin/components/TeacherDetail.tsx), [`ClassRosterModal.tsx`](../../src/admin/components/ClassRosterModal.tsx), [`ClassJsonImportModal.tsx`](../../src/admin/components/ClassJsonImportModal.tsx), [`AdminDocumentPreview.tsx`](../../src/admin/components/AdminDocumentPreview.tsx).
 
 ### 13.2 Réglages globaux de la direction
 
@@ -551,13 +551,13 @@ Références : [`TeacherDetail.tsx`](src/admin/components/TeacherDetail.tsx), [`
 
 Les cartes administratives utilisent `card`, bordure `border`, rayon 16 px (`rounded-2xl`), ombre courte; titres 24–32 px, aide 14 px, libellés de contrôle 12–14 px. Les états erreurs et succès sont des bandeaux destructif/succès. Les actions principales gardent 44 px. Le sélecteur d’horloge et celui de politique ont un `ConfirmDialog` propre à chaque publication.
 
-Références : [`TimetableClockManager.tsx`](src/admin/components/TimetableClockManager.tsx), [`EvaluationPolicyManager.tsx`](src/admin/components/EvaluationPolicyManager.tsx), [`evaluationPolicy.css`](src/admin/components/evaluationPolicy.css).
+Références : [`TimetableClockManager.tsx`](../../src/admin/components/TimetableClockManager.tsx), [`EvaluationPolicyManager.tsx`](../../src/admin/components/EvaluationPolicyManager.tsx), [`evaluationPolicy.css`](../../src/admin/components/evaluationPolicy.css).
 
 ### 13.3 Liste des étudiants envoyée à une classe
 
 La modale admin de liste de classe utilise une largeur `xl` (jusqu’à 768 px), titre avec icône Élèves 20 px et nom de classe isolé bidi. Le corps donne d’abord le but du partage, puis une zone d’édition multi-lignes, l’explication des séparateurs (`؛` et `;`), le nombre d’élèves, la version publiée et l’aperçu en deux colonnes dès `sm`. Le message d’erreur demeure visible près de l’action. La publication montre Transmettre au professeur et bloque la fermeture pendant l’opération.
 
-Référence : [`ClassRosterModal.tsx`](src/admin/components/ClassRosterModal.tsx).
+Référence : [`ClassRosterModal.tsx`](../../src/admin/components/ClassRosterModal.tsx).
 
 ## 14. Messages, installation PWA et écrans d’état
 
@@ -565,19 +565,19 @@ Référence : [`ClassRosterModal.tsx`](src/admin/components/ClassRosterModal.tsx
 
 Le modal « Message de la direction » est volontairement non dismissable par fermeture standard et bloque son voile pendant l’envoi. Largeur maximale locale 576 px. Titre avec icône de sécurité 40 px, carte de contenu sur primaire à faible opacité, titre 16–18 px et texte 14 px. Le pied peut proposer Répondre puis Accuser réception; en cas d’échec, un message d’erreur est affiché et la confirmation reste à effectuer.
 
-Référence : [`AdminMessageModal.tsx`](src/features/messages/AdminMessageModal.tsx).
+Référence : [`AdminMessageModal.tsx`](../../src/features/messages/AdminMessageModal.tsx).
 
 ### Conversation enseignant
 
 Largeur jusqu’à 672 px. Le formulaire comprend d’abord le choix de classe (ou conversation générale), le champ de message 4 lignes / 1 200 caractères, le compteur, puis Envoyer. L’en-tête indique la réponse citée en cas de réponse directe; l’historique de messages est sous le formulaire. États distincts : non connecté, hors ligne, chargement, erreur, succès, limitation de débit et classe non synchronisée. Les erreurs sont conservées dans le contexte du formulaire et les demandes réseau peuvent être annulées à la fermeture.
 
-Références : [`TeacherConversation.tsx`](src/features/messages/TeacherConversation.tsx), [`conversation.css`](src/features/messages/conversation.css).
+Références : [`TeacherConversation.tsx`](../../src/features/messages/TeacherConversation.tsx), [`conversation.css`](../../src/features/messages/conversation.css).
 
 ### Installation PWA
 
 Fenêtre `sm` (448 px max) avec une icône applicative 40 × 40 px, titre et sous-titre. Deux onglets iOS / Android affichent une liste d’étapes numérotées, pastilles 24 px, cartes bordées à padding 12 px. Le pied empile les actions sur petit écran : « J’ai installé l’application » et Fermer. La plateforme sélectionnée initialise l’onglet correspondant et le suit si la plateforme change.
 
-Référence : [`PwaInstallModal.tsx`](src/features/assistant/PwaInstallModal.tsx).
+Référence : [`PwaInstallModal.tsx`](../../src/features/assistant/PwaInstallModal.tsx).
 
 ### États de chargement, confirmation et erreurs
 
@@ -586,7 +586,7 @@ Référence : [`PwaInstallModal.tsx`](src/features/assistant/PwaInstallModal.tsx
 - Import/export, édition documentaire, synchronisation et publication utilisent des états occupé, erreur et succès distincts; la plupart bloquent leur CTA pendant l’écriture et conservent les valeurs saisies en cas d’échec.
 - La fermeture d’une modale imbriquée restitue le focus au déclencheur du parent; Escape est traité par le dialogue actif, sauf lorsque `blockDismiss` est activé.
 
-Références : [`EditorModals.tsx`](src/features/editor/EditorModals.tsx), [`confirm-dialog.tsx`](src/components/ui/confirm-dialog.tsx), [`modal-bottom-sheet.tsx`](src/components/ui/modal-bottom-sheet.tsx), [`modal-motion.css`](src/components/ui/modal-motion.css).
+Références : [`EditorModals.tsx`](../../src/features/editor/EditorModals.tsx), [`confirm-dialog.tsx`](../../src/components/ui/confirm-dialog.tsx), [`modal-bottom-sheet.tsx`](../../src/components/ui/modal-bottom-sheet.tsx), [`modal-motion.css`](../../src/components/ui/modal-motion.css).
 
 ## 15. Index des gros fichiers examinés
 
@@ -594,21 +594,21 @@ Le nombre de lignes est un ordre de grandeur du dépôt au moment de ce relevé;
 
 | Fichier | Lignes env. | Périmètre UX couvert ici |
 |---|---:|---|
-| [`createClassModal.css`](src/features/dashboard/modals/createClassModal.css) | 1 152 | Thèmes de couleurs, header, wizard, choix, groupe, swatches, édition, roster, responsive et motion. |
-| [`TeacherDetail.tsx`](src/admin/components/TeacherDetail.tsx) | 1 395 | Détail enseignant, onglets, classes et actions admin imbriquées. |
-| [`CreateClassModal.tsx`](src/features/dashboard/modals/CreateClassModal.tsx) | 789 | Parcours cycle/niveau/filière/détails, édition identité/élèves, validation et suppressions. |
-| [`AssignDateModal.tsx`](src/features/editor/modals/AssignDateModal.tsx) | 867 | Date, remarque, activités, rappels de devoirs, documents, warnings et enregistrement. |
-| [`DevoirsView.tsx`](src/features/evaluations/DevoirsView.tsx) | 712 | Feuille d’évaluation, groupes accordéon, lignes, dates, documents, actions et conflits. |
-| [`ContentModal.tsx`](src/features/editor/modals/ContentModal.tsx) | 550 | Sélection de type, insertion contextualisée et formulaires d’édition. |
-| [`notebookTracking.css`](src/features/evaluations/components/notebookTracking.css) | 907 | Recherche, liste, progression, statuts par élève, pieds sticky et adaptation sombre. |
-| [`evaluationReference.css`](src/features/evaluations/evaluationReference.css) | 907 | Coque d’évaluation, lignes, tableau, actions et variations compactes. |
-| [`EventDateModal.tsx`](src/features/evaluations/components/EventDateModal.tsx) | 460 | Date unique/plage, raccourcis, mois, calendrier, aperçu et actions. |
-| [`DevoirsModals.tsx`](src/features/evaluations/components/DevoirsModals.tsx) | 419 | Montage et contenu des modales de devoirs, élèves, documents et suppressions. |
-| [`PrintModal.tsx`](src/features/editor/modals/PrintModal.tsx) | 427 | Modes, dates, rendu papier, préférences et état d’impression. |
-| [`ManageLessonsModal.tsx`](src/features/editor/modals/ManageLessonsModal.tsx) | 394 | Numérotation, visibilité, contenus ordonnés et suppression. |
-| [`EvaluationPolicyManager.tsx`](src/admin/components/EvaluationPolicyManager.tsx) | 436 | Politique d’évaluation, aperçus, publication et confirmation. |
-| [`DataTransferModal.tsx`](src/features/editor/modals/DataTransferModal.tsx) | 392 | Sélection/export, import JSON, modes d’écriture et confirmation. |
-| [`modal-motion.css`](src/components/ui/modal-motion.css) | 299 | Tokens de surface, breakpoints, plein écran, glass, scroll et animation. |
+| [`createClassModal.css`](../../src/features/dashboard/modals/createClassModal.css) | 1 152 | Thèmes de couleurs, header, wizard, choix, groupe, swatches, édition, roster, responsive et motion. |
+| [`TeacherDetail.tsx`](../../src/admin/components/TeacherDetail.tsx) | 1 395 | Détail enseignant, onglets, classes et actions admin imbriquées. |
+| [`CreateClassModal.tsx`](../../src/features/dashboard/modals/CreateClassModal.tsx) | 789 | Parcours cycle/niveau/filière/détails, édition identité/élèves, validation et suppressions. |
+| [`AssignDateModal.tsx`](../../src/features/editor/modals/AssignDateModal.tsx) | 867 | Date, remarque, activités, rappels de devoirs, documents, warnings et enregistrement. |
+| [`DevoirsView.tsx`](../../src/features/evaluations/DevoirsView.tsx) | 712 | Feuille d’évaluation, groupes accordéon, lignes, dates, documents, actions et conflits. |
+| [`ContentModal.tsx`](../../src/features/editor/modals/ContentModal.tsx) | 550 | Sélection de type, insertion contextualisée et formulaires d’édition. |
+| [`notebookTracking.css`](../../src/features/evaluations/components/notebookTracking.css) | 907 | Recherche, liste, progression, statuts par élève, pieds sticky et adaptation sombre. |
+| [`evaluationReference.css`](../../src/features/evaluations/evaluationReference.css) | 907 | Coque d’évaluation, lignes, tableau, actions et variations compactes. |
+| `EventDateModal.tsx` | 460 | Date unique/plage, raccourcis, mois, calendrier, aperçu et actions. |
+| [`DevoirsModals.tsx`](../../src/features/evaluations/components/DevoirsModals.tsx) | 419 | Montage et contenu des modales de devoirs, élèves, documents et suppressions. |
+| [`PrintModal.tsx`](../../src/features/editor/modals/PrintModal.tsx) | 427 | Modes, dates, rendu papier, préférences et état d’impression. |
+| [`ManageLessonsModal.tsx`](../../src/features/editor/modals/ManageLessonsModal.tsx) | 394 | Numérotation, visibilité, contenus ordonnés et suppression. |
+| [`EvaluationPolicyManager.tsx`](../../src/admin/components/EvaluationPolicyManager.tsx) | 436 | Politique d’évaluation, aperçus, publication et confirmation. |
+| [`DataTransferModal.tsx`](../../src/features/editor/modals/DataTransferModal.tsx) | 392 | Sélection/export, import JSON, modes d’écriture et confirmation. |
+| [`modal-motion.css`](../../src/components/ui/modal-motion.css) | 299 | Tokens de surface, breakpoints, plein écran, glass, scroll et animation. |
 
 Les modules plus courts listés dans les références des sections précédentes complètent l’inventaire par responsabilité. Les feuilles partagées (`modal-motion.css`, tokens de thème, typographie et navigation) sont la référence prioritaire lorsqu’un composant local paraît déclarer une valeur différente.
 

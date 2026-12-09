@@ -17,7 +17,7 @@
 - `src/features/editor/EditorModals.tsx` : le workflow d’analyse ne reçoit plus le callback de validation calendrier ; il reste disponible pour les saisies de dates qui en ont besoin.
 - `src/components/curriculum/CurriculumProgressLabel.tsx` : un résumé court, sans avertissement technique ; couleur de texte `foreground/80`.
 - `src/components/curriculum/OfficialCurriculumModal.tsx` : association facultative et sauvegarde inchangées ; suppression de la liste secondaire du programme. Les noms officiels restent uniquement dans le sélecteur où le professeur réalise explicitement ses correspondances.
-- `docs/previews/dual-progress-bar.svg` : aperçu vectoriel illustratif reprenant les tokens du thème bleu existant (40 % de progression, repère à 70 %), pas une capture d’un compte utilisateur.
+- `docs/audits/previews/dual-progress-bar.svg` : aperçu vectoriel illustratif reprenant les tokens du thème bleu existant (40 % de progression, repère à 70 %), pas une capture d’un compte utilisateur.
 
 ## Vérification et limites
 

@@ -80,6 +80,6 @@ export const messages: Record<string, string> = {
   'evaluations.doc.syntaxList': 'لائحة مرقّمة (LaTeX)',
   'evaluations.doc.syntaxDisplayMath': 'صيغة في وسط سطرها',
   'evaluations.doc.helpHtml': 'وسوم HTML المقبولة: {tags} — تُترجم إلى تنسيق الدفتر. أما الوسم المجهول فيبقى نصاً ظاهراً: لا يُنفَّذ أي رمز.',
-  'evaluations.doc.helpGuide': 'الترقيم: اكتب «1.» أو «2.» أو «\\item»، والأسئلة الفرعية بالتضمين (a. ثم i.). الدليل الكامل في docs/guide-contenue.md.',
+  'evaluations.doc.helpGuide': 'الترقيم: اكتب «1.» أو «2.» أو «\\item»، والأسئلة الفرعية بالتضمين (a. ثم i.). الدليل الكامل في docs/guides/guide-contenue.md.',
   'evaluations.selectedClassTracking': 'متابعة القسم المحدد',
 };

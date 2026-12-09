@@ -80,6 +80,6 @@ export const messages: Record<string, string> = {
   'evaluations.doc.syntaxList': 'liste numérotée (LaTeX)',
   'evaluations.doc.syntaxDisplayMath': 'formule centrée sur sa ligne',
   'evaluations.doc.helpHtml': 'Balises HTML acceptées : {tags} — elles sont traduites vers la mise en forme du carnet. Une balise inconnue reste affichée telle quelle : aucun code n’est exécuté.',
-  'evaluations.doc.helpGuide': 'Numérotation : écrivez « 1. », « 2. » ou « \\item » ; les sous-questions s’écrivent par imbrication (a., b. puis i., ii.). Le guide complet est dans docs/guide-contenue.md.',
+  'evaluations.doc.helpGuide': 'Numérotation : écrivez « 1. », « 2. » ou « \\item » ; les sous-questions s’écrivent par imbrication (a., b. puis i., ii.). Le guide complet est dans docs/guides/guide-contenue.md.',
   'evaluations.selectedClassTracking': 'Suivi de la classe sélectionnée',
 };

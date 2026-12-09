@@ -46,18 +46,17 @@ La grille `timetable` est la source de vérité de l’emploi du temps. Les `sch
 | `src/domain/` | Modules métier par domaine : calendrier, classes, curriculum, cahier, évaluations et notifications |
 | `src/infrastructure/` | Stockage, synchronisation, push, notifications locales et impression |
 | `src/components/` | UI partagée : navigation, support et typographie |
-| `src/hooks/`, `src/state/` | État React partagé ; les hooks propres à un écran restent dans sa feature |
-| `src/lib/`, `src/platform/` | Outils communs et intégration aux appareils |
-| `src/constants/`, `src/types/index.ts`, `src/i18n/` | Types, constantes, traductions et contexte de langue |
+| `src/hooks/`, `src/state/` | Hooks et état React partagés (contextes, store) ; les hooks propres à un écran restent dans sa feature |
+| `src/lib/`, `src/platform/` | Outils communs, configuration (`lib/config/`) et intégration aux appareils |
+| `src/constants/`, `src/types/`, `src/i18n/` | Types, constantes, traductions et contexte de langue |
 | `src/admin/` | Interface d’administration, compilée séparément |
 | `src/styles/` | Styles globaux : thème, jetons de design et animations |
 | `api/` | Fonctions serverless, authentification, Redis et push |
-| `server/` | Serveur local ; simulations des API dans `server/dev/` |
-| `build/` | Budget des bundles et plugins Vite |
-| `tests/` | Suites de tests et leurs lanceurs |
-| `scripts/` | Validation, benchmarks, génération d’assets et aperçus de développement |
-| `public/` | Contenus officiels, calendrier, guide et icônes |
-| `docs/` | Architecture, guides, exploitation, audits et analyses documentaires |
+| `tests/` | Suites par domaine : `domain/`, `ui/`, `design/`, `platform/`, `cloud/` ; lanceurs à la racine |
+| `scripts/` | `server/` (serveur local et API simulées), `vite/` (plugins et budgets), `quality/` (garde-fous, baselines, benchmarks), `validation/`, `firebase/`, `assets/`, `previews/` (bancs d’aperçu et captures), `auto_commitv2.ps1` |
+| `public/` | Contenus officiels, calendrier, guide et icônes (chemins publics stables) |
+| `assets/` | Sources de la marque et vitrines |
+| `docs/` | Feuille de route, architecture, spécifications, guides, exploitation et audits |
 
 L’alias `@/` pointe vers `src/`. Les API restent à la racine pour leur découverte par Vercel. Les chemins publics, les clés de stockage et les routes de l’application restent stables.
 

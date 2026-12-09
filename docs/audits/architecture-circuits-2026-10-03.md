@@ -42,4 +42,4 @@ Les journaux, empreintes, `release.json`, `validation.json` et capture sont cons
 5. La sauvegarde vérifiée est `firestore-only` : conserver séparément Firebase Authentication et les secrets. Les sauvegardes gérées/PITR restent dans le périmètre d'exploitation décrit par [l'audit Firebase](firebase-connections-2026-10-03.md).
 6. La vérification IAM des clés du compte de service répond HTTP 403. Ce contrôle ne permet pas de confirmer la révocation de la clé anciennement partagée ; le propriétaire doit vérifier cette révocation dans IAM. La nouvelle clé privée n'est jamais affichée ni embarquée.
 
-Voir [l'architecture des circuits](../architecture/architecture.md) et [les procédures Android](../operations/android.md).
+Voir [l'architecture des circuits](../architecture/architecture.md).

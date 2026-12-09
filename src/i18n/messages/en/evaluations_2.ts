@@ -80,6 +80,6 @@ export const messages: Record<string, string> = {
   'evaluations.doc.syntaxList': 'numbered list (LaTeX)',
   'evaluations.doc.syntaxDisplayMath': 'formula centred on its own line',
   'evaluations.doc.helpHtml': 'Accepted HTML tags: {tags} — they are translated into the notebook formatting. An unknown tag stays visible as text: no code is executed.',
-  'evaluations.doc.helpGuide': 'Numbering: write “1.”, “2.” or “\\item”; sub-questions are written by nesting (a., b. then i., ii.). The full guide is in docs/guide-contenue.md.',
+  'evaluations.doc.helpGuide': 'Numbering: write “1.”, “2.” or “\\item”; sub-questions are written by nesting (a., b. then i., ii.). The full guide is in docs/guides/guide-contenue.md.',
   'evaluations.selectedClassTracking': 'Tracking for the selected class',
 };

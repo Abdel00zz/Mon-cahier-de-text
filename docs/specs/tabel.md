@@ -23,7 +23,7 @@ colonnes imprimées et les formules KaTeX conservent leur composition.
 
 Pour les formes de données, voir [le modèle JSON](json.md). Pour le papier,
 voir [l’impression](peint.md). Pour les évaluations, voir
-[le contrat de capture](docs/architecture/workflow-evaluations.md).
+[le contrat de capture](../architecture/workflow-evaluations.md).
 
 Vocabulaire employé :
 
@@ -77,7 +77,7 @@ date. Chaque cellule a un seul métier.
 La clé de ligne sert à retrouver une position dans l’arbre. L’identité
 persistante d’une évaluation ou d’une activité sert à retrouver son suivi
 après une modification de date ou un déplacement. Le rendu, la recherche et
-l’impression partagent le parcours de [`lessonRows.ts`](src/domain/notebook/lessonRows.ts).
+l’impression partagent le parcours de [`lessonRows.ts`](../../src/domain/notebook/lessonRows.ts).
 
 ## 2. La carte des gestes
 
@@ -217,8 +217,8 @@ La date peut contenir plusieurs jours.
 La date et la remarque couvrent la hauteur du groupe. Dans une fusion par
 date, les contenus restent distincts, séparés par des pointillés dans leur
 colonne. Dans une fusion par contenu, l’intitulé commun n’apparaît qu’une fois.
-Le regroupement est une projection de [`tableRows.ts`](src/domain/notebook/tableRows.ts)
-et de [`SessionGroupRow.tsx`](src/features/editor/SessionGroupRow.tsx).
+Le regroupement est une projection de [`tableRows.ts`](../../src/domain/notebook/tableRows.ts)
+et de [`SessionGroupRow.tsx`](../../src/features/editor/SessionGroupRow.tsx).
 
 ---
 
@@ -313,7 +313,7 @@ La feuille « Contrôle continu et activités » reçoit ces entrées pour les
 suivre. La capture parcourt tout le document, y compris les blocs imbriqués,
 indépendamment de la recherche et des lignes montées à l’écran. Les critères
 de détection et les cas sans date sont dans
-[le contrat de capture](docs/architecture/workflow-evaluations.md#4-flux-et-sens-des-écritures).
+[le contrat de capture](../architecture/workflow-evaluations.md#4-flux-et-sens-des-écritures).
 
 ### 6.3 Documents de séance
 
@@ -521,7 +521,7 @@ prime sur le calcul. Les structures ont leur propre repère de plan.
 séance est le texte de la troisième colonne. **ACT** identifie un item du
 cours. La capture des activités à suivre utilise les blocs et remarques
 décrits au §6.2. Les sigles et teintes viennent de
-[`type-keys.ts`](src/constants/type-keys.ts).
+[`type-keys.ts`](../../src/constants/type-keys.ts).
 
 ### 12.2 Alignements et éléments sans badge
 
@@ -540,8 +540,8 @@ décrits au §6.2. Les sigles et teintes viennent de
 Le bord de lecture correspond au début de la ligne, à gauche en LTR et à
 droite en RTL. La direction des titres et remarques suit leur texte, et les
 numéros sont isolés pour garder leur ordre. Voir
-[`ContentRenderer.tsx`](src/features/editor/ContentRenderer.tsx) et
-[`editor-surface.css`](src/styles/editor-surface.css).
+[`ContentRenderer.tsx`](../../src/features/editor/ContentRenderer.tsx) et
+[`editor-surface.css`](../../src/styles/editor-surface.css).
 
 Le filet vertical entre Contenu et Remarque reste continu, y compris pour
 les lignes non datées. Les icônes de date et de remarque vides sont grises

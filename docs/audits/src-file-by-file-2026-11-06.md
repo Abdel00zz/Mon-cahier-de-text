@@ -6,7 +6,7 @@
 
 > **Mise à jour post-audit :** `src/i18n/messages.ts`, `src/types/index.ts` et
 > `src/components/typography/textFormat.ts` ont depuis été découpés en modules
-> (voir [Workflow qualité](../quality/workflow.md)). Le présent tableau reste
+> (voir [Workflow qualité](quality/workflow.md)). Le présent tableau reste
 > la photographie de l’instantané 16:21:13 et sert de référence historique.
 
 > Le dossier `src/` a été modifié par un autre processus pendant l’audit
@@ -86,8 +86,8 @@ déconnexion rejette avant le changement d’espace, et l’utilisateur peut res
 connecté localement. Même problème pour `deleteAccount`, après une suppression
 serveur déjà effectuée.
 
-- Fichier : [`AuthContext.tsx:334`](../../src/contexts/AuthContext.tsx#L334) et
-  [`AuthContext.tsx:387`](../../src/contexts/AuthContext.tsx#L387).
+- Fichier : [`AuthContext.tsx:334`](../../src/state/AuthContext.tsx#L334) et
+  [`AuthContext.tsx:387`](../../src/state/AuthContext.tsx#L387).
 - Correction : écriture et restauration du drapeau en *best effort* ; la
   fermeture de session et le nettoyage local continuent même si le stockage est
   indisponible.

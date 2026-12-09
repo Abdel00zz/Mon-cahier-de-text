@@ -609,8 +609,8 @@ du titre de l'activité (la liste des élèves reste consultable dans la fiche d
 
 | Sujet | Document |
 | --- | --- |
-| Importer un programme au format JSON | [`GUIDE_CREATION_CONTENUS_JSON_FR.md`](GUIDE_CREATION_CONTENUS_JSON_FR.md) |
-| Architecture, dossiers, conventions | [`architecture/architecture.md`](architecture/architecture.md) |
-| Prendre en main l'application | [`guides/`](guides/) |
+| Importer un programme au format JSON | [Contenus JSON](contenus-json-fr.md) |
+| Architecture, dossiers, conventions | [`architecture/architecture.md`](../architecture/architecture.md) |
+| Prendre en main l'application | [`guides/`](./) |
 
 > **Surlignage `==texte==`** : les deux `==` doivent être seuls et coller le texte (`==mot==`). Un `==` entouré d'espaces, ou une suite de trois `=` ou plus, reste du texte : `x == y` et `a === b` s'affichent tels quels. Dans l'éditeur, le bouton de surlignage retire le surlignage s'il existe déjà, sans jamais empiler de `====`.
