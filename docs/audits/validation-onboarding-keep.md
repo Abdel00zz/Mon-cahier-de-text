@@ -34,7 +34,7 @@ Date : 31 août 2026.
 ## Validation locale
 
 - **51 tests automatisés réussis** : 12 nouveaux tests onboarding / conservation / checklist, 15 espaces de compte, 6 authentification / UI, 18 règles de création de classes.
-- Commande : `node --import tsx --test tests/test-onboarding-keep.ts tests/test-account-workspace.ts tests/test-auth-ui.ts tests/test-class-creation.ts`.
+- Commande : `node --import tsx --test tests/platform/test-onboarding-keep.ts tests/cloud/test-account-workspace.ts tests/cloud/test-auth-ui.ts tests/domain/test-class-creation.ts`.
 - Contrôles d’architecture TypeScript, parité i18n et compilation de production.
 - Navigateur avec les vrais composants, providers, dashboard et éditeur ; stockage isolé **en mémoire** et réponses API simulées. Aucune classe ni aucun compte réel modifié.
 - Essai → classe collège → titre arabe → changement FR/AR → inscription fictive → reprise à l’étape 4 → fin sans horaires → dashboard → titre inchangé dans l’éditeur.

@@ -33,7 +33,7 @@
 
 ## Validation effectuée
 
-- Dix-huit tests automatisés : `node --import tsx --test tests/test-class-creation.ts`.
+- Dix-huit tests automatisés : `node --import tsx --test tests/domain/test-class-creation.ts`.
 - `npm run lint`, `npm run check:i18n` et compilation de production.
 - Tests navigateur avec composants réels et données de scénario, sans modifier les classes du professeur : collège seul, liste des cycles, lycée, prépa/PCSI, modification de matière conservée, saisie préservée pendant les rafraîchissements, navigation de l’onboarding et sortie facultative.
 - Paramètres : simulation d’une modification externe pendant l’ouverture ; enregistrer le nom conserve l’établissement et le thème reçus.
@@ -60,7 +60,7 @@ Les tests navigateur ont utilisé une page de test temporaire, retirée après v
 ### Validation complémentaire
 
 - **39 tests automatisés réussis** : 15 pour les espaces par compte et la liaison serveur, 6 pour l’authentification/UI, 18 pour la création de classes.
-- `node --import tsx --test tests/test-account-workspace.ts tests/test-auth-ui.ts tests/test-class-creation.ts`.
+- `node --import tsx --test tests/cloud/test-account-workspace.ts tests/cloud/test-auth-ui.ts tests/domain/test-class-creation.ts`.
 - `npm run check:architecture`, `npm run check:i18n` et `npm run build`.
 - Navigateur, vrais providers/composants avec stockage **en mémoire** et réponses API simulées : session expirée → compte B vide ; création B ; retours A/B restaurant les classes respectives ; déconnexion/reconnexion conservant le profil enregistré.
 - Réponses GET et POST de A volontairement retardées, puis délivrées après passage à B : classe B et versions de sa file d’attente inchangées. Le simulateur ignore volontairement l’annulation réseau pour éprouver aussi les garde-fous de réponse.

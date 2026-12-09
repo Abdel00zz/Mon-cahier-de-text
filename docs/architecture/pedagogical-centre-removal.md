@@ -36,5 +36,5 @@ Les anciennes clés de journal et d’alertes restent compatibles avec les sauve
 - `npm test` : 762 tests de domaine/intégration locale et 230 tests de composants réussis.
 - `npm run check` : secrets, données, TypeScript/architecture, API, code inutilisé, traductions et compilation web réussis.
 - Compilation Android web réussie ; le module principal passe d’environ 374 Ko à 341 Ko dans les sorties Vite observées. Ce gain de taille ne constitue pas une mesure de fluidité sur appareil.
-- Tests ajoutés sur les deux destinations FR/AR/EN, les anciennes URL, les identifiants mal encodés et les classes absentes. La couverture de fusion des suivis élèves entre appareils est conservée dans `tests/test-evaluation-record-sync.ts`.
+- Tests ajoutés sur les deux destinations FR/AR/EN, les anciennes URL, les identifiants mal encodés et les classes absentes. La couverture de fusion des suivis élèves entre appareils est conservée dans `tests/cloud/test-evaluation-record-sync.ts`.
 - Les deux bancs de prévisualisation compilent. La vérification visuelle locale a été bloquée par la politique de sécurité de l’outil navigateur ; aucun test visuel sur appareil réel n’est revendiqué.

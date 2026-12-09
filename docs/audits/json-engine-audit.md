@@ -38,4 +38,4 @@ La validation de sauvegarde contrôle les structures nécessaires au cahier ; el
 
 ## Vérification
 
-`tests/test-json-pipeline.ts` couvre les enveloppes, faux doublons, budgets, encodage, corruption, refus des versions inconnues, restauration interrompue et émission de synchronisation après réussite. Les tests existants de l’éditeur et de l’import administrateur vérifient aussi la conservation des lignes libres, dates et sens RTL.
+`tests/domain/test-json-pipeline.ts` couvre les enveloppes, faux doublons, budgets, encodage, corruption, refus des versions inconnues, restauration interrompue et émission de synchronisation après réussite. Les tests existants de l’éditeur et de l’import administrateur vérifient aussi la conservation des lignes libres, dates et sens RTL.

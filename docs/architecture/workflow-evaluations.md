@@ -4,7 +4,7 @@
 > `src/domain/evaluations/evaluationIdentity.ts`,
 > `src/domain/evaluations/notebookSyncBridge.ts`,
 > `src/features/editor/modals/ContentTypePicker.tsx` et
-> `tests/test-evaluations-capture.ts` (la règle de mise à jour pointe ce
+> `tests/domain/test-evaluations-capture.ts` (la règle de mise à jour pointe ce
 > fichier de tests).
 
 ## Principes

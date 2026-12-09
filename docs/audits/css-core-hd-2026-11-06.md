@@ -92,7 +92,7 @@ Nettoyages associés :
 
 ## 7. Vérifications
 
-- `tests/test-palette-contrast.ts` : **12/12**.
+- `tests/design/test-palette-contrast.ts` : **12/12**.
 - `tests/run-editor-tests.mjs` (dont contrats CSS, typographie, cartes,
   paramètres, impression) : **324/324**.
 - `npm run build` : ✅ 3 788 modules, budgets respectés.

@@ -25,7 +25,7 @@ Upstash Redis), application web installable (PWA) avec Web Push.
 
 - Le contrat tableau ↔ évaluations :
   [`workflow-evaluations.md`](./workflow-evaluations.md) — il évolue dans le
-  même lot que `notebookSyncBridge.ts` et `tests/test-evaluations-capture.ts`.
+  même lot que `notebookSyncBridge.ts` et `tests/domain/test-evaluations-capture.ts`.
 - La trajectoire backend Rust, noyau partagé et front moderne :
   [`rust-migration-plan.md`](./rust-migration-plan.md) — phases, critères
   d'arrêt et périmètre exclu.

@@ -57,7 +57,7 @@ Les cahiers locaux (`localStorage`) ne sont jamais touchés.
 
 ## 5. Vérifications
 
-- `tests/test-error-boundary.ui.ts` : 6 tests (langue unique, figure, actions,
+- `tests/ui/test-error-boundary.ui.ts` : 6 tests (langue unique, figure, actions,
   diagnostic module/stockage/réseau, arabe/anglais, détails repliés, réparation
   en cours).
 - `tests/run-editor-tests.mjs` : **327/327**.

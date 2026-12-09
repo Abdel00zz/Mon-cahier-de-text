@@ -422,7 +422,7 @@ léger si l'on préfère garder des routes HTTP classiques.
 |---|---|
 | Lanceurs `tests/run-all.mjs`, `tsx` + `node --test` | **Vitest** (unitaire) + **Playwright** (E2E/UI) |
 
-`tests/test-workspace-navigation.ui.ts` suggère déjà une suite UI ; Playwright
+`tests/ui/test-workspace-navigation.ui.ts` suggère déjà une suite UI ; Playwright
 l'unifierait avec des parcours visuels (dont un passage en émulation mobile).
 
 ### 10.8 À ne pas remplacer (déjà le bon choix)

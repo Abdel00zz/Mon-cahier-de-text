@@ -76,7 +76,7 @@ Cette section décrit le dernier ajustement demandé. Les sections suivantes res
 ## Validation effectuée
 
 - **63 tests automatisés réussis** : espaces de comptes, authentification, règles de classe, onboarding, routes d’entrée, gestes, dates et défaut typographique.
-- Commande : `npx tsx --test tests/test-account-workspace.ts tests/test-auth-ui.ts tests/test-class-creation.ts tests/test-onboarding-keep.ts tests/test-entry-flow.ts`.
+- Commande : `npx tsx --test tests/cloud/test-account-workspace.ts tests/cloud/test-auth-ui.ts tests/domain/test-class-creation.ts tests/platform/test-onboarding-keep.ts tests/platform/test-entry-flow.ts`.
 - TypeScript avec règles d’architecture ; audit i18n : 1 013 clés dans chaque langue, aucune différence ni clé appelée manquante ; compilation de production et vérification des espaces Git.
 - Navigateur : composants réels, stockage isolé en mémoire et API simulées. Aucun compte ni cahier réel créé ou modifié. Les fichiers de recette temporaires sont retirés après vérification.
 - Parcours : classe collège groupe `٣` → titre `الدوال العددية` → changement FR/AR → inscription fictive → dashboard direct → ouverture du cahier avec titre inchangé. Le groupe `٠` est refusé. Modifier la préparation conserve le groupe 3 et le titre.

@@ -91,14 +91,14 @@ npm run check
 - `check:i18n` impose la parité FR/EN/AR et l'absence de clé utilisée sans traduction.
 - `check:headers` vérifie que `vercel.json` conserve HSTS, CSP et les autres en-têtes de sécurité.
 - `check:bundle` compare le poids gzippé de `dist/assets` aux budgets de `scripts/validation/check-bundle-budget.mjs`.
-- `npm test` lance toutes les suites TypeScript, dont les tests de rendu de l’éditeur. Le test PowerShell du script de publication se lance séparément : `pwsh -File tests/test-auto-commit.ps1`.
+- `npm test` lance toutes les suites TypeScript, dont les tests de rendu de l’éditeur. Le test PowerShell du script de publication se lance séparément : `pwsh -File tests/cloud/test-auto-commit.ps1`.
 - `build` produit les entrées enseignant et administration ainsi que le service worker.
 - `check` exécute toute la chaîne de qualité, y compris les traductions, avec une seule vérification TypeScript. La même chaîne est rejouée par l’intégration continue (`.github/workflows/ci.yml`) ; voir [docs/architecture/infrastructure.md](docs/architecture/infrastructure.md).
 
 La publication s'effectue par `./scripts/auto_commitv2.ps1` : verrou local récupérable, blocage des secrets,
 vérification des motifs de conflit, message de commit déduit des fichiers, puis push sans force-push.
 Voir `./scripts/auto_commitv2.ps1 -Help` pour les modes `-DryRun`, `-Doctor`, `-Recover` et `-NoPush`.
-Son comportement est couvert par `tests/test-auto-commit.ps1` : synchronisation par rebase avec
+Son comportement est couvert par `tests/cloud/test-auto-commit.ps1` : synchronisation par rebase avec
 changements locaux, conflit de rebase (abandon propre, aucun marqueur, aucun stash) et diagnostic.
 
 ## Technologies

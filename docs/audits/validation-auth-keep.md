@@ -17,8 +17,8 @@ Tests automatisés :
 ```sh
 npm run lint
 npm run check:i18n
-npx tsx tests/test-auth-ui.ts
-npx tsx tests/test-class-creation.ts
+npx tsx tests/cloud/test-auth-ui.ts
+npx tsx tests/domain/test-class-creation.ts
 npm run build
 ```
 

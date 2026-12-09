@@ -46,7 +46,7 @@ Règles de Material Design appliquées (documentation officielle consultée le
 | Accent / carte (repère non textuel) | 4,84:1 | 4,81:1 |
 
 Toutes les paires passent AA ; les valeurs sont verrouillées par
-`tests/test-palette-contrast.ts`, qui lit les jetons réels de
+`tests/design/test-palette-contrast.ts`, qui lit les jetons réels de
 `src/styles/index.css` et recalcule les rapports.
 
 ## Défauts corrigés
@@ -72,12 +72,12 @@ Toutes les paires passent AA ; les valeurs sont verrouillées par
    : aucun n'était utilisé, tous portaient des couleurs hors palette.
 7. **Numéro de classe** : chiffre à l'encre (noir chaud en clair, ivoire en
    sombre), contour couleur carte sur les quatre côtés, teinte par ton et
-   définition CSS concurrente supprimées (`tests/test-class-number-ink.ui.ts`).
+   définition CSS concurrente supprimées (`tests/ui/test-class-number-ink.ui.ts`).
    Dans la **liste**, le chiffre est pleinement opaque ; sur la **carte**, le grand
    filigrane reste un repère de fond : il passe de 8 % à **50 %** (38 % en nuit)
    avec un **filet plein de 2 px** à la couleur de la carte et
    `paint-order: stroke fill` (le filet passe derrière le chiffre) — des chiffres
-   francs, sans écraser le titre (`tests/test-palette-contrast.ts`).
+   francs, sans écraser le titre (`tests/design/test-palette-contrast.ts`).
 8. **Écran de lancement** : le fond natif était resté `#faf9f5` dans
    `capacitor.config.ts`, `styles.xml` et l'icône adaptative, alors que le thème
    clair descend à `#f2f0e8` ; un `values-night/styles.xml` à `#201f1d` évite
@@ -112,9 +112,9 @@ en bas à droite, encre du thème et filet couleur carte.
 
 ## Vérifications
 
-`tests/test-palette-contrast.ts` (10 tests : paires WCAG, repères non textuels,
+`tests/design/test-palette-contrast.ts` (10 tests : paires WCAG, repères non textuels,
 étagement de profondeur, encres d'aplat, encre et contour des numéros de classe,
 parité de l'écran de lancement avec la palette, accord entre l'accent natif et la
-charte) et `tests/test-class-number-ink.ui.ts` (5 tests) rejoignent la suite.
+charte) et `tests/ui/test-class-number-ink.ui.ts` (5 tests) rejoignent la suite.
 `npm run lint`, `npm run check:architecture`, `npm run check:unused`,
 `npm run check:i18n`, `npm test` et `npm run build` passent.

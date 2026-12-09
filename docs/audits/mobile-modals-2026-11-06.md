@@ -36,8 +36,8 @@ Les variables `--modal-visible-height`, `--modal-visible-top` et `--modal-keyboa
 
 ## Vérification
 
-- `tests/test-mobile-layout.ts` : carte flottante, largeur, rayon.
-- `tests/test-modal-motion.ts` : socle, verre, réduction de mouvement.
+- `tests/platform/test-mobile-layout.ts` : carte flottante, largeur, rayon.
+- `tests/platform/test-modal-motion.ts` : socle, verre, réduction de mouvement.
 - Suite UI : 327 tests.
 
 ## Effet liquid
