@@ -111,7 +111,7 @@ React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Lucide, Immer, KaTeX, Vercel
 - Synchronisation par classe et travail hors ligne.
 - Notifications web push avec validation centralisée des types.
 - Contrôle des motifs de conflit non résolus et des fichiers sensibles par le script de publication (`scripts/auto_commitv2.ps1`).
-- Budget de 320 kB par chunk non compressé (`build/optimization.ts`) ; les écrans lourds, les modales et KaTeX sont chargés à la demande.
+- Budget de 320 kB par chunk non compressé (`scripts/vite/optimization.ts`) ; les écrans lourds, les modales et KaTeX sont chargés à la demande.
 - `npm run analyze` publie la taille réelle de chaque chunk et **échoue** au-delà du budget : c'est le garde-fou budgétaire du projet.
 - Aucun script analytics tiers n'est embarqué : le premier affichage ne dépend d'aucune mesure réseau externe.
 
