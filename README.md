@@ -95,9 +95,9 @@ npm run check
 - `build` produit les entrées enseignant et administration ainsi que le service worker.
 - `check` exécute toute la chaîne de qualité, y compris les traductions, avec une seule vérification TypeScript. La même chaîne est rejouée par l’intégration continue (`.github/workflows/ci.yml`) ; voir [docs/architecture/infrastructure.md](docs/architecture/infrastructure.md).
 
-La publication s'effectue par `./auto_commitv2.ps1` : verrou local récupérable, blocage des secrets,
+La publication s'effectue par `./scripts/auto_commitv2.ps1` : verrou local récupérable, blocage des secrets,
 vérification des motifs de conflit, message de commit déduit des fichiers, puis push sans force-push.
-Voir `./auto_commitv2.ps1 -Help` pour les modes `-DryRun`, `-Doctor`, `-Recover` et `-NoPush`.
+Voir `./scripts/auto_commitv2.ps1 -Help` pour les modes `-DryRun`, `-Doctor`, `-Recover` et `-NoPush`.
 Son comportement est couvert par `tests/test-auto-commit.ps1` : synchronisation par rebase avec
 changements locaux, conflit de rebase (abandon propre, aucun marqueur, aucun stash) et diagnostic.
 
@@ -111,7 +111,7 @@ React 19, TypeScript, Vite, Tailwind CSS, Radix UI, Lucide, Immer, KaTeX, Vercel
 - Mots de passe hachés avec `scrypt`.
 - Synchronisation par classe et travail hors ligne.
 - Notifications web push avec validation centralisée des types.
-- Contrôle des motifs de conflit non résolus et des fichiers sensibles par le script de publication (`auto_commitv2.ps1`).
+- Contrôle des motifs de conflit non résolus et des fichiers sensibles par le script de publication (`scripts/auto_commitv2.ps1`).
 - Budget de 320 kB par chunk non compressé (`build/optimization.ts`) ; les écrans lourds, les modales et KaTeX sont chargés à la demande.
 - `npm run analyze` publie la taille réelle de chaque chunk et **échoue** au-delà du budget : c'est le garde-fou budgétaire du projet.
 - Aucun script analytics tiers n'est embarqué : le premier affichage ne dépend d'aucune mesure réseau externe.

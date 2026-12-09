@@ -217,7 +217,7 @@ toute sortie.
 
 | Étape | Outil | Effet |
 |---|---|---|
-| Commit local | `auto_commitv2.ps1` | Verrou récupérable, blocage des secrets, contrôle des motifs de conflit, message déduit, push **sans force-push** |
+| Commit local | `scripts/auto_commitv2.ps1` | Verrou récupérable, blocage des secrets, contrôle des motifs de conflit, message déduit, push **sans force-push** |
 | Qualité | `npm run check` | Secrets, en-têtes HTTP, données, architecture, API, inutilisés, i18n, build, budget de bundle |
 | TypeScript | `npm run lint` | `tsc --noEmit` |
 | Architecture | `check:architecture` | Interdit dépendances domaine→React, imports d'écrans dans les primitives UI, imports client→API privées |

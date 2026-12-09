@@ -53,7 +53,7 @@ taille, les cycles et le code mort sont **bloquants**.
 
 ## 3. Cliquet de taille
 
-`quality/file-size-baseline.json` contient les fichiers historiques au-delà de
+`scripts/quality/baselines/file-size-baseline.json` contient les fichiers historiques au-delà de
 400 lignes avec leur hauteur actuelle.
 
 - un fichier **non listé** qui dépasse 400 lignes → échec ;

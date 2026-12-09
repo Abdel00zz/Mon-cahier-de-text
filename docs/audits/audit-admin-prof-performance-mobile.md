@@ -32,14 +32,14 @@ Résultat de la passe de rectification. Un finding s'est révélé être un **fa
 | **F-03** | Accusé de message non atomique | **Corrigé** | `handleAcknowledge` (`api/messages.ts`) **et** `handleNotifyTeacher` (`api/admin.ts`) partagent la révision de compte |
 | **F-04** | Snapshot lié au 1er lot | **Faux positif — invalidé** | Si le 1er lot échoue, la boucle s'arrête, `pushedIds` reste vide et `clearPendingWork` n'est **pas** appelé : le travail demeure sale et le push suivant renvoie un snapshot recalculé. Aucune perte de donnée. |
 | **F-05** | Override admin sans sortie | **Ouvert — décision produit** | Cohérent avec « la direction possède l'identité ». À trancher explicitement plutôt qu'à corriger par défaut. |
-| **F-06** | Duplication du mock de dev | **Ouvert** | `server/index.ts` conserve sa réimplémentation, non couverte par `test:admin-sync`. |
+| **F-06** | Duplication du mock de dev | **Ouvert** | `scripts/server/index.ts` conserve sa réimplémentation, non couverte par `test:admin-sync`. |
 | **F-07** | `pushEnabled` ambigu | **Clos — documentaire** | Le type `TeacherSnapshot.notifyPrefs` et `assertValidTeacherSnapshot` le prévoient explicitement : c'est une remontée **en lecture seule** vers l'admin. Commentaires clarifiés dans `src/types.ts` et `src/infrastructure/sync/syncSettings.ts`. |
 | **F-08** | Budget non bloquant | **Corrigé** | En mode `analyze`, le plugin appelle `this.error` au-delà de 320 kB. |
 | **F-09** | `analyze` sans analyseur | **Corrigé** | En mode `analyze`, rapport trié `[bundle-size]` par chunk, **sans nouvelle dépendance**. |
 | **F-10** | Orientation liée au viewport | **Clos** | `useDevice` s'appuie sur `screen.orientation` (stable sous clavier virtuel). `useOrientation`, jamais consommé, a été supprimé le 17/09/2026 : l'orientation n'est plus lue en JavaScript, seules les media queries CSS et `OrientationNudge` la portent. |
 | **F-11** | Haptique vs `sessionVibration` | **Clos — intentionnel** | `sessionVibration` ne régit que les rappels de séance. Les retours de boutons relèvent du confort d'interface ; leur portée est désormais explicitée dans `src/types.ts`. |
 | **F-12** | `[]` alloué à chaque rendu | **Corrigé** | Constante `NO_DESCRIPTION_TYPES` dans `src/features/editor/MainTable.tsx`. |
-| **F-13** | `devApiMockPlugin` fantôme | **Corrigé** | `src/config/features.ts` référence `setupMockApi` (`server/index.ts`). |
+| **F-13** | `devApiMockPlugin` fantôme | **Corrigé** | `src/config/features.ts` référence `setupMockApi` (`scripts/server/index.ts`). |
 | **F-14** | Analytics annoncées, absentes | **Corrigé** | Mentions retirées de `README.md` et `docs/architecture/architecture.md`. |
 | **F-15** | 220 kB (doc) vs 320 kB (code) | **Corrigé** | `README.md` aligné sur `CHUNK_WARN_LIMIT_KB = 320`. |
 | **F-16** | `npm run analyze` inopérant | **Corrigé** | Voir F-08 et F-09. |
@@ -74,7 +74,7 @@ Résultat de la passe de rectification. Un finding s'est révélé être un **fa
 
 | # | Incohérence |
 |---|---|
-| **F-13** | `devApiMockPlugin` cité comme existant dans `vite.config.ts` — **il n'existe pas** (le mock réel est `setupMockApi` dans `server/index.ts`) |
+| **F-13** | `devApiMockPlugin` cité comme existant dans `vite.config.ts` — **il n'existe pas** (le mock réel est `setupMockApi` dans `scripts/server/index.ts`) |
 | **F-14** | Analytics annoncées dans `README.md` et `ARCHITECTURE.md` — **aucune trace dans le code** |
 | **F-15** | Budget de chunk : `README.md` annonce **220 kB**, `build/optimization.ts` applique **320 kB** |
 | **F-16** | `npm run analyze` existe sans analyseur ni branche `mode === 'analyze'` |
@@ -192,7 +192,7 @@ flowchart LR
 2. **F-03 — Accusé de message non atomique** ✅ : `handleAcknowledge` lit la liste complète, modifie une entrée, réécrit le tableau entier. Un message poussé par l'admin entre la lecture et l'écriture est **perdu**.
 3. **F-04 — Snapshot conditionné au premier lot** ✅ : le snapshot n'est transmis qu'avec `isFirst`. Un échec du premier lot laisse la vue admin figée sur un état ancien, sans signal.
 4. **F-05 — Override de classe sans sortie** ✅ : rien ne permet au professeur de récupérer la main sur une classe administrée. Une affectation admin est définitive.
-5. **F-06 — Duplication `server/index.ts` ↔ `api/`** ✅ : le mock de développement réimplémente `adminClassOverrides` et `adminLessonsUpdatedAt` (`server/index.ts:176-227`, `361-456`). Ces chemins ne sont **pas** couverts par `test:admin-sync`, qui teste `api/` → divergence possible entre dev et production.
+5. **F-06 — Duplication `scripts/server/index.ts` ↔ `api/`** ✅ : le mock de développement réimplémente `adminClassOverrides` et `adminLessonsUpdatedAt` (`scripts/server/index.ts:176-227`, `361-456`). Ces chemins ne sont **pas** couverts par `test:admin-sync`, qui teste `api/` → divergence possible entre dev et production.
 6. **F-07 — `pushEnabled` contradictoire** ✅ : déclaré « propre à l'appareil, exclu de la synchronisation cloud » (`src/types.ts`, `src/infrastructure/sync/syncSettings.ts`), mais inclus dans `notifyPrefs` de `computeTeacherSnapshot` (`src/domain/curriculum/progression.ts:132`) et donc poussé vers `admin:snapshots`.
 
 ---
@@ -405,7 +405,7 @@ Le snapshot n'est donc jamais perdu : il est renvoyé tel quel à la tentative s
 
 | # | Finding | Preuve | Recommandation |
 |---|---|---|---|
-| F-06 | Duplication admin/sync dans `server/index.ts` non couverte par `test:admin-sync` | ✅ `server/index.ts:176-227`, `361-456` | Étendre `test:admin-sync` au mock, ou faire consommer les handlers réels par le serveur de dev |
+| F-06 | Duplication admin/sync dans `scripts/server/index.ts` non couverte par `test:admin-sync` | ✅ `scripts/server/index.ts:176-227`, `361-456` | Étendre `test:admin-sync` au mock, ou faire consommer les handlers réels par le serveur de dev |
 | F-07 | `pushEnabled` poussé vers l'admin malgré sa nature « appareil » | ✅ `src/domain/curriculum/progression.ts:132` | Décider : soit le retirer de `notifyPrefs`, soit l'assumer et lever l'ambiguïté documentaire |
 | F-08 | Le budget de chunk n'échoue jamais | ✅ `vite.config.ts:23-31` (`this.warn`) | Ajouter un mode `--strict-budget` qui fait échouer la CI |
 | F-09 | `npm run analyze` inopérant | ✅ `package.json:11` | Ajouter `rollup-plugin-visualizer` + branche `mode === 'analyze'` |
@@ -417,7 +417,7 @@ Le snapshot n'est donc jamais perdu : il est renvoyé tel quel à la tentative s
 
 | # | Incohérence | Preuve | Correction |
 |---|---|---|---|
-| F-13 | `devApiMockPlugin` inexistant | ✅ `src/config/features.ts:7` | Référencer `setupMockApi` (`server/index.ts:23`) |
+| F-13 | `devApiMockPlugin` inexistant | ✅ `src/config/features.ts:7` | Référencer `setupMockApi` (`scripts/server/index.ts:23`) |
 | F-14 | Analytics annoncées, absentes | ✅ `README.md:90`, `ARCHITECTURE.md:158` | Retirer la mention ou implémenter |
 | F-15 | Budget : 220 kB (doc) vs 320 kB (code) | ✅ `README.md` vs `build/optimization.ts` | Aligner le README sur la constante |
 | F-16 | Script `analyze` sans analyseur | ✅ `package.json:11` | Idem F-09 |

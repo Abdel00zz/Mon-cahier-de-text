@@ -317,11 +317,11 @@ function Get-ConflictMarkers([string[]]$Files) {
 function Assert-ReadyToCommit {
     $pending = Test-PendingOperation
     if ($pending) {
-        throw "Une operation $pending est en cours dans le depot. Terminez-la, ou lancez .\auto_commitv2.ps1 -Recover pour voir les options."
+        throw "Une operation $pending est en cours dans le depot. Terminez-la, ou lancez .\scripts/auto_commitv2.ps1 -Recover pour voir les options."
     }
     $unmerged = @(Get-UnmergedPaths)
     if ($unmerged.Count -gt 0) {
-        throw "Fichiers non fusionnes :`n  $($unmerged -join "`n  ")`nResolvez-les puis relancez (ou .\auto_commitv2.ps1 -Recover)."
+        throw "Fichiers non fusionnes :`n  $($unmerged -join "`n  ")`nResolvez-les puis relancez (ou .\scripts/auto_commitv2.ps1 -Recover)."
     }
     $markers = @(Get-ConflictMarkers (Get-ChangedPaths))
     if ($markers.Count -gt 0) {
@@ -915,7 +915,7 @@ function Invoke-Recover {
 
 function Show-Help {
     Write-Host ''
-    Write-Host 'auto_commitv2.ps1 [options] [message]'
+    Write-Host 'scripts/auto_commitv2.ps1 [options] [message]'
     Write-Host ''
     Write-Host 'Cible'
     Write-Host '  -Branch <nom>          branche cible (active par defaut ; creee si HEAD est detache)'
@@ -1110,13 +1110,13 @@ try {
 } catch {
     Write-Host "`n[ERREUR] $($_.Exception.Message)" -ForegroundColor Red
     Write-Host 'Aucun force-push n a ete execute.' -ForegroundColor Yellow
-    Write-Host 'Diagnostic : .\auto_commitv2.ps1 -Doctor   |   Recuperation : .\auto_commitv2.ps1 -Recover' -ForegroundColor Yellow
+    Write-Host 'Diagnostic : .\scripts/auto_commitv2.ps1 -Doctor   |   Recuperation : .\scripts/auto_commitv2.ps1 -Recover' -ForegroundColor Yellow
     $script:ExitCode = 1
 } finally {
     # Filet de securite : si le script s'arrete alors que le commit temporaire est en place,
     # les changements de l'utilisateur sont rendus a l'arbre de travail.
     if ($script:WipActive) {
-        try { Restore-Changes $true } catch { Write-Warn 'Commit temporaire a defaire a la main : .\auto_commitv2.ps1 -Recover' }
+        try { Restore-Changes $true } catch { Write-Warn 'Commit temporaire a defaire a la main : .\scripts/auto_commitv2.ps1 -Recover' }
     }
     Release-Lock
     Stop-Log

@@ -1,4 +1,4 @@
-# Test de non-regression du script de publication (auto_commitv2.ps1).
+# Test de non-regression du script de publication (scripts/auto_commitv2.ps1).
 #
 # Trois scenarios reels dans un depot jetable sous tmp/ :
 #   1. commit local + commit distant en avance  -> rebase puis commit, sans stash ;
@@ -11,7 +11,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$script = Join-Path $root 'auto_commitv2.ps1'
+$script = Join-Path $root 'scripts/auto_commitv2.ps1'
 $work = Join-Path $root 'tmp\auto-commit-test'
 $origin = Join-Path $work 'origin.git'
 $lab = Join-Path $work 'lab'
@@ -134,8 +134,8 @@ Assert-True ($doctor -match '1 distant\(s\)') 'l ecart distant est compte'
 
 Write-Host ''
 if ($script:Failures -eq 0) {
-    Write-Host 'auto_commitv2.ps1 : tous les scenarios passent.' -ForegroundColor Green
+    Write-Host 'scripts/auto_commitv2.ps1 : tous les scenarios passent.' -ForegroundColor Green
     exit 0
 }
-Write-Host "auto_commitv2.ps1 : $($script:Failures) verification(s) en echec." -ForegroundColor Red
+Write-Host "scripts/auto_commitv2.ps1 : $($script:Failures) verification(s) en echec." -ForegroundColor Red
 exit 1

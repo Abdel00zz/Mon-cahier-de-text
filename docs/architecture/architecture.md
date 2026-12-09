@@ -17,7 +17,7 @@ Upstash Redis), application web installable (PWA) avec Web Push.
   calendar, notify, official-events) + `api/_lib/` (validation, Firebase
   Admin, Redis, écriture atomique, auth scrypt + cookie HttpOnly).
 - `server/` — serveur de développement Express avec API mockée
-  (`server/dev/mockApi.ts`).
+  (`scripts/server/mockApi.ts`).
 - `public/sw.js` — service worker (précache, réécrit au build par
   `scripts/vite/pwa-offline-assets.ts`).
 

@@ -2,7 +2,7 @@
 /**
  * Garde-fou de taille : aucun fichier de code ne doit dépasser 400 lignes.
  *
- * La dette existante est gelée dans `quality/file-size-baseline.json` : un
+ * La dette existante est gelée dans `scripts/quality/baselines/file-size-baseline.json` : un
  * fichier déjà au-dessus peut seulement rétrécir ; un nouveau fichier au-delà
  * de 400 lignes échoue immédiatement. `--update` abaisse les plafonds et
  * supprime les entrées devenues conformes (cliquet).
@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const BASELINE = path.join(ROOT, 'quality', 'file-size-baseline.json');
+const BASELINE = path.join(ROOT, 'scripts', 'quality', 'baselines', 'file-size-baseline.json');
 const OUTPUT = path.join(ROOT, 'artifacts', 'quality', 'file-size.json');
 const MAX_LINES = 400;
 const EXTENSIONS = new Set(['.ts', '.tsx', '.css']);
