@@ -20,6 +20,7 @@ const TOKENISED = [
   'src/components/navigation/navigation.css',
   'src/features/editor/modals/paperFormModal.css',
   'src/features/settings/components/services.css',
+  'src/features/dashboard/dashboardBackdrop.css',
 ];
 
 /** `#abc` hors masques (`#000` d'un `linear-gradient` de masque), `rgb()`, `hsl(12 …)` littéral. */

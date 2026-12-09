@@ -1,0 +1,94 @@
+/* ── Fond du tableau de bord : dégradé maillé lent ─────────────────────────
+   Neutre teinté (AGENTS.md §9.2) : chaque halo ne dépasse pas quelques pour cent
+   de la couleur du thème en son centre et s'éteint vers le bord. Seul
+   `transform` est animé (compositeur), sur des cycles de 28 à 40 s. */
+.dashboard-backdrop {
+  --mesh-a: color-mix(in oklab, hsl(var(--primary)) 11%, transparent);
+  --mesh-b: color-mix(in oklab, hsl(var(--chart-4)) 8%, transparent);
+  --mesh-c: color-mix(in oklab, hsl(var(--chart-2)) 6%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+/* Grain statique très léger : il diffuse les derniers paliers du dégradé (tramage). */
+.dashboard-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: .045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+.dark .dashboard-backdrop::after { opacity: .06; }
+.dark .dashboard-backdrop {
+  /* Mode sombre : intensité réduite et désaturée vers le fond. */
+  /* L'ambre virerait au brun sur un fond sombre : le troisième halo reste froid. */
+  --mesh-a: color-mix(in oklab, color-mix(in oklab, hsl(var(--primary)) 75%, hsl(var(--background))) 12%, transparent);
+  --mesh-b: color-mix(in oklab, color-mix(in oklab, hsl(var(--chart-4)) 75%, hsl(var(--background))) 9%, transparent);
+  --mesh-c: color-mix(in oklab, color-mix(in oklab, hsl(var(--primary)) 60%, hsl(var(--chart-4))) 6%, transparent);
+}
+/* Épure est monochrome : la nuance vient de l'accent froid du thème. */
+:root[data-palette='epure'] .dashboard-backdrop {
+  --mesh-a: color-mix(in oklab, hsl(var(--chart-4)) 9%, transparent);
+}
+.dashboard-backdrop__halo {
+  position: absolute;
+  width: 64vmax;
+  height: 64vmax;
+  border-radius: 9999px;
+  /* Atténuation douce (plusieurs paliers) : pas d'anneaux visibles sur un écran 8 bits. */
+  background: radial-gradient(closest-side,
+    var(--halo) 0%,
+    color-mix(in oklab, var(--halo) 70%, transparent) 30%,
+    color-mix(in oklab, var(--halo) 38%, transparent) 58%,
+    color-mix(in oklab, var(--halo) 12%, transparent) 82%,
+    transparent 100%);
+  will-change: transform;
+  animation: dashboard-mesh-a 34s ease-in-out infinite alternate;
+}
+.dashboard-backdrop__halo--a { --halo: var(--mesh-a); top: -24vmax; inset-inline-start: -16vmax; }
+.dashboard-backdrop__halo--b {
+  --halo: var(--mesh-b);
+  bottom: -28vmax;
+  inset-inline-end: -20vmax;
+  animation-name: dashboard-mesh-b;
+  animation-duration: 40s;
+}
+.dashboard-backdrop__halo--c {
+  --halo: var(--mesh-c);
+  top: 28%;
+  inset-inline-start: 38%;
+  width: 46vmax;
+  height: 46vmax;
+  animation-name: dashboard-mesh-c;
+  animation-duration: 28s;
+}
+@keyframes dashboard-mesh-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(9vmax, 6vmax, 0) scale(1.12); }
+}
+@keyframes dashboard-mesh-b {
+  from { transform: translate3d(0, 0, 0) scale(1.06); }
+  to { transform: translate3d(-8vmax, -7vmax, 0) scale(.94); }
+}
+@keyframes dashboard-mesh-c {
+  from { transform: translate3d(-6vmax, 4vmax, 0) scale(.92); }
+  to { transform: translate3d(5vmax, -5vmax, 0) scale(1.1); }
+}
+@media (max-width: 639px) {
+  .dashboard-backdrop__halo { width: 82vmax; height: 82vmax; }
+  .dashboard-backdrop__halo--c { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-backdrop__halo { animation: none; will-change: auto; }
+}
+@media print {
+  .dashboard-backdrop { display: none; }
+}
+@media (forced-colors: active) {
+  .dashboard-backdrop { display: none; }
+}

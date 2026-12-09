@@ -32,6 +32,7 @@ import { TabBar, TabType } from '../components/navigation/TabBar';
 import { MobileTabBar } from '../components/navigation/MobileTabBar';
 import { NAV_COPY } from '../components/navigation/navigationConfig';
 import { DeferredMount } from '../components/ui/DeferredMount';
+import { DashboardBackdrop } from '../features/dashboard/DashboardBackdrop';
 import { markCurrentSessionHandled, sessionClaimedByClass } from '../infrastructure/notifications/currentSessionNavigation';
 import { teachesSeveralSubjects } from '../domain/classes/subjectScope';
 import { teacherDisplayName } from '../domain/classes/teacherIdentity';
@@ -315,6 +316,7 @@ const App: React.FC = () => {
       /* Un seul canvas couvre le contenu, la navigation et les gouttières. */
       data-dashboard-surface={backgroundView === 'dashboard' && !isAuthView && !isBooting ? 'true' : undefined}
     >
+      {backgroundView === 'dashboard' && !isAuthView && !isBooting && <DashboardBackdrop />}
       {showNavigation && (
         <TabBar
           activeTab={activeTab}
