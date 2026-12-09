@@ -2,7 +2,7 @@ import type { AppConfig } from '@/types';
 
 export type PrintMode = 'new' | 'all' | 'custom';
 export type PrintHeaderMode = 'first' | 'all' | 'none';
-export type PrintTextSize = 's' | 'm' | 'l';
+export type PrintTextSize = 's' | 'm' | 'l' | 'xl';
 export type PrintLineSpacing = 'compact' | 'normal' | 'aere';
 export interface PrintOptions {
   pageNumbers: boolean;

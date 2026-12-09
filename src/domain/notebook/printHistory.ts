@@ -14,7 +14,7 @@
 
 /** Dernières préférences de mise en page choisies pour l'impression d'une classe. */
 export interface PrintPrefs {
-    textSize: 's' | 'm' | 'l';
+    textSize: 's' | 'm' | 'l' | 'xl';
     lineSpacing: 'compact' | 'normal' | 'aere';
     pageNumbers: boolean;
     colorContent?: boolean;
@@ -56,7 +56,7 @@ export const normalizePrintPrefs = (value: unknown): PrintPrefs | undefined => {
     if (typeof value !== 'object' || value === null) return undefined;
     const prefs = value as Partial<PrintPrefs>;
     if (typeof prefs.pageNumbers !== 'boolean') return undefined;
-    const textSize = prefs.textSize === 's' || prefs.textSize === 'l' ? prefs.textSize : 'm';
+    const textSize = prefs.textSize === 's' || prefs.textSize === 'l' || prefs.textSize === 'xl' ? prefs.textSize : 'm';
     const lineSpacing = prefs.lineSpacing === 'compact' || prefs.lineSpacing === 'aere' ? prefs.lineSpacing : 'normal';
     const headerMode = prefs.headerMode === 'all' || prefs.headerMode === 'none' ? prefs.headerMode : 'first';
     return { textSize, lineSpacing, pageNumbers: prefs.pageNumbers, headerMode,

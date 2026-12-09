@@ -90,6 +90,7 @@ label.print-setting-row { cursor: pointer; }
 .dark .print-preview-sheet { background: hsl(48 10% 92%); --pp-ink: hsl(60 3% 15% / .22); --pp-strong: hsl(60 3% 15% / .5); }
 .print-preview-sheet[data-size='s'] { --pp-bar: 2.5px; }
 .print-preview-sheet[data-size='l'] { --pp-bar: 4px; }
+.print-preview-sheet[data-size='xl'] { --pp-bar: 4.5px; }
 .print-preview-sheet[data-spacing='compact'] { --pp-gap: 3px; }
 .print-preview-sheet[data-spacing='aere'] { --pp-gap: 8px; }
 .print-preview-sheet i { display: block; height: var(--pp-bar); border-radius: 2px; background: var(--pp-ink); transition: width 200ms var(--pm-ease), height 200ms var(--pm-ease); }

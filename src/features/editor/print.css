@@ -44,7 +44,7 @@
     grid-template-columns: 1.75em minmax(0, 1fr);
     align-items: center !important;
     column-gap: 0.48em !important;
-    font-size: calc(var(--print-size-body) * 1.05 * var(--print-fill));
+    font-size: calc(var(--print-size-body) * 1.05 * var(--print-fill-type));
     font-weight: 700;
     color: var(--print-ink);
     line-height: 1.25;
@@ -72,7 +72,7 @@
     grid-template-columns: 1.55em minmax(0, 1fr);
     align-items: center !important;
     column-gap: 0.35em !important;
-    font-size: calc(var(--print-size-cell) * 1.03 * var(--print-fill));
+    font-size: calc(var(--print-size-cell) * 1.03 * var(--print-fill-type));
     font-weight: 700; color: var(--print-ink); line-height: 1.28;
 }
 .print-document .editor-type-subsection > bdi {
@@ -92,7 +92,7 @@
     grid-template-columns: 1.55em minmax(0, 1fr);
     align-items: center !important;
     column-gap: 0.32em !important;
-    font-size: calc(var(--print-size-cell) * var(--print-fill));
+    font-size: calc(var(--print-size-cell) * var(--print-fill-type));
     font-weight: 600; font-style: italic; color: #374151; line-height: 1.28;
 }
 .print-document .editor-type-subsubsection > bdi {
@@ -113,7 +113,7 @@
     column-gap: 5.5pt; row-gap: 2pt;
     align-items: baseline;
     padding: 0.5pt 0 !important; text-indent: 0 !important;
-    line-height: calc(var(--print-spacing-line) * var(--print-fill));
+    line-height: var(--print-line);
 }
 .print-document .print-lesson-item.editor-indent-1 { margin-inline-start: var(--editor-indent-1) !important; }
 .print-document .print-lesson-item.editor-indent-2 { margin-inline-start: var(--editor-indent-2) !important; }
@@ -164,11 +164,22 @@
 
 .print-document {
     --print-fill: 1;
-    font-size: calc(var(--print-size-body) * var(--print-fill));
+    /* L'équilibrage des pages (`balancePrintLayout`) agit surtout sur l'AIR :
+       les tailles de caractère ne bougent que de -6 % à +5 %, pour que
+       « Petit / Normal / Grand / Très grand » restent ce que l'enseignant a
+       choisi ; l'interligne ne descend jamais sous 1,2 (1,32 en arabe),
+       en deçà duquel jambages et signes se touchent. */
+    --print-fill-type: clamp(0.94, var(--print-fill), 1.05);
+    --print-line: max(1.2, calc(var(--print-spacing-line) * var(--print-fill)));
+    font-size: calc(var(--print-size-body) * var(--print-fill-type));
     margin: 0;
     padding: 0;
     background: white !important;
-    line-height: calc(var(--print-spacing-line) * var(--print-fill));
+    line-height: var(--print-line);
+}
+.print-document:is([dir='rtl'], [lang='ar']),
+.print-document :is([dir='rtl'], [lang='ar']) {
+    --print-line: max(1.32, calc(var(--print-spacing-line) * var(--print-fill)));
 }
 .print-document,
 .print-document * {
@@ -244,8 +255,8 @@
     padding-block: calc(var(--print-cell-block, 3pt) * var(--print-fill));
     vertical-align: top;
     text-align: start;
-    font-size: calc(var(--print-size-cell) * var(--print-fill));
-    line-height: calc(var(--print-spacing-line) * var(--print-fill));
+    font-size: calc(var(--print-size-cell) * var(--print-fill-type));
+    line-height: var(--print-line);
 }
 
 .print-table th {
@@ -272,13 +283,13 @@
 .print-col-content { width: 67.9%; }
 .print-col-remark {
     width: 19.6%;
-    font-size: calc(var(--print-size-description) * var(--print-fill));
+    font-size: calc(var(--print-size-description) * var(--print-fill-type));
     color: #4b5563;
     overflow-wrap: anywhere;
 }
 .print-table td.print-col-date,
 .print-date-text {
-    font-size: calc(var(--print-size-cell) * 0.9 * var(--print-fill));
+    font-size: calc(var(--print-size-cell) * 0.9 * var(--print-fill-type));
 }
 
 /* Une séance datée s'ouvre sous un filet : il est tracé par la ligne qui la
@@ -326,7 +337,7 @@
 }
 .print-session-chapter-item .font-bold,
 .print-session-chapter-item .font-extrabold {
-    font-size: calc(var(--print-size-chapter) * var(--print-fill)) !important;
+    font-size: calc(var(--print-size-chapter) * var(--print-fill-type)) !important;
     font-weight: bold !important;
     color: var(--print-ink) !important;
 }

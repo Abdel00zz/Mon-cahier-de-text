@@ -62,7 +62,7 @@ export const PrintModal: React.FC<PrintModalProps> = ({
   const subtitle = !historyKnown ? t('print.historyShort') : lastPrintedDay ? t('print.lastPrinted', { date: lastPrintedDay }) : t('print.neverPrinted');
 
   const lower = (value: string) => locale === 'ar' ? value : value.toLocaleLowerCase(locale);
-  const sizeLabel = { s: t('print.small'), m: t('print.normal'), l: t('print.large') }[options.textSize];
+  const sizeLabel = { s: t('print.small'), m: t('print.normal'), l: t('print.large'), xl: t('print.extraLarge') }[options.textSize];
   const spacingLabel = { compact: t('print.compact'), normal: t('print.normal'), aere: t('print.airy') }[options.lineSpacing];
   const headerLabel = { first: t('print.firstPage'), all: t('print.allPages'), none: t('print.noHeader') }[options.headerMode];
   const layoutSummary = [
@@ -103,7 +103,7 @@ export const PrintModal: React.FC<PrintModalProps> = ({
             <AccordionContent className="print-settings-list">
               <PrintSettingRow label={t('print.textSize')} control={
                 <Segmented<PrintTextSize> value={options.textSize} ariaLabel={t('print.textSize')} onChange={value => setOption('textSize', value)} options={[
-                  { value: 's', label: t('print.small') }, { value: 'm', label: t('print.normal') }, { value: 'l', label: t('print.large') },
+                  { value: 's', label: t('print.small') }, { value: 'm', label: t('print.normal') }, { value: 'l', label: t('print.large') }, { value: 'xl', label: t('print.extraLarge') },
                 ]} />
               } />
               <PrintSettingRow label={t('print.lineSpacing')} hint={t('print.spacingHint')} control={

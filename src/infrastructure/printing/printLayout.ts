@@ -1,11 +1,12 @@
 import type { CSSProperties } from 'react';
 import type { PrintPrefs } from './printMeta';
 
-/* Tailles par palier : usage interne au module (aucun écran ne les lit seules). */
+/* Tailles par palier (corps du texte : 9, 10, 11, 12 pt), usage interne au module. */
 const PRINT_TEXT_SIZES = {
   s: { body: '9pt', cell: '8.5pt', description: '8pt', chapter: '11pt' },
   m: { body: '10pt', cell: '9.5pt', description: '9pt', chapter: '12pt' },
   l: { body: '11pt', cell: '10.5pt', description: '10pt', chapter: '13pt' },
+  xl: { body: '12pt', cell: '11.5pt', description: '11pt', chapter: '14pt' },
 } as const;
 const SPACINGS = {
   compact: { line: 1.25, cellPad: '1.5pt 4pt', cellBlock: '1.5pt', itemGap: '1.5pt' },

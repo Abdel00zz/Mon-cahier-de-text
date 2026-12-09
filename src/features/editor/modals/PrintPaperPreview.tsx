@@ -4,7 +4,7 @@ import type { PrintOptions } from './printModalTypes';
 
 /** Teintes des étiquettes de l'aperçu, dans l'ordre des familles du cahier. */
 const TONES = ['blue', 'red', 'green', 'green', 'red', 'blue', 'green'] as const;
-const ROWS_BY_DENSITY: Record<string, number> = { 'compact-s': 7, 'compact-m': 6, 'normal-s': 6, 'normal-m': 5, 'aere-s': 5, 'compact-l': 5, 'normal-l': 4, 'aere-m': 4, 'aere-l': 3 };
+const ROWS_BY_DENSITY: Record<string, number> = { 'compact-s': 7, 'compact-m': 6, 'normal-s': 6, 'normal-m': 5, 'aere-s': 5, 'compact-l': 5, 'normal-l': 4, 'aere-m': 4, 'aere-l': 3, 'compact-xl': 4, 'normal-xl': 3, 'aere-xl': 3 };
 
 /**
  * Première page du document, en miniature : chaque réglage se voit avant de

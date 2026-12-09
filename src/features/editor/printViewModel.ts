@@ -25,7 +25,7 @@ export interface PrintViewProps {
     /** en-tête administratif : première page (défaut), toutes les pages ou masqué */
     headerMode?: PrintHeaderMode;
     /** taille du texte imprimé (modale d'impression) */
-    textSize?: 's' | 'm' | 'l';
+    textSize?: 's' | 'm' | 'l' | 'xl';
     /** aération des lignes (modale d'impression) */
     lineSpacing?: 'compact' | 'normal' | 'aere';
     /** composition virtuelle hors écran, jamais imprimée (calcul des pages précédentes) */

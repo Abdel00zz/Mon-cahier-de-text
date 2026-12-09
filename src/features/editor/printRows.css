@@ -16,7 +16,7 @@
 .print-chapter-row .font-extrabold {
     /* Chapitres et évaluations : la voix des titres du style choisi, comme à l'écran. */
     font-family: var(--font-display);
-    font-size: calc(var(--print-size-chapter) * var(--print-fill)) !important;
+    font-size: calc(var(--print-size-chapter) * var(--print-fill-type)) !important;
     font-weight: bold !important;
     color: var(--print-ink) !important;
     letter-spacing: 0.01em;
@@ -111,13 +111,13 @@
     font-family: var(--content-font-latin), Arial, sans-serif;
 }
 /* Tighten content spacing inside content column */
-.print-col-content p { margin: 0 0 calc(2px * var(--print-fill)) 0; line-height: calc(var(--print-spacing-line) * var(--print-fill)); }
+.print-col-content p { margin: 0 0 calc(2px * var(--print-fill)) 0; line-height: var(--print-line); }
 .print-col-content h1,
 .print-col-content h2,
-.print-col-content h3 { margin: calc(4px * var(--print-fill)) 0 calc(2px * var(--print-fill)) 0; line-height: calc(var(--print-spacing-line) * var(--print-fill)); }
+.print-col-content h3 { margin: calc(4px * var(--print-fill)) 0 calc(2px * var(--print-fill)) 0; line-height: var(--print-line); }
 .print-col-content ul,
 .print-col-content ol { margin: 0 0 3px 1.05em; padding-left: 1.05em; }
-.print-col-content li { margin: 0 0 calc(1px * var(--print-fill)) 0; line-height: calc(var(--print-spacing-line) * var(--print-fill)); }
+.print-col-content li { margin: 0 0 calc(1px * var(--print-fill)) 0; line-height: var(--print-line); }
 
 .print-lesson-item {
     display: block;
@@ -157,8 +157,8 @@
     border-radius: 0 !important;
     background-color: #faf9f6;
     color: #222;
-    font-size: calc(var(--print-size-description) * var(--print-fill));
-    line-height: calc(var(--print-spacing-line) * var(--print-fill));
+    font-size: calc(var(--print-size-description) * var(--print-fill-type));
+    line-height: var(--print-line);
     white-space: pre-wrap;
 }
 

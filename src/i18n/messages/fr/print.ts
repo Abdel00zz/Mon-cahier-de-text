@@ -31,6 +31,7 @@ export const messages: Record<string, string> = {
   'print.textSize': 'Taille du texte',
   'print.small': 'Petit',
   'print.normal': 'Normal',
+  'print.extraLarge': 'Très grand',
   'print.large': 'Grand',
   'print.lineSpacing': 'Interligne',
   'print.compact': 'Compact',
