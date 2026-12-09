@@ -113,7 +113,7 @@ Objectifs mesurés (Web Vitals de terrain) : INP < 100 ms sur un tableau de 300 
 | Poids du WASM côté client | Chargement différé par fonctionnalité, `wasm-opt -Oz`, `lto`, `panic = "abort"` |
 | Coût de sérialisation à la frontière WASM | `serde-wasm-bindgen`, transferts groupés, handles persistants |
 | Compétences Rust de l'équipe | Code pur sans `unsafe`, revues croisées, étapes courtes |
-| Régressions visuelles côté front | Captures de l'atelier `scripts/guide-preview` comparées à chaque étape, en FR et AR, clair et sombre |
+| Régressions visuelles côté front | Captures de l'atelier `scripts/previews/guide` comparées à chaque étape, en FR et AR, clair et sombre |
 
 ## 7. Hors périmètre, assumé
 

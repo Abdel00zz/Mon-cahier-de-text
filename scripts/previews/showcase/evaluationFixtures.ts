@@ -1,6 +1,6 @@
-import type { AppConfig, AppLocale, DevoirType, PedagogicalEventType } from '../../src/types';
-import { DEVOIR_KIND_CONFIG, PEDAGOGICAL_EVENT_CONFIG } from '../../src/features/evaluations/kindCatalog';
-import { translateLocaleMessage } from '../../src/i18n/messages';
+import type { AppConfig, AppLocale, DevoirType, PedagogicalEventType } from '../../../src/types';
+import { DEVOIR_KIND_CONFIG, PEDAGOGICAL_EVENT_CONFIG } from '../../../src/features/evaluations/kindCatalog';
+import { translateLocaleMessage } from '../../../src/i18n/messages';
 
 /** Synthetic examples for the real tracking components, including every date state. */
 export function evaluationFixtures(classId: string, locale: AppLocale): Partial<AppConfig> {

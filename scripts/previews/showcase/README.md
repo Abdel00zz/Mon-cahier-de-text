@@ -4,7 +4,7 @@ Cette page de développement affiche les vrais composants `ClassCard`, `MainTabl
 et `ScheduleTab`, avec des données de démonstration bilingues. Aucune donnée de
 compte n’est utilisée. Elle ne fait pas partie des entrées du build de production.
 
-1. Lancer `npm run dev` et ouvrir `/scripts/showcase-preview/index.html`.
+1. Lancer `npm run dev` et ouvrir `/scripts/previews/showcase/index.html`.
 2. Capturer chaque combinaison `?lang=fr|ar&screen=classes|editor|schedule`.
    Utiliser un viewport de 1280 × 880 pour le PC, 560 × 850 et `&portrait` pour le
    mobile. Attendre le chargement des polices et la visibilité des `.katex`.

@@ -38,7 +38,7 @@ Le build et les budgets passent : **967,7 Ko gzip de JS** (plafond 1 150) et
 - Mesure du bundle livré avec `scripts/validation/check-bundle-budget.mjs`
   (gzip niveau 9, ce que reçoit réellement un téléphone).
 - Benchmark synthétique reproductible :
-  `scripts/benchmarks/benchmark-editor-projection.ts` (`npm run bench:editor`).
+  `scripts/quality/benchmarks/benchmark-editor-projection.ts` (`npm run bench:editor`).
   Cahier de **1 260 lignes** (12 chapitres × 4 sections × 25 contenus), une
   absence, formules et remarques. Aucune donnée utilisateur, aucun réseau.
 - Les temps sont des **mécanismes** : ils varient avec la charge du poste. Les

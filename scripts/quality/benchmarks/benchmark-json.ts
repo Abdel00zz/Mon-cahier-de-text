@@ -1,7 +1,7 @@
 import { performance } from 'node:perf_hooks';
-import { analyzeContentJson } from '../../src/domain/notebook/contentDiagnostics';
-import { prepareImportedLessons } from '../../src/domain/notebook/importPipeline';
-import { parseBoundedJson } from '../../src/domain/notebook/jsonInput';
+import { analyzeContentJson } from '../../../src/domain/notebook/contentDiagnostics';
+import { prepareImportedLessons } from '../../../src/domain/notebook/importPipeline';
+import { parseBoundedJson } from '../../../src/domain/notebook/jsonInput';
 
 // Synthetic corpus, no teacher data. Run with NODE_ENV=production to omit logs.
 for (const count of [100, 1_000, 5_000]) {

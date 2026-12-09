@@ -23,4 +23,4 @@ Contrastes des cartes d’action mesurés sur le thème standard : titres 14,57:
 
 `npm run check`, `npm test` (323 tests réussis) et `npm run build:android:web` passent. Le build Android web conserve l’avertissement de taille du chunk principal ; aucun APK signé ni test sur appareil physique n’est produit par cette révision d’interface.
 
-Les captures et sorties détaillées sont conservées localement dans `artifacts/ui-harmony/`. La galerie est accessible via `/scripts/guide-preview/?screen=modals&modal=settings&lang=fr` en développement et n’est pas embarquée dans les builds de production.
+Les captures et sorties détaillées sont conservées localement dans `artifacts/ui-harmony/`. La galerie est accessible via `/scripts/previews/guide/?screen=modals&modal=settings&lang=fr` en développement et n’est pas embarquée dans les builds de production.

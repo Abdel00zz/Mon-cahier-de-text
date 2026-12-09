@@ -17,7 +17,7 @@ Les imports de cours passent par `prepareImportedLessons` (éditeur, contenu pr�
 
 ## Mesures reproductibles
 
-Commande PowerShell : `$env:NODE_ENV='production'; npx tsx scripts/benchmarks/benchmark-json.ts`.
+Commande PowerShell : `$env:NODE_ENV='production'; npx tsx scripts/quality/benchmarks/benchmark-json.ts`.
 Corpus synthétique, Node sur ce PC, 20 itérations après échauffement. Ce ne sont pas des mesures sur téléphone.
 
 | Éléments | JSON UTF-8 | Parsing + normalisation médiane / p95 | Diagnostic médiane / p95 |

@@ -1,15 +1,15 @@
 import { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { LocaleProvider } from '../../src/i18n/LocaleProvider';
-import { PrintView } from '../../src/features/editor/PrintView';
-import { PrintModal, type PrintOptions, type PrintMode } from '../../src/features/editor/modals/PrintModal';
-import { MainTable } from '../../src/features/editor/MainTable';
-import { buildLessonRows } from '../../src/domain/notebook/lessonRows';
-import { collectSessionDates, createPrintSelection } from '../../src/infrastructure/printing/printMeta';
-import { preparePrintContent, printDocument } from '../../src/infrastructure/printing/printUtils';
-import type { AppConfig, ClassInfo, LessonsData } from '../../src/types';
-import '../../src/styles/index.css';
+import { LocaleProvider } from '../../../src/i18n/LocaleProvider';
+import { PrintView } from '../../../src/features/editor/PrintView';
+import { PrintModal, type PrintOptions, type PrintMode } from '../../../src/features/editor/modals/PrintModal';
+import { MainTable } from '../../../src/features/editor/MainTable';
+import { buildLessonRows } from '../../../src/domain/notebook/lessonRows';
+import { collectSessionDates, createPrintSelection } from '../../../src/infrastructure/printing/printMeta';
+import { preparePrintContent, printDocument } from '../../../src/infrastructure/printing/printUtils';
+import type { AppConfig, ClassInfo, LessonsData } from '../../../src/types';
+import '../../../src/styles/index.css';
 const ar = new URLSearchParams(location.search).has('ar');
 const long = new URLSearchParams(location.search).has('long');
 // `?n=12` : nombre d'applications du dernier jour, pour éprouver chaque remplissage de page.

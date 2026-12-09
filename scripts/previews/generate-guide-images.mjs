@@ -32,8 +32,8 @@ async function capture(url,file,width=390,height=844,format='png') {
 }
 try {
  const screens=process.argv.includes('--classes') ? ['classes'] : ['classes','schedule','editor','add','dates','notifications','appearance','assessments','print','students'];
- for(const key of screens) for(const lang of ['fr','ar']) await capture(`/scripts/guide-preview/index.html?screen=${key==='assessments'?'evaluations':key}&lang=${lang}`,`public/guide/current/${key}-${lang}.webp`,1280,720,'webp');
- for(const lang of ['fr','ar']) await capture(`/scripts/guide-preview/index.html?screen=classes&lang=${lang}`,`public/guide/current/phone-${lang}.webp`,390,844,'webp');
+ for(const key of screens) for(const lang of ['fr','ar']) await capture(`/scripts/previews/guide/index.html?screen=${key==='assessments'?'evaluations':key}&lang=${lang}`,`public/guide/current/${key}-${lang}.webp`,1280,720,'webp');
+ for(const lang of ['fr','ar']) await capture(`/scripts/previews/guide/index.html?screen=classes&lang=${lang}`,`public/guide/current/phone-${lang}.webp`,390,844,'webp');
 } finally {
  await call('Browser.close').catch(()=>{});
  ws.close();

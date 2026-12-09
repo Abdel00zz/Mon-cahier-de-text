@@ -68,6 +68,6 @@ $($atlasImages.Count) PNG, avec un index consultable dans **index.html** et un i
 
 Les images utilisent des données de démonstration. Les cadres phone sont de 390×844 px ; les cadres tablet sont de 820×1180 px. Les captures desktop conservent la taille du navigateur. Les écrans nécessitant Android, Google ou la boîte d'impression du système sont représentés par leur interface applicative ; aucun dialogue externe n'est simulé.
 
-Les captures ont été prises via le navigateur, puis converties de JPEG en PNG sans modification du contenu. Le catalogue de composants de développement se trouve dans scripts/showcase-preview/UiGallery.tsx. Pour régénérer les PNG après une nouvelle session de capture : powershell -File scripts/showcase-preview/export-atlas.ps1.
+Les captures ont été prises via le navigateur, puis converties de JPEG en PNG sans modification du contenu. Le catalogue de composants de développement se trouve dans scripts/previews/showcase/UiGallery.tsx. Pour régénérer les PNG après une nouvelle session de capture : powershell -File scripts/previews/showcase/export-atlas.ps1.
 "@ | Set-Content -LiteralPath (Join-Path $atlasOutput 'README.md') -Encoding utf8
 Write-Output "$($atlasImages.Count) verified PNG captures exported to $atlasOutput"

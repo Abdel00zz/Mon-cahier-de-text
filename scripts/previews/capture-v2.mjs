@@ -79,7 +79,7 @@ function buildQueue() {
           deviceQuery = '&portrait';
         }
 
-        let url = `${BASE_URL}/scripts/showcase-preview/index.html?lang=${lang}&screen=${item.screen}`;
+        let url = `${BASE_URL}/scripts/previews/showcase/index.html?lang=${lang}&screen=${item.screen}`;
         if (item.page) url += `&page=${item.page}`;
         if (item.extra) url += item.extra;
         url += deviceQuery;

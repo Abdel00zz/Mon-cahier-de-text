@@ -61,7 +61,7 @@ La grille `timetable` est la source de vérité de l’emploi du temps. Les `sch
 
 L’alias `@/` pointe vers `src/`. Les API restent à la racine pour leur découverte par Vercel. Les chemins publics, les clés de stockage et les routes de l’application restent stables.
 
-La documentation détaillée se trouve dans [docs/architecture/architecture.md](docs/architecture/architecture.md). Les bancs de prévisualisation (`scripts/guide-preview/`) ne sont pas des entrées de compilation et ne sont jamais publiés.
+La documentation détaillée se trouve dans [docs/architecture/architecture.md](docs/architecture/architecture.md). Les bancs de prévisualisation (`scripts/previews/guide/`) ne sont pas des entrées de compilation et ne sont jamais publiés.
 
 ## Développement
 

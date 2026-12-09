@@ -26,7 +26,7 @@ Amélioration des mécanismes existants, sans nouveau moteur, commande, onglet o
 - Pas de validation visuelle sur téléphone réel pour cette intervention.
 - Les tests Firebase locaux ne certifient pas les index, TTL, coûts ou synchronisations authentifiées effectivement déployés en production.
 - Le service worker actuel désinstalle l'ancien cache : aucune nouvelle capacité PWA hors ligne n'a été ajoutée.
-- Le contrôle global `npm run check` signale encore `scripts/generate-guide-images.mjs` et la dépendance de développement `sharp` comme inutilisés. Ces éléments issus du travail sur le guide n'ont pas été supprimés.
+- Le contrôle global `npm run check` signale encore `scripts/previews/generate-guide-images.mjs` et la dépendance de développement `sharp` comme inutilisés. Ces éléments issus du travail sur le guide n'ont pas été supprimés.
 - Aucun déploiement manuel ni nouvel APK pendant cette vérification. Publication des corrections sur `main` demandée ensuite par l'utilisateur.
 
 ## Références techniques

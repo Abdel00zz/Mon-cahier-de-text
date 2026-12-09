@@ -1,12 +1,12 @@
 // Mesure reproductible des builds web et Android.
-// Usage : node scripts/benchmarks/baseline.mjs [--label=baseline] [--no-build]
+// Usage : node scripts/quality/benchmarks/baseline.mjs [--label=baseline] [--no-build]
 // Écrit docs/audits/<label>.json et docs/audits/<label>.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const label = process.argv.find(arg => arg.startsWith('--label='))?.slice(8) || 'baseline';
 const skipBuild = process.argv.includes('--no-build');
 

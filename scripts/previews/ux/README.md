@@ -1,7 +1,7 @@
 # Vérification visuelle UX
 
 Lancer `npm exec vite -- --host localhost --port 5186`, puis ouvrir
-`http://localhost:5186/scripts/ux-preview/`.
+`http://localhost:5186/scripts/previews/ux/`.
 
 Cette entrée de développement monte les composants réels avec des données
 fictives en mémoire. Elle n'utilise aucun compte et n'est pas une entrée du build.

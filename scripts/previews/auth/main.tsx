@@ -1,10 +1,10 @@
 /** Development-only visual fixture; real forms, no account submissions. */
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import '../../src/styles/index.css';
-import { AuthProvider } from '../../src/state/AuthContext';
-import { AuthPage } from '../../src/features/auth/AuthPage';
-import { LocaleProvider } from '../../src/i18n/LocaleProvider';
+import '../../../src/styles/index.css';
+import { AuthProvider } from '../../../src/state/AuthContext';
+import { AuthPage } from '../../../src/features/auth/AuthPage';
+import { LocaleProvider } from '../../../src/i18n/LocaleProvider';
 
 const params = new URLSearchParams(location.search);
 const initialLocale = params.get('lang') === 'ar' ? 'ar' : 'fr';

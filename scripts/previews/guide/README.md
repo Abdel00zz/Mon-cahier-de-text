@@ -9,7 +9,7 @@ notifications système ni utiliser un compte enseignant pour réaliser les captu
 ## Reproduire
 
 1. Lancer `npm exec vite -- --host localhost --port 5186`.
-2. Ouvrir `/scripts/guide-preview/?screen=guide&lang=fr` sur cette origine locale.
+2. Ouvrir `/scripts/previews/guide/?screen=guide&lang=fr` sur cette origine locale.
 3. Les écrans disponibles sont `classes`, `schedule`, `editor`, `add`,
    `notifications`, `dates`, `appearance`, `guide`. Langues : `fr`, `ar`.
 4. Tester les formats ordinateur 1120 × 800 et téléphone 390 × 844.
@@ -22,7 +22,7 @@ Captures renouvelées le 29 octobre 2026 : dix écrans bilingues (20 images)
 et deux vues mobiles utilisées dans le téléphone de la connexion.
 
 Pour les régénérer, démarrer `npm run dev` (port 3000), puis exécuter
-`node scripts/generate-guide-images.mjs`. Le script ouvre un profil Edge isolé,
+`node scripts/previews/generate-guide-images.mjs`. Le script ouvre un profil Edge isolé,
 attend le contenu et les polices locales, masque les barres de défilement et
 encode les captures en WebP. Vérifier ensuite les images et lancer
 `npm run test:guide`. Aucun compte réel n'est nécessaire.

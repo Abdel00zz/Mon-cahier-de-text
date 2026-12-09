@@ -1,15 +1,15 @@
 /** Safe visual cases: no user data, persistence, notification permission or network writes. */
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
-import { Button } from '../../src/components/ui/button';
-import { ConfirmDialog } from '../../src/components/ui/confirm-dialog';
-import { Segmented } from '../../src/components/ui/segmented';
-import { StatusNotice } from '../../src/components/ui/status-notice';
-import { Toaster } from '../../src/components/ui/sonner';
-import { useLocale } from '../../src/i18n/LocaleProvider';
-import { Modal } from '../../src/components/ui/modal';
-import { PushActivationCard } from '../../src/features/settings/components/NotificationsTab';
-import type { PushNotificationState } from '../../src/infrastructure/push/push';
+import { Button } from '../../../src/components/ui/button';
+import { ConfirmDialog } from '../../../src/components/ui/confirm-dialog';
+import { Segmented } from '../../../src/components/ui/segmented';
+import { StatusNotice } from '../../../src/components/ui/status-notice';
+import { Toaster } from '../../../src/components/ui/sonner';
+import { useLocale } from '../../../src/i18n/LocaleProvider';
+import { Modal } from '../../../src/components/ui/modal';
+import { PushActivationCard } from '../../../src/features/settings/components/NotificationsTab';
+import type { PushNotificationState } from '../../../src/infrastructure/push/push';
 
 type Scenario = 'save' | 'unavailable' | 'retry' | 'delete';
 

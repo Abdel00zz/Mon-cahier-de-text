@@ -151,7 +151,7 @@ function buildQueue() {
           deviceQuery = '&portrait';
         }
 
-        let url = `${BASE_URL}/scripts/showcase-preview/index.html?lang=${lang}&screen=${item.screen}&page=${item.page}${deviceQuery}`;
+        let url = `${BASE_URL}/scripts/previews/showcase/index.html?lang=${lang}&screen=${item.screen}&page=${item.page}${deviceQuery}`;
         const filename = `${item.label}-${lang}-${device}.png`;
         const outputPath = path.join(OUTPUT_DIR, filename);
 

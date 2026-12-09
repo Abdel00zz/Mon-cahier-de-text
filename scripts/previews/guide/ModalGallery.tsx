@@ -1,30 +1,30 @@
-import { classRosterPatch } from '../../src/domain/evaluations/classRosterSync';
+import { classRosterPatch } from '../../../src/domain/evaluations/classRosterSync';
 /** Interactive review of production dialogs with fictitious, local-only data. */
 import { ArrowDown } from 'lucide-react';
-import { Modal } from '../../src/components/ui/modal';
-import { DevoirsView } from '../../src/features/evaluations/DevoirsView';
+import { Modal } from '../../../src/components/ui/modal';
+import { DevoirsView } from '../../../src/features/evaluations/DevoirsView';
 import { useCallback, useState } from 'react';
-import { AuthProvider } from '../../src/state/AuthContext';
-import { Button } from '../../src/components/ui/button';
-import { ConfirmDialog } from '../../src/components/ui/confirm-dialog';
-import { CreateClassModal } from '../../src/features/dashboard/modals/CreateClassModal';
-import { ConfigModal } from '../../src/features/settings/ConfigModal';
-import { ImportPlatformModal } from '../../src/features/settings/ImportPlatformModal';
-import { GuideModal } from '../../src/features/guide/GuideModal';
-import { AssignDateModal } from '../../src/features/editor/modals/AssignDateModal';
-import { DateReviewModal } from '../../src/features/editor/modals/DateReviewModal';
-import { TimetableNudgeModal } from '../../src/features/editor/modals/TimetableNudgeModal';
-import { ContentModal } from '../../src/features/editor/modals/ContentModal';
-import { ManageLessonsModal } from '../../src/features/editor/modals/ManageLessonsModal';
-import { PrintModal } from '../../src/features/editor/modals/PrintModal';
-import { DataTransferModal } from '../../src/features/editor/modals/DataTransferModal';
-import { ClassEvaluationsSheet } from '../../src/features/evaluations/ClassEvaluationsSheet';
-import { AdminMessageModal } from '../../src/features/messages/AdminMessageModal';
-import { ClassJsonImportModal } from '../../src/admin/components/ClassJsonImportModal';
-import { useLocale } from '../../src/i18n/LocaleProvider';
-import { StudentNamesEditor } from '../../src/features/evaluations/components/StudentNamesEditor';
-import { StudentReviewDialog } from '../../src/features/evaluations/components/StudentReviewDialog';
-import type { AppConfig, ClassInfo, LessonsData } from '../../src/types';
+import { AuthProvider } from '../../../src/state/AuthContext';
+import { Button } from '../../../src/components/ui/button';
+import { ConfirmDialog } from '../../../src/components/ui/confirm-dialog';
+import { CreateClassModal } from '../../../src/features/dashboard/modals/CreateClassModal';
+import { ConfigModal } from '../../../src/features/settings/ConfigModal';
+import { ImportPlatformModal } from '../../../src/features/settings/ImportPlatformModal';
+import { GuideModal } from '../../../src/features/guide/GuideModal';
+import { AssignDateModal } from '../../../src/features/editor/modals/AssignDateModal';
+import { DateReviewModal } from '../../../src/features/editor/modals/DateReviewModal';
+import { TimetableNudgeModal } from '../../../src/features/editor/modals/TimetableNudgeModal';
+import { ContentModal } from '../../../src/features/editor/modals/ContentModal';
+import { ManageLessonsModal } from '../../../src/features/editor/modals/ManageLessonsModal';
+import { PrintModal } from '../../../src/features/editor/modals/PrintModal';
+import { DataTransferModal } from '../../../src/features/editor/modals/DataTransferModal';
+import { ClassEvaluationsSheet } from '../../../src/features/evaluations/ClassEvaluationsSheet';
+import { AdminMessageModal } from '../../../src/features/messages/AdminMessageModal';
+import { ClassJsonImportModal } from '../../../src/admin/components/ClassJsonImportModal';
+import { useLocale } from '../../../src/i18n/LocaleProvider';
+import { StudentNamesEditor } from '../../../src/features/evaluations/components/StudentNamesEditor';
+import { StudentReviewDialog } from '../../../src/features/evaluations/components/StudentReviewDialog';
+import type { AppConfig, ClassInfo, LessonsData } from '../../../src/types';
 
 const dialogs = {
   create: 'Créer une classe', editclass: 'Configurer une classe', dates: 'Attribuer une date',

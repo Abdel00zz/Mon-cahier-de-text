@@ -1,12 +1,12 @@
 import { performance } from 'node:perf_hooks';
-import { buildLessonRows } from '../../src/domain/notebook/lessonRows';
-import { groupRowsWithAbsences, type AbsenceSession } from '../../src/domain/notebook/absenceSessions';
-import { groupLessonRows } from '../../src/domain/notebook/tableRows';
-import { addDaysIso } from '../../src/domain/notebook/dataUtils';
-import { sessionPrintSignatures, collectSessionDates } from '../../src/infrastructure/printing/printMeta';
-import { buildContentNumbers } from '../../src/domain/notebook/contentNumbering';
-import { buildContentDateOrder } from '../../src/domain/calendar/dateOrder';
-import type { LessonsData } from '../../src/types';
+import { buildLessonRows } from '../../../src/domain/notebook/lessonRows';
+import { groupRowsWithAbsences, type AbsenceSession } from '../../../src/domain/notebook/absenceSessions';
+import { groupLessonRows } from '../../../src/domain/notebook/tableRows';
+import { addDaysIso } from '../../../src/domain/notebook/dataUtils';
+import { sessionPrintSignatures, collectSessionDates } from '../../../src/infrastructure/printing/printMeta';
+import { buildContentNumbers } from '../../../src/domain/notebook/contentNumbering';
+import { buildContentDateOrder } from '../../../src/domain/calendar/dateOrder';
+import type { LessonsData } from '../../../src/types';
 
 /*
  * Reproducible projection benchmark: no user data, no network, no file writes.
