@@ -23,8 +23,7 @@ import { sortAttributes } from './tableSortAttributes';
 import { TABLE_GRID_CLASS } from './editorConstants';
 import { renderDescriptionWithBold } from '@/components/typography/textFormat';
 import './editorRowReorder.css';
-import './editorReading.css';
-import './editorRefinements.css';
+import './editorTable.css';
 
 interface MainTableProps {
   supportClass?: Pick<ClassInfo, 'id' | 'name'> & Partial<Pick<ClassInfo, 'createdAt' | 'subject'>>;

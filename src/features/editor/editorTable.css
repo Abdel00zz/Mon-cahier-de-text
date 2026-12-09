@@ -1,0 +1,5 @@
+/* Feuilles d'écran du tableau de l'éditeur, dans l'ordre de la cascade :
+   lecture (géométrie et voix), finitions (objets posés), aération (espace). */
+@import './editorReading.css';
+@import './editorRefinements.css';
+@import './editorAiry.css';

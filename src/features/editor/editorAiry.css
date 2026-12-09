@@ -1,0 +1,107 @@
+/* Tableau de l'éditeur, à l'ÉCRAN seulement : plus d'air, moins de traits.
+   Chargé après editorReading.css et editorRefinements.css. L'impression garde
+   son propre dessin (print.css, printRows.css) : rien ici ne s'applique au papier.
+   Principes : une feuille posée (rayon, ombre douce) au lieu d'une grille de
+   tableur ; des filets fins et pâles ; un rythme vertical plus ample ; des
+   cadres de description qui respirent. Aucune animation ajoutée. */
+@media screen {
+  .editor-reading-table[data-editor-table] {
+    --airy-rule: color-mix(in srgb, hsl(var(--border)) 55%, hsl(var(--card)));
+    --airy-radius: 14px;
+    --reading-cell-inset: 1.5rem;
+    border: 1px solid hsl(var(--border) / .75) !important;
+    border-radius: var(--airy-radius);
+    box-shadow: 0 1px 2px hsl(var(--foreground) / .03), 0 12px 32px -24px hsl(var(--foreground) / .16);
+  }
+  .dark .editor-reading-table[data-editor-table] {
+    --airy-rule: var(--dark-rule-soft, hsl(var(--border) / .8));
+    border-color: var(--dark-rule, hsl(var(--border))) !important;
+    box-shadow: 0 1px 0 hsl(var(--foreground) / .03) inset, 0 16px 36px -24px hsl(var(--background) / .9);
+  }
+
+  /* Barre d'outils : même feuille que le tableau, sans aplat gris. */
+  .editor-toolbar-row {
+    border-color: hsl(var(--border) / .75);
+    border-radius: 12px;
+    background: hsl(var(--card));
+    box-shadow: 0 1px 2px hsl(var(--foreground) / .03);
+  }
+  .editor-sticky-head + main { padding-block-start: clamp(10px, 1.6vmin, 16px); }
+
+  /* En-tête de colonnes : étiquettes discrètes, sans fond. */
+  .editor-reading-table [data-editor-table-header] {
+    background: transparent;
+    border-bottom: 1px solid var(--airy-rule);
+  }
+  .dark .editor-reading-table[data-editor-table] [data-editor-table-header] {
+    background: transparent;
+    border-bottom-color: var(--airy-rule);
+  }
+  .editor-reading-table [data-editor-table-header] .editor-table-grid { min-height: 46px; }
+  .editor-reading-table [data-editor-table-header] :is(.editor-type-table-side, .editor-type-table-main) {
+    color: hsl(var(--muted-foreground));
+    font-weight: 500;
+    letter-spacing: .01em;
+  }
+
+  /* Filets de colonnes : fins, pâles et CONTINUS. Les lignes virtualisées ont
+     une hauteur fractionnaire mais sont posées au pixel entier : les bordures
+     de cellule laissaient des coupures de moins d'un pixel entre deux lignes.
+     Les deux filets sont donc tracés une fois par ligne, sur la colonne du
+     contenu, et descendent d'un pixel pour recouvrir l'arrondi. Les bordures
+     de cellule gardent leur largeur (aucun déplacement) mais deviennent
+     transparentes ; les filets d'alerte et de sélection restent visibles. */
+  .editor-reading-table .editor-table-grid { position: relative; }
+  .editor-reading-table .editor-table-grid::after {
+    content: '';
+    position: absolute;
+    grid-column: 2 / 3;
+    inset-block: 0 -1px;
+    inset-inline: -1px 0;
+    border-inline: 1px solid var(--airy-rule);
+    pointer-events: none;
+  }
+  .editor-reading-table .editor-table-grid > :not(:last-child):not([class*='border-e-alert']):not([class*='border-e-primary']) {
+    border-inline-end-color: transparent;
+  }
+
+  /* Rythme vertical : chaque ligne respire un peu plus. */
+  .editor-reading-table [data-row-content] { padding-block: .45rem; }
+  .editor-reading-table [data-row-content]:not(.editor-row-content--sortable) { padding-inline: var(--reading-cell-inset); }
+  .editor-reading-table :is(.editor-type-chapter, .editor-type-top) { padding-block: .5rem; }
+  .editor-reading-table .editor-lesson-row { gap: .75rem; }
+
+  /* Cadres de description : plus de marge intérieure, interligne ample,
+     rayon doux et filet de famille allégé. */
+  .editor-reading-table .editor-item-description {
+    margin-block: .5rem .25rem;
+    padding: .75rem 1rem;
+    line-height: 1.75;
+    border-color: color-mix(in srgb, var(--frame-tone) 16%, hsl(var(--border) / .6));
+    border-radius: 0 10px 10px 0 !important;
+  }
+  .editor-reading-table .editor-item-description[dir='rtl'],
+  [dir='rtl'] .editor-reading-table .editor-item-description:not([dir='ltr']) { border-radius: 10px 0 0 10px !important; }
+
+  /* Remarques : même douceur que les cadres. */
+  .editor-reading-table :is(.editor-type-remark, .editor-session-note) { border-radius: 8px; padding: .4rem .6rem; }
+
+  /* Survol : un voile à peine perceptible, la ligne ne « saute » pas. */
+  @media (hover: hover) {
+    .editor-reading-table .editor-table-grid:hover { background: color-mix(in srgb, hsl(var(--muted)) 20%, transparent); }
+  }
+
+  /* Téléphone : plus d'espace au contenu, colonne des remarques resserrée. */
+  @media (max-width: 639px) {
+    .editor-reading-table[data-editor-table] { --airy-radius: 12px; }
+    .editor-reading-table .editor-table-grid {
+      grid-template-columns: clamp(39px, 10vw, 44px) minmax(0, 1fr) clamp(58px, 16vw, 72px);
+    }
+    .editor-reading-table .editor-item-description { padding: .6rem .75rem; }
+  }
+}
+
+@media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+  .editor-reading-table[data-editor-table] { --reading-cell-inset: clamp(8px, 2.6vw, 12px); }
+  .editor-reading-table [data-row-content] { padding-block: .4rem; }
+}
