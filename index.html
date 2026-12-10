@@ -78,8 +78,8 @@
         var palette = palettes.indexOf(stored.palette) >= 0 ? stored.palette : 'ardoise';
         html.setAttribute('data-palette', palette);
         // Style typographique du contenu (liste identique à CONTENT_TYPOGRAPHIES).
-        var typographies = ['jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist'];
-        html.setAttribute('data-typography', typographies.indexOf(stored.contentTypography) >= 0 ? stored.contentTypography : 'jakarta-inter');
+        var typographies = ['atelier', 'jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist'];
+        html.setAttribute('data-typography', typographies.indexOf(stored.contentTypography) >= 0 ? stored.contentTypography : 'atelier');
         // Taille du texte (Réglages) : posée avant le premier rendu, sans saut.
         var densities = { sm: 0.94, md: 1, lg: 1.08, xl: 1.16 };
         if (densities[stored.appTextSize]) html.style.setProperty('--app-text-density', String(densities[stored.appTextSize]));

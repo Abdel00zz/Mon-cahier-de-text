@@ -9,12 +9,16 @@ export interface ContentTypographyFamilies {
 }
 
 /**
- * Les six styles typographiques du contenu (cahier, tableau, documents,
+ * Les sept styles typographiques du contenu (cahier, tableau, documents,
  * impression). L'interface garde ses polices fixes ; les piles CSS
  * correspondantes vivent dans `styles/typography.css` (`data-typography`).
  * L'ordre est celui du sélecteur dans Réglages › Apparence.
  */
 export const CONTENT_TYPOGRAPHY_FAMILIES: Readonly<Record<ContentTypography, ContentTypographyFamilies>> = {
+  // « Atelier » : la voix de la maquette atelier éditorial — titres en
+  // Fraunces (empattements, tailles optiques), texte en Plus Jakarta Sans,
+  // arabe en IBM Plex Sans Arabic.
+  atelier: { latinDisplay: 'Fraunces', latinBody: 'Plus Jakarta Sans', arabicDisplay: 'IBM Plex Sans Arabic', arabicBody: 'IBM Plex Sans Arabic' },
   'jakarta-inter': { latinDisplay: 'Plus Jakarta Sans', latinBody: 'Inter', arabicDisplay: 'Alexandria', arabicBody: 'IBM Plex Sans Arabic' },
   fira: { latinDisplay: 'Fira Sans', latinBody: 'Fira Sans', arabicDisplay: 'Cairo', arabicBody: 'IBM Plex Sans Arabic' },
   'jakarta-dm': { latinDisplay: 'Plus Jakarta Sans', latinBody: 'DM Sans', arabicDisplay: 'Readex Pro', arabicBody: 'IBM Plex Sans Arabic' },
@@ -24,7 +28,7 @@ export const CONTENT_TYPOGRAPHY_FAMILIES: Readonly<Record<ContentTypography, Con
 };
 
 export const CONTENT_TYPOGRAPHIES = Object.keys(CONTENT_TYPOGRAPHY_FAMILIES) as readonly ContentTypography[];
-export const DEFAULT_CONTENT_TYPOGRAPHY: ContentTypography = 'jakarta-inter';
+export const DEFAULT_CONTENT_TYPOGRAPHY: ContentTypography = 'atelier';
 
 export function normalizeContentTypography(value: unknown): ContentTypography {
   return (CONTENT_TYPOGRAPHIES as readonly unknown[]).includes(value)

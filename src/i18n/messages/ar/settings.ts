@@ -63,6 +63,7 @@ export const messages: Record<string, string> = {
   'settings.appearance.typographyHint': 'الدفتر والجدول والوثائق والطباعة. تحتفظ الواجهة بخطوطها.',
   'settings.appearance.typographyDefault': 'افتراضي',
   'settings.appearance.typographySample': 'تعريف',
+  'settings.appearance.typography.atelier': 'الورشة التحريرية',
   'settings.appearance.typography.jakarta-inter': 'Jakarta & Inter',
   'settings.appearance.typography.fira': 'Fira Humanist',
   'settings.appearance.typography.jakarta-dm': 'Jakarta & DM',

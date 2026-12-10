@@ -85,6 +85,26 @@
   .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):not([class*='bg-warning']):is(:hover, :active),
   .editor-reading-table [data-remark-cell]:is(:hover, :active) { background-color: transparent; }
 
+  /* ── Rythme vertical de la maquette ──────────────────────────────────────
+     Texte à l'interligne « relaxed » (1,625) ; une séance s'ouvre et se ferme
+     sur .5 rem ; une section prend 1 rem d'air au-dessus d'elle, une
+     sous-section .5 rem. Cet air reste HORS de la pastille de la ligne. */
+  .editor-reading-table .editor-type-item-title { line-height: 1.625; }
+  .editor-reading-table [data-session-group] > [data-session-cell='date'] + [data-session-cell='content'] { padding-block-start: .5rem; }
+  .editor-reading-table [data-session-group] > [data-session-cell='content']:not(:has(~ [data-session-cell='content'])) { padding-block-end: .5rem; }
+  .editor-reading-table [data-row-content]:has(.editor-type-section) { padding-block-start: calc(.62rem + 1rem); }
+  .editor-reading-table [data-row-content]:has(.editor-type-subsection) { padding-block-start: calc(.62rem + .5rem); }
+  .editor-reading-table [data-row-content]:has(.editor-type-section)::before { inset-block-start: calc(.16rem + 1rem); }
+  .editor-reading-table [data-row-content]:has(.editor-type-subsection)::before { inset-block-start: calc(.16rem + .5rem); }
+
+  /* Style « Atelier » : Fraunces pour les titres seulement ; les lignes de
+     contenu se lisent dans la police du texte, comme dans la maquette. */
+  html[data-typography='atelier'] [data-editor-table] .editor-type-item-title {
+    font-family: var(--notebook-reading);
+    font-weight: 450;
+    letter-spacing: 0;
+  }
+
   /* ── Repères de section : A plein et sculpté, 1 et i au trait ───────────── */
   .editor-reading-table[data-editor-table] .editor-type-section { gap: .7rem !important; }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-section-letter {

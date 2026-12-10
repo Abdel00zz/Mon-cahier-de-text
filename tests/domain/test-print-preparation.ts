@@ -68,10 +68,11 @@ test('impression : les fontes du style choisi sont chargées avant la compositio
   const preparation = preparePrintContent(document.root);
   await Promise.resolve();
   assert.equal(document.decoded(), false);
-  // Sans `data-typography`, le style par défaut « Jakarta & Inter » s'applique,
-  // dans ses instances statiques du papier (IBM Plex Sans Arabic l'est déjà).
-  assert.deepEqual(requested, ['600 10pt "Plus Jakarta Sans Print"', '400 10pt "Inter Print"',
-    '600 10pt "Alexandria Print"', '400 10pt "IBM Plex Sans Arabic"', '500 10pt "JetBrains Mono Print"',
+  // Sans `data-typography`, le style par défaut « Atelier éditorial »
+  // s'applique, dans ses instances statiques du papier (IBM Plex Sans Arabic
+  // l'est déjà).
+  assert.deepEqual(requested, ['600 10pt "Fraunces Print"', '400 10pt "Plus Jakarta Sans Print"',
+    '600 10pt "IBM Plex Sans Arabic"', '400 10pt "IBM Plex Sans Arabic"', '500 10pt "JetBrains Mono Print"',
     // Faces du pied de page `@page`, qu'aucune boîte de marge ne charge seule.
     '400 8pt "JetBrains Mono Print"', '400 8pt "IBM Plex Sans Arabic"']);
   finish();

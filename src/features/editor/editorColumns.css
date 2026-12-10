@@ -28,7 +28,10 @@
     position: sticky;
     top: var(--column-sticky-top);
   }
-  .editor-reading-table [data-session-group] > [data-session-cell='date'] .editor-session-date { padding-block-start: .35rem; }
+  /* L'étiquette se centre sur la première ligne de la séance (marge du bloc
+     .5 rem + ligne .62 rem + demi-interligne), la note s'aligne sur son haut. */
+  .editor-reading-table [data-session-group] > [data-session-cell='date'] .editor-session-date { padding-block-start: .72rem; }
+  .editor-reading-table [data-session-group] > [data-session-cell='remark'] { padding-block-start: .75rem; }
   .editor-reading-table [data-session-group] > [data-session-cell='remark'],
   .editor-reading-table [data-session-group] > [data-session-cell='remark'] > [data-remark-cell] { justify-content: flex-start; }
 

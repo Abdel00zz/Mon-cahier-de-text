@@ -26,9 +26,12 @@ const styleBlock = (id: string) => {
   return typography.slice(start, typography.indexOf('}', start));
 };
 
-test('six styles typographiques, « Jakarta & Inter » par défaut', () => {
-  assert.deepEqual([...CONTENT_TYPOGRAPHIES], ['jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist']);
-  assert.equal(DEFAULT_CONTENT_TYPOGRAPHY, 'jakarta-inter');
+test('sept styles typographiques, « Atelier éditorial » par défaut', () => {
+  assert.deepEqual([...CONTENT_TYPOGRAPHIES], ['atelier', 'jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist']);
+  assert.equal(DEFAULT_CONTENT_TYPOGRAPHY, 'atelier');
+  assert.deepEqual(CONTENT_TYPOGRAPHY_FAMILIES.atelier, {
+    latinDisplay: 'Fraunces', latinBody: 'Plus Jakarta Sans', arabicDisplay: 'IBM Plex Sans Arabic', arabicBody: 'IBM Plex Sans Arabic',
+  });
   assert.deepEqual(CONTENT_TYPOGRAPHY_FAMILIES['jakarta-inter'], {
     latinDisplay: 'Plus Jakarta Sans', latinBody: 'Inter', arabicDisplay: 'Alexandria', arabicBody: 'IBM Plex Sans Arabic',
   });
@@ -42,7 +45,7 @@ test('six styles typographiques, « Jakarta & Inter » par défaut', () => {
 
 test('une valeur inconnue ou absente retombe sur le style par défaut', () => {
   for (const value of [undefined, null, 42, '', 'manuscrit', 'Geist', 'constructor', 'toString']) {
-    assert.equal(normalizeContentTypography(value), 'jakarta-inter');
+    assert.equal(normalizeContentTypography(value), 'atelier');
   }
   for (const id of CONTENT_TYPOGRAPHIES) assert.equal(normalizeContentTypography(id), id);
 });
@@ -86,8 +89,8 @@ test('les thèmes ne changent que les couleurs', () => {
 
 test('le style est posé sur <html> avant le premier rendu puis par useTheme, et reste propre à l’appareil', () => {
   const html = read('index.html');
-  assert.match(html, /var typographies = \['jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist'\];/, 'liste identique à CONTENT_TYPOGRAPHIES');
-  assert.match(html, /html\.setAttribute\('data-typography', typographies\.indexOf\(stored\.contentTypography\) >= 0 \? stored\.contentTypography : 'jakarta-inter'\);/);
+  assert.match(html, /var typographies = \['atelier', 'jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist'\];/, 'liste identique à CONTENT_TYPOGRAPHIES');
+  assert.match(html, /html\.setAttribute\('data-typography', typographies\.indexOf\(stored\.contentTypography\) >= 0 \? stored\.contentTypography : 'atelier'\);/);
   assert.match(read('src/hooks/useTheme.ts'), /document\.documentElement\.dataset\.typography = typography;/);
   assert.match(read('src/app/App.tsx'), /useTheme\(config\.theme, config\.appTextSize, config\.palette, config\.contentTypography\)/);
   assert.equal((SYNCABLE_KEYS as readonly string[]).includes('contentTypography'), false, 'comme le thème, le style reste sur l’appareil');

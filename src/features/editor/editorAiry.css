@@ -86,8 +86,9 @@
     border-inline-end-color: transparent;
   }
 
-  /* Rythme vertical : chaque ligne respire un peu plus. */
-  .editor-reading-table [data-row-content] { padding-block: .45rem; }
+  /* Rythme vertical de l'atelier : .62 rem au-dessus et au-dessous de chaque
+     ligne (les blocs de séance et les titres ajoutent le leur, editorAtelier.css). */
+  .editor-reading-table [data-row-content] { padding-block: .62rem; }
   .editor-reading-table [data-row-content]:not(.editor-row-content--sortable) { padding-inline: var(--reading-cell-inset); }
   .editor-reading-table :is(.editor-type-chapter, .editor-type-top) { padding-block: .5rem; }
   .editor-reading-table .editor-lesson-row { gap: .75rem; }
@@ -119,5 +120,5 @@
 
 @media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
   .editor-reading-table[data-editor-table] { --reading-cell-inset: clamp(8px, 2.6vw, 12px); }
-  .editor-reading-table [data-row-content] { padding-block: .4rem; }
+  .editor-reading-table [data-row-content] { padding-block: .5rem; }
 }

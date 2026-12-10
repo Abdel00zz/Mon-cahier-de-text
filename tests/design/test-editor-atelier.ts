@@ -46,3 +46,12 @@ test('atelier : repères sculptés, notes en cartes, barre en verre, mouvement s
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
   assert.doesNotMatch(css, /@keyframes|animation:/);
 });
+
+test('atelier : rythme vertical et voix de la maquette', () => {
+  const airy = readFileSync('src/features/editor/editorAiry.css', 'utf8');
+  assert.match(airy, /\[data-row-content\] \{ padding-block: \.62rem; \}/, 'lignes à .62 rem');
+  assert.match(css, /\.editor-type-item-title \{ line-height: 1\.625; \}/, 'interligne « relaxed »');
+  assert.match(css, /\[data-row-content\]:has\(\.editor-type-section\) \{ padding-block-start: calc\(\.62rem \+ 1rem\); \}/, 'une section prend 1 rem d’air');
+  assert.match(css, /\[data-row-content\]:has\(\.editor-type-section\)::before \{ inset-block-start: calc\(\.16rem \+ 1rem\); \}/, 'cet air reste hors de la pastille');
+  assert.match(css, /html\[data-typography='atelier'\] \[data-editor-table\] \.editor-type-item-title \{\s*font-family: var\(--notebook-reading\);/, 'lignes dans la police du texte, Fraunces pour les titres');
+});
