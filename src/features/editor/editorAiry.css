@@ -5,28 +5,47 @@
    tableur ; des filets fins et pâles ; un rythme vertical plus ample ; des
    cadres de description qui respirent. Aucune animation ajoutée. */
 @media screen {
-  .editor-reading-table[data-editor-table] {
-    --airy-rule: color-mix(in srgb, hsl(var(--border)) 55%, hsl(var(--card)));
+  /* Rayon et filet partagés par la barre d'outils et le tableau. */
+  [data-editor-root] {
     --airy-radius: 14px;
+    --airy-edge: hsl(var(--border) / .75);
+    --airy-rule: color-mix(in srgb, hsl(var(--border)) 55%, hsl(var(--card)));
+  }
+  .dark [data-editor-root] {
+    --airy-edge: var(--dark-rule, hsl(var(--border)));
+    --airy-rule: var(--dark-rule-soft, hsl(var(--border) / .8));
+  }
+  .editor-reading-table[data-editor-table] {
     --reading-cell-inset: 1.5rem;
-    border: 1px solid hsl(var(--border) / .75) !important;
+    border: 1px solid var(--airy-edge) !important;
     border-radius: var(--airy-radius);
+    /* clip et non hidden : hidden ferait du tableau un conteneur de défilement
+       et empêcherait les tuiles collantes des séances longues. */
+    overflow: clip;
     box-shadow: 0 1px 2px hsl(var(--foreground) / .03), 0 12px 32px -24px hsl(var(--foreground) / .16);
   }
   .dark .editor-reading-table[data-editor-table] {
-    --airy-rule: var(--dark-rule-soft, hsl(var(--border) / .8));
-    border-color: var(--dark-rule, hsl(var(--border))) !important;
+    border-color: var(--airy-edge) !important;
     box-shadow: 0 1px 0 hsl(var(--foreground) / .03) inset, 0 16px 36px -24px hsl(var(--background) / .9);
   }
 
-  /* Barre d'outils : même feuille que le tableau, sans aplat gris. */
+  /* Barre d'outils SOUDÉE au tableau : une seule feuille. La barre en est la
+     tête (arrondie en haut, filet fin dessous), le tableau le corps (arrondi
+     en bas, sans bord supérieur), sans aucun espace entre les deux. Quand le
+     cahier attend son contenu, la barre n'existe pas : le tableau garde alors
+     ses quatre coins. */
   .editor-toolbar-row {
-    border-color: hsl(var(--border) / .75);
-    border-radius: 12px;
+    border: 1px solid var(--airy-edge);
+    border-bottom-color: var(--airy-rule);
+    border-radius: var(--airy-radius) var(--airy-radius) 0 0;
     background: hsl(var(--card));
-    box-shadow: 0 1px 2px hsl(var(--foreground) / .03);
+    box-shadow: none;
   }
-  .editor-sticky-head + main { padding-block-start: clamp(10px, 1.6vmin, 16px); }
+  .editor-sticky-head:has(.editor-toolbar-row) + main { padding-block-start: 0; }
+  .editor-sticky-head:has(.editor-toolbar-row) + main .editor-reading-table[data-editor-table] {
+    border-top-width: 0 !important;
+    border-radius: 0 0 var(--airy-radius) var(--airy-radius);
+  }
 
   /* En-tête de colonnes : étiquettes discrètes, sans fond. */
   .editor-reading-table [data-editor-table-header] {
@@ -93,7 +112,7 @@
 
   /* Téléphone : plus d'espace au contenu, colonne des remarques resserrée. */
   @media (max-width: 639px) {
-    .editor-reading-table[data-editor-table] { --airy-radius: 12px; }
+    [data-editor-root] { --airy-radius: 12px; }
     .editor-reading-table .editor-table-grid {
       grid-template-columns: clamp(39px, 10vw, 44px) minmax(0, 1fr) clamp(58px, 16vw, 72px);
     }
