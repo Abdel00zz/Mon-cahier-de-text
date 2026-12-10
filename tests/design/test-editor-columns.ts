@@ -34,7 +34,7 @@ test('colonne Date : étiquette « jj-mm », année dans l’info-bulle ; collan
   assert.match(stamp, /padding: \.38rem \.78rem;/);
   assert.match(stamp, /border-radius: 10px;/, 'étiquette arrondie');
   assert.match(stamp, /font-family: var\(--font-mono\);/, 'chiffres à chasse fixe');
-  assert.match(stamp, /letter-spacing: \.04em;/);
+  assert.match(stamp, /letter-spacing: \.05em;/);
   assert.match(refinements, /\.editor-reading-table \.editor-date-year \{ display: none; \}/, 'année masquée à l’écran');
   assert.doesNotMatch(css, /::before|session-node|editor-session-count/, 'ni frise, ni point, ni compteur');
   for (const source of [row, group]) assert.doesNotMatch(source, /data-session-kind|sessionKind|editor\.sessionItems/);
@@ -46,7 +46,7 @@ test('colonne Date : étiquette « jj-mm », année dans l’info-bulle ; collan
 
 test('colonnes Contenu et Remarques : badges alignés, colonne non teintée, « + Note » au survol', () => {
   assert.match(css, /\.editor-kind-badge \{\s*display: inline-table;\s*width: 4\.6rem;/, 'largeur minimale malgré le !important en couche');
-  assert.match(css, /\.editor-lesson-row \.katex \{ font-size: 1\.04em; \}/);
+  assert.match(css, /\.editor-lesson-row \.katex \{ font-size: 1\.02em; \}/);
   assert.doesNotMatch(css, /--remark-tint/, 'la colonne des remarques n’est plus teintée');
   assert.match(css, /content: attr\(data-add-label\);/);
   assert.match(cells, /data-add-label=\{editable && !isMergedCell && !value && !sessionAnnotation \? t\('editor\.addNote'\) : undefined\}/);

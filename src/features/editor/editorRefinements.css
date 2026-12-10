@@ -7,7 +7,7 @@
   .editor-reading-table[data-editor-table] {
     --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
     --refine-fast: 160ms;
-    --refine-tone-rule: .5px;
+    --refine-tone-rule: 1px;
     --editor-badge-padding-inline: .5rem;
     --editor-badge-padding-block: .2rem;
     -webkit-font-smoothing: antialiased;
@@ -36,7 +36,7 @@
     font-family: var(--font-mono);
     font-size: max(.625rem, var(--editor-fs-badge, 10.5px)) !important;
     font-weight: 600 !important;
-    letter-spacing: .045em;
+    letter-spacing: .05em;
     line-height: 1.4 !important;
     padding-inline: var(--editor-badge-padding-inline) !important;
     transition: background-color var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);
@@ -79,7 +79,7 @@
     font-size: .84rem;
     font-weight: 600;
     line-height: 1.1;
-    letter-spacing: .04em;
+    letter-spacing: .05em;
     font-variant-numeric: tabular-nums lining-nums;
     white-space: nowrap;
     transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
@@ -140,7 +140,7 @@
   .editor-reading-table[data-editor-table] .editor-assessment-pill {
     --pill-tone: var(--tone, hsl(var(--primary)));
     border-radius: 9999px !important;
-    padding-block: .5rem !important;
+    padding-block: .625rem !important;
     padding-inline: 1.75rem !important;
     border: 1px solid color-mix(in srgb, var(--pill-tone) 24%, transparent) !important;
     background: linear-gradient(180deg, color-mix(in srgb, var(--pill-tone) 5%, hsl(var(--card))), color-mix(in srgb, var(--pill-tone) 10%, hsl(var(--card))));
@@ -148,7 +148,7 @@
     box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--pill-tone) 60%, transparent), inset 0 1px 0 hsl(var(--card) / .7);
     font-weight: 600;
     letter-spacing: .005em;
-    transition: border-color 200ms ease-out, box-shadow 220ms ease-out, transform 240ms cubic-bezier(.34, 1.56, .64, 1);
+    transition: border-color 200ms var(--ease-out-soft), box-shadow 240ms var(--ease-out-soft), transform 260ms var(--ease-out-soft);
   }
   .editor-reading-table[data-editor-table] .editor-assessment-pill[data-tone='slate'] {
     font-weight: 500;

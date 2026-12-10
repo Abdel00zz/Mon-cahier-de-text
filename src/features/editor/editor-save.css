@@ -71,42 +71,45 @@
 .editor-sync-status:enabled .editor-sync-label {
   font-weight: 600;
 }
-.editor-sync-dot {
-  position: relative;
-  flex: 0 0 7px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
+.editor-sync-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
   align-self: center;
+  color: currentColor;
 }
-.editor-sync-status[data-sync-tone='red'] .editor-sync-dot {
+[data-editor-toolbar] .editor-sync-status .lucide {
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.1;
+}
+.editor-sync-status[data-sync-tone='red'] .editor-sync-icon {
   color: hsl(var(--destructive));
 }
-.editor-sync-status:enabled[data-sync-tone='orange'] .editor-sync-dot,
-.editor-sync-status[data-cloud-state='syncing'] .editor-sync-dot {
+.editor-sync-status:enabled[data-sync-tone='orange'] .editor-sync-icon,
+.editor-sync-status[data-cloud-state='syncing'] .editor-sync-icon {
   color: var(--editor-copper);
 }
-.editor-sync-status[data-sync-tone='green'] .editor-sync-dot {
+.editor-sync-status[data-sync-tone='green'] .editor-sync-icon {
   color: hsl(var(--success));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .editor-sync-status:enabled .editor-sync-dot::after,
-  .editor-sync-status[data-cloud-state='syncing'] .editor-sync-dot::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border: 1px solid currentColor;
-    border-radius: inherit;
-    pointer-events: none;
-    animation: editor-sync-pulse 1.6s ease-out 2 both;
+  /* Une rotation continue et douce pendant l'envoi, un demi-tour au survol,
+     puis la coche qui se pose (260 ms). */
+  .editor-sync-icon .lucide {
+    transition: rotate 300ms cubic-bezier(.22, 1, .36, 1);
   }
-  .editor-sync-status[data-cloud-state='syncing'] .editor-sync-dot::after {
-    animation-iteration-count: infinite;
+  .editor-sync-status:enabled:hover .editor-sync-icon .lucide { rotate: 180deg; }
+  :is(.editor-sync-status[data-cloud-state='syncing'], .editor-sync-status[data-save-state='saving']) .editor-sync-icon .lucide {
+    animation: editor-sync-spin 1.1s linear infinite;
   }
-  @keyframes editor-sync-pulse {
-    from { opacity: .65; transform: scale(1); }
-    75%, to { opacity: 0; transform: scale(1.9); }
+  .editor-sync-status[data-sync-tone='green'] .editor-sync-icon {
+    animation: editor-sync-check 260ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  @keyframes editor-sync-spin {
+    to { rotate: 360deg; }
+  }
+  @keyframes editor-sync-check {
+    from { opacity: 0; scale: .55; }
   }
 }
 /* Bloc fixé en haut : nom de la classe puis barre d'outils. Le fond de page

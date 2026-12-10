@@ -6,7 +6,7 @@ const css = readFileSync('src/features/editor/editorAtelier.css', 'utf8');
 const entry = readFileSync('src/features/editor/editorTable.css', 'utf8');
 
 test('atelier : chargé en dernier, à l’écran seulement, couleurs du thème', () => {
-  assert.match(entry, /@import '\.\/editorColumns\.css';\s*@import '\.\/editorAtelier\.css';\s*$/);
+  assert.match(entry, /@import '\.\/editorColumns\.css';\s*@import '\.\/editorAtelier\.css';\s*@import '\.\/editorAtmosphere\.css';\s*$/);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /@media print|#[0-9a-f]{3,8}\b|rgba?\(\d|hsl\(\d/i, 'jetons uniquement, jamais sur le papier');
   // Blocs de premier niveau : chacun est une requête d'écran.
   const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -27,20 +27,20 @@ test('atelier : pastille de ligne en pseudo-élément, sans décalage', () => {
   assert.match(css, /\[data-row-content\]::before \{[^}]*position: absolute;[^}]*inset: var\(--atelier-row-inset\);[^}]*z-index: -1;[^}]*border-radius: var\(--atelier-row-radius\);[^}]*pointer-events: none;/);
   assert.match(css, /--atelier-row-radius: 13px;/);
   assert.match(css, /isolation: isolate;/, 'la pastille reste sous le texte de sa ligne');
-  assert.match(css, /\[data-session-cell\]\[data-session-row-divider\] \{ border-bottom-color: transparent; \}/, 'plus de pointillés internes');
+  assert.match(css, /\[data-session-cell\]\[data-session-row-divider\]:not\(\[class\*='border-b-primary'\], \[class\*='border-b-alert'\]\) \{ border-bottom-color: hsl\(var\(--foreground\) \/ \.1\); \}/, 'pointillés internes à peine visibles, filets d’état conservés');
   assert.match(css, /\[data-session-cell='content'\] > \.editor-row \{ background-color: transparent; \}/, 'lavis d’alerte porté par le groupe seul');
 });
 
-test('atelier : repères sculptés, notes en cartes, barre en verre, mouvement sobre', () => {
+test('atelier : repères sculptés, notes en cartes, mouvement sobre', () => {
   assert.match(css, /\.editor-section-letter \{[^}]*min-width: 1\.75rem;[^}]*border-radius: 8px !important;[^}]*background: linear-gradient\(145deg,/);
   assert.match(css, /:is\(\.editor-type-subsection, \.editor-type-subsubsection\) > bdi \{[^}]*border-radius: 7px !important;[^}]*background: hsl\(var\(--card\)\) !important;/);
   assert.match(css, /:is\(\.editor-type-remark, \.editor-session-note\) \{[^}]*border-radius: 12px;[^}]*line-height: 1\.7;/);
-  assert.match(css, /backdrop-filter: blur\(22px\) saturate\(145%\);/);
   assert.match(css, /\.editor-toolbar__history \{[^}]*padding: 2px;[^}]*border-radius: 12px;/, 'annuler et rétablir regroupés (rayon intérieur 10 = 12 − 2)');
   for (const [, value] of css.matchAll(/transition: ([^;]+);/g)) {
     for (const part of value.split(/,(?![^(]*\))/)) {
       const ms = Number.parseInt(part.trim().split(/\s+/)[1], 10);
       assert.ok(ms >= 150 && ms <= 300, `durée hors 150–300 ms : ${part}`);
+      assert.doesNotMatch(part, /1\.56|1\.4,/, `aucun rebond : ${part}`);
     }
   }
   assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
@@ -50,8 +50,18 @@ test('atelier : repères sculptés, notes en cartes, barre en verre, mouvement s
 test('atelier : rythme vertical et voix de la maquette', () => {
   const airy = readFileSync('src/features/editor/editorAiry.css', 'utf8');
   assert.match(airy, /\[data-row-content\] \{ padding-block: \.62rem; \}/, 'lignes à .62 rem');
-  assert.match(css, /\.editor-type-item-title \{ line-height: 1\.625; \}/, 'interligne « relaxed »');
+  assert.match(css, /\.editor-type-item-title \{ line-height: 1\.55; \}/, 'interligne 1,55 du texte courant');
   assert.match(css, /\[data-row-content\]:has\(\.editor-type-section\) \{ padding-block-start: calc\(\.62rem \+ 1rem\); \}/, 'une section prend 1 rem d’air');
   assert.match(css, /\[data-row-content\]:has\(\.editor-type-section\)::before \{ inset-block-start: calc\(\.16rem \+ 1rem\); \}/, 'cet air reste hors de la pastille');
   assert.match(css, /html\[data-typography='atelier'\] \[data-editor-table\] \.editor-type-item-title \{\s*font-family: var\(--notebook-reading\);/, 'lignes dans la police du texte, Fraunces pour les titres');
+});
+
+test('atelier : poignée dévoilée au survol, rôles typographiques de la maquette', () => {
+  assert.match(css, /--atelier-spring: cubic-bezier\(\.22, 1, \.36, 1\);/, 'courbe douce, sans rebond');
+  assert.match(css, /\.editor-row-content--sortable > \.editor-reorder-handle \{[^}]*display: grid;[^}]*opacity: 0;[^}]*pointer-events: none;/, 'poignée cachée sans capter de clic');
+  assert.match(css, /\.editor-row-content--sortable:hover > \.editor-reorder-handle,/, 'dévoilée au survol de la ligne');
+  assert.match(css, /\[data-editor-sorting='true'\] \.editor-row-content--sortable:hover > \.editor-reorder-handle \{ opacity: 0; pointer-events: none; \}/, 'pendant un déplacement, seule la ligne déplacée garde sa poignée');
+  assert.match(css, /html\[data-typography='atelier'\] \[data-editor-table\] :is\(\.editor-type-section, \.editor-type-subsection, \.editor-type-subsubsection\),[\s\S]*?font-family: var\(--notebook-reading\);/, 'sections en Plus Jakarta Sans');
+  assert.match(css, /:is\(\.editor-type-chapter, \.editor-type-top, \.editor-type-evaluation\) :not\(\.katex, \.katex \*\) \{\s*letter-spacing: -\.02em;/, 'chapitres et pastilles en Fraunces serré');
+  assert.match(css, /--atelier-body-ink: color-mix\(in srgb, hsl\(var\(--foreground\)\) 70%, hsl\(var\(--muted-foreground\)\)\);/, 'encre du texte plus douce que celle des titres');
 });

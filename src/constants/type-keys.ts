@@ -87,14 +87,13 @@ export const BADGE_TEXT_MAP: { [key: string]: string } = {
 
 // Palette artistique, élégante et moderne : teintes subtiles et nobles,
 // contrastes de galerie éditoriale avec bordure de précision.
-const BADGE_BLUE = 'bg-[#e6f0fa] text-[#24588a] border-[#c9dff4] dark:bg-[#122842] dark:text-[#8fc3ff]';
+const BADGE_BLUE = 'bg-[#ebf3fa] text-[#245580] border-[#c9dcee] dark:bg-[#122842] dark:text-[#8fc3ff]';
 const BADGE_NEUTRAL = 'bg-[#f4f5f7] text-[#3e444e] dark:bg-[#20252d] dark:text-[#cbd5e1]';
-const BADGE_RED = 'bg-[#fbe9e7] text-[#993931] border-[#f2cbc6] dark:bg-[#381614] dark:text-[#fca597]';
+const BADGE_RED = 'bg-[#fbece8] text-[#9e3b28] border-[#f0cdc4] dark:bg-[#381614] dark:text-[#fca597]';
 const BADGE_PURPLE = 'bg-[#f3ebfa] text-[#573d80] border-[#dfd0f0] dark:bg-[#30243d] dark:text-[#dfc8f4]';
-const BADGE_GREEN = 'bg-[#e5f4ec] text-[#236b45] border-[#c4e5d2] dark:bg-[#122b1c] dark:text-[#8de3a6]';
-// Joyaux d'écran : turquoise (exemples) et ambre doré (remarques).
-const BADGE_TEAL = 'bg-[#e2f3f1] text-[#1d6762] border-[#c2e4e0] dark:bg-[#0f2a28] dark:text-[#7fd8cf]';
-const BADGE_AMBER = 'bg-[#fbf0db] text-[#87560f] border-[#f1dcb2] dark:bg-[#33250d] dark:text-[#f2c675]';
+const BADGE_GREEN = 'bg-[#eaf5ee] text-[#236b43] border-[#c6e2d0] dark:bg-[#122b1c] dark:text-[#8de3a6]';
+// Joyau d'écran : ambre doré (remarques).
+const BADGE_AMBER = 'bg-[#fbf4e4] text-[#8f5b14] border-[#efdcb4] dark:bg-[#33250d] dark:text-[#f2c675]';
 
 /** Interne : les surfaces passent par `contentBadgeClass`, pas par la palette. */
 const BADGE_COLOR_MAP: { [key: string]: string } = {
@@ -118,10 +117,10 @@ const BADGE_COLOR_MAP: { [key: string]: string } = {
     'loi': BADGE_RED,
     'principe': BADGE_RED,
     'sécurité': BADGE_RED,
-    // Vert menthe : exemples, activité et mise en pratique (Act./App.)
+    // Vert sauge : exemples, exercices et mise en pratique (Ex., Exo., App.)
     'activité': BADGE_PURPLE,
     'application': BADGE_GREEN,
-    'exemple': BADGE_TEAL,
+    'exemple': BADGE_GREEN,
     'exercice': BADGE_GREEN,
     'expérience': BADGE_GREEN,
     'observation': BADGE_GREEN,
@@ -139,11 +138,11 @@ const BADGE_COLOR_MAP: { [key: string]: string } = {
 
 /**
  * Same semantic family on paper, with a light palette independent of the screen theme.
- * The screen-only jewels keep their paper family: teal prints green, amber neutral.
+ * The screen-only amber jewel prints neutral.
  */
 export const contentBadgeTone = (type: string): 'blue' | 'red' | 'green' | 'purple' | 'neutral' => {
   const color = BADGE_COLOR_MAP[type];
-  return color === BADGE_PURPLE ? 'purple' : color === BADGE_BLUE ? 'blue' : color === BADGE_RED ? 'red' : (color === BADGE_GREEN || color === BADGE_TEAL) ? 'green' : 'neutral';
+  return color === BADGE_PURPLE ? 'purple' : color === BADGE_BLUE ? 'blue' : color === BADGE_RED ? 'red' : color === BADGE_GREEN ? 'green' : 'neutral';
 };
 
 /**

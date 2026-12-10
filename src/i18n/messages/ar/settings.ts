@@ -46,6 +46,8 @@ export const messages: Record<string, string> = {
   'settings.appearance.textSize.xl': 'كبير جدا',
   'settings.appearance.paletteTitle': 'السمة',
   'settings.appearance.paletteHint': 'الألوان فقط، أمّا الخطوط فتُختار أدناه.',
+  'settings.appearance.palette.albatre': 'المرمر',
+  'settings.appearance.palette.albatreDesc': 'مرمر دافئ نهارًا وحبر منتصف الليل ليلًا ولمسة زرقاء حبرية',
   'settings.appearance.palette.ardoise': 'أردواز',
   'settings.appearance.palette.ardoiseDesc': 'رمادي بارد وبطاقات واضحة ولمسة نيلية',
   'settings.appearance.palette.minerale': 'معدني',

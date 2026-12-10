@@ -1660,11 +1660,14 @@ test('pastilles de type : une forme commune, une famille de couleur par nature',
   assert.ok(!css.slice(css.indexOf('.content-badge {')).includes('@layer'), 'la règle partagée reste hors @layer');
   // Théorème : famille terracotta / brique crimson ; deux types différents ne partagent pas
   // la même pastille, mais partagent exactement la même forme.
-  assert.equal(contentBadgeClass('théorème').includes('#fbe9e7'), true);
-  // Exemples en turquoise, remarques en ambre doré (joyaux d'écran) ; le papier garde sa famille.
-  assert.equal(contentBadgeClass('exemple').includes('#e2f3f1'), true);
-  assert.equal(contentBadgeClass('remarque').includes('#fbf0db'), true);
-  assert.equal(contentBadgeClass('exercice').includes('#e5f4ec'), true);
+  assert.equal(contentBadgeClass('théorème').includes('#fbece8'), true);
+  // Palette « Lumière d'Albâtre » : EX et EXO en sauge, PROPR brique, DÉF bleu
+  // encre, REM ambre doré (joyau d'écran) ; le papier garde sa famille.
+  assert.equal(contentBadgeClass('exemple').includes('#eaf5ee'), true);
+  assert.equal(contentBadgeClass('propriété').includes('text-[#9e3b28]'), true);
+  assert.equal(contentBadgeClass('définition').includes('text-[#245580]'), true);
+  assert.equal(contentBadgeClass('remarque').includes('#fbf4e4'), true);
+  assert.equal(contentBadgeClass('exercice').includes('#eaf5ee'), true);
   assert.equal(shape.replace(/bg-\[[^\]]+\]|text-\[[^\]]+\]|border-\[[^\]]+\]|dark:[^ ]+/g, ''), contentBadgeClass('exemple').replace(/bg-\[[^\]]+\]|text-\[[^\]]+\]|border-\[[^\]]+\]|dark:[^ ]+/g, ''));
   // Type inconnu : repli neutre, jamais de pastille vide.
   assert.equal(contentBadgeClass('inconnu'), contentBadgeClass());

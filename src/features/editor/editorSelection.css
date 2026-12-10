@@ -14,7 +14,7 @@
 @media screen {
   [data-editor-root] {
     --row-check-size: 22px;
-    --row-check-spring: cubic-bezier(.34, 1.56, .64, 1);
+    --row-check-spring: cubic-bezier(.22, 1, .36, 1);
   }
 
   /* La ligne elle-même ne se teinte plus : seule sa pastille le fait. Les

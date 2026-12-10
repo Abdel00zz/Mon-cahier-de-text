@@ -1,0 +1,115 @@
+/* Thème « Albâtre » : « Lumière d'Albâtre » le jour (albâtre chaud, feuille
+   blanc cassé, encre charbon, accent bleu encre) et « Encre de Minuit » la
+   nuit (ardoise profonde, jamais de noir pur, texte ivoire doux).
+   Règles hors couche : elles l'emportent sur les jetons d'Ardoise
+   (`theme-palette.css`, `@layer base`). Le bloc clair s'applique aussi en
+   sombre, d'où un bloc sombre qui redéfinit chaque couleur.
+   Un thème ne change que les couleurs : les polices suivent l'interface et
+   le style typographique choisi (`typography.css`).
+   `data-palette-preview` peint les aperçus du choix de thème. */
+:root[data-palette='albatre'],
+[data-palette-preview='albatre'] {
+  --background: 36 33% 97.1%;
+  --foreground: 212 18% 14.3%;
+  --card: 40 100% 99.4%;
+  --card-foreground: 212 18% 14.3%;
+  --popover: 40 100% 99.4%;
+  --popover-foreground: 212 18% 14.3%;
+  --primary: 220 51% 37.1%;
+  --primary-foreground: 40 60% 98%;
+  --secondary: 35 13% 92.3%;
+  --secondary-foreground: 212 18% 14.3%;
+  --muted: 35 13% 92.7%;
+  --muted-foreground: 215 16% 42%;
+  --accent: 35 10% 90.5%;
+  --accent-foreground: 212 18% 14.3%;
+  --border: 35 8% 86%;
+  --input: 34 6% 82.3%;
+  --ring: 220 51% 37.1%;
+  --destructive-foreground: 40 30% 98%;
+  --scheduled: 220 40% 92%;
+  --scheduled-foreground: 220 51% 28%;
+  --badge-bg: 35 13% 92.3%;
+  --badge-border: 35 8% 84%;
+  --badge-text: 212 18% 14.3%;
+  --sidebar: 42 31% 93.7%;
+  --sidebar-foreground: 212 18% 14.3%;
+  --sidebar-primary: 220 51% 37.1%;
+  --sidebar-primary-foreground: 40 60% 98%;
+  --sidebar-accent: 35 10% 89%;
+  --sidebar-accent-foreground: 212 18% 14.3%;
+  --sidebar-border: 35 8% 86%;
+  --sidebar-ring: 220 51% 37.1%;
+  --destructive: 8 60% 40%;
+  --success: 147 51% 27.8%;
+  --warning: 36 85% 42%;
+  --success-strong: 153 41% 22%;
+  --warning-strong: 35 80% 27%;
+  --destructive-strong: 8 62% 33%;
+  --alert: 8 62% 44%;
+  --alert-strong: 8 62% 34%;
+  --chart-1: 220 51% 37.1%;
+  --chart-2: 36 80% 42%;
+  --chart-3: 147 40% 32%;
+  --chart-4: 208 45% 40%;
+  --chart-5: 10 50% 42%;
+  --dock-shadow: 0 2px 10px -2px hsl(30 15% 12% / 0.04), 0 20px 50px -24px hsl(30 15% 12% / 0.09);
+  --editor-rule-hsl: 35 11% 91%;
+}
+
+:root[data-palette='albatre'].dark,
+[data-palette-preview='albatre'][data-preview-dark] {
+  --background: 215 29% 8.2%;
+  --foreground: 213 35% 93.9%;
+  --card: 215 28% 13.2%;
+  --card-foreground: 213 35% 93.9%;
+  --popover: 215 24% 14.8%;
+  --popover-foreground: 213 35% 93.9%;
+  --primary: 219 49% 70.2%;
+  --primary-foreground: 215 40% 9%;
+  --secondary: 215 19% 16.8%;
+  --secondary-foreground: 213 35% 93.9%;
+  --muted: 215 19% 16.4%;
+  --muted-foreground: 215 16% 64.9%;
+  --accent: 215 17% 18.6%;
+  --accent-foreground: 213 35% 93.9%;
+  --border: 215 16% 19%;
+  --input: 215 12% 23.4%;
+  --ring: 219 49% 70.2%;
+  --scheduled: 219 24% 19%;
+  --scheduled-foreground: 219 55% 84%;
+  --badge-bg: 215 19% 16.8%;
+  --badge-border: 215 14% 23%;
+  --badge-text: 213 20% 86%;
+  --sidebar: 215 29% 6%;
+  --sidebar-foreground: 213 35% 93.9%;
+  --sidebar-primary: 219 49% 70.2%;
+  --sidebar-primary-foreground: 215 40% 9%;
+  --sidebar-accent: 215 19% 11%;
+  --sidebar-accent-foreground: 213 35% 93.9%;
+  --sidebar-border: 215 16% 13%;
+  --sidebar-ring: 219 49% 70.2%;
+  --destructive: 8 55% 66%;
+  --destructive-foreground: 8 45% 12%;
+  --success: 147 28% 60%;
+  --warning: 38 80% 60%;
+  --success-strong: 147 30% 68%;
+  --warning-strong: 38 85% 64%;
+  --destructive-strong: 8 55% 72%;
+  --alert: 8 58% 68%;
+  --alert-strong: 8 65% 78%;
+  --chart-1: 219 49% 70.2%;
+  --chart-2: 38 80% 60%;
+  --chart-3: 147 28% 60%;
+  --chart-4: 208 44% 68%;
+  --chart-5: 10 48% 68%;
+  --dock-shadow: 0 1px 2px hsl(215 30% 4% / 0.3), 0 12px 32px -16px hsl(215 30% 4% / 0.5);
+  --editor-rule-hsl: 215 14% 21.6%;
+  --dark-rule-hsl: 215 14% 21.6%;
+  --dark-rule-soft-hsl: 215 16% 17.5%;
+  --dark-rule-strong-hsl: 215 11% 26%;
+  --dark-sheet-hsl: 215 28% 10.5%;
+  --dark-raised-hsl: 215 19% 16.8%;
+  --dark-chip-hsl: 215 17% 19.5%;
+  --dark-gloss-hsl: 213 30% 96%;
+}

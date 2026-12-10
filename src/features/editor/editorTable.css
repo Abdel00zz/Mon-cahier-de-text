@@ -1,10 +1,12 @@
 /* Feuilles d'écran du tableau de l'éditeur, dans l'ordre de la cascade :
    lecture (géométrie et voix), finitions (objets posés), aération (espace),
    sélection (pastille et coche vertes), colonnes (date, chapitres, remarques),
-   atelier (pastilles de ligne, repères, notes, barre en verre). */
+   atelier (pastilles de ligne, repères, notes), atmosphère (barre haute en
+   verre, carte du tableau, grille 118 | texte | 250, fond d'albâtre). */
 @import './editorReading.css';
 @import './editorRefinements.css';
 @import './editorAiry.css';
 @import './editorSelection.css';
 @import './editorColumns.css';
 @import './editorAtelier.css';
+@import './editorAtmosphere.css';

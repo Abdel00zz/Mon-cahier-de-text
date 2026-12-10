@@ -32,14 +32,12 @@ test('tableau aéré : feuille posée, en-tête discret, cadres qui respirent', 
   assert.doesNotMatch(css, /@keyframes|animation:/, 'aucune animation ajoutée');
 });
 
-test('barre d’outils soudée au tableau : sans espace, arrondie en haut seulement', () => {
+test('tableau en carte : plus de barre soudée, coins et outils neutres', () => {
   const save = readFileSync('src/features/editor/editor-save.css', 'utf8');
-  assert.match(css, /\.editor-toolbar-row \{[^}]*border-radius: var\(--airy-radius\) var\(--airy-radius\) 0 0;/, 'barre arrondie en haut');
-  assert.match(css, /\.editor-sticky-head:has\(\.editor-toolbar-row\) \+ main \{\s*padding-block-start: 0;/, 'aucun espace entre barre et tableau');
-  assert.match(css, /:has\(\.editor-toolbar-row\) \+ main \.editor-reading-table\[data-editor-table\] \{[^}]*border-top-width: 0 !important;[^}]*border-radius: 0 0 var\(--airy-radius\) var\(--airy-radius\);/, 'tableau arrondi en bas, filet partagé avec la barre');
+  assert.doesNotMatch(css, /border-radius: var\(--airy-radius\) var\(--airy-radius\) 0 0;/, 'la barre ne fait plus tête de tableau');
+  assert.doesNotMatch(css, /border-top-width: 0 !important;/, 'le tableau garde son filet supérieur et ses quatre coins');
   assert.match(css, /overflow: clip;/, 'clip plutôt que hidden : les éléments collants restent possibles');
   const tools = save.match(/\.editor-toolbar__tools \{[^}]*\}/)?.[0] ?? '';
   assert.doesNotMatch(tools, /--editor-copper/, 'icônes neutres par défaut');
   assert.doesNotMatch(save, /\.editor-sync-status[^{]*\{[^}]*text-decoration: underline/, 'statut sans soulignement');
-  assert.doesNotMatch(save, /translateY\(-\.22rem\)/, 'point de statut centré');
 });

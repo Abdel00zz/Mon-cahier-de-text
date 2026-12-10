@@ -46,6 +46,8 @@ export const messages: Record<string, string> = {
   'settings.appearance.textSize.xl': 'Extra large',
   'settings.appearance.paletteTitle': 'Theme',
   'settings.appearance.paletteHint': 'Colours only; fonts are chosen below.',
+  'settings.appearance.palette.albatre': 'Alabaster',
+  'settings.appearance.palette.albatreDesc': 'Warm alabaster by day, midnight ink by night, ink-blue accent',
   'settings.appearance.palette.ardoise': 'Slate',
   'settings.appearance.palette.ardoiseDesc': 'Cool grey, crisp cards, indigo accent',
   'settings.appearance.palette.minerale': 'Mineral',

@@ -4,12 +4,12 @@ export const appearance = chapter('appearance', ['profile', 'math', 'print'], {
     title: 'Personnaliser l’apparence',
     summary: 'Choisissez un thème, un mode clair ou sombre et une taille de texte confortables pour votre écran.',
     image: { key: 'appearance', caption: 'Les réglages d’apparence : thème, mode d’affichage et taille du texte.' },
-    keywords: 'apparence thème ardoise minérale manuscrit nuit d’encre épure révision couleurs sombre clair taille du texte contraste lisibilité vidéoprojecteur police titres',
+    keywords: 'apparence thème albâtre ardoise minérale manuscrit nuit d’encre épure révision couleurs sombre clair taille du texte contraste lisibilité vidéoprojecteur police titres',
     sections: [
       {
         title: 'Configuration de l’environnement de lecture',
         steps: [
-          'Dans Paramètres → Apparence, choisissez l’un des six thèmes : Ardoise, Minérale, Manuscrit, Nuit d’encre, Épure ou Révision. Chaque carte montre le thème en clair et en sombre.',
+          'Dans Paramètres → Apparence, choisissez l’un des sept thèmes : Albâtre (par défaut), Ardoise, Minérale, Manuscrit, Nuit d’encre, Épure ou Révision. Chaque carte montre le thème en clair et en sombre.',
           'Un thème change les couleurs et la police des titres de l’interface. Le tableau du cahier et l’impression gardent toujours la même typographie.',
           'Choisissez ensuite le mode d’affichage : Clair, Sombre (confortable le soir) ou Système. Nuit d’encre passe en sombre quand vous le choisissez ; le clair reste possible.',
           'Ajustez la taille du texte pour une lecture confortable en classe comme à la maison. Chaque changement s’applique immédiatement.',
@@ -33,7 +33,7 @@ export const appearance = chapter('appearance', ['profile', 'math', 'print'], {
       {
         title: 'ضبط بيئة العرض المريحة',
         steps: [
-          'من «الإعدادات» ثم «المظهر»، اختر إحدى السمات الست: أردواز، معدني، مخطوط، حبر الليل، صفاء أو مراجعة. تعرض كل بطاقة السمة في الوضعين النهاري والليلي.',
+          'من «الإعدادات» ثم «المظهر»، اختر إحدى السمات السبع: المرمر (الافتراضية)، أردواز، معدني، مخطوط، حبر الليل، صفاء أو مراجعة. تعرض كل بطاقة السمة في الوضعين النهاري والليلي.',
           'تغيّر السمة ألوان الواجهة وخط عناوينها، بينما يحتفظ جدول الدفتر والطباعة دائماً بالخط نفسه.',
           'اختر بعد ذلك وضع العرض: نهاري، ليلي (مريح في المساء) أو تلقائي. تنتقل سمة «حبر الليل» إلى الوضع الليلي عند اختيارها، ويبقى النهاري متاحاً.',
           'اضبط حجم النص لقراءة مريحة في القسم وفي البيت. يُطبَّق كل تغيير فوراً.',

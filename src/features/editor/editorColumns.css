@@ -14,7 +14,7 @@
   /* Appui : la date cède d'un rien, en ressort ; le lavis de la cellule
      (survol, pression) reste le seul fond. */
   .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']) .editor-date-stamp {
-    transition: color 160ms ease-out, transform 200ms cubic-bezier(.34, 1.56, .64, 1);
+    transition: color 160ms ease-out, transform 220ms cubic-bezier(.22, 1, .36, 1);
   }
   .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):active .editor-date-stamp {
     transform: scale(.96);
@@ -36,8 +36,8 @@
   .editor-reading-table [data-session-group] > [data-session-cell='remark'] > [data-remark-cell] { justify-content: flex-start; }
 
   /* ── Colonne Contenu ──────────────────────────────────────────────────── */
-  .editor-reading-table .editor-type-item-title { color: hsl(var(--foreground)); }
-  .editor-reading-table .editor-lesson-row .katex { font-size: 1.04em; }
+  .editor-reading-table .editor-type-item-title { color: var(--atelier-body-ink, hsl(var(--foreground))); }
+  .editor-reading-table .editor-lesson-row .katex { font-size: 1.02em; }
 
   /* ── Colonne Remarques ────────────────────────────────────────────────── */
   .editor-reading-table [data-remark-cell][data-add-label]::after {

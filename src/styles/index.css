@@ -45,6 +45,7 @@
 @import "./dark-refinements.css";
 
 /* Thèmes facultatifs : après les raffinements sombres, qu'ils paramètrent. */
+@import "./palettes/albatre.css";
 @import "./palettes/minerale.css";
 @import "./palettes/manuscrit.css";
 @import "./palettes/nuit.css";

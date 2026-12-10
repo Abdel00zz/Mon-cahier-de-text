@@ -81,16 +81,17 @@ test('thèmes : la couleur des barres système au démarrage égale le fond de c
   assert.match(html, /meta\[name="color-scheme"\][\s\S]*?dark \? 'dark' : 'light'/);
   for (const manifest of ['public/manifest.webmanifest', 'public/manifest-ar.webmanifest']) {
     const json = JSON.parse(read(manifest)) as { theme_color: string; background_color: string };
-    assert.equal(json.theme_color, table.ardoise[0], `${manifest} : barre au fond Ardoise`);
-    assert.equal(json.background_color, table.ardoise[0], `${manifest} : écran de lancement au fond Ardoise`);
+    assert.equal(json.theme_color, table.albatre[0], `${manifest} : barre au fond Albâtre (thème par défaut)`);
+    assert.equal(json.background_color, table.albatre[0], `${manifest} : écran de lancement au fond Albâtre`);
   }
 });
 
-test('thèmes : réglage local, jamais synchronisé ; valeur inconnue ramenée à Ardoise', () => {
+test('thèmes : réglage local, jamais synchronisé ; valeur inconnue ramenée à Albâtre', () => {
   assert.ok(!(SYNCABLE_KEYS as string[]).includes('palette'));
   assert.equal(normalizeThemePalette('manuscrit'), 'manuscrit');
-  assert.equal(normalizeThemePalette('notion'), 'ardoise');
-  assert.equal(normalizeThemePalette(undefined), 'ardoise');
+  assert.equal(normalizeThemePalette('ardoise'), 'ardoise', 'Ardoise reste au choix');
+  assert.equal(normalizeThemePalette('notion'), 'albatre');
+  assert.equal(normalizeThemePalette(undefined), 'albatre');
   assert.equal(normalizeThemePalette('atelier'), 'ardoise', 'un ancien réglage Atelier ouvre en Ardoise');
   assert.deepEqual(paletteSelectionPatch('nuit', 'light'), { palette: 'nuit', theme: 'dark' });
   assert.deepEqual(paletteSelectionPatch('nuit', 'system'), { palette: 'nuit' });

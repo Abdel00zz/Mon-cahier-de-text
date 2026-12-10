@@ -8,7 +8,7 @@ export type NotebookContentOrigin = 'personal' | 'predefined' | 'imported';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 /** Thème visuel de l'interface : couleurs et police des titres. Le cahier imprimé ne change pas. */
-export type ThemePalette = 'ardoise' | 'minerale' | 'manuscrit' | 'nuit' | 'epure' | 'revision';
+export type ThemePalette = 'albatre' | 'ardoise' | 'minerale' | 'manuscrit' | 'nuit' | 'epure' | 'revision';
 /** Style typographique du contenu (cahier, tableau, documents, impression). */
 export type ContentTypography = 'atelier' | 'jakarta-inter' | 'fira' | 'jakarta-dm' | 'outfit-manrope' | 'editorial' | 'geist';
 

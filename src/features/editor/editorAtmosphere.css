@@ -1,0 +1,172 @@
+/* ── Atmosphère de la page du cahier, à l'ÉCRAN seulement ───────────────────
+   « Lumière d'Albâtre » / « Encre de Minuit » : une barre haute en verre
+   dépoli sur toute la largeur (nom de la classe et outils sur une seule ligne
+   dès 1024 px), le tableau posé dessous comme une carte à quatre coins, une
+   grille fixe 118 px | texte | 230-250 px, et un fond à halos très doux avec
+   un grain de papier. Tout dérive des jetons du thème ; rien n'anime le fond
+   (aucun coût GPU au défilement). L'impression garde son propre dessin. */
+
+@media screen {
+  [data-editor-root] {
+    --atmo-ease: cubic-bezier(.22, 1, .36, 1);
+    --atmo-glass: hsl(var(--background) / .8);
+    --atmo-hairline: hsl(var(--foreground) / .07);
+    --atmo-card-radius: 24px;
+    /* Le fond vit sous le contenu de la page, jamais au-dessus. La vitre de la
+       barre déborde sur les côtés : clip (et non hidden) la coupe sans créer
+       de conteneur de défilement, les éléments collants restent possibles. */
+    isolation: isolate;
+    overflow-x: clip;
+  }
+  .dark [data-editor-root] {
+    --atmo-glass: hsl(var(--background) / .82);
+    --atmo-hairline: hsl(var(--foreground) / .08);
+  }
+
+  /* ── Fond : trois halos immobiles, puis le grain du papier ─────────────── */
+  [data-editor-root]::before,
+  [data-editor-root]::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+  [data-editor-root]::before {
+    background:
+      radial-gradient(56vw 56vw at 6% -14%, color-mix(in srgb, hsl(var(--success)) 7%, transparent), transparent 70%),
+      radial-gradient(50vw 50vw at 106% 38%, color-mix(in srgb, hsl(var(--warning)) 6%, transparent), transparent 70%),
+      radial-gradient(46vw 46vw at 48% 112%, color-mix(in srgb, hsl(var(--primary)) 6%, transparent), transparent 70%);
+  }
+  .dark [data-editor-root]::before {
+    background:
+      radial-gradient(56vw 56vw at 6% -14%, color-mix(in srgb, hsl(var(--primary)) 9%, transparent), transparent 70%),
+      radial-gradient(50vw 50vw at 106% 38%, color-mix(in srgb, hsl(var(--chart-5)) 6%, transparent), transparent 70%),
+      radial-gradient(46vw 46vw at 48% 112%, color-mix(in srgb, hsl(var(--success)) 6%, transparent), transparent 70%);
+  }
+  /* Bruit fractal en niveaux de gris, à peine perceptible : la page a le
+     toucher d'une feuille sans qu'aucune couleur ne soit ajoutée. */
+  [data-editor-root]::after {
+    opacity: .022;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .dark [data-editor-root]::after { opacity: .035; }
+
+  /* ── Barre haute : verre dépoli d'un bord à l'autre de la fenêtre ──────── */
+  /* La barre ne s'élève plus au défilement (editor-save.css) : le verre
+     porte déjà la séparation, d'un filet d'un pixel. */
+  [data-editor-root] .editor-sticky-head {
+    isolation: isolate;
+    background: transparent;
+    animation: none;
+  }
+  [data-editor-root] .editor-sticky-head .editor-heading__title { animation: none; }
+  [data-editor-root] .editor-sticky-head::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: calc(-1 * env(safe-area-inset-top, 0px)) 0;
+    inset-inline: -100vw;
+    border-bottom: 1px solid var(--atmo-hairline);
+    background: var(--atmo-glass);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
+    box-shadow: inset 0 -1px 0 hsl(var(--card) / .35), 0 6px 26px -18px hsl(var(--foreground) / .14);
+    pointer-events: none;
+  }
+  .dark [data-editor-root] .editor-sticky-head::before {
+    box-shadow: 0 8px 28px -18px hsl(var(--background) / .9);
+  }
+  /* Les outils se posent sur la vitre : ni cadre ni aplat propres. */
+  [data-editor-root] .editor-toolbar-row {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .editor-heading__title {
+    font-weight: 600;
+    letter-spacing: -.02em;
+  }
+
+  /* ── Le tableau : une carte détachée de la barre, quatre coins ─────────── */
+  [data-editor-root] .editor-sticky-head + main { padding-block-start: clamp(.75rem, 2vw, 1.75rem); }
+  [data-editor-root] {
+    --airy-radius: var(--atmo-card-radius);
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] {
+    background: hsl(var(--card) / .92);
+    box-shadow: inset 0 1px 0 hsl(var(--card) / .6), 0 2px 10px -2px hsl(var(--foreground) / .04), 0 22px 54px -26px hsl(var(--foreground) / .12);
+  }
+  .dark [data-editor-root] .editor-reading-table[data-editor-table] {
+    background: hsl(var(--card) / .94);
+    box-shadow: inset 0 1px 0 hsl(var(--foreground) / .04), 0 18px 40px -24px hsl(var(--background) / .9);
+  }
+  /* Les intitulés de colonnes restent lus par les lecteurs d'écran ; à l'œil,
+     la date, le texte et la note se reconnaissent d'eux-mêmes. */
+  [data-editor-root] .editor-reading-table [data-editor-table-header] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* Tablette : grille 98 px | texte | 170-215 px. */
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  [data-editor-root] [data-editor-table] {
+    --cdt-table-cols: 98px minmax(0, 1fr) clamp(170px, 21vw, 215px);
+  }
+}
+
+/* Grand écran : la barre tient en une ligne (classe, puis outils) et la page
+   s'arrête à 1 360 px, comme une feuille posée au centre du bureau. */
+@media screen and (min-width: 1024px) {
+  [data-editor-root] [data-editor-table] {
+    --cdt-table-cols: 118px minmax(0, 1fr) clamp(230px, 18vw, 250px);
+  }
+  [data-editor-root] .editor-sticky-head {
+    display: flex;
+    align-items: center;
+    gap: clamp(.75rem, 1.6vw, 1.5rem);
+    padding-inline: max(0px, calc((100% - 1360px) / 2));
+  }
+  [data-editor-root] .editor-sticky-head > .editor-heading {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 38%;
+    padding-block: .375rem;
+  }
+  /* Le titre se mesure à son texte (et non à son mot le plus long). */
+  [data-editor-root] .editor-sticky-head > .editor-heading header { flex: 0 1 auto; }
+  [data-editor-root] .editor-sticky-head > .editor-toolbar-row {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  /* Le nom de la classe tient sur une ligne ; trop long, il s'achève par
+     des points de suspension (le nom complet reste dans le champ éditable). */
+  [data-editor-root] .editor-sticky-head .editor-heading__title {
+    font-size: calc(1.0625rem * var(--app-text-density, 1));
+    white-space: nowrap;
+  }
+  /* max-width: none : le champ a des marges négatives qui compensent son
+     rembourrage ; plafonné à 100 %, il perdait ces 12 px et tronquait. */
+  [data-editor-root] .editor-sticky-head .editor-title-editable {
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [data-editor-root] main {
+    width: 100%;
+    max-width: 1360px;
+    margin-inline: auto;
+  }
+}
+
+/* Téléphone : la carte garde un rayon plus serré. */
+@media screen and (max-width: 767px) {
+  [data-editor-root] { --atmo-card-radius: 18px; }
+}

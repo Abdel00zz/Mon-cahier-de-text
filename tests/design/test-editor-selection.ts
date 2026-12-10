@@ -36,7 +36,7 @@ test('sélection : mouvement court, en ressort, et sobre si mouvement réduit', 
       assert.ok(Number.parseInt(duration, 10) >= 150 && Number.parseInt(duration, 10) <= 300, `durée hors 150–300 ms : ${part}`);
     }
   }
-  assert.match(css, /--row-check-spring: cubic-bezier\(\.34, 1\.56, \.64, 1\);/);
+  assert.match(css, /--row-check-spring: cubic-bezier\(\.22, 1, \.36, 1\);/, 'arrivée douce, sans rebond');
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*transition: opacity 150ms ease-out;/);
   assert.doesNotMatch(css, /@keyframes|animation:/);
 });

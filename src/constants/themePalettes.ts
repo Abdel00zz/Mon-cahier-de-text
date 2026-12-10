@@ -1,12 +1,12 @@
 import type { AppConfig, ThemeMode, ThemePalette } from '../types';
 
 /**
- * Les six thèmes de l'interface. Chacun ne change que les couleurs : les
+ * Les sept thèmes de l'interface. Chacun ne change que les couleurs : les
  * polices suivent l'interface et le style typographique (`contentTypography.ts`).
  * L'ordre est celui du sélecteur dans Réglages › Apparence.
  */
-export const THEME_PALETTES: readonly ThemePalette[] = ['ardoise', 'minerale', 'manuscrit', 'nuit', 'epure', 'revision'];
-export const DEFAULT_THEME_PALETTE: ThemePalette = 'ardoise';
+export const THEME_PALETTES: readonly ThemePalette[] = ['albatre', 'ardoise', 'minerale', 'manuscrit', 'nuit', 'epure', 'revision'];
+export const DEFAULT_THEME_PALETTE: ThemePalette = 'albatre';
 
 /** Anciens identifiants enregistrés sur les appareils : Atelier (ivoire chaud) a cédé la place à Ardoise. */
 const RENAMED: Readonly<Record<string, ThemePalette>> = { atelier: 'ardoise' };

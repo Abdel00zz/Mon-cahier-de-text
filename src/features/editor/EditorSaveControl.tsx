@@ -1,4 +1,5 @@
 import React from 'react';
+import { Check, RefreshCw } from 'lucide-react';
 import { useSync } from '@/state/SyncContext';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { editorSyncTone } from '@/domain/sync/editorSyncTone';
@@ -22,7 +23,11 @@ export const EditorSaveControl: React.FC<{
             data-sync-tone={tone} aria-live="polite" aria-atomic="true"
             title={description} aria-label={description}>
             <span className="editor-sync-label" aria-hidden="true">{caption}</span>
-            <span className="editor-sync-dot" aria-hidden="true" />
+            {/* Flèches qui tournent pendant l'envoi, coche verte une fois le
+                cloud à jour. La clé relance l'apparition de la coche. */}
+            <span className="editor-sync-icon" aria-hidden="true" key={tone === 'green' ? 'done' : 'sync'}>
+                {tone === 'green' ? <Check /> : <RefreshCw />}
+            </span>
         </button>
     );
 };
