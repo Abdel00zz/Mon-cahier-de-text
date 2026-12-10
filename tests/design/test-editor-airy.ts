@@ -19,7 +19,7 @@ test('tableau aéré : chargé après les finitions, à l’écran seulement', (
 test('tableau aéré : filets continus entre les lignes virtualisées', () => {
   assert.match(css, /\.editor-table-grid::after \{[^}]*position: absolute;[^}]*grid-column: 2 \/ 3;[^}]*inset-block: 0 -1px;[^}]*border-inline: 1px solid var\(--airy-rule\);[^}]*pointer-events: none;/,
     'les deux filets tracés une fois par ligne, prolongés d’un pixel');
-  assert.match(css, /--airy-rule: color-mix\(in srgb, hsl\(var\(--border\)\) 55%, hsl\(var\(--card\)\)\);/, 'filet opaque : aucun point plus sombre au recouvrement');
+  assert.match(css, /--airy-rule: color-mix\(in srgb, hsl\(var\(--foreground\)\) 8%, hsl\(var\(--card\)\)\);/, 'filet d’encre pâle et opaque : aucun point plus sombre au recouvrement');
   assert.match(css, /:not\(\[class\*='border-e-alert'\]\):not\(\[class\*='border-e-primary'\]\) \{\s*border-inline-end-color: transparent;/, 'les filets d’alerte et de sélection restent visibles');
 });
 

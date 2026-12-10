@@ -1,0 +1,175 @@
+/* ── Atelier éditorial : la feuille du tableau, à l'ÉCRAN seulement ──────────
+   D'après la maquette « Cahier de textes — atelier éditorial » : filets d'encre
+   très pâles, barre en verre, lignes de contenu en pastilles arrondies qui se
+   posent au survol, repères de section sculptés et notes en cartes. Tout est
+   dérivé des jetons du thème (clair comme sombre). Les pastilles sont des
+   pseudo-éléments en retrait : aucune géométrie ne change (CLS nul). L'impression
+   garde son propre dessin (print.css, printRows.css). */
+
+@media screen {
+  [data-editor-root] {
+    --atelier-hairline: color-mix(in srgb, hsl(var(--foreground)) 8%, hsl(var(--card)));
+    --atelier-row-radius: 13px;
+    --atelier-row-inset: .16rem .4rem;
+    --atelier-spring: cubic-bezier(.34, 1.56, .64, 1);
+  }
+
+  /* ── Barre d'outils : verre dépoli, annuler et rétablir en un seul bloc ── */
+  .editor-toolbar-row {
+    background: hsl(var(--card) / .92);
+    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    backdrop-filter: blur(22px) saturate(145%);
+    box-shadow: inset 0 1px 0 hsl(var(--card) / .5);
+  }
+  [data-editor-root] [data-editor-toolbar] .editor-toolbar__history {
+    gap: 2px;
+    padding: 2px;
+    border-radius: 12px;
+    background: color-mix(in srgb, hsl(var(--foreground)) 4%, transparent);
+    box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .05);
+  }
+
+  /* ── Filets : limites de séance à l'encre pâle, pas de pointillés internes ── */
+  .editor-reading-table :is(.editor-table-grid, [data-session-group], [data-row-content])[class*='border-t-border'] { border-top-color: var(--atelier-hairline); }
+  .editor-reading-table :is(.editor-table-grid, [data-session-group], [data-row-content])[class*='border-b-border'] { border-bottom-color: var(--atelier-hairline); }
+  /* Sélecteurs renforcés : ils doivent primer sur les filets du mode sombre
+     (dark-refinements.css). */
+  .editor-reading-table[data-editor-table] [data-session-cell][data-session-row-divider] { border-bottom-color: transparent; }
+  /* Ligne sélectionnée non datée : la pastille suffit, aucun filet ne
+     traverse plus les cellules date et remarque. */
+  .editor-reading-table[data-editor-table] [data-row-state~='selected'] > [class*='border-b-primary'] { border-bottom-color: transparent; }
+
+  /* ── Lignes de contenu : pastille arrondie, posée au survol ─────────────── */
+  /* Les lavis de rangée (Tailwind) cèdent la place à la pastille ; le lavis
+     d'alerte d'une date en conflit reste, lui, sur toute la rangée. */
+  .editor-reading-table [data-row-content],
+  .editor-reading-table [data-row-content]:hover {
+    isolation: isolate;
+    background-color: transparent;
+  }
+  /* Dans une séance groupée, le lavis d'alerte est porté par le groupe seul :
+     sans ce retrait, chaque contenu le doublait et laissait des jointures
+     claires entre deux lignes. */
+  .editor-reading-table [data-session-cell='content'] > .editor-row { background-color: transparent; }
+  .editor-reading-table .editor-table-grid:not([class*='bg-alert']):is(:hover, :active),
+  .editor-reading-table [data-row-state]:not(.editor-table-grid):not([class*='bg-alert']):hover {
+    background-color: transparent;
+  }
+  .editor-reading-table [data-row-content]::before {
+    content: '';
+    position: absolute;
+    inset: var(--atelier-row-inset);
+    z-index: -1;
+    border: 1px solid transparent;
+    border-radius: var(--atelier-row-radius);
+    pointer-events: none;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out, box-shadow 220ms ease-out, transform 240ms var(--atelier-spring);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .editor-reading-table [data-row-content]:hover::before {
+      border-color: hsl(var(--foreground) / .07);
+      background: color-mix(in srgb, hsl(var(--foreground)) 2.5%, hsl(var(--card)));
+      box-shadow: 0 8px 22px -16px hsl(var(--foreground) / .28);
+      transform: translateY(-1px);
+    }
+    .dark .editor-reading-table [data-row-content]:hover::before {
+      border-color: hsl(var(--foreground) / .09);
+      background: color-mix(in srgb, hsl(var(--foreground)) 4%, hsl(var(--card)));
+      box-shadow: 0 10px 24px -16px hsl(var(--background) / .9);
+    }
+  }
+  .editor-reading-table [data-row-content]:active::before { transform: scale(.995); }
+
+  /* Cellules date et remarque : plus de lavis au survol ; l'objet posé
+     (étiquette, carte) réagit seul. Les fonds d'alerte restent. */
+  .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):not([class*='bg-warning']):is(:hover, :active),
+  .editor-reading-table [data-remark-cell]:is(:hover, :active) { background-color: transparent; }
+
+  /* ── Repères de section : A plein et sculpté, 1 et i au trait ───────────── */
+  .editor-reading-table[data-editor-table] .editor-type-section { gap: .7rem !important; }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-section-letter {
+    min-width: 1.75rem;
+    height: 1.75rem;
+    padding-inline: .35rem;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--editor-number-color) 86%, hsl(var(--card))), var(--editor-number-color)) !important;
+    box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--editor-number-color) 55%, transparent), inset 0 1px 0 hsl(var(--card) / .2);
+    color: hsl(var(--card)) !important;
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: 0;
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] :is(.editor-type-subsection, .editor-type-subsubsection) > bdi {
+    min-width: 1.45rem;
+    height: 1.45rem;
+    padding-inline: .3rem;
+    border: 1.25px solid color-mix(in srgb, var(--editor-number-color) 24%, hsl(var(--card))) !important;
+    border-radius: 7px !important;
+    background: hsl(var(--card)) !important;
+    box-shadow: 0 1px 2px hsl(var(--foreground) / .04);
+    font-size: .7rem;
+    font-weight: 600;
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-type-subsubsection > bdi {
+    min-width: 1.3rem;
+    height: 1.3rem;
+    border-radius: 6px !important;
+  }
+
+  /* ── Remarques : la note est une carte posée en marge ─────────────────── */
+  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) {
+    padding: .5rem .7rem;
+    border: 1px solid hsl(var(--primary) / .14);
+    border-radius: 12px;
+    background: linear-gradient(160deg, hsl(var(--card)), color-mix(in srgb, hsl(var(--primary)) 5%, hsl(var(--card))));
+    box-shadow: 0 6px 18px -14px hsl(var(--primary) / .45);
+    color: var(--reading-note);
+    font-weight: 500;
+    line-height: 1.7;
+    transition: border-color 180ms ease-out, box-shadow 220ms ease-out, transform 240ms var(--atelier-spring);
+  }
+  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) .editor-session-note {
+    padding: .3rem .6rem;
+    border-radius: 9px;
+    color: hsl(var(--muted-foreground));
+    line-height: 1.5;
+  }
+  .dark .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) {
+    border-color: hsl(var(--primary) / .22);
+    background: linear-gradient(160deg, color-mix(in srgb, hsl(var(--foreground)) 3%, hsl(var(--card))), color-mix(in srgb, hsl(var(--primary)) 9%, hsl(var(--card))));
+    box-shadow: 0 8px 20px -14px hsl(var(--background) / .9);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .editor-reading-table [data-remark-cell]:hover :is(.editor-type-remark, .editor-session-note) {
+      border-color: hsl(var(--primary) / .26);
+      background: linear-gradient(160deg, hsl(var(--card)), color-mix(in srgb, hsl(var(--primary)) 7%, hsl(var(--card))));
+      box-shadow: 0 12px 24px -14px hsl(var(--primary) / .5);
+      transform: translateY(-1.5px);
+    }
+  }
+  .editor-reading-table [data-remark-cell]:active :is(.editor-type-remark, .editor-session-note) { transform: scale(.98); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editor-reading-table [data-row-content]::before,
+    .editor-reading-table :is(.editor-type-remark, .editor-session-note) {
+      transition: background-color 150ms ease-out, border-color 150ms ease-out;
+      transform: none !important;
+    }
+  }
+}
+
+/* Téléphone : pastilles plus serrées, notes compactes dans la colonne étroite. */
+@media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+  [data-editor-root] {
+    --atelier-row-radius: 10px;
+    --atelier-row-inset: .1rem .15rem;
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-section-letter { min-width: 1.5rem; height: 1.5rem; border-radius: 7px !important; font-size: .7rem; }
+  .editor-reading-table[data-editor-table] .editor-type-section { gap: .5rem !important; }
+  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) {
+    padding: .3rem .35rem;
+    border-radius: 8px;
+    line-height: 1.45;
+  }
+}

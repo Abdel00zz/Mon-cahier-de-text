@@ -15,8 +15,8 @@ const longDate = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeri
 const longDayMonth = { day: 'numeric', month: 'long', calendar: 'gregory' } as const;
 
 /**
- * Date du tableau : chiffres seuls, « jj-mm-aaaa », sans nom de jour ni de
- * mois. La forme longue (« jeudi 10 décembre 2026 ») reste dans l'info-bulle
+ * Date du tableau : chiffres seuls, « jj-mm » à l'écran (« jj-mm-aaaa » sur
+ * papier), sans nom de jour ni de mois. La forme longue (« jeudi 10 décembre 2026 ») reste dans l'info-bulle
  * et pour les lecteurs d'écran. Certains cahiers importés ne gardent que le
  * jour et le mois : la date s'écrit alors « jj-mm ».
  */
@@ -74,11 +74,11 @@ export const MultiDateCard: FC<{ dates: string[]; hasWarning?: boolean }> = memo
       {parsedDates.map((date, i) => (
         <div key={date.source} className="editor-date-entry">
           {i > 0 && <span className="editor-date-join">{separator}</span>}
-          {/* « jj-mm-aaaa » en chiffres, sans boîte : l'année passe à la ligne
-              seulement si la colonne est trop étroite (téléphone). */}
+          {/* Étiquette « jj-mm » à l'écran ; l'année, toujours dans l'info-bulle,
+              n'apparaît qu'à l'impression (editorAtelier.css). */}
           <bdi dir="ltr" data-date-token className="editor-date-stamp" title={date.label}>
             <span className="editor-date-daymonth">{date.dayMonth}</span>
-            {date.year && <>-<wbr /><span className="editor-date-year">{date.year}</span></>}
+            {date.year && <span className="editor-date-year">-{date.year}</span>}
           </bdi>
         </div>
       ))}

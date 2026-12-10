@@ -13,6 +13,7 @@ const TOKENISED = [
   'src/features/editor/editorAiry.css',
   'src/features/editor/editorSelection.css',
   'src/features/editor/editorColumns.css',
+  'src/features/editor/editorAtelier.css',
   'src/features/dashboard/addClassCard.css',
   'src/styles/codex-modal.css',
   'src/features/settings/settingsModal.css',

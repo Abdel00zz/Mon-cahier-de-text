@@ -7,9 +7,11 @@
 @media screen {
   /* Rayon et filet partagés par la barre d'outils et le tableau. */
   [data-editor-root] {
-    --airy-radius: 14px;
+    --airy-radius: 20px;
     --airy-edge: hsl(var(--border) / .75);
-    --airy-rule: color-mix(in srgb, hsl(var(--border)) 55%, hsl(var(--card)));
+    /* Filet de l'atelier : l'encre à 8 % sur la carte, opaque (aucun
+       assombrissement là où deux traits se croisent). */
+    --airy-rule: color-mix(in srgb, hsl(var(--foreground)) 8%, hsl(var(--card)));
   }
   .dark [data-editor-root] {
     --airy-edge: var(--dark-rule, hsl(var(--border)));
@@ -22,7 +24,7 @@
     /* clip et non hidden : hidden ferait du tableau un conteneur de défilement
        et empêcherait les tuiles collantes des séances longues. */
     overflow: clip;
-    box-shadow: 0 1px 2px hsl(var(--foreground) / .03), 0 12px 32px -24px hsl(var(--foreground) / .16);
+    box-shadow: 0 2px 10px -2px hsl(var(--foreground) / .04), 0 20px 50px -24px hsl(var(--foreground) / .1);
   }
   .dark .editor-reading-table[data-editor-table] {
     border-color: var(--airy-edge) !important;
@@ -105,14 +107,9 @@
   /* Remarques : même douceur que les cadres. */
   .editor-reading-table :is(.editor-type-remark, .editor-session-note) { border-radius: 8px; padding: .4rem .6rem; }
 
-  /* Survol : un voile à peine perceptible, la ligne ne « saute » pas. */
-  @media (hover: hover) {
-    .editor-reading-table .editor-table-grid:hover { background: color-mix(in srgb, hsl(var(--muted)) 20%, transparent); }
-  }
-
   /* Téléphone : plus d'espace au contenu, colonne des remarques resserrée. */
   @media (max-width: 639px) {
-    [data-editor-root] { --airy-radius: 12px; }
+    [data-editor-root] { --airy-radius: 16px; }
     .editor-reading-table .editor-table-grid {
       grid-template-columns: clamp(39px, 10vw, 44px) minmax(0, 1fr) clamp(58px, 16vw, 72px);
     }

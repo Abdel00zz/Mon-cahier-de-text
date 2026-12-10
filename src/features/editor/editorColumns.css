@@ -1,8 +1,8 @@
 /* ── Les trois colonnes du tableau ───────────────────────────────────────────
-   Date : « jj-mm-aaaa » en chiffres seuls, sans boîte (editorRefinements.css),
-   collante dans une séance longue. Contenu : chapitres sans cadre, badges
-   alignés, titres à l'encre pleine. Remarques : colonne teintée de lavande,
-   notes en cartes, « + Note » au survol d'une cellule vide. */
+   Date : étiquette « jj-mm » (editorRefinements.css), collante en haut de
+   chaque séance groupée. Contenu : chapitres sans cadre, badges alignés,
+   titres à l'encre pleine. Remarques : notes en cartes (editorAtelier.css),
+   collantes elles aussi, « + Note » au survol d'une cellule vide. */
 
 @media screen {
   [data-editor-root] {
@@ -20,44 +20,23 @@
     transform: scale(.96);
   }
 
-  /* Séance longue (quatre contenus ou plus) : date et note restent visibles
+  /* Séance groupée : date et note s'alignent en haut et restent visibles
      sous la barre d'outils tant que la séance défile. */
-  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='date'] { align-items: flex-start; }
-  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='date'] .editor-session-date,
-  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='remark'] .editor-type-remark {
+  .editor-reading-table [data-session-group] > [data-session-cell='date'] { align-items: flex-start; }
+  .editor-reading-table [data-session-group] > [data-session-cell='date'] .editor-session-date,
+  .editor-reading-table [data-session-group] > [data-session-cell='remark'] .editor-type-remark {
     position: sticky;
     top: var(--column-sticky-top);
   }
-  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='date'] .editor-session-date { padding-block-start: .5rem; }
-  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='remark'],
-  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='remark'] > [data-remark-cell] { justify-content: flex-start; }
+  .editor-reading-table [data-session-group] > [data-session-cell='date'] .editor-session-date { padding-block-start: .35rem; }
+  .editor-reading-table [data-session-group] > [data-session-cell='remark'],
+  .editor-reading-table [data-session-group] > [data-session-cell='remark'] > [data-remark-cell] { justify-content: flex-start; }
 
   /* ── Colonne Contenu ──────────────────────────────────────────────────── */
   .editor-reading-table .editor-type-item-title { color: hsl(var(--foreground)); }
-  .editor-reading-table .editor-lesson-row .katex { font-size: 1.08em; }
+  .editor-reading-table .editor-lesson-row .katex { font-size: 1.04em; }
 
   /* ── Colonne Remarques ────────────────────────────────────────────────── */
-  /* Teinte opaque, prolongée d'un pixel : aucune jointure claire entre deux
-     lignes virtualisées, aucun recouvrement plus sombre. */
-  .editor-reading-table {
-    --remark-tint: color-mix(in srgb, hsl(var(--primary)) 4%, hsl(var(--card)));
-  }
-  .dark .editor-reading-table { --remark-tint: color-mix(in srgb, hsl(var(--primary)) 6%, hsl(var(--card))); }
-  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']):not([class*='bg-alert']),
-  .editor-reading-table [data-editor-table-header] .editor-table-grid > :nth-child(3) {
-    background: var(--remark-tint);
-    box-shadow: 0 1px 0 var(--remark-tint);
-  }
-  .editor-reading-table [data-row-state~='selected'] > [data-editor-cell='remark']:not([class*='bg-alert']) {
-    --remark-tint: color-mix(in srgb, hsl(var(--success)) 8%, hsl(var(--card)));
-  }
-  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) .editor-type-remark {
-    padding: .4rem .6rem;
-    border: 1px solid var(--airy-edge);
-    border-radius: 8px;
-    background: hsl(var(--card));
-    box-shadow: 0 1px 2px hsl(var(--foreground) / .05);
-  }
   .editor-reading-table [data-remark-cell][data-add-label]::after {
     content: attr(data-add-label);
     align-self: center;
@@ -89,7 +68,12 @@
   .editor-reading-table[data-editor-table] .editor-kind-badge > bdi { margin-inline-start: .3em; }
 }
 
-/* Téléphone : colonne étroite ; la date passe sur deux lignes (jj-mm- / aaaa). */
+/* Téléphone : colonne étroite ; l'étiquette se resserre sans rogner « jj-mm ». */
 @media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
-  .editor-reading-table .editor-date-stamp { font-size: .62rem; line-height: 1.3; letter-spacing: -.02em; }
+  .editor-reading-table .editor-date-stamp {
+    padding: 3px 2px;
+    border-radius: 6px;
+    font-size: .6rem;
+    letter-spacing: -.02em;
+  }
 }

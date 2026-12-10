@@ -1,7 +1,9 @@
-/* ── Sélection d'une ligne : coche verte ──────────────────────────────────────
-   Cliquer une ligne pour l'associer à une date la marque d'un cercle vert coché
-   en fin de ligne, sur un fond vert très léger. Le texte reste intact (ni barré
-   ni décalé) : une réserve fixe lui garde sa place, coche visible ou non.
+/* ── Sélection d'une ligne : pastille et coche vertes ─────────────────────────
+   Chaque ligne de contenu est une pastille arrondie (editorAtelier.css). La
+   cliquer pour l'associer à une date la teinte de vert, filet compris, et
+   remplit le cercle coché en fin de ligne ; au survol, le cercle vide annonce
+   le geste. Le texte reste intact (ni barré ni décalé) : une réserve fixe lui
+   garde sa place, coche visible ou non.
    La coche est toujours rendue (`aria-hidden`) pour que l'apparition comme la
    disparition soient animées ; l'état reste porté par `data-row-state`. */
 
@@ -11,26 +13,35 @@
 
 @media screen {
   [data-editor-root] {
-    --row-check-size: 20px;
+    --row-check-size: 22px;
     --row-check-spring: cubic-bezier(.34, 1.56, .64, 1);
   }
 
-  /* Fond : lavis vert à 8 %, sans la barre latérale d'avant (LTR et RTL). */
-  .editor-reading-table [data-row-state~='selected'],
+  /* La ligne elle-même ne se teinte plus : seule sa pastille le fait. Les
+     cellules date et remarque restent propres. */
+  .editor-reading-table :is([data-row-state~='selected'], [data-row-state~='editing']),
   .editor-reading-table .editor-table-grid[data-row-state~='selected']:hover,
   [dir='rtl'] .editor-reading-table [data-row-state~='selected'] {
+    background: transparent;
+    box-shadow: none;
+  }
+  .editor-reading-table [data-row-state~='selected'] > [data-row-content]::before,
+  .editor-reading-table [data-row-state~='selected'] > [data-row-content]:hover::before {
+    border-color: hsl(var(--success) / .22);
     background: color-mix(in srgb, hsl(var(--success)) 8%, hsl(var(--card)));
     box-shadow: none;
   }
-  .dark .editor-reading-table [data-row-state~='selected'],
-  .dark .editor-reading-table .editor-table-grid[data-row-state~='selected']:hover {
+  .dark .editor-reading-table [data-row-state~='selected'] > [data-row-content]::before,
+  .dark .editor-reading-table [data-row-state~='selected'] > [data-row-content]:hover::before {
+    border-color: hsl(var(--success) / .3);
     background: color-mix(in srgb, hsl(var(--success)) 12%, hsl(var(--card)));
   }
-  .editor-reading-table [data-row-state~='editing'] {
+  .editor-reading-table [data-row-state~='editing'] > [data-row-content]::before {
+    border-color: color-mix(in srgb, var(--workspace-active-ink) 24%, transparent);
     background: color-mix(in srgb, var(--workspace-active-ink) 8%, hsl(var(--card)));
   }
 
-  /* Réserve fixe : poignée (8–32 px) puis coche (40–60 px) côté droit. */
+  /* Réserve fixe : poignée (8–32 px) puis coche (40–62 px) côté droit. */
   .editor-reading-table[data-editor-table] { --reading-handle-inset: 4.25rem; }
   .editor-reading-table [data-row-content]:not(.editor-row-content--sortable) {
     padding-right: max(var(--reading-cell-inset, .75rem), 2.5rem);
@@ -47,11 +58,21 @@
     height: var(--row-check-size);
     border-radius: 9999px;
     background: hsl(var(--success));
-    box-shadow: 0 1px 2px hsl(var(--success) / .3);
+    box-shadow: 0 2px 6px -1px hsl(var(--success) / .4);
     pointer-events: none;
     opacity: 0;
     transform: translateY(-50%) scale(.4);
-    transition: opacity 150ms ease-out, transform 150ms ease-out;
+    transition: opacity 150ms ease-out, transform 150ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+  /* Survol d'une ligne libre : le cercle vide, au trait gris, annonce le clic. */
+  @media (hover: hover) and (pointer: fine) {
+    .editor-reading-table :not([data-row-state~='selected']) > [data-row-content]:hover > .editor-row-check {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+      background: hsl(var(--card));
+      box-shadow: inset 0 0 0 1.5px hsl(var(--foreground) / .2);
+      transition: opacity 150ms ease-out, transform 220ms var(--row-check-spring);
+    }
   }
   .editor-row-content--sortable > .editor-row-check { right: 40px; }
   .editor-row-check > svg {
@@ -70,7 +91,9 @@
   [data-row-state~='selected'] > [data-row-content] > .editor-row-check {
     opacity: 1;
     transform: translateY(-50%) scale(1);
-    transition: opacity 160ms ease-out, transform 240ms var(--row-check-spring);
+    background: hsl(var(--success));
+    box-shadow: 0 2px 6px -1px hsl(var(--success) / .4);
+    transition: opacity 160ms ease-out, transform 240ms var(--row-check-spring), background-color 160ms ease-out;
   }
   [data-row-state~='selected'] > [data-row-content] > .editor-row-check > svg {
     stroke-dashoffset: 0;
@@ -79,6 +102,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .editor-row-check,
+    .editor-reading-table [data-row-content]:hover > .editor-row-check,
     [data-row-state~='selected'] > [data-row-content] > .editor-row-check {
       transform: translateY(-50%);
       transition: opacity 150ms ease-out;

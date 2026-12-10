@@ -1,15 +1,15 @@
 /* Finition du tableau de lecture : mêmes objets, dessin plus fin.
-   Couche chargée APRÈS editorReading.css. Le tableau garde sa feuille à angles
-   vifs (identité « papier ») ; seuls les objets posés dessus reçoivent un rayon
-   court, cohérent (3–6 px), et une couleur portée par la famille du contenu.
+   Couche chargée APRÈS editorReading.css. Les objets posés sur la feuille
+   (badges, date, pastilles) reçoivent un rayon doux et une couleur portée par
+   la famille du contenu.
    Aucune règle ne change la géométrie des cellules : CLS inchangé. */
 @media screen {
   .editor-reading-table[data-editor-table] {
     --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
     --refine-fast: 160ms;
     --refine-tone-rule: .5px;
-    --editor-badge-padding-inline: .42rem;
-    --editor-badge-padding-block: .14rem;
+    --editor-badge-padding-inline: .5rem;
+    --editor-badge-padding-block: .2rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -22,22 +22,21 @@
   }
 
   /* ── Pastilles de nature (EXO, DÉF, PROPR…) ─────────────────────────────
-     Un lavis de la couleur de la famille, sans aucune ligne : ni liseré, ni
-     anneau, ni filet avant le numéro. Compactes, en chasse fixe (JetBrains
-     Mono) : « EXO 1 » et « EXO 11 » s'alignent. Dessin symétrique, donc
-     identique en LTR et RTL. */
+     Micro-étiquette de l'atelier : un lavis et un filet fin de la couleur de
+     la famille, rayon 7 px, chasse fixe (JetBrains Mono) légèrement espacée :
+     « EXO 1 » et « EXO 11 » s'alignent. Dessin symétrique (LTR et RTL). */
   .editor-reading-table[data-editor-table] .editor-kind-badge {
     position: relative;
     gap: 0;
     align-items: baseline;
-    border: 0 !important;
-    border-radius: 4px !important;
-    background: color-mix(in srgb, currentColor 10%, transparent) !important;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent) !important;
+    border-radius: 7px !important;
+    background: color-mix(in srgb, currentColor 8%, hsl(var(--card))) !important;
     box-shadow: none !important;
     font-family: var(--font-mono);
     font-size: max(.625rem, var(--editor-fs-badge, 10.5px)) !important;
-    font-weight: 550 !important;
-    letter-spacing: 0;
+    font-weight: 600 !important;
+    letter-spacing: .045em;
     line-height: 1.4 !important;
     padding-inline: var(--editor-badge-padding-inline) !important;
     transition: background-color var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);
@@ -57,29 +56,44 @@
   }
   .editor-reading-table .editor-table-grid:hover .editor-kind-badge,
   .editor-reading-table [data-row-state~='selected'] .editor-kind-badge {
-    background: color-mix(in srgb, currentColor 14%, transparent) !important;
+    background: color-mix(in srgb, currentColor 12%, hsl(var(--card))) !important;
+    border-color: color-mix(in srgb, currentColor 26%, transparent) !important;
   }
 
-  /* ── Date : « jj-mm-aaaa », chiffres seuls ──────────────────────────────
-     Ni boîte, ni fond, ni nom de jour ou de mois : la teinte de date, des
-     chiffres à chasse fixe. L'année ne passe à la ligne que dans une colonne
-     trop étroite (téléphone), au trait d'union. */
+  /* ── Date : étiquette « jj-mm » de l'atelier ─────────────────────────────
+     Un jeton arrondi (10 px), fond carte à peine teinté, filet fin, chiffres
+     à chasse fixe espacés. L'année et la forme longue restent dans
+     l'info-bulle ; sur papier, l'année réapparaît (règle hors écran). */
   .editor-reading-table .editor-date-stamp {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     max-width: 100%;
+    padding: .38rem .78rem;
+    border: 1px solid color-mix(in srgb, hsl(var(--foreground)) 11%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, hsl(var(--primary)) 4%, hsl(var(--card)));
+    box-shadow: 0 1px 2px hsl(var(--foreground) / .04), inset 0 1px 0 hsl(var(--card) / .6);
     color: var(--reading-date);
-    font-size: .875rem;
+    font-family: var(--font-mono);
+    font-size: .84rem;
     font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -.005em;
+    line-height: 1.1;
+    letter-spacing: .04em;
     font-variant-numeric: tabular-nums lining-nums;
-    text-align: center;
-    overflow-wrap: normal;
-    transition: color 160ms ease-out;
+    white-space: nowrap;
+    transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
   }
-  .editor-reading-table .editor-date-daymonth,
-  .editor-reading-table .editor-date-year { white-space: nowrap; }
-  .editor-reading-table .text-alert-strong .editor-date-stamp { --reading-date: hsl(var(--alert, 0 70% 45%)); }
+  .editor-reading-table .editor-date-year { display: none; }
+  .editor-reading-table .text-alert-strong .editor-date-stamp {
+    --reading-date: hsl(var(--alert, 0 70% 45%));
+    border-color: hsl(var(--alert, 0 70% 45%) / .3);
+    background: color-mix(in srgb, hsl(var(--alert, 0 70% 45%)) 6%, hsl(var(--card)));
+  }
+  .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):hover .editor-date-stamp {
+    border-color: color-mix(in srgb, var(--reading-date) 32%, transparent);
+    box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--reading-date) 50%, transparent);
+  }
   .editor-reading-table .editor-date-join {
     margin-block: .15rem; color: hsl(var(--muted-foreground)); font-size: .58rem; text-transform: lowercase; letter-spacing: .02em;
   }
@@ -112,45 +126,47 @@
     transition: background-color var(--refine-fast) var(--ease-out-soft), border-color var(--refine-fast) var(--ease-out-soft), transform var(--refine-fast) var(--ease-out-soft);
   }
 
-  /* ── Lettres de section : même rayon court que les pastilles ─────────────── */
-  .editor-reading-table .editor-section-letter { border-radius: 4px !important; border-width: 1px !important; box-shadow: none; }
-
   /* ── Rangées : retour d'état doux, jamais un saut ────────────────────────── */
   .editor-reading-table .editor-table-grid {
     transition: background-color 180ms var(--ease-out-soft), box-shadow 180ms var(--ease-out-soft);
   }
-  .editor-reading-table [data-row-state~='selected'] {
-    box-shadow: inset 2px 0 0 hsl(var(--primary) / .55);
-  }
-  [dir='rtl'] .editor-reading-table [data-row-state~='selected'] { box-shadow: inset -2px 0 0 hsl(var(--primary) / .55); }
 
-  /* ── Pastilles d'épreuve : capsule au trait, sans icône ──────────────────
-     Devoir surveillé, devoir maison, correction, olympiade… : la teinte est
-     celle de la carte de la page Évaluations (`--tone`, palette partagée
-     `.evaluation-tone[data-tone]`). Un filet fin, un fond à peine teinté, le
-     titre seul : la nature se lit à sa couleur, sans boîte ni ombre. */
+  /* ── Pastilles d'épreuve : capsule sculptée, sans icône ─────────────────
+     Devoir surveillé, devoir maison, olympiade… : la teinte est celle de la
+     carte de la page Évaluations (`--tone`, palette partagée
+     `.evaluation-tone[data-tone]`). Un dégradé à peine teinté, un filet fin,
+     une ombre portée de la même teinte et le titre seul, dans la police
+     d'affichage du cahier. Les corrections (`slate`) restent plus sobres. */
   .editor-reading-table[data-editor-table] .editor-assessment-pill {
     --pill-tone: var(--tone, hsl(var(--primary)));
     border-radius: 9999px !important;
-    padding-block: .3rem !important;
-    padding-inline: 1.15rem !important;
-    border: 1px solid color-mix(in srgb, var(--pill-tone) 30%, transparent) !important;
-    background: color-mix(in srgb, var(--pill-tone) 3%, transparent);
+    padding-block: .5rem !important;
+    padding-inline: 1.75rem !important;
+    border: 1px solid color-mix(in srgb, var(--pill-tone) 24%, transparent) !important;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pill-tone) 5%, hsl(var(--card))), color-mix(in srgb, var(--pill-tone) 10%, hsl(var(--card))));
     color: color-mix(in srgb, var(--pill-tone) 80%, hsl(var(--foreground))) !important;
-    box-shadow: none;
+    box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--pill-tone) 60%, transparent), inset 0 1px 0 hsl(var(--card) / .7);
     font-weight: 600;
-    letter-spacing: .01em;
-    transition: background-color 180ms ease-out, border-color 180ms ease-out, transform 200ms cubic-bezier(.34, 1.56, .64, 1);
+    letter-spacing: .005em;
+    transition: border-color 200ms ease-out, box-shadow 220ms ease-out, transform 240ms cubic-bezier(.34, 1.56, .64, 1);
   }
-  .editor-reading-table[data-editor-table] .editor-assessment-pill:hover {
-    background: color-mix(in srgb, var(--pill-tone) 7%, transparent);
-    border-color: color-mix(in srgb, var(--pill-tone) 48%, transparent) !important;
+  .editor-reading-table[data-editor-table] .editor-assessment-pill[data-tone='slate'] {
+    font-weight: 500;
+    box-shadow: 0 8px 20px -16px color-mix(in srgb, var(--pill-tone) 45%, transparent), inset 0 1px 0 hsl(var(--card) / .7);
   }
-  .editor-reading-table[data-editor-table] .editor-assessment-pill:active { transform: scale(.97); }
+  @media (hover: hover) {
+    .editor-reading-table[data-editor-table] .editor-assessment-pill:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--pill-tone) 40%, transparent) !important;
+      box-shadow: 0 14px 28px -16px color-mix(in srgb, var(--pill-tone) 70%, transparent), inset 0 1px 0 hsl(var(--card) / .7);
+    }
+  }
+  .editor-reading-table[data-editor-table] .editor-assessment-pill:active { transform: translateY(0) scale(.97); }
   .dark .editor-reading-table[data-editor-table] .editor-assessment-pill {
-    background: color-mix(in srgb, var(--pill-tone) 6%, transparent);
-    border-color: color-mix(in srgb, var(--pill-tone) 40%, transparent) !important;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--pill-tone) 9%, hsl(var(--card))), color-mix(in srgb, var(--pill-tone) 15%, hsl(var(--card))));
+    border-color: color-mix(in srgb, var(--pill-tone) 34%, transparent) !important;
     color: color-mix(in srgb, var(--pill-tone) 88%, hsl(var(--foreground))) !important;
+    box-shadow: 0 10px 24px -16px hsl(var(--background) / .9), inset 0 1px 0 hsl(var(--foreground) / .05);
   }
 
   /* Suite d'un chapitre repris (X début, Y, X suite) : simple mention discrète. */
@@ -167,6 +183,6 @@
     .editor-reading-table :is(.editor-kind-badge, .editor-date-stamp, .editor-item-description, .editor-type-remark, .editor-session-note, .editor-table-grid, .editor-assessment-pill) {
       transition: none !important;
     }
-    .editor-reading-table .editor-assessment-pill:hover { transform: none; }
+    .editor-reading-table .editor-assessment-pill:is(:hover, :active) { transform: none; }
   }
 }

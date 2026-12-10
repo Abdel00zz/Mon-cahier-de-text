@@ -159,17 +159,8 @@
   .editor-reading-table .editor-table-grid {
     transition: background-color 160ms ease;
   }
-  .editor-reading-table :is([data-row-state~="selected"]) {
-    background: color-mix(in srgb, hsl(var(--primary)) 8%, hsl(var(--card)));
-  }
-  @media (hover: hover) {
-    .editor-reading-table .editor-table-grid:hover {
-      background: color-mix(in srgb, hsl(var(--muted)) 28%, transparent);
-    }
-  }
-  .editor-reading-table .editor-table-grid:active {
-    background: color-mix(in srgb, hsl(var(--muted)) 45%, transparent);
-  }
+  /* Survol, appui et sélection : portés par la pastille de chaque ligne de
+     contenu (editorAtelier.css, editorSelection.css), pas par toute la rangée. */
 
   @media (max-width: 639px) {
     .editor-reading-table .editor-table-grid {
