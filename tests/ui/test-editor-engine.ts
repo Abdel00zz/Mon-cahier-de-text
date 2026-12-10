@@ -1660,7 +1660,10 @@ test('pastilles de type : une forme commune, une famille de couleur par nature',
   // Théorème : famille terracotta / brique crimson ; deux types différents ne partagent pas
   // la même pastille, mais partagent exactement la même forme.
   assert.equal(contentBadgeClass('théorème').includes('#fbe9e7'), true);
-  assert.equal(contentBadgeClass('exemple').includes('#e5f4ec'), true);
+  // Exemples en turquoise, remarques en ambre doré (joyaux d'écran) ; le papier garde sa famille.
+  assert.equal(contentBadgeClass('exemple').includes('#e2f3f1'), true);
+  assert.equal(contentBadgeClass('remarque').includes('#fbf0db'), true);
+  assert.equal(contentBadgeClass('exercice').includes('#e5f4ec'), true);
   assert.equal(shape.replace(/bg-\[[^\]]+\]|text-\[[^\]]+\]|border-\[[^\]]+\]|dark:[^ ]+/g, ''), contentBadgeClass('exemple').replace(/bg-\[[^\]]+\]|text-\[[^\]]+\]|border-\[[^\]]+\]|dark:[^ ]+/g, ''));
   // Type inconnu : repli neutre, jamais de pastille vide.
   assert.equal(contentBadgeClass('inconnu'), contentBadgeClass());

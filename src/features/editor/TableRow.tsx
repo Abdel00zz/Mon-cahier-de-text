@@ -11,6 +11,7 @@ export { DateCard, MultiDateCard } from './tableRowCells';
 import './editorRowStates.css';
 import { GripVertical } from 'lucide-react';
 import { TABLE_GRID_CLASS } from './editorConstants';
+import { SESSION_KIND_TONE, sessionKind } from './sessionKind';
 
 const TableRowComponent: FC<TableRowProps> = ({
   data,
@@ -80,11 +81,11 @@ const TableRowComponent: FC<TableRowProps> = ({
   const isDatedSequenceEnd = !!dateMerge?.isDatedSequenceEnd;
 
   const topBorderClass = isDatedSequenceStart
-    ? (hasWarning ? 'border-t-[2px] border-t-alert/[0.7]' : 'border-t-[2px] border-t-foreground/30')
+    ? (hasWarning ? 'border-t border-t-alert/[0.7]' : 'border-t border-t-border')
     : '';
 
   const bottomBorderClass = isDatedSequenceEnd
-    ? (hasWarning ? 'border-b-[2px] border-b-alert/[0.7]' : 'border-b-[2px] border-b-foreground/30')
+    ? (hasWarning ? 'border-b border-b-alert/[0.7]' : 'border-b border-b-border')
     : isDatedGroupEnd
       ? (hasWarning ? 'border-b border-b-alert/[0.65]' : 'border-b border-b-border/70')
       : '';
@@ -116,6 +117,8 @@ const TableRowComponent: FC<TableRowProps> = ({
   const contentDividerClass = layout === 'content-only' ? '' : dividerClass;
 
   const isCorrection = elementType.startsWith('correction_');
+  const kind = sessionKind([elementType]);
+  const kindTone = SESSION_KIND_TONE[kind];
   const isTopLevelBlock = (elementType in TOP_LEVEL_TYPE_CONFIG && elementType !== 'chapter') || isCorrection;
 
   const renderedContent = (
@@ -196,13 +199,15 @@ const TableRowComponent: FC<TableRowProps> = ({
       className={[`grid ${TABLE_GRID_CLASS} touch-manipulation transition-colors duration-100`, frameClasses].filter(Boolean).join(' ')}
       data-row-state={rowState}
       data-row-metadata={hasRowMetadata}
+      data-session-kind={kind}
       onDoubleClickCapture={handleContentDoubleClickCapture}
       onDoubleClick={event => event.stopPropagation()}
     >
       <button
         type="button"
         data-editor-cell="date"
-        className={`min-w-0 flex flex-col items-stretch justify-center self-stretch select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${dividerClass} ${dateBottomBorder} cursor-pointer hover:bg-primary/5 active:bg-primary/10 transition-colors`}
+        data-tone={kindTone}
+        className={`${kindTone ? 'evaluation-tone ' : ''}min-w-0 flex flex-col items-stretch justify-center self-stretch select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${dividerClass} ${dateBottomBorder} cursor-pointer hover:bg-primary/5 active:bg-primary/10 transition-colors`}
         onClick={(event) => {
           event.stopPropagation();
           if (onOpenDateModal) {

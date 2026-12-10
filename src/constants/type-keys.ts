@@ -92,6 +92,9 @@ const BADGE_NEUTRAL = 'bg-[#f4f5f7] text-[#3e444e] dark:bg-[#20252d] dark:text-[
 const BADGE_RED = 'bg-[#fbe9e7] text-[#993931] border-[#f2cbc6] dark:bg-[#381614] dark:text-[#fca597]';
 const BADGE_PURPLE = 'bg-[#f3ebfa] text-[#573d80] border-[#dfd0f0] dark:bg-[#30243d] dark:text-[#dfc8f4]';
 const BADGE_GREEN = 'bg-[#e5f4ec] text-[#236b45] border-[#c4e5d2] dark:bg-[#122b1c] dark:text-[#8de3a6]';
+// Joyaux d'écran : turquoise (exemples) et ambre doré (remarques).
+const BADGE_TEAL = 'bg-[#e2f3f1] text-[#1d6762] border-[#c2e4e0] dark:bg-[#0f2a28] dark:text-[#7fd8cf]';
+const BADGE_AMBER = 'bg-[#fbf0db] text-[#87560f] border-[#f1dcb2] dark:bg-[#33250d] dark:text-[#f2c675]';
 
 /** Interne : les surfaces passent par `contentBadgeClass`, pas par la palette. */
 const BADGE_COLOR_MAP: { [key: string]: string } = {
@@ -100,7 +103,7 @@ const BADGE_COLOR_MAP: { [key: string]: string } = {
     'introduction': BADGE_BLUE,
     // Gris perle : démonstration et annotations neutres (Dém.)
     'preuve': BADGE_NEUTRAL,
-    'remarque': BADGE_NEUTRAL,
+    'remarque': BADGE_AMBER,
     'méthode': BADGE_NEUTRAL,
     'protocole': BADGE_NEUTRAL,
     // Rouge rosé : résultats, propriétés et relations
@@ -118,7 +121,7 @@ const BADGE_COLOR_MAP: { [key: string]: string } = {
     // Vert menthe : exemples, activité et mise en pratique (Act./App.)
     'activité': BADGE_PURPLE,
     'application': BADGE_GREEN,
-    'exemple': BADGE_GREEN,
+    'exemple': BADGE_TEAL,
     'exercice': BADGE_GREEN,
     'expérience': BADGE_GREEN,
     'observation': BADGE_GREEN,
@@ -134,10 +137,13 @@ const BADGE_COLOR_MAP: { [key: string]: string } = {
     'grandeur': BADGE_GREEN,
 };
 
-/** Same semantic family on paper, with a light palette independent of the screen theme. */
+/**
+ * Same semantic family on paper, with a light palette independent of the screen theme.
+ * The screen-only jewels keep their paper family: teal prints green, amber neutral.
+ */
 export const contentBadgeTone = (type: string): 'blue' | 'red' | 'green' | 'purple' | 'neutral' => {
   const color = BADGE_COLOR_MAP[type];
-  return color === BADGE_PURPLE ? 'purple' : color === BADGE_BLUE ? 'blue' : color === BADGE_RED ? 'red' : color === BADGE_GREEN ? 'green' : 'neutral';
+  return color === BADGE_PURPLE ? 'purple' : color === BADGE_BLUE ? 'blue' : color === BADGE_RED ? 'red' : (color === BADGE_GREEN || color === BADGE_TEAL) ? 'green' : 'neutral';
 };
 
 /**

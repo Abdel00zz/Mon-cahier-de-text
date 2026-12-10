@@ -1,7 +1,8 @@
 /* Feuilles d'écran du tableau de l'éditeur, dans l'ordre de la cascade :
    lecture (géométrie et voix), finitions (objets posés), aération (espace),
-   sélection (coche verte). */
+   sélection (coche verte), colonnes (frise, chapitres, remarques). */
 @import './editorReading.css';
 @import './editorRefinements.css';
 @import './editorAiry.css';
 @import './editorSelection.css';
+@import './editorColumns.css';

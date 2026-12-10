@@ -149,6 +149,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
       <MaybeKaTeX key={highlight ?? ""} mathSource={item.title} cacheKey={`top-${item.type}-${item.title}`}>
         <div dir={textDirectionAttribute(item.title)} className={`editor-type-top w-full font-bold tracking-tight py-0.5 flex items-center ${titleColorClass} ${indentClass} ${justificationClass}`}>
             <span data-tone={config.tone ?? 'blue'} className="editor-assessment-pill evaluation-tone inline-flex min-w-0 max-w-[calc(100%-2.5rem)] items-center justify-center text-xs sm:text-sm font-semibold">
+              <config.icon className="editor-assessment-icon" />
               {documentPreview ? (
                 <button
                   type="button"

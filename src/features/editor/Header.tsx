@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { ClassInfo } from '@/types';
 import { formatLocalizedClassDisplayName } from '@/constants';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { useStickyHeadHeight } from './useStickyHeadHeight';
 import './header.css';
 
 interface HeaderProps {
@@ -63,9 +64,11 @@ const EditableHeader: React.FC<{
 export const Header: React.FC<HeaderProps> = React.memo(({ classInfo, teacherName, onClassInfoChange }) => {
   const { locale } = useLocale();
   const resolvedTeacher = teacherName?.trim() || classInfo.teacherName;
+  const headingRef = useRef<HTMLDivElement>(null);
+  useStickyHeadHeight(headingRef);
 
   return (
-    <div className="editor-heading rtl-flow relative mb-0 mt-0 px-1 pb-1.5 pt-2 sm:px-2 sm:pb-2 sm:pt-3" data-teacher-name={resolvedTeacher || undefined}>
+    <div ref={headingRef} className="editor-heading rtl-flow relative mb-0 mt-0 px-1 pb-1.5 pt-2 sm:px-2 sm:pb-2 sm:pt-3" data-teacher-name={resolvedTeacher || undefined}>
       <div dir={locale === 'ar' ? 'rtl' : 'ltr'} className="flex items-start gap-3 sm:gap-4">
         <header dir={locale === 'ar' ? 'rtl' : 'ltr'} className="min-w-0 flex-1 text-start">
           <h1 className="editor-heading__title flex min-w-0 items-center justify-start overflow-visible text-start font-semibold tracking-tight leading-[1.3] text-foreground">

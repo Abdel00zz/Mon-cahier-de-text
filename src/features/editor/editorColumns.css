@@ -1,0 +1,181 @@
+/* ── Les trois colonnes du tableau ───────────────────────────────────────────
+   Date : une frise d'un pixel relie les séances ; un nœud coloré dit leur
+   nature (cours, devoir, concours, correction) ; la date se pose en tuile,
+   collante dans une séance longue. Contenu : chapitres en bandeau, badges
+   alignés, titres à l'encre pleine. Remarques : colonne teintée de lavande,
+   notes en cartes, « + Note » au survol d'une cellule vide.
+   Teintes : jetons du thème et palette partagée `.evaluation-tone[data-tone]`. */
+
+/* L'icône de nature n'appartient qu'au tableau à l'écran, jamais au papier. */
+.editor-assessment-icon { display: none; }
+
+@media screen {
+  [data-editor-root] {
+    --column-sticky-top: calc(var(--editor-head-h, 112px) + 8px);
+    --column-node: 9px;
+  }
+
+  /* ── Colonne Date : frise ─────────────────────────────────────────────── */
+  .editor-reading-table .editor-table-grid:not([data-editor-table-header] *)::before {
+    content: '';
+    position: absolute;
+    grid-column: 1 / 2;
+    inset-block: 0 -1px;
+    inset-inline: 0;
+    width: 1px;
+    margin-inline: auto;
+    background: var(--airy-rule);
+    pointer-events: none;
+  }
+  .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']) {
+    --session-node: hsl(var(--primary));
+    position: relative;
+    z-index: 1;
+  }
+  .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']).evaluation-tone {
+    --session-node: var(--tone);
+  }
+
+  /* Tuile : fond carte et filet fin, elle coupe la frise proprement. */
+  .editor-reading-table .editor-date-value {
+    padding-block-start: calc(var(--column-node) + 6px);
+  }
+  .editor-reading-table .editor-date-value::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--column-node);
+    height: var(--column-node);
+    margin-left: calc(var(--column-node) / -2);
+    border-radius: 9999px;
+    background: var(--session-node, hsl(var(--primary)));
+    box-shadow: 0 0 0 3px hsl(var(--card));
+    transition: transform 180ms cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .editor-reading-table .editor-date-stamp {
+    padding: .4rem .55rem;
+    border: 1px solid var(--airy-edge);
+    border-radius: 10px;
+    background: hsl(var(--card));
+    box-shadow: 0 1px 2px hsl(var(--foreground) / .04);
+    transition: border-color 180ms ease-out, box-shadow 180ms ease-out;
+  }
+  .editor-reading-table .editor-date-stamp .editor-date-day { font-size: 1.6rem; }
+  .editor-reading-table .editor-date-meta {
+    padding: 2px 5px;
+    border-radius: 6px;
+    background: color-mix(in srgb, hsl(var(--primary)) 8%, hsl(var(--card)));
+  }
+  .editor-session-count {
+    display: block;
+    margin-block-start: .3rem;
+    color: hsl(var(--muted-foreground));
+    font-size: .62rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .editor-reading-table .editor-session-date { display: block; }
+
+  /* Séance longue (quatre contenus ou plus) : tuile et note restent visibles
+     sous la barre d'outils tant que la séance défile. */
+  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='date'] { align-items: flex-start; }
+  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='date'] .editor-session-date,
+  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='remark'] .editor-type-remark {
+    position: sticky;
+    top: var(--column-sticky-top);
+  }
+  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='remark'],
+  .editor-reading-table [data-session-group]:has(> [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content'] ~ [data-session-cell='content']) > [data-session-cell='remark'] > [data-remark-cell] { justify-content: flex-start; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .editor-reading-table .editor-table-grid:hover .editor-date-value::before { transform: scale(1.25); }
+    .editor-reading-table .editor-table-grid:hover .editor-date-stamp {
+      border-color: hsl(var(--primary) / .3);
+      box-shadow: 0 2px 6px -2px hsl(var(--primary) / .18);
+    }
+  }
+
+  /* ── Colonne Contenu ──────────────────────────────────────────────────── */
+  .editor-reading-table .editor-type-chapter {
+    padding: .65rem 1.25rem;
+    border: 1px solid color-mix(in srgb, hsl(var(--primary)) 18%, hsl(var(--border)));
+    border-radius: 12px;
+    background: linear-gradient(100deg,
+      color-mix(in srgb, hsl(var(--primary)) 7%, hsl(var(--card))),
+      color-mix(in srgb, hsl(var(--chart-4)) 5%, hsl(var(--card))));
+  }
+  .editor-reading-table .editor-type-item-title { color: hsl(var(--foreground)); }
+  .editor-reading-table .editor-lesson-row .katex { font-size: 1.08em; }
+  .editor-reading-table .editor-assessment-icon {
+    display: block;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-inline-end: .4rem;
+  }
+
+  /* ── Colonne Remarques ────────────────────────────────────────────────── */
+  /* Teinte opaque, prolongée d'un pixel : aucune jointure claire entre deux
+     lignes virtualisées, aucun recouvrement plus sombre. */
+  .editor-reading-table {
+    --remark-tint: color-mix(in srgb, hsl(var(--primary)) 4%, hsl(var(--card)));
+  }
+  .dark .editor-reading-table { --remark-tint: color-mix(in srgb, hsl(var(--primary)) 6%, hsl(var(--card))); }
+  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']):not([class*='bg-alert']),
+  .editor-reading-table [data-editor-table-header] .editor-table-grid > :nth-child(3) {
+    background: var(--remark-tint);
+    box-shadow: 0 1px 0 var(--remark-tint);
+  }
+  .editor-reading-table [data-row-state~='selected'] > [data-editor-cell='remark']:not([class*='bg-alert']) {
+    --remark-tint: color-mix(in srgb, hsl(var(--success)) 8%, hsl(var(--card)));
+  }
+  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) .editor-type-remark {
+    padding: .4rem .6rem;
+    border: 1px solid var(--airy-edge);
+    border-radius: 8px;
+    background: hsl(var(--card));
+    box-shadow: 0 1px 2px hsl(var(--foreground) / .05);
+  }
+  .editor-reading-table [data-remark-cell][data-add-label]::after {
+    content: attr(data-add-label);
+    align-self: center;
+    color: hsl(var(--muted-foreground));
+    font-size: .72rem;
+    font-weight: 500;
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .editor-reading-table .editor-table-grid:hover [data-remark-cell][data-add-label]::after { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editor-reading-table .editor-date-value::before { transition: none; }
+    .editor-reading-table .editor-table-grid:hover .editor-date-value::before { transform: none; }
+  }
+}
+
+/* Grand écran : badges d'une même largeur, les titres s'alignent au cordeau.
+   `min-width` est verrouillé à 0 par un !important en couche (editor-surface) ;
+   une table en ligne traite sa largeur comme un MINIMUM : 4,6 rem, et plus si
+   l'abréviation l'exige, sans jamais rogner. */
+@media screen and (min-width: 768px) {
+  .editor-reading-table[data-editor-table] .editor-kind-badge {
+    display: inline-table;
+    width: 4.6rem;
+    text-align: center;
+  }
+  .editor-reading-table[data-editor-table] .editor-kind-badge > bdi { margin-inline-start: .3em; }
+}
+
+/* Téléphone : colonne étroite, tuile plus compacte. */
+@media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+  .editor-reading-table .editor-date-stamp { padding: .3rem .2rem; border-radius: 8px; }
+  .editor-reading-table .editor-date-stamp .editor-date-day { font-size: 1.15rem; }
+  .editor-reading-table .editor-date-meta { padding: 1px 3px; }
+  .editor-reading-table .editor-type-chapter { padding: .5rem .75rem; }
+  .editor-session-count { font-size: .56rem; white-space: normal; }
+}
