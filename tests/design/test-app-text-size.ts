@@ -29,5 +29,8 @@ test('Taille du texte : chaque cran agit sur le cahier, le plancher de lisibilit
   const reading = read('src/features/editor/editorReading.css');
   assert.match(reading, /editor-type-item-title \{ font-size: max\(calc\(\.875rem \* var\(--app-text-density, 1\)\)/, 'le plancher des titres d’éléments suit le réglage');
   assert.match(reading, /calc\(\.75rem \* var\(--app-text-density, 1\)\)/, 'les en-têtes de colonnes suivent le réglage');
+  // Sur téléphone, le plancher descend à 12 px et suit lui aussi le réglage.
+  const phone = reading.slice(reading.indexOf('@media screen and (max-width: 767px)'));
+  assert.match(phone, /\.editor-reading-table \.editor-type-item-title \{ font-size: max\(calc\(\.75rem \* var\(--app-text-density, 1\)\), var\(--editor-fs-item-title\)\); \}/, 'plancher du téléphone à 12 px');
   assert.match(read('src/features/editor/header.css'), /var\(--app-text-density, 1\)/, 'le titre du cahier suit le réglage');
 });

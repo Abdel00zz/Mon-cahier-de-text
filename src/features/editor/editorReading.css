@@ -183,6 +183,9 @@
     --editor-description-padding: 2px;
   }
   .editor-reading-table [data-row-content] { padding: .28rem var(--reading-cell-inset); }
+  /* Plancher téléphone : 12 px (et non 14) ; l'échelle du téléphone place
+     déjà la ligne de contenu sous les titres de section. */
+  .editor-reading-table .editor-type-item-title { font-size: max(calc(.75rem * var(--app-text-density, 1)), var(--editor-fs-item-title)); }
   .editor-reading-table :is([data-row-state~="selected"], [data-row-state~="editing"], [data-editor-pressing="true"], [data-editor-dragging="true"]) {
     --reading-handle-inset: 44px;
   }

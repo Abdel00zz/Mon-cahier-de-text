@@ -345,19 +345,20 @@
       --cdt-table-cols: minmax(3.5rem, 12.3%) minmax(0, 1fr) minmax(3rem, 13.5%);
       --editor-description-indent: 0px;
       --editor-description-padding: 6px;
-      --editor-scale: calc(max(0.73rem, calc(clamp(0.725rem, calc(0.725rem + 0.12vmin), 0.78rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
-      --editor-fs-chapter: calc(var(--editor-scale) * 1.38);
-      --editor-fs-top: calc(var(--editor-scale) * 1.24);
-      --editor-fs-section: calc(var(--editor-scale) * 1.13);
-      --editor-fs-subsection: calc(var(--editor-scale) * 1.05);
-      --editor-fs-subsubsection: calc(var(--editor-scale) * 0.98);
-      --editor-fs-item-title: calc(var(--editor-scale) * 0.92);
-      --editor-fs-description: calc(var(--editor-scale) * 0.86);
-      --editor-fs-remark: calc(var(--editor-scale) * 0.83);
-      --editor-fs-table-main: calc(var(--editor-scale) * 0.82);
-      --editor-fs-table-side: calc(var(--editor-scale) * 0.81);
-      --editor-fs-date: calc(var(--editor-scale) * 0.95);
-      --editor-fs-page: calc(var(--editor-scale) * 0.81);
+      /* Même échelle que le téléphone (bloc tactile plus bas). */
+      --editor-scale: calc(max(0.75rem, calc(clamp(0.75rem, calc(0.72rem + 0.15vmin), 0.8125rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
+      --editor-fs-chapter: calc(var(--editor-scale) * 1.26);
+      --editor-fs-top: calc(var(--editor-scale) * 1.20);
+      --editor-fs-section: calc(var(--editor-scale) * 1.155);
+      --editor-fs-subsection: calc(var(--editor-scale) * 1.11);
+      --editor-fs-subsubsection: calc(var(--editor-scale) * 1.065);
+      --editor-fs-item-title: calc(var(--editor-scale) * 1.02);
+      --editor-fs-description: calc(var(--editor-scale) * 0.96);
+      --editor-fs-remark: calc(var(--editor-scale) * 0.92);
+      --editor-fs-table-main: calc(var(--editor-scale) * 0.88);
+      --editor-fs-table-side: calc(var(--editor-scale) * 0.86);
+      --editor-fs-date: calc(var(--editor-scale) * 0.84);
+      --editor-fs-page: calc(var(--editor-scale) * 0.82);
       --editor-fs-badge: calc(var(--editor-scale) * 0.80);
     }
     [data-editor-table] .editor-type-remark {
@@ -413,24 +414,24 @@
       overflow: hidden;
     }
     [data-editor-table] {
-      /* Téléphone : le cahier se resserre d’un cran, mais la hiérarchie garde
-         des écarts francs — chaque niveau vaut au moins 6 % de plus que le
-         suivant, soit un minimum de 0,7 px à l’écran (jamais le glissement
-         d’un pixel qui rendait les niveaux indiscernables). Le réglage de
-         taille de l’application reste appliqué par-dessus. */
-      --editor-scale: calc(max(0.73rem, calc(clamp(0.725rem, calc(0.725rem + 0.12vmin), 0.78rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
-      --editor-fs-chapter: calc(var(--editor-scale) * 1.38);
-      --editor-fs-top: calc(var(--editor-scale) * 1.24);
-      --editor-fs-section: calc(var(--editor-scale) * 1.13);
-      --editor-fs-subsection: calc(var(--editor-scale) * 1.05);
-      --editor-fs-subsubsection: calc(var(--editor-scale) * 0.98);
-      --editor-fs-item-title: calc(var(--editor-scale) * 0.92);
-      --editor-fs-description: calc(var(--editor-scale) * 0.86);
-      --editor-fs-remark: calc(var(--editor-scale) * 0.83);
-      --editor-fs-table-main: calc(var(--editor-scale) * 0.82);
-      --editor-fs-table-side: calc(var(--editor-scale) * 0.81);
-      --editor-fs-date: calc(var(--editor-scale) * 0.95);
-      --editor-fs-page: calc(var(--editor-scale) * 0.81);
+      /* Téléphone d'abord (mesuré sur Galaxy S25 et iPhone 17) : base de
+         12 px, une seule échelle. Ligne 12,3 px, description 11,5 px ; les
+         titres montent d'au moins un demi-pixel par cran jusqu'au chapitre
+         (15 px). Avant, un plancher de 14 px plaçait les lignes au-dessus
+         des sections. Le réglage de taille s'applique par-dessus. */
+      --editor-scale: calc(max(0.75rem, calc(clamp(0.75rem, calc(0.72rem + 0.15vmin), 0.8125rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
+      --editor-fs-chapter: calc(var(--editor-scale) * 1.26);
+      --editor-fs-top: calc(var(--editor-scale) * 1.20);
+      --editor-fs-section: calc(var(--editor-scale) * 1.155);
+      --editor-fs-subsection: calc(var(--editor-scale) * 1.11);
+      --editor-fs-subsubsection: calc(var(--editor-scale) * 1.065);
+      --editor-fs-item-title: calc(var(--editor-scale) * 1.02);
+      --editor-fs-description: calc(var(--editor-scale) * 0.96);
+      --editor-fs-remark: calc(var(--editor-scale) * 0.92);
+      --editor-fs-table-main: calc(var(--editor-scale) * 0.88);
+      --editor-fs-table-side: calc(var(--editor-scale) * 0.86);
+      --editor-fs-date: calc(var(--editor-scale) * 0.84);
+      --editor-fs-page: calc(var(--editor-scale) * 0.82);
       --editor-fs-badge: calc(var(--editor-scale) * 0.80);
     }
   }

@@ -166,6 +166,17 @@
       box-shadow: 0 14px 28px -16px color-mix(in srgb, var(--pill-tone) 70%, transparent), inset 0 1px 0 hsl(var(--card) / .7);
     }
   }
+  /* Téléphone : la pastille tient sur une ligne autant que possible —
+     texte de 12,5 px, marge intérieure 6 × 16 px. */
+  @media (max-width: 639px) {
+    .editor-reading-table[data-editor-table] .editor-assessment-pill {
+      padding-block: .375rem !important;
+      padding-inline: 1rem !important;
+      max-width: 100% !important;
+      font-size: calc(var(--editor-scale) * 1.04) !important;
+    }
+    .editor-reading-table[data-editor-table] .editor-assessment-pill :is([dir], span):not(.katex, .katex *) { font-size: inherit; }
+  }
   .editor-reading-table[data-editor-table] .editor-assessment-pill:active { transform: translateY(0) scale(.97); }
   .dark .editor-reading-table[data-editor-table] .editor-assessment-pill {
     background:

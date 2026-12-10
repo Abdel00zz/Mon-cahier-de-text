@@ -166,7 +166,25 @@
   }
 }
 
-/* Téléphone : la carte garde un rayon plus serré. */
+/* Téléphone : carte au rayon plus serré, barre haute compacte (88 px au
+   lieu de 114) — nom de la classe sur une ligne de 44 px, outils sur une
+   rangée de 44 px ; chaque cible garde ses 44 px. */
 @media screen and (max-width: 767px) {
   [data-editor-root] { --atmo-card-radius: 18px; }
+  [data-editor-root] .editor-sticky-head > .editor-heading { padding-block: 0; }
+  [data-editor-root] .editor-sticky-head .editor-heading__title {
+    font-size: calc(.9375rem * var(--app-text-density, 1));
+    white-space: nowrap;
+  }
+  [data-editor-root] .editor-sticky-head .editor-title-editable {
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  [data-editor-root] [data-editor-toolbar] { min-height: 44px; padding-block: 0; }
+  /* Annuler / rétablir : le bloc colle aux cibles de 44 px (sans la marge de
+     2 px qui portait la rangée à 48 px) ; libellé de synchronisation à 12 px. */
+  [data-editor-root] [data-editor-toolbar] .editor-toolbar__history { padding: 0; }
+  [data-editor-root] [data-editor-toolbar] .editor-sync-label { font-size: .75rem; }
+  [data-editor-root] .editor-sticky-head + main { padding-block-start: .625rem; }
 }

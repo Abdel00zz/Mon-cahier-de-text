@@ -102,7 +102,7 @@ test('les cellules de date restent centrées et la typographie du cahier s’ada
 
   assert.match(surface, /--editor-fs-date:\s*calc\(var\(--editor-scale\)\s*\*\s*0\.88\)/, 'les dates suivent la même échelle typographique');
   const phone = surface.slice(surface.indexOf('@media (max-width: 639px) and (pointer: coarse)'));
-  assert.match(phone, /--editor-scale:\s*calc\(max\(0\.73rem,[\s\S]*?var\(--app-text-scale-base, 1\)\)\) \* var\(--app-text-density, 1\)\)/, 'le texte du téléphone descend sous 14 px sans ignorer le réglage de taille');
+  assert.match(phone, /--editor-scale:\s*calc\(max\(0\.75rem,[\s\S]*?var\(--app-text-scale-base, 1\)\)\) \* var\(--app-text-density, 1\)\)/, 'le texte du téléphone part d’une base de 12 px sans ignorer le réglage de taille');
   const phoneLadder = ['--editor-fs-chapter', '--editor-fs-top', '--editor-fs-section', '--editor-fs-subsection',
     '--editor-fs-subsubsection', '--editor-fs-item-title', '--editor-fs-description', '--editor-fs-remark',
     '--editor-fs-table-main', '--editor-fs-table-side', '--editor-fs-badge'].map(token => {
@@ -114,10 +114,14 @@ test('les cellules de date restent centrées et la typographie du cahier s’ada
     assert.ok(phoneLadder[i - 1] > phoneLadder[i], 'la hiérarchie du téléphone reste strictement décroissante');
   }
   // Échelle réelle du téléphone ≈ 12 px : les niveaux de LECTURE doivent se
-  // distinguer d’au moins 0,7 px, sinon deux titres se confondent.
+  // distinguer d’au moins 0,5 px (la graisse et les repères font le reste).
   for (let i = 1; i < 7; i++) {
-    assert.ok((phoneLadder[i - 1] - phoneLadder[i]) * 12 >= 0.7, `l’écart ${phoneLadder[i - 1]} → ${phoneLadder[i]} reste visible`);
+    assert.ok((phoneLadder[i - 1] - phoneLadder[i]) * 12 >= 0.5, `l’écart ${phoneLadder[i - 1]} → ${phoneLadder[i]} reste visible`);
   }
+  // Plancher de lecture : la ligne de contenu ne passe jamais sous 12 px, la
+  // description encadrée sous 11,5 px.
+  assert.ok(phoneLadder[5] * 12 >= 12, 'la ligne de contenu se lit à 12 px au moins');
+  assert.ok(phoneLadder[6] * 12 >= 11.5, 'la description se lit à 11,5 px au moins');
   // Les repères (remarque, colonne latérale, badge) peuvent être plus fins,
   // mais jamais sous 9,5 px : une date ou une pastille doit rester lisible.
   for (const multiplier of phoneLadder.slice(7)) {

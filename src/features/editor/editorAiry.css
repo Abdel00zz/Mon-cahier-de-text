@@ -98,11 +98,13 @@
     .editor-reading-table .editor-table-grid {
       grid-template-columns: clamp(39px, 10vw, 44px) minmax(0, 1fr) clamp(58px, 16vw, 72px);
     }
-    .editor-reading-table .editor-item-description { padding: .6rem .75rem; }
+    /* Cadre de description : rayon 10 = rayon de la pastille (13) moins son
+       retrait ; texte de 11,5 px à l'interligne 1,6. */
+    .editor-reading-table .editor-item-description { margin-block: .375rem .125rem; padding: .5rem .625rem; line-height: 1.6; border-radius: 10px !important; }
   }
 }
 
 @media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
   .editor-reading-table[data-editor-table] { --reading-cell-inset: clamp(8px, 2.6vw, 12px); }
-  .editor-reading-table [data-row-content] { padding-block: .5rem; }
+  .editor-reading-table [data-row-content] { padding-block: .4rem; }
 }
