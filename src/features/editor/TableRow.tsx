@@ -157,6 +157,9 @@ const TableRowComponent: FC<TableRowProps> = ({
       ) : (
         renderedContent
       )}
+      <span className="editor-row-check" aria-hidden="true">
+        <svg viewBox="0 0 20 20"><path d="M6 10.4l2.7 2.7L14.2 7.4" pathLength={1} /></svg>
+      </span>
       {sortable && (
         <button
           type="button"

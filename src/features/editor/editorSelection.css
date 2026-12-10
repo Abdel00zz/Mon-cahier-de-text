@@ -1,0 +1,106 @@
+/* ── Sélection d'une ligne : coche verte ──────────────────────────────────────
+   Cliquer une ligne pour l'associer à une date la marque d'un cercle vert coché
+   en fin de ligne, sur un fond vert très léger. Le texte reste intact (ni barré
+   ni décalé) : une réserve fixe lui garde sa place, coche visible ou non.
+   La coche est toujours rendue (`aria-hidden`) pour que l'apparition comme la
+   disparition soient animées ; l'état reste porté par `data-row-state`. */
+
+@media not screen {
+  .editor-row-check { display: none; }
+}
+
+@media screen {
+  [data-editor-root] {
+    --row-check-size: 20px;
+    --row-check-spring: cubic-bezier(.34, 1.56, .64, 1);
+  }
+
+  /* Fond : lavis vert à 8 %, sans la barre latérale d'avant (LTR et RTL). */
+  .editor-reading-table [data-row-state~='selected'],
+  .editor-reading-table .editor-table-grid[data-row-state~='selected']:hover,
+  [dir='rtl'] .editor-reading-table [data-row-state~='selected'] {
+    background: color-mix(in srgb, hsl(var(--success)) 8%, hsl(var(--card)));
+    box-shadow: none;
+  }
+  .dark .editor-reading-table [data-row-state~='selected'],
+  .dark .editor-reading-table .editor-table-grid[data-row-state~='selected']:hover {
+    background: color-mix(in srgb, hsl(var(--success)) 12%, hsl(var(--card)));
+  }
+  .editor-reading-table [data-row-state~='editing'] {
+    background: color-mix(in srgb, var(--workspace-active-ink) 8%, hsl(var(--card)));
+  }
+
+  /* Réserve fixe : poignée (8–32 px) puis coche (40–60 px) côté droit. */
+  .editor-reading-table[data-editor-table] { --reading-handle-inset: 4.25rem; }
+  .editor-reading-table [data-row-content]:not(.editor-row-content--sortable) {
+    padding-right: max(var(--reading-cell-inset, .75rem), 2.5rem);
+  }
+
+  .editor-row-check {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: var(--row-check-size);
+    height: var(--row-check-size);
+    border-radius: 9999px;
+    background: hsl(var(--success));
+    box-shadow: 0 1px 2px hsl(var(--success) / .3);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-50%) scale(.4);
+    transition: opacity 150ms ease-out, transform 150ms ease-out;
+  }
+  .editor-row-content--sortable > .editor-row-check { right: 40px; }
+  .editor-row-check > svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: hsl(var(--card));
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 150ms ease-out;
+  }
+
+  [data-row-state~='selected'] > [data-row-content] > .editor-row-check {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+    transition: opacity 160ms ease-out, transform 240ms var(--row-check-spring);
+  }
+  [data-row-state~='selected'] > [data-row-content] > .editor-row-check > svg {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 200ms ease-out 70ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editor-row-check,
+    [data-row-state~='selected'] > [data-row-content] > .editor-row-check {
+      transform: translateY(-50%);
+      transition: opacity 150ms ease-out;
+    }
+    .editor-row-check > svg,
+    [data-row-state~='selected'] > [data-row-content] > .editor-row-check > svg {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
+  }
+}
+
+/* Téléphone : la réserve ne s'ouvre qu'à la sélection (poignée + coche). */
+@media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+  .editor-reading-table[data-editor-table] { --reading-handle-inset: var(--reading-cell-inset); }
+  .editor-reading-table :is([data-row-state~="selected"], [data-row-state~="editing"], [data-editor-pressing="true"], [data-editor-dragging="true"]) {
+    --reading-handle-inset: 64px;
+  }
+  .editor-reading-table [data-row-content]:not(.editor-row-content--sortable) {
+    padding-right: var(--reading-cell-inset);
+  }
+  .editor-reading-table [data-row-state~='selected'] > [data-row-content]:not(.editor-row-content--sortable) {
+    padding-right: 36px;
+  }
+}
