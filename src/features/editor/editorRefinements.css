@@ -102,16 +102,18 @@
   .editor-reading-table .editor-item-description {
     border: var(--refine-tone-rule) solid color-mix(in srgb, var(--frame-tone) 22%, hsl(var(--border) / .7));
     border-inline-start: 2px solid color-mix(in srgb, var(--frame-tone) 62%, transparent);
-    border-radius: 0 4px 4px 0 !important;
-    background: color-mix(in srgb, var(--frame-tone) 3%, hsl(var(--card)));
+    /* Rayon doux des deux côtés : le filet de famille épouse la courbe comme
+       un signet, en LTR comme en RTL. Lumière d'en haut, à peine. */
+    border-radius: 12px !important;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--frame-tone) 4.5%, hsl(var(--card))), color-mix(in srgb, var(--frame-tone) 2%, hsl(var(--card))));
+    box-shadow: inset 0 1px 0 hsl(var(--card) / .7), 0 6px 18px -16px color-mix(in srgb, var(--frame-tone) 45%, transparent);
     transition: background-color var(--refine-fast) var(--ease-out-soft), border-color var(--refine-fast) var(--ease-out-soft);
   }
-  .editor-reading-table .editor-item-description[dir='rtl'],
-  [dir='rtl'] .editor-reading-table .editor-item-description:not([dir='ltr']) { border-radius: 4px 0 0 4px !important; }
   .dark .editor-reading-table .editor-item-description {
     border-color: color-mix(in srgb, var(--frame-tone) 16%, hsl(var(--border) / .5));
     border-inline-start-color: color-mix(in srgb, var(--frame-tone) 55%, transparent);
-    background: color-mix(in srgb, var(--frame-tone) 4%, hsl(var(--card)));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--frame-tone) 6%, hsl(var(--card))), color-mix(in srgb, var(--frame-tone) 3%, hsl(var(--card))));
+    box-shadow: inset 0 1px 0 hsl(var(--foreground) / .03);
   }
   .editor-reading-table .editor-table-grid:hover .editor-item-description {
     background: color-mix(in srgb, var(--frame-tone) 5%, hsl(var(--card)));
@@ -143,7 +145,10 @@
     padding-block: .625rem !important;
     padding-inline: 1.75rem !important;
     border: 1px solid color-mix(in srgb, var(--pill-tone) 24%, transparent) !important;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--pill-tone) 5%, hsl(var(--card))), color-mix(in srgb, var(--pill-tone) 10%, hsl(var(--card))));
+    /* Reflet nacré sur la moitié haute, comme une capsule de verre teinté. */
+    background:
+      linear-gradient(180deg, hsl(var(--card) / .6), hsl(var(--card) / 0) 58%),
+      linear-gradient(180deg, color-mix(in srgb, var(--pill-tone) 5%, hsl(var(--card))), color-mix(in srgb, var(--pill-tone) 10%, hsl(var(--card))));
     color: color-mix(in srgb, var(--pill-tone) 80%, hsl(var(--foreground))) !important;
     box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--pill-tone) 60%, transparent), inset 0 1px 0 hsl(var(--card) / .7);
     font-weight: 600;
@@ -163,7 +168,9 @@
   }
   .editor-reading-table[data-editor-table] .editor-assessment-pill:active { transform: translateY(0) scale(.97); }
   .dark .editor-reading-table[data-editor-table] .editor-assessment-pill {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--pill-tone) 9%, hsl(var(--card))), color-mix(in srgb, var(--pill-tone) 15%, hsl(var(--card))));
+    background:
+      linear-gradient(180deg, hsl(var(--foreground) / .06), hsl(var(--foreground) / 0) 58%),
+      linear-gradient(180deg, color-mix(in srgb, var(--pill-tone) 9%, hsl(var(--card))), color-mix(in srgb, var(--pill-tone) 15%, hsl(var(--card))));
     border-color: color-mix(in srgb, var(--pill-tone) 34%, transparent) !important;
     color: color-mix(in srgb, var(--pill-tone) 88%, hsl(var(--foreground))) !important;
     box-shadow: 0 10px 24px -16px hsl(var(--background) / .9), inset 0 1px 0 hsl(var(--foreground) / .05);

@@ -137,6 +137,21 @@
     letter-spacing: -.02em;
   }
 
+  /* ── Chapitre : un fleuron d'imprimeur sous le titre ─────────────────────
+     Filet effilé, interrompu par un point, dans l'encre du chapitre : la
+     page s'ouvre comme un livre. Dessiné en dégradés, aucun glyphe ajouté. */
+  .editor-reading-table .editor-type-chapter { flex-direction: column; }
+  .editor-reading-table .editor-type-chapter::after {
+    content: '';
+    width: min(8rem, 42%);
+    height: 9px;
+    margin-block-start: .55rem;
+    background:
+      radial-gradient(circle, color-mix(in srgb, currentColor 60%, transparent) 0 2.1px, transparent 2.7px) center / 9px 9px no-repeat,
+      linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 34%, transparent) 30%, transparent 44%, transparent 56%, color-mix(in srgb, currentColor 34%, transparent) 70%, transparent) center / 100% 1px no-repeat;
+    pointer-events: none;
+  }
+
   /* ── Repères de section : A plein et sculpté, 1 et i au trait ───────────── */
   .editor-reading-table[data-editor-table] .editor-type-section { gap: .7rem !important; }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-section-letter {

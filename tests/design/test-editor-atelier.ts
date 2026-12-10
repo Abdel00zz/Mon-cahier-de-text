@@ -65,3 +65,14 @@ test('atelier : poignée dévoilée au survol, rôles typographiques de la maque
   assert.match(css, /:is\(\.editor-type-chapter, \.editor-type-top, \.editor-type-evaluation\) :not\(\.katex, \.katex \*\) \{\s*letter-spacing: -\.02em;/, 'chapitres et pastilles en Fraunces serré');
   assert.match(css, /--atelier-body-ink: color-mix\(in srgb, hsl\(var\(--foreground\)\) 70%, hsl\(var\(--muted-foreground\)\)\);/, 'encre du texte plus douce que celle des titres');
 });
+
+test('atelier : touches artistiques — fleuron, cadres, reflet, onde de validation', () => {
+  const refinements = readFileSync('src/features/editor/editorRefinements.css', 'utf8');
+  const airy = readFileSync('src/features/editor/editorAiry.css', 'utf8');
+  const selection = readFileSync('src/features/editor/editorSelection.css', 'utf8');
+  assert.match(css, /\.editor-type-chapter::after \{[^}]*content: '';[^}]*radial-gradient\(circle, color-mix\(in srgb, currentColor 60%, transparent\)[^}]*pointer-events: none;/, 'fleuron sous le chapitre, dans son encre');
+  assert.match(airy, /\.editor-item-description \{[^}]*border-radius: 12px !important;/, 'cadres arrondis des deux côtés');
+  assert.doesNotMatch(airy + refinements, /\.editor-item-description\[dir='rtl'\]/, 'plus de cas RTL : le rayon est symétrique');
+  assert.match(refinements, /\.editor-assessment-pill \{[\s\S]*?background:\s*linear-gradient\(180deg, hsl\(var\(--card\) \/ \.6\), hsl\(var\(--card\) \/ 0\) 58%\),/, 'reflet nacré des pastilles');
+  assert.match(selection, /0 0 0 7px hsl\(var\(--success\) \/ 0\);\s*transition: [^;]*box-shadow 300ms var\(--row-check-spring\);/, 'onde verte à la validation, par transition');
+});

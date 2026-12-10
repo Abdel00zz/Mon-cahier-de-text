@@ -79,16 +79,15 @@
   .editor-reading-table .editor-lesson-row { gap: .75rem; }
 
   /* Cadres de description : plus de marge intérieure, interligne ample,
-     rayon doux et filet de famille allégé. */
+     rayon doux des deux côtés (le filet de famille épouse la courbe) et
+     filet allégé. */
   .editor-reading-table .editor-item-description {
     margin-block: .5rem .25rem;
     padding: .75rem 1rem;
     line-height: 1.75;
     border-color: color-mix(in srgb, var(--frame-tone) 16%, hsl(var(--border) / .6));
-    border-radius: 0 10px 10px 0 !important;
+    border-radius: 12px !important;
   }
-  .editor-reading-table .editor-item-description[dir='rtl'],
-  [dir='rtl'] .editor-reading-table .editor-item-description:not([dir='ltr']) { border-radius: 10px 0 0 10px !important; }
 
   /* Remarques : même douceur que les cadres. */
   .editor-reading-table :is(.editor-type-remark, .editor-session-note) { border-radius: 8px; padding: .4rem .6rem; }

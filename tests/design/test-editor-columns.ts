@@ -18,7 +18,7 @@ test('colonnes : chargées avant l’atelier ; chapitres sans cadre, pastilles d
   const pill = refinements.match(/\.editor-reading-table\[data-editor-table\] \.editor-assessment-pill \{[^}]*\}/)?.[0] ?? '';
   assert.match(pill, /border-radius: 9999px !important;/, 'capsule');
   assert.match(pill, /border: 1px solid color-mix\(in srgb, var\(--pill-tone\) 24%, transparent\) !important;/, 'filet fin à la teinte de la nature');
-  assert.match(pill, /background: linear-gradient\(180deg, color-mix\(in srgb, var\(--pill-tone\) 5%, hsl\(var\(--card\)\)\)/, 'dégradé à peine teinté');
+  assert.match(pill, /background:\s*linear-gradient\(180deg, hsl\(var\(--card\) \/ \.6\), hsl\(var\(--card\) \/ 0\) 58%\),\s*linear-gradient\(180deg, color-mix\(in srgb, var\(--pill-tone\) 5%, hsl\(var\(--card\)\)\)/, 'reflet nacré sur un dégradé à peine teinté');
   assert.match(pill, /box-shadow: 0 10px 24px -16px color-mix\(in srgb, var\(--pill-tone\) 60%, transparent\)/, 'ombre portée de la même teinte');
   assert.match(refinements, /\.editor-assessment-pill\[data-tone='slate'\] \{\s*font-weight: 500;/, 'corrections plus sobres');
   assert.match(refinements, /\.editor-assessment-pill:hover \{\s*transform: translateY\(-2px\);/, 'remontée au survol');
