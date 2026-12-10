@@ -12,7 +12,6 @@ import { DateCard, MultiDateCard, TableRow } from './TableRow';
 import { SessionDocuments } from './SessionDocuments';
 import { sortAttributes } from './tableSortAttributes';
 import { TABLE_GRID_CLASS } from './editorConstants';
-import { SESSION_KIND_TONE, sessionKind } from './sessionKind';
 
 const NO_DESCRIPTION_TYPES: string[] = [];
 
@@ -149,8 +148,6 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
             : (hasWarning ? 'border-b border-b-warning/60' : 'border-b border-b-border/70'))
         : (groupIsSelected ? 'border-b border-b-primary/15' : '');
 
-    const kind = sessionKind(items.map(item => item.elementType));
-    const kindTone = SESSION_KIND_TONE[kind];
     const remarkIsEmpty = !displayRemark && visibleAnnotations.length === 0;
 
     const renderContent = (item: FlatDataItem, merged: boolean) => {
@@ -186,7 +183,6 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
     return (
         <div
             data-session-group="true"
-            data-session-kind={kind}
             className={[
                 `group relative grid ${TABLE_GRID_CLASS} transition-colors duration-200`,
                 topBoundaryClass,
@@ -200,8 +196,7 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
             <button
                 type="button"
                 data-session-cell="date"
-                data-tone={kindTone}
-                className={`${kindTone ? 'evaluation-tone ' : ''}flex min-h-[44px] min-w-0 items-center justify-center self-stretch px-1 py-1 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary hover:bg-primary/5 active:bg-primary/10 transition-colors ${dividerClass} ${hasWarning ? 'bg-warning/10' : (hasAssignedDate ? 'bg-muted/10' : 'bg-transparent')}`}
+                className={`flex min-h-[44px] min-w-0 items-center justify-center self-stretch px-1 py-1 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary hover:bg-primary/5 active:bg-primary/10 transition-colors ${dividerClass} ${hasWarning ? 'bg-warning/10' : (hasAssignedDate ? 'bg-muted/10' : 'bg-transparent')}`}
                 style={{ gridColumn: 1, gridRow: `1 / span ${visualRowCount}` }}
                 onClick={(e) => {
                     e.stopPropagation();
@@ -225,9 +220,6 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                         <MultiDateCard dates={uniqueDates} hasWarning={hasWarning} />
                     ) : (
                         <DateCard dateStr={uniqueDates[0]} hasWarning={hasWarning} />
-                    )}
-                    {hasAssignedDate && !mergeContent && items.length > 1 && (
-                        <small className="editor-session-count">{t('editor.sessionItems', { count: items.length })}</small>
                     )}
                 </span>
             </button>

@@ -11,19 +11,23 @@ import { renderDescriptionWithBold } from '@/components/typography/textFormat';
 import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSync';
 import { SessionDocuments } from './SessionDocuments';
 
-const calendarOptions = { day: '2-digit', month: 'short', weekday: 'short', calendar: 'gregory' } as const;
+const longDate = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', calendar: 'gregory' } as const;
+const longDayMonth = { day: 'numeric', month: 'long', calendar: 'gregory' } as const;
 
+/**
+ * Date du tableau : chiffres seuls, « jj-mm-aaaa », sans nom de jour ni de
+ * mois. La forme longue (« jeudi 10 décembre 2026 ») reste dans l'info-bulle
+ * et pour les lecteurs d'écran. Certains cahiers importés ne gardent que le
+ * jour et le mois : la date s'écrit alors « jj-mm ».
+ */
 function calendarDate(source: string, locale: AppLocale) {
-  // Some imported notebooks store only day/month. A leap year provides the
-  // month name for those entries, but cannot provide their actual weekday.
   const partial = /^(\d{1,2})[/.-](\d{1,2})$/.exec(source);
   const date = parseDateInput(partial ? `${source.replace(/[.-]/g, '/')}/2000` : source);
   if (!date || !Number.isFinite(date.getTime())) return null;
-  const parts = dateTimeFormat(locale, calendarOptions).formatToParts(date);
-  const field = (type: Intl.DateTimeFormatPartTypes) => parts.find(part => part.type === type)?.value;
-  const dm = [date.getDate(), date.getMonth() + 1].map(n => String(n).padStart(2, '0')).join('/');
-  return { day: field('day'), month: field('month'), weekday: partial ? undefined : field('weekday'),
-    full: partial ? dm : `${dm}/${date.getFullYear()}`, source };
+  const dayMonth = [date.getDate(), date.getMonth() + 1].map(n => String(n).padStart(2, '0')).join('-');
+  const year = partial ? undefined : String(date.getFullYear());
+  const label = dateTimeFormat(locale, partial ? longDayMonth : longDate).format(date);
+  return { dayMonth, year, label, source };
 }
 
 const parseRangeOrPair = (str: string) => {
@@ -70,15 +74,12 @@ export const MultiDateCard: FC<{ dates: string[]; hasWarning?: boolean }> = memo
       {parsedDates.map((date, i) => (
         <div key={date.source} className="editor-date-entry">
           {i > 0 && <span className="editor-date-join">{separator}</span>}
-          {/* Jour en chiffre, puis mois et jour de semaine empilés à côté :
-              une date horizontale, sans boîte ni filet. */}
-          <span data-date-token className="editor-date-stamp" title={date.full}>
-            <bdi className="editor-date-day">{date.day}</bdi>
-            <span className="editor-date-meta">
-              <span className="editor-date-month">{date.month}</span>
-              {date.weekday && <small className="editor-date-weekday">{date.weekday}</small>}
-            </span>
-          </span>
+          {/* « jj-mm-aaaa » en chiffres, sans boîte : l'année passe à la ligne
+              seulement si la colonne est trop étroite (téléphone). */}
+          <bdi dir="ltr" data-date-token className="editor-date-stamp" title={date.label}>
+            <span className="editor-date-daymonth">{date.dayMonth}</span>
+            {date.year && <>-<wbr /><span className="editor-date-year">{date.year}</span></>}
+          </bdi>
         </div>
       ))}
     </div>

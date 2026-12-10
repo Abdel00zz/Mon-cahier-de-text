@@ -25,6 +25,5 @@ export const messages: Record<string, string> = {
   'editor.pagePlaceholder': 'صفحة',
   'editor.unknownContent': 'نوع المحتوى غير معروف',
   'editor.chapterContinued': '(تتمة)',
-  'editor.sessionItems': '{count} عناصر',
   'editor.addNote': '+ ملاحظة',
 };

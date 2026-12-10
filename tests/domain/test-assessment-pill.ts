@@ -39,8 +39,9 @@ test('la pastille porte la palette partagée, le titre seul, sans icône ajouté
   assert.doesNotMatch(renderer, /editor-assessment-pill__icon|KindIcon/, 'aucune icône dans la pastille');
   assert.doesNotMatch(css, /editor-assessment-pill__icon/);
   assert.doesNotMatch(renderer, /editor-assessment-pill[^"]*rounded-full/);
-  assert.match(css, /\.editor-assessment-pill \{\n    --pill-tone: var\(--tone, #2563eb\);/);
-  assert.match(css, /border-radius: 8px !important;/);
+  assert.doesNotMatch(renderer, /config\.icon/, 'pas d’icône de nature non plus');
+  assert.match(css, /\.editor-assessment-pill \{\n    --pill-tone: var\(--tone, hsl\(var\(--primary\)\)\);/);
+  assert.match(css, /border-radius: 9999px !important;/, 'capsule au trait, sans boîte');
   assert.match(css, /\.editor-assessment-pill\) \{\n      transition: none !important;/, 'mouvement réduit respecté');
 });
 

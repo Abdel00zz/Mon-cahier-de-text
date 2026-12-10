@@ -60,60 +60,25 @@
     background: color-mix(in srgb, currentColor 14%, transparent) !important;
   }
 
-  /* ── Date : ligne typographique ───────────────────────────────────────────
-     Le jour en chiffre, à côté le mois (teinte de date) au-dessus du jour de
-     semaine (gris doux). Ni boîte, ni fond, ni filet : la typographie seule. */
+  /* ── Date : « jj-mm-aaaa », chiffres seuls ──────────────────────────────
+     Ni boîte, ni fond, ni nom de jour ou de mois : la teinte de date, des
+     chiffres à chasse fixe. L'année ne passe à la ligne que dans une colonne
+     trop étroite (téléphone), au trait d'union. */
   .editor-reading-table .editor-date-stamp {
-    display: inline-flex;
-    align-items: center;
-    gap: .3rem;
-    min-width: 0;
+    display: inline-block;
     max-width: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    white-space: nowrap;
-  }
-  .editor-reading-table .editor-date-stamp .editor-date-day {
-    font-size: 1.2rem;
+    color: var(--reading-date);
+    font-size: .875rem;
     font-weight: 600;
-    line-height: 1;
-    letter-spacing: -.03em;
+    line-height: 1.25;
+    letter-spacing: -.005em;
     font-variant-numeric: tabular-nums lining-nums;
-    color: var(--reading-date);
+    text-align: center;
+    overflow-wrap: normal;
+    transition: color 160ms ease-out;
   }
-  .editor-reading-table .editor-date-meta {
-    display: grid;
-    justify-items: start;
-    gap: 1px;
-    line-height: 1.1;
-    text-align: start;
-  }
-  .editor-reading-table .editor-date-stamp .editor-date-month {
-    color: var(--reading-date);
-    font-size: .62rem;
-    font-weight: 600;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-  }
-  .editor-reading-table .editor-date-stamp .editor-date-weekday {
-    margin: 0;
-    color: hsl(var(--muted-foreground));
-    font-size: .58rem;
-    font-weight: 500;
-    letter-spacing: .03em;
-    line-height: 1.1;
-    text-transform: lowercase;
-  }
-  /* Colonne étroite (téléphone) : mêmes objets, empilés et centrés. */
-  .editor-reading-table :is([data-session-cell='date'], [data-editor-cell='date'] > div) { container: editor-date / inline-size; }
-  @container editor-date (max-width: 4.75rem) {
-    .editor-reading-table .editor-date-stamp { flex-direction: column; gap: 2px; }
-    .editor-reading-table .editor-date-meta { justify-items: center; text-align: center; }
-    .editor-reading-table .editor-date-stamp .editor-date-day { font-size: 1.05rem; }
-  }
+  .editor-reading-table .editor-date-daymonth,
+  .editor-reading-table .editor-date-year { white-space: nowrap; }
   .editor-reading-table .text-alert-strong .editor-date-stamp { --reading-date: hsl(var(--alert, 0 70% 45%)); }
   .editor-reading-table .editor-date-join {
     margin-block: .15rem; color: hsl(var(--muted-foreground)); font-size: .58rem; text-transform: lowercase; letter-spacing: .02em;
@@ -159,37 +124,33 @@
   }
   [dir='rtl'] .editor-reading-table [data-row-state~='selected'] { box-shadow: inset -2px 0 0 hsl(var(--primary) / .55); }
 
-  /* ── Pastilles d'épreuve : « callout » à la Notion ───────────────────────
-     Devoir surveillé, devoir maison, oral, olympiade… : la teinte est celle de
-     la carte de la page Évaluations (`--tone`, palette partagée
-     `.evaluation-tone[data-tone]`). Un lavis à 6 %, un filet à 22 %, le titre
-     seul : la nature se lit à sa couleur, sans aplat criard. */
+  /* ── Pastilles d'épreuve : capsule au trait, sans icône ──────────────────
+     Devoir surveillé, devoir maison, correction, olympiade… : la teinte est
+     celle de la carte de la page Évaluations (`--tone`, palette partagée
+     `.evaluation-tone[data-tone]`). Un filet fin, un fond à peine teinté, le
+     titre seul : la nature se lit à sa couleur, sans boîte ni ombre. */
   .editor-reading-table[data-editor-table] .editor-assessment-pill {
-    --pill-tone: var(--tone, #2563eb);
-    border-radius: 8px !important;
+    --pill-tone: var(--tone, hsl(var(--primary)));
+    border-radius: 9999px !important;
     padding-block: .3rem !important;
-    padding-inline: .95rem !important;
-    border: 1px solid color-mix(in srgb, var(--pill-tone) 22%, hsl(var(--border))) !important;
-    background: color-mix(in srgb, var(--pill-tone) 6%, hsl(var(--card)));
-    color: color-mix(in srgb, var(--pill-tone) 72%, hsl(var(--foreground))) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 1px 2px color-mix(in srgb, var(--pill-tone) 12%, transparent);
-    font-weight: 620;
-    letter-spacing: -.005em;
-    transition: background-color var(--refine-fast) var(--ease-out-soft), border-color var(--refine-fast) var(--ease-out-soft),
-      box-shadow var(--refine-fast) var(--ease-out-soft), transform var(--refine-fast) var(--ease-out-soft);
+    padding-inline: 1.15rem !important;
+    border: 1px solid color-mix(in srgb, var(--pill-tone) 30%, transparent) !important;
+    background: color-mix(in srgb, var(--pill-tone) 3%, transparent);
+    color: color-mix(in srgb, var(--pill-tone) 80%, hsl(var(--foreground))) !important;
+    box-shadow: none;
+    font-weight: 600;
+    letter-spacing: .01em;
+    transition: background-color 180ms ease-out, border-color 180ms ease-out, transform 200ms cubic-bezier(.34, 1.56, .64, 1);
   }
   .editor-reading-table[data-editor-table] .editor-assessment-pill:hover {
-    transform: translateY(-.5px);
-    background: color-mix(in srgb, var(--pill-tone) 10%, hsl(var(--card)));
-    border-color: color-mix(in srgb, var(--pill-tone) 34%, hsl(var(--border))) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 4px 10px -4px color-mix(in srgb, var(--pill-tone) 30%, transparent);
+    background: color-mix(in srgb, var(--pill-tone) 7%, transparent);
+    border-color: color-mix(in srgb, var(--pill-tone) 48%, transparent) !important;
   }
-  .editor-reading-table[data-editor-table] .editor-assessment-pill:active { transform: scale(.985); filter: brightness(.96); }
+  .editor-reading-table[data-editor-table] .editor-assessment-pill:active { transform: scale(.97); }
   .dark .editor-reading-table[data-editor-table] .editor-assessment-pill {
-    background: color-mix(in srgb, var(--pill-tone) 11%, hsl(var(--card)));
-    border-color: color-mix(in srgb, var(--pill-tone) 30%, hsl(var(--border))) !important;
-    color: color-mix(in srgb, var(--pill-tone) 82%, hsl(var(--foreground))) !important;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .04), 0 1px 3px rgb(0 0 0 / .3);
+    background: color-mix(in srgb, var(--pill-tone) 6%, transparent);
+    border-color: color-mix(in srgb, var(--pill-tone) 40%, transparent) !important;
+    color: color-mix(in srgb, var(--pill-tone) 88%, hsl(var(--foreground))) !important;
   }
 
   /* Suite d'un chapitre repris (X début, Y, X suite) : simple mention discrète. */

@@ -25,6 +25,5 @@ export const messages: Record<string, string> = {
   'editor.pagePlaceholder': 'page',
   'editor.unknownContent': 'Type de contenu inconnu',
   'editor.chapterContinued': '(suite)',
-  'editor.sessionItems': '{count} éléments',
   'editor.addNote': '+ Note',
 };

@@ -11,7 +11,6 @@ export { DateCard, MultiDateCard } from './tableRowCells';
 import './editorRowStates.css';
 import { GripVertical } from 'lucide-react';
 import { TABLE_GRID_CLASS } from './editorConstants';
-import { SESSION_KIND_TONE, sessionKind } from './sessionKind';
 
 const TableRowComponent: FC<TableRowProps> = ({
   data,
@@ -117,8 +116,6 @@ const TableRowComponent: FC<TableRowProps> = ({
   const contentDividerClass = layout === 'content-only' ? '' : dividerClass;
 
   const isCorrection = elementType.startsWith('correction_');
-  const kind = sessionKind([elementType]);
-  const kindTone = SESSION_KIND_TONE[kind];
   const isTopLevelBlock = (elementType in TOP_LEVEL_TYPE_CONFIG && elementType !== 'chapter') || isCorrection;
 
   const renderedContent = (
@@ -199,15 +196,13 @@ const TableRowComponent: FC<TableRowProps> = ({
       className={[`grid ${TABLE_GRID_CLASS} touch-manipulation transition-colors duration-100`, frameClasses].filter(Boolean).join(' ')}
       data-row-state={rowState}
       data-row-metadata={hasRowMetadata}
-      data-session-kind={kind}
       onDoubleClickCapture={handleContentDoubleClickCapture}
       onDoubleClick={event => event.stopPropagation()}
     >
       <button
         type="button"
         data-editor-cell="date"
-        data-tone={kindTone}
-        className={`${kindTone ? 'evaluation-tone ' : ''}min-w-0 flex flex-col items-stretch justify-center self-stretch select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${dividerClass} ${dateBottomBorder} cursor-pointer hover:bg-primary/5 active:bg-primary/10 transition-colors`}
+        className={`min-w-0 flex flex-col items-stretch justify-center self-stretch select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${dividerClass} ${dateBottomBorder} cursor-pointer hover:bg-primary/5 active:bg-primary/10 transition-colors`}
         onClick={(event) => {
           event.stopPropagation();
           if (onOpenDateModal) {
