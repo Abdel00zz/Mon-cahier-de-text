@@ -23,9 +23,8 @@
     --reg-note-bg: 45 29% 97.3%; --reg-note-line: 45 19% 87.8%; --reg-note-edge: 214 18% 61%;
     --reg-corr-bg: 43 28% 95.1%; --reg-corr-line: 39 14% 72.2%; --reg-corr-ink: 38 11% 14.9%;
     --reg-notice-bg: 48 33% 97.1%; --reg-notice-line: 40 14% 74.5%;
-    /* Encres dérivées du thème : titres, filet de section, carré cerclé. */
+    /* Encres dérivées du thème : titres et carré cerclé. */
     --reg-title-ink: hsl(var(--foreground));
-    --reg-rule-soft: color-mix(in srgb, hsl(var(--foreground)) 8%, hsl(var(--card)));
     --reg-sub-line: color-mix(in srgb, hsl(var(--foreground)) 62%, hsl(var(--card)));
     --reg-label: var(--typo-label, var(--font-mono));
   }
@@ -42,7 +41,6 @@
     --reg-corr-bg: 36 12% 15%; --reg-corr-line: 38 12% 34%; --reg-corr-ink: 40 24% 86%;
     --reg-notice-bg: 218 20% 13.5%; --reg-notice-line: 218 12% 34%;
     --reg-title-ink: color-mix(in srgb, hsl(var(--foreground)) 94%, hsl(var(--card)));
-    --reg-rule-soft: color-mix(in srgb, hsl(var(--foreground)) 10%, hsl(var(--card)));
     --reg-sub-line: color-mix(in srgb, hsl(var(--foreground)) 52%, hsl(var(--card)));
     /* Le carré A ne s'allume pas : encre claire adoucie, pas de blanc. */
     --reg-square: color-mix(in srgb, hsl(var(--foreground)) 78%, hsl(var(--card)));
@@ -61,7 +59,7 @@
       linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 62%, transparent) 26%, transparent 44%, transparent 56%, color-mix(in srgb, currentColor 62%, transparent) 74%, transparent) center / 100% 1.5px no-repeat;
   }
 
-  /* ── Section : carré d'encre pleine (rayon 4 px), titre souligné d'un filet ── */
+  /* ── Section : carré d'encre pleine (rayon 4 px), titre sans soulignement ── */
   [data-editor-root] .editor-reading-table[data-editor-table] bdi.editor-section-letter {
     border-radius: 4px !important;
     background: var(--reg-square, var(--reg-title-ink)) !important;
@@ -71,12 +69,6 @@
     font-weight: 700;
   }
   [data-editor-root] .editor-reading-table :is(.editor-type-section, .editor-type-section [dir]:not(.katex, .katex *)) { color: var(--reg-title-ink); font-weight: 700; }
-  [data-editor-root] .editor-reading-table .editor-type-section > span {
-    flex: 1;
-    min-width: 0;
-    padding-block-end: .35rem;
-    border-block-end: 1px solid var(--reg-rule-soft);
-  }
 
   /* ── Sous-section : carré cerclé, trait de 1,25 px à l'encre moyenne ── */
   [data-editor-root] .editor-reading-table[data-editor-table] :is(.editor-type-subsection, .editor-type-subsubsection) > bdi[dir] {

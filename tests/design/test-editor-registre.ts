@@ -64,4 +64,6 @@ test('registre : le mélange garde la carte, le fleuron et le reflet', () => {
   assert.match(code, /\.editor-assessment-pill \{\s*border: 1\.25px solid/, 'trait de 1,25 px sur l’épreuve');
   assert.match(code, /border-inline-start: 2\.5px solid hsl\(var\(--reg-note-edge\)\);/, 'liseré de remarque au début de lecture');
   assert.match(code, /border: 1px dashed hsl\(var\(--reg-notice-line\)\);/, 'séance absente en pointillés');
+  // Les titres de paragraphe et de sous-paragraphe ne sont pas soulignés.
+  assert.doesNotMatch(code, /\.editor-type-(sub)*section > span|text-decoration|border-block-end/, 'aucun soulignement des titres');
 });
