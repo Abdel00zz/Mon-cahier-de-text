@@ -26,9 +26,12 @@ const styleBlock = (id: string) => {
   return typography.slice(start, typography.indexOf('}', start));
 };
 
-test('sept styles typographiques, « Atelier éditorial » par défaut', () => {
-  assert.deepEqual([...CONTENT_TYPOGRAPHIES], ['atelier', 'jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist']);
-  assert.equal(DEFAULT_CONTENT_TYPOGRAPHY, 'atelier');
+test('huit styles typographiques, « Registre » par défaut', () => {
+  assert.deepEqual([...CONTENT_TYPOGRAPHIES], ['registre', 'atelier', 'jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist']);
+  assert.equal(DEFAULT_CONTENT_TYPOGRAPHY, 'registre');
+  assert.deepEqual(CONTENT_TYPOGRAPHY_FAMILIES.registre, {
+    latinDisplay: 'Source Serif 4', latinBody: 'Source Serif 4', arabicDisplay: 'IBM Plex Sans Arabic', arabicBody: 'IBM Plex Sans Arabic',
+  });
   assert.deepEqual(CONTENT_TYPOGRAPHY_FAMILIES.atelier, {
     latinDisplay: 'Fraunces', latinBody: 'Plus Jakarta Sans', arabicDisplay: 'IBM Plex Sans Arabic', arabicBody: 'IBM Plex Sans Arabic',
   });
@@ -45,7 +48,7 @@ test('sept styles typographiques, « Atelier éditorial » par défaut', () => {
 
 test('une valeur inconnue ou absente retombe sur le style par défaut', () => {
   for (const value of [undefined, null, 42, '', 'manuscrit', 'Geist', 'constructor', 'toString']) {
-    assert.equal(normalizeContentTypography(value), 'atelier');
+    assert.equal(normalizeContentTypography(value), 'registre');
   }
   for (const id of CONTENT_TYPOGRAPHIES) assert.equal(normalizeContentTypography(id), id);
 });
@@ -89,14 +92,21 @@ test('les thèmes ne changent que les couleurs', () => {
 
 test('le style est posé sur <html> avant le premier rendu puis par useTheme, et reste propre à l’appareil', () => {
   const html = read('index.html');
-  assert.match(html, /var typographies = \['atelier', 'jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist'\];/, 'liste identique à CONTENT_TYPOGRAPHIES');
-  assert.match(html, /html\.setAttribute\('data-typography', typographies\.indexOf\(stored\.contentTypography\) >= 0 \? stored\.contentTypography : 'atelier'\);/);
+  assert.match(html, /var typographies = \['registre', 'atelier', 'jakarta-inter', 'fira', 'jakarta-dm', 'outfit-manrope', 'editorial', 'geist'\];/, 'liste identique à CONTENT_TYPOGRAPHIES');
+  assert.match(html, /html\.setAttribute\('data-typography', typographies\.indexOf\(stored\.contentTypography\) >= 0 \? stored\.contentTypography : 'registre'\);/);
   assert.match(read('src/hooks/useTheme.ts'), /document\.documentElement\.dataset\.typography = typography;/);
   assert.match(read('src/app/App.tsx'), /useTheme\(config\.theme, config\.appTextSize, config\.palette, config\.contentTypography\)/);
   assert.equal((SYNCABLE_KEYS as readonly string[]).includes('contentTypography'), false, 'comme le thème, le style reste sur l’appareil');
   const tab = read('src/features/settings/components/AppearanceTab.tsx');
   assert.match(tab, /<TypographyPicker value=\{currentTypography\}/);
   assert.match(tab, /contentTypography: DEFAULT_CONTENT_TYPOGRAPHY \}/, 'Réinitialiser remet aussi le style par défaut');
+});
+
+test('repères : Inter à l’écran pour « Registre », chasse fixe pour les autres styles', () => {
+  const registre = styleBlock('registre');
+  assert.match(registre, /--typo-label: 'Inter', system-ui;/);
+  assert.match(typography, /html\[data-typography\]:not\(\[data-typography='registre'\]\) \{ --typo-label: initial; \}/, 'les autres styles retombent sur la chasse fixe');
+  assert.match(read('src/features/editor/editorRegistre.css'), /--reg-label: var\(--typo-label, var\(--font-mono\)\);/);
 });
 
 test('repères techniques en JetBrains Mono : pastilles, sigles imprimés, pages et horaires', () => {

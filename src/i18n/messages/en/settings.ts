@@ -65,6 +65,7 @@ export const messages: Record<string, string> = {
   'settings.appearance.typographyHint': 'Notebook, table, documents and print. The interface keeps its own fonts.',
   'settings.appearance.typographyDefault': 'Default',
   'settings.appearance.typographySample': 'Definition',
+  'settings.appearance.typography.registre': 'Register',
   'settings.appearance.typography.atelier': 'Editorial Atelier',
   'settings.appearance.typography.jakarta-inter': 'Jakarta & Inter',
   'settings.appearance.typography.fira': 'Fira Humanist',

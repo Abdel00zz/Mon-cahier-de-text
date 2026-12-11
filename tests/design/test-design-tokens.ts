@@ -15,6 +15,7 @@ const TOKENISED = [
   'src/features/editor/editorColumns.css',
   'src/features/editor/editorAtelier.css',
   'src/features/editor/editorAtmosphere.css',
+  'src/features/editor/editorRegistre.css',
   'src/features/dashboard/addClassCard.css',
   'src/styles/codex-modal.css',
   'src/features/settings/settingsModal.css',

@@ -30,10 +30,27 @@
   --ui-font-latin: var(--font-latin-body);
 }
 
-/* Style typographique du contenu : « Atelier éditorial » par défaut (Fraunces,
-   Plus Jakarta Sans, IBM Plex Sans Arabic). Chaque bloc peint aussi l'aperçu
-   correspondant du sélecteur (`data-typography-preview`). */
+/* Style typographique du contenu : « Registre » par défaut (Source Serif 4
+   pour tout le contenu, IBM Plex Sans Arabic ; repères en Inter à l'écran,
+   `--typo-label`). Chaque bloc peint aussi l'aperçu correspondant du
+   sélecteur (`data-typography-preview`). */
 :root,
+[data-typography-preview='registre'] {
+  --typo-latin-display: 'Source Serif 4', Georgia, serif;
+  --typo-latin-body: 'Source Serif 4', Georgia, serif;
+  --typo-arabic-display: 'IBM Plex Sans Arabic', system-ui;
+  --typo-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-latin-display: 'Source Serif 4 Print', 'Source Serif 4', Georgia, serif;
+  --typo-print-latin-body: 'Source Serif 4 Print', 'Source Serif 4', Georgia, serif;
+  --typo-print-arabic-display: 'IBM Plex Sans Arabic', system-ui;
+  --typo-print-arabic-body: 'IBM Plex Sans Arabic', system-ui;
+  --typo-label: 'Inter', system-ui;
+}
+/* Les autres styles gardent la chasse fixe pour leurs repères
+   (`var(--typo-label, var(--font-mono))`). */
+html[data-typography]:not([data-typography='registre']) { --typo-label: initial; }
+
+html[data-typography='atelier'],
 [data-typography-preview='atelier'] {
   --typo-latin-display: 'Fraunces', Georgia, serif;
   --typo-latin-body: 'Plus Jakarta Sans', 'Inter', system-ui;

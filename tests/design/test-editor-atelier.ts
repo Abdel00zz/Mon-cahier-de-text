@@ -5,8 +5,8 @@ import test from 'node:test';
 const css = readFileSync('src/features/editor/editorAtelier.css', 'utf8');
 const entry = readFileSync('src/features/editor/editorTable.css', 'utf8');
 
-test('atelier : chargé en dernier, à l’écran seulement, couleurs du thème', () => {
-  assert.match(entry, /@import '\.\/editorColumns\.css';\s*@import '\.\/editorAtelier\.css';\s*@import '\.\/editorAtmosphere\.css';\s*$/);
+test('atelier : chargé avant l’atmosphère et le registre, à l’écran seulement, couleurs du thème', () => {
+  assert.match(entry, /@import '\.\/editorColumns\.css';\s*@import '\.\/editorAtelier\.css';\s*@import '\.\/editorAtmosphere\.css';\s*@import '\.\/editorRegistre\.css';\s*$/);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /@media print|#[0-9a-f]{3,8}\b|rgba?\(\d|hsl\(\d/i, 'jetons uniquement, jamais sur le papier');
   // Blocs de premier niveau : chacun est une requête d'écran.
   const source = css.replace(/\/\*[\s\S]*?\*\//g, '');

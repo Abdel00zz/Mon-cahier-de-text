@@ -9,12 +9,16 @@ export interface ContentTypographyFamilies {
 }
 
 /**
- * Les sept styles typographiques du contenu (cahier, tableau, documents,
+ * Les huit styles typographiques du contenu (cahier, tableau, documents,
  * impression). L'interface garde ses polices fixes ; les piles CSS
  * correspondantes vivent dans `styles/typography.css` (`data-typography`).
  * L'ordre est celui du sélecteur dans Réglages › Apparence.
  */
 export const CONTENT_TYPOGRAPHY_FAMILIES: Readonly<Record<ContentTypography, ContentTypographyFamilies>> = {
+  // « Registre » : la maquette « tableau éditorial » — tout le contenu en
+  // Source Serif 4 (titres et texte), arabe en IBM Plex Sans Arabic ; à
+  // l'écran, les repères (sigles, dates, A / 1) passent en Inter.
+  registre: { latinDisplay: 'Source Serif 4', latinBody: 'Source Serif 4', arabicDisplay: 'IBM Plex Sans Arabic', arabicBody: 'IBM Plex Sans Arabic' },
   // « Atelier » : la voix de la maquette atelier éditorial — titres en
   // Fraunces (empattements, tailles optiques), texte en Plus Jakarta Sans,
   // arabe en IBM Plex Sans Arabic.
@@ -28,7 +32,7 @@ export const CONTENT_TYPOGRAPHY_FAMILIES: Readonly<Record<ContentTypography, Con
 };
 
 export const CONTENT_TYPOGRAPHIES = Object.keys(CONTENT_TYPOGRAPHY_FAMILIES) as readonly ContentTypography[];
-export const DEFAULT_CONTENT_TYPOGRAPHY: ContentTypography = 'atelier';
+export const DEFAULT_CONTENT_TYPOGRAPHY: ContentTypography = 'registre';
 
 export function normalizeContentTypography(value: unknown): ContentTypography {
   return (CONTENT_TYPOGRAPHIES as readonly unknown[]).includes(value)

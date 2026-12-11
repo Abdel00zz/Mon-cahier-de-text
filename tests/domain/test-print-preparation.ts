@@ -68,10 +68,9 @@ test('impression : les fontes du style choisi sont chargées avant la compositio
   const preparation = preparePrintContent(document.root);
   await Promise.resolve();
   assert.equal(document.decoded(), false);
-  // Sans `data-typography`, le style par défaut « Atelier éditorial »
-  // s'applique, dans ses instances statiques du papier (IBM Plex Sans Arabic
-  // l'est déjà).
-  assert.deepEqual(requested, ['600 10pt "Fraunces Print"', '400 10pt "Plus Jakarta Sans Print"',
+  // Sans `data-typography`, le style par défaut « Registre » s'applique,
+  // dans ses instances statiques du papier (IBM Plex Sans Arabic l'est déjà).
+  assert.deepEqual(requested, ['600 10pt "Source Serif 4 Print"', '400 10pt "Source Serif 4 Print"',
     '600 10pt "IBM Plex Sans Arabic"', '400 10pt "IBM Plex Sans Arabic"', '500 10pt "JetBrains Mono Print"',
     // Faces du pied de page `@page`, qu'aucune boîte de marge ne charge seule.
     '400 8pt "JetBrains Mono Print"', '400 8pt "IBM Plex Sans Arabic"']);

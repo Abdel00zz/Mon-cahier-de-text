@@ -56,7 +56,7 @@ const normalizeNotificationSettings = (value: unknown): NotificationSettings => 
 const defaultConfig: AppConfig = {
     theme: 'light',
     palette: 'albatre',
-    contentTypography: 'atelier',
+    contentTypography: 'registre',
     appTextSize: 'md',
     applicationLocale: 'ar',
     establishmentName: '',
