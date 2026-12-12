@@ -24,6 +24,7 @@
   [dir='rtl'] .editor-reading-table [data-row-state~='selected'] {
     background: transparent;
     box-shadow: none;
+    outline: none;
   }
   .editor-reading-table [data-row-state~='selected'] > [data-row-content]::before,
   .editor-reading-table [data-row-state~='selected'] > [data-row-content]:hover::before {

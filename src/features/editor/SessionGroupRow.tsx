@@ -138,14 +138,14 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
             : 'border-b border-b-border/50'} [border-bottom-style:dotted]!`;
     const hasAssignedDate = uniqueDates.length > 0;
     const topBoundaryClass = (hasAssignedDate && firstMerge?.isDatedSequenceStart)
-        ? (hasWarning ? 'border-t border-t-warning/70' : 'border-t border-t-border')
+        ? (hasWarning ? 'border-t border-t-alert/[0.7]' : 'border-t border-t-border')
         : '';
     // Une seule bordure porte la limite avec la séance suivante : aucun
     // empilement border-bottom + border-top entre deux groupes datés.
     const bottomBoundaryClass = hasAssignedDate
         ? (lastMerge?.isDatedSequenceEnd
-            ? (hasWarning ? 'border-b border-b-warning/70' : 'border-b border-b-border')
-            : (hasWarning ? 'border-b border-b-warning/60' : 'border-b border-b-border/70'))
+            ? (hasWarning ? 'border-b border-b-alert/[0.7]' : 'border-b border-b-border')
+            : (hasWarning ? 'border-b border-b-alert/[0.6]' : 'border-b border-b-border/70'))
         : (groupIsSelected ? 'border-b border-b-primary/15' : '');
 
     const remarkIsEmpty = !displayRemark && visibleAnnotations.length === 0;
@@ -196,7 +196,7 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
             <button
                 type="button"
                 data-session-cell="date"
-                className={`flex min-h-[44px] min-w-0 items-center justify-center self-stretch px-1 py-1 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary hover:bg-primary/5 active:bg-primary/10 transition-colors ${dividerClass} ${hasWarning ? 'bg-warning/10' : (hasAssignedDate ? 'bg-muted/10' : 'bg-transparent')}`}
+                className={`flex min-h-[44px] min-w-0 items-center justify-center self-stretch px-1 py-1 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary hover:bg-primary/5 active:bg-primary/10 transition-colors ${dividerClass} ${hasWarning ? 'bg-alert/[0.12]' : (hasAssignedDate ? 'bg-muted/10' : 'bg-transparent')}`}
                 style={{ gridColumn: 1, gridRow: `1 / span ${visualRowCount}` }}
                 onClick={(e) => {
                     e.stopPropagation();

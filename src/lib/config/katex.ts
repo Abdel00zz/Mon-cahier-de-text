@@ -35,6 +35,9 @@ const WRAPPERS: Record<string, (argument: string) => string> = {
   abs: argument => `\\left|${argument}\\right|`,
   norme: argument => `\\left\\lVert ${argument}\\right\\rVert`,
   vect: argument => `\\overrightarrow{${argument}}`,
+  /* Un vecteur multi-lettres (\vec{AB}) doit couvrir tout le bipoint via
+     \overrightarrow{AB} plutôt qu'un petit accent posé sur la première lettre. */
+  vec: argument => (argument.trim().length > 1 ? `\\overrightarrow{${argument}}` : `\\vec{${argument}}`),
   sout: argument => `\\cancel{${argument}}`,
   itsize: argument => `\\mathit{${argument}}`,
   itesize: argument => `\\mathit{${argument}}`,

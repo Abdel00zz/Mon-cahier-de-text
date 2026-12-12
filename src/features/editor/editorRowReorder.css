@@ -163,7 +163,7 @@
   background: hsl(var(--card) / .92);
   border: 1px solid hsl(var(--border) / .6);
   border-radius: 7px;
-  box-shadow: 0 1px 3px rgba(47, 35, 24, .06), inset 0 1px 0 rgba(255, 255, 255, .8);
+  box-shadow: 0 1px 3px hsl(var(--foreground) / .06), inset 0 1px 0 hsl(var(--card) / .8);
   /* pan-y : avant l'armement (appui long), un balayage vertical depuis la
      poignée fait défiler la page au lieu de piéger le doigt. */
   touch-action: pan-y;
@@ -210,7 +210,7 @@
     color: hsl(var(--primary));
     background: hsl(var(--card));
     border-color: hsl(var(--primary) / .35);
-    box-shadow: 0 3px 8px -1px rgba(47, 35, 24, .12), inset 0 1px 0 rgba(255, 255, 255, .9);
+    box-shadow: 0 3px 8px -1px hsl(var(--foreground) / .12), inset 0 1px 0 hsl(var(--card) / .9);
     transform: translateY(-50%) scale(1.06);
   }
   .editor-reorder-handle:hover > svg { transform: scale(1.08); }
@@ -232,13 +232,13 @@
   border-color: hsl(var(--primary) / .5);
   box-shadow: 0 3px 8px -1px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .1);
 }
-/* Focus clavier : une teinte douce, pas un anneau. Un contour de 2 px autour
-   d'une cible de 44 px dessinait un carré lourd dans la marge du cahier. */
+/* Focus clavier WCAG 2.4.7 : anneau contrasté dédié à la navigation clavier. */
 .editor-reorder-handle:focus-visible {
   display: grid;
-  outline: none;
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
   color: hsl(var(--foreground));
-  background: hsl(var(--primary) / .08);
+  background: hsl(var(--primary) / .1);
 }
 [data-editor-dragging="true"] .editor-reorder-handle { color: hsl(var(--primary)); cursor: grabbing; }
 .editor-reorder-notice { position: fixed; z-index: var(--z-toast); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); border: 1px solid hsl(var(--border)); border-radius: 12px; box-shadow: 0 4px 20px hsl(var(--foreground) / .12); background: hsl(var(--card)); display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 12px; color: hsl(var(--foreground)); font-size: .875rem; }

@@ -84,6 +84,11 @@ html[data-platform="android"] {
     transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease, box-shadow 200ms ease;
   }
 
+  html:root [data-editor-root] .editor-sticky-head::before {
+    backdrop-filter: blur(8px) saturate(130%);
+    -webkit-backdrop-filter: blur(8px) saturate(130%);
+  }
+
   /* Isolation du layout pour garantir 120 Hz constants sur Samsung S25, iPhone Pro & Pixel */
   .dashboard-day-group,
   .class-card,

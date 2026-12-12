@@ -1,0 +1,7 @@
+/* ── Folio éditorial : point d'entrée de la couche finale à l'écran ─────────
+   1. Surface : jetons oklab, bandeau haut sans flou, feuille papier & frise.
+   2. Éléments : règle unique 26 px / 6 px / 1 px, badges, notes & survol calme.
+   3. Mise en page : grille 28 / 52 / 76 px, titres équilibrés, RTL & mobile. */
+@import './editorFolioSurface.css';
+@import './editorFolioElements.css';
+@import './editorFolioLayout.css';

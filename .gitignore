@@ -37,6 +37,8 @@ google-services.json
 
 # Editor directories and files
 .claude/
+.agents/
+skills-lock.json
 .vscode/*
 !.vscode/extensions.json
 .idea

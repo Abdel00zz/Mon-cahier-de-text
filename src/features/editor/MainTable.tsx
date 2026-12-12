@@ -17,6 +17,7 @@ import { useLocale } from '@/i18n/LocaleProvider';
 import { hasOnlyPristineStarterDiagnostic } from '@/domain/notebook/starterDiagnostic';
 import { LessonSearchIllustration } from '@/components/ui/DynamicIllustration';
 import { useEditorRowReorder } from './useEditorRowReorder';
+import { useSheetSpotlight } from './useSheetSpotlight';
 import { SessionGroupRow } from './SessionGroupRow';
 import { NotebookEmptyState } from './NotebookEmptyState';
 import { sortAttributes } from './tableSortAttributes';
@@ -183,6 +184,8 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
     return items.map(item => getSortId(item.data)).join(':') + ':' + contentDirection + ':' + showDescriptions + ':' + descriptionTypesKey;
   }), [renderRows, contentDirection, showDescriptions, descriptionTypesKey, getSortId]);
   const sortRootRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  useSheetSpotlight(sheetRef, !((!lessonsData || lessonsData.length === 0 || isStarterOnly) && absenceSessions.length === 0) && !(renderRows.length === 0 && Boolean(searchQuery?.trim())));
   const sort = useEditorRowReorder(sortRootRef, itemKeys, {
     started: t('editor.reorderStarted'), moved: t('editor.reorderMoved'), cancelled: t('editor.reorderCancelled'),
     before: t('editor.reorderBefore'), after: t('editor.reorderAfter'), inside: t('editor.reorderInside'),
@@ -283,6 +286,9 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
 
   return (
     <Card
+      ref={sheetRef}
+      role="region"
+      aria-label={t('editor.content')}
       data-editor-table
       data-content-direction={contentDirection}
       dir={contentDirection}
@@ -322,34 +328,28 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
                           <div data-absence-session={row.session.date} data-absence-dates={dates.join(',')} className={`grid min-h-14 border-b border-border bg-muted/20 ${TABLE_GRID_CLASS}`}>
                               <div title={dates.map(date => formatDateDDMMYYYY(date) ?? date).join(' · ')} className="flex min-w-0 items-center justify-center border-e border-border px-1 py-3 text-center editor-type-table-side"><MultiDateCard dates={dates} /></div>
                               <div dir={textDirectionAttribute(t('notifications.absenceCertificate'))} className="flex items-center justify-start text-start border-e border-border px-3 py-3 font-medium editor-type-table-main">{t('notifications.absenceCertificate')}</div>
-                              <div className="flex min-w-0 p-1 md:p-1.5 transition-colors items-center justify-start">
+                              <div data-editor-cell="remark" className="flex min-w-0 p-1 md:p-1.5 transition-colors items-center justify-start">
                                 <button
                                   type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    onOpenAbsenceRemark?.(absenceDate);
-                                  }}
+                                  onClick={(e) => { e.stopPropagation(); onOpenAbsenceRemark?.(absenceDate); }}
                                   data-remark-cell="true"
+                                  data-add-label={groupedTeacherRemarks.length === 0 && onOpenAbsenceRemark ? t('editor.addNote') : undefined}
                                   title={t('remark.editTitle')}
                                   aria-label={t('remark.editTitle')}
-                                  className="flex min-h-[44px] h-full flex-1 w-full flex-col justify-center items-start text-start cursor-pointer touch-manipulation rounded-lg transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 p-2 editor-type-remark"
+                                  className="flex min-h-[44px] h-full flex-1 w-full flex-col justify-center items-start text-start cursor-pointer touch-manipulation rounded-lg transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 p-2"
                                 >
-                                  {groupedTeacherRemarks.length > 0 ? (
-                                    groupedTeacherRemarks.map(item => (
-                                      <div key={item.dates[0]} dir={textDirectionAttribute(item.text)} className="editor-type-remark min-h-[22px] w-full whitespace-pre-wrap break-words p-0.5 text-start font-semibold leading-snug text-foreground/80 text-xs sm:text-sm">
-                                        {hasMultipleDistinct && (
-                                          <div className="mb-1 text-xs font-medium tabular-nums">
-                                            {item.dates.map(date => (
-                                              <bdi key={date} dir="ltr" title={formatDateDDMMYYYY(date) ?? date} className="inline-block max-w-full me-1">
-                                                {formatDateDDMMYYYY(date)}
-                                              </bdi>
-                                            ))}
-                                          </div>
-                                        )}
-                                        {renderDescriptionWithBold(item.text)}
-                                      </div>
-                                    ))
-                                  ) : null}
+                                  {groupedTeacherRemarks.map(item => (
+                                    <div key={item.dates[0]} dir={textDirectionAttribute(item.text)} className="editor-type-remark min-h-[22px] w-full whitespace-pre-wrap break-words p-0.5 text-start font-semibold leading-snug text-foreground/80 text-xs sm:text-sm">
+                                      {hasMultipleDistinct && (
+                                        <div className="mb-1 text-xs font-medium tabular-nums">
+                                          {item.dates.map(date => (
+                                            <bdi key={date} dir="ltr" title={formatDateDDMMYYYY(date) ?? date} className="inline-block max-w-full me-1">{formatDateDDMMYYYY(date)}</bdi>
+                                          ))}
+                                        </div>
+                                      )}
+                                      {renderDescriptionWithBold(item.text)}
+                                    </div>
+                                  ))}
                                 </button>
                               </div>
                           </div>

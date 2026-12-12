@@ -27,8 +27,8 @@ const contrast = (a: number[], b: number[]) => {
   return (hi + 0.05) / (lo + 0.05);
 };
 
-test('registre : écran seulement, chargé en dernier', () => {
-  assert.match(readFileSync('src/features/editor/editorTable.css', 'utf8'), /@import '\.\/editorRegistre\.css';\s*$/);
+test('registre : écran seulement, chargé après atmosphère et avant folio', () => {
+  assert.match(readFileSync('src/features/editor/editorTable.css', 'utf8'), /@import '\.\/editorAtmosphere\.css';\s*@import '\.\/editorRegistre\.css';\s*@import '\.\/editorFolio\.css';\s*$/);
   assert.match(code.trim(), /^@media screen \{[\s\S]*\}$/, 'un seul bloc écran : l’impression garde son dessin');
   assert.doesNotMatch(code, /transform|animation/, 'aucun mouvement ajouté (prefers-reduced-motion inchangé)');
 });

@@ -2,7 +2,9 @@
    lecture (géométrie et voix), finitions (objets posés), aération (espace),
    sélection (pastille et coche vertes), colonnes (date, chapitres, remarques),
    atelier (pastilles de ligne, repères, notes), atmosphère (barre haute en
-   verre, carte du tableau, grille 118 | texte | 250, fond d'albâtre). */
+   verre, carte du tableau, grille 118 | texte | 250, fond d'albâtre),
+   registre (rangs d'autorité AA), folio (papier texturé, frise dorée,
+   balayage au survol, plaque conique, notes unifiées et @container). */
 @import './editorReading.css';
 @import './editorRefinements.css';
 @import './editorAiry.css';
@@ -11,3 +13,4 @@
 @import './editorAtelier.css';
 @import './editorAtmosphere.css';
 @import './editorRegistre.css';
+@import './editorFolio.css';
