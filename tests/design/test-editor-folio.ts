@@ -35,7 +35,7 @@ test('folio : règle unique 26 px / 6 px, grille 28-52-76 et alignement sur un a
   assert.match(code, /--folio-i1: 52px;/);
   assert.match(code, /--folio-i2: 76px;/);
   assert.match(code, /--folio-axis-top: calc\(var\(--folio-session-pad\) \+ var\(--folio-row-pad\)\);/);
-  assert.match(code, /top: calc\(var\(--folio-axis-top\) \+ var\(--folio-ctl\) \/ 2\);/, 'point doré sur le même axe que la date et le premier badge');
+  assert.doesNotMatch(code, /:has\(\.editor-date-stamp\)::after/, 'aucun point sur le filet vertical de la date');
   assert.match(code, /\.editor-reading-table \[data-row-content\]:has\(\.editor-type-section\) \{\s*padding-block: 16px;/, 'titres de section équilibrés haut/bas');
   assert.match(code, /\.editor-reading-table \[data-row-content\]:has\(\.editor-type-subsection\) \{\s*padding-block: 14px;/, 'titres de sous-section équilibrés haut/bas');
   assert.match(code, /border-bottom: 1\.5px solid var\(--folio-line\);\s*background: var\(--folio-paper-2\);\s*-webkit-backdrop-filter: none;\s*backdrop-filter: none;/, 'bandeau haut harmonisé, sans flou lourd');
@@ -50,7 +50,7 @@ test('folio : feuille papier avec @container, grain, lueur pointeur rAF et frise
   assert.match(spotlight, /requestAnimationFrame/, 'lueur pointeur cadencée sur rAF');
   assert.match(spotlight, /pointermove/, 'suivi pointeur passif');
   assert.match(table, /useSheetSpotlight/, 'lueur pointeur reliée à MainTable');
-  assert.match(code, /inset-inline-end: -4\.75px;/, 'nœud doré logique (LTR et RTL)');
+  assert.match(code, /--folio-engrave:/, 'gravure douce dans le papier pour les cadres de contenu et remarques');
   assert.match(code, /\.editor-type-section > span,/, 'la taille 22 px vise le titre seul, jamais le repère A/B/C');
   assert.match(code, /bdi\.editor-section-letter \{[\s\S]*?font-size: 12\.5px !important;/, 'repères A/B/C verrouillés à 12,5 px dans leur carré 26 × 26 px');
   assert.match(code, /\.editor-type-chapter::after \{\s*content: none;\s*display: none;/, 'aucun trait sous le titre de chapitre');
@@ -77,7 +77,8 @@ test('folio : chirurgies CSS — cascade, dates d’alerte, absences, RTL, Fitts
   assert.doesNotMatch(reading, /--primary: 184 37% 32%/);
   assert.match(reading, /\.editor-reading-table\[dir='rtl'\][\s\S]*?--font-content: var\(--font-arabic-body\)/);
   assert.match(code, /\.editor-reading-table\[dir='rtl'\] \[data-row-content\] > \.editor-reorder-handle \{\s*right: auto;\s*left: 8px;\s*\}/);
-  assert.match(code, /:is\(\.editor-type-remark, \.editor-session-note\) \{\s*padding: 9px 14px;\s*border: 1px solid var\(--folio-line\);\s*border-inline-start: 2px solid var\(--folio-gold\);/);
+  assert.match(code, /:is\(\.editor-type-remark, \.editor-session-note\) \{[\s\S]*?box-shadow: var\(--folio-engrave\);/);
+  assert.doesNotMatch(code, /border-inline-start: 2px solid/, 'cadres de contenu et remarques purs, sans barre latérale lourde');
   assert.match(table, /data-editor-cell="remark"[\s\S]*?data-remark-cell="true"/);
   assert.doesNotMatch(table, /data-remark-cell="true"[\s\S]{0,240}p-2 editor-type-remark"/);
   assert.match(code, /grid-template-columns: clamp\(44px, 11vw, 48px\)/);

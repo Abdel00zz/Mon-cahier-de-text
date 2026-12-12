@@ -19,6 +19,7 @@
     --folio-accent: var(--editor-accent-ink, hsl(var(--primary)));
     --folio-hi: hsl(var(--card) / .55);
     --folio-sheen: hsl(var(--card) / .5);
+    --folio-engrave: inset 0 1px 1px color-mix(in oklab, var(--folio-ink) 5.5%, transparent), 0 1px 0 var(--folio-hi);
     --folio-grain: .14;
     /* Géométrie unique des micro-éléments et grille de retrait régulière. */
     --folio-r: 6px;
@@ -46,6 +47,7 @@
     --folio-bronze: color-mix(in oklab, hsl(var(--warning)) 82%, hsl(var(--foreground)));
     --folio-hi: hsl(var(--foreground) / .06);
     --folio-sheen: hsl(var(--foreground) / .08);
+    --folio-engrave: inset 0 1px 1px hsl(var(--background) / .42), 0 1px 0 hsl(var(--foreground) / .05);
     --folio-grain: .04;
     --reg-exo-bg: 156 18% 14.5%;
   }
@@ -161,8 +163,7 @@
     background: color-mix(in oklab, var(--folio-paper-2) 45%, transparent);
   }
 
-  /* Alignement mathématique sur un seul axe : Date (19 px) = Point doré
-     (19 + 13 = 32 px) = Premier badge (8 + 11 = 19 px, centre 32 px) = Note (19 px). */
+  /* Alignement mathématique sur un seul axe : Date (19 px) = Premier badge (19 px) = Note (19 px). */
   [data-editor-root] .editor-reading-table [data-session-group] > [data-session-cell='date'] {
     padding-block-start: var(--folio-axis-top);
     padding-inline: 10px 14px;
@@ -184,33 +185,5 @@
   }
   [data-editor-root] .editor-reading-table [data-session-group] > [data-session-cell='remark'] > [data-remark-cell] {
     padding: 0;
-  }
-
-  /* Point doré centré exactement sur l'axe de la date et du premier badge. */
-  [data-editor-root] .editor-reading-table :is([data-session-cell='date'], [data-editor-cell='date'], [data-absence-session] > :first-child):has(.editor-date-stamp)::after {
-    content: '';
-    position: absolute;
-    inset-inline-end: -4.75px;
-    top: 50%;
-    translate: 0 -50%;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--folio-gold);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--folio-gold) 22%, transparent);
-    pointer-events: none;
-    z-index: 4;
-  }
-  [data-editor-root] .editor-reading-table [data-session-group] > [data-session-cell='date']:has(.editor-date-stamp)::after {
-    top: calc(var(--folio-axis-top) + var(--folio-ctl) / 2);
-    translate: 0 -50%;
-  }
-  [data-editor-root] .editor-reading-table :is([data-session-cell='date'], [data-editor-cell='date']):has(.text-alert-strong)::after {
-    background: hsl(var(--alert));
-    box-shadow: 0 0 0 3px color-mix(in oklab, hsl(var(--alert)) 24%, transparent);
-  }
-  [data-editor-root] .editor-reading-table [data-absence-session] > :first-child:has(.editor-date-stamp)::after {
-    background: var(--folio-ink-2);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--folio-ink-2) 18%, transparent);
   }
 }

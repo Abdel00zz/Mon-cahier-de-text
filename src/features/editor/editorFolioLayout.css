@@ -70,9 +70,12 @@
       margin-inline-start: 0 !important;
       padding-inline-start: var(--folio-i2);
     }
-    /* Lignes libres : leur cadre en pointillés suit la grille 28 / 52 / 76 px. */
+    /* Lignes libres : leur cadre gravé en pointillés suit la grille 28 / 52 / 76 px. */
     [data-editor-root] .editor-reading-table .editor-free-content {
+      border: 1px dashed color-mix(in oklab, var(--folio-line) 92%, transparent);
       border-radius: var(--folio-r);
+      background: color-mix(in oklab, var(--folio-paper-2) 40%, var(--folio-paper));
+      box-shadow: var(--folio-engrave);
       padding: 8px 12px;
     }
     [data-editor-root] .editor-reading-table .editor-free-content:not(.editor-indent-1):not(.editor-indent-2):not(.editor-indent-3) {
@@ -161,13 +164,7 @@
   /* ── 12. Révélations au défilement (opt-in + double garde Modern Web Guidance) */
   @media (prefers-reduced-motion: no-preference) {
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      @keyframes folio-dot-pop { from { opacity: 0; scale: .3; } }
       @keyframes folio-chapter-rise { from { opacity: .25; translate: 0 8px; } }
-      [data-editor-root] .editor-reading-table:not(:has([data-editor-sorting='true'])) :is([data-session-cell='date'], [data-editor-cell='date']):has(.editor-date-stamp)::after {
-        animation: folio-dot-pop auto linear backwards;
-        animation-timeline: view();
-        animation-range: entry 0% entry 45%;
-      }
       [data-editor-root] .editor-reading-table:not(:has([data-editor-sorting='true'])) .editor-type-chapter {
         animation: folio-chapter-rise auto linear backwards;
         animation-timeline: view();
@@ -188,12 +185,6 @@
   @media (max-width: 639px) {
     [data-editor-root] .editor-reading-table .editor-table-grid {
       grid-template-columns: clamp(44px, 11vw, 48px) minmax(0, 1fr) clamp(58px, 16vw, 72px);
-    }
-    [data-editor-root] .editor-reading-table :is([data-session-cell='date'], [data-editor-cell='date'], [data-absence-session] > :first-child):has(.editor-date-stamp)::after {
-      width: 6px;
-      height: 6px;
-      inset-inline-end: -3.5px;
-      box-shadow: 0 0 0 2px color-mix(in oklab, var(--folio-gold) 22%, transparent);
     }
     [data-editor-root] .editor-reading-table .editor-item-description { border-radius: var(--folio-r) !important; }
   }

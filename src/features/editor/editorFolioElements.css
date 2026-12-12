@@ -169,13 +169,20 @@
     }
   }
 
-  /* ── 8. Cadres de description : plats, 6 px, contour 1 px + liseré 2 px ─── */
+  /* ── 8. Cadres de contenu : gravés dans le papier, purs, sans barre lourde ─ */
   [data-editor-root] .editor-reading-table .editor-item-description {
-    border: 1px solid color-mix(in oklab, var(--frame-tone) 32%, var(--folio-line));
-    border-inline-start: 2px solid var(--frame-tone);
+    margin-block: 6px 2px;
+    padding: 8px 13px;
+    border: 1px solid color-mix(in oklab, var(--frame-tone) 18%, var(--folio-line));
     border-radius: var(--folio-r) !important;
-    background: color-mix(in oklab, var(--frame-tone) 4%, var(--folio-paper));
-    box-shadow: none;
+    background: color-mix(in oklab, var(--folio-paper-2) 50%, color-mix(in oklab, var(--frame-tone) 3%, var(--folio-paper)));
+    color: color-mix(in oklab, var(--folio-ink) 88%, var(--folio-ink-2));
+    box-shadow: var(--folio-engrave);
+    line-height: 1.65;
+  }
+  [data-editor-root] .editor-reading-table .editor-table-grid:hover .editor-item-description {
+    border-color: color-mix(in oklab, var(--frame-tone) 30%, var(--folio-line));
+    background: color-mix(in oklab, var(--folio-paper-2) 58%, color-mix(in oklab, var(--frame-tone) 3.5%, var(--folio-paper)));
   }
   [data-editor-root] .editor-reading-table .editor-item-description:is([data-content-type='théorème'], [data-content-type='corollaire'], [data-content-type='lemme']) { --frame-tone: hsl(var(--reg-thm-line)); }
   [data-editor-root] .editor-reading-table .editor-item-description[data-content-type='définition'] { --frame-tone: var(--folio-ink); }
@@ -227,35 +234,37 @@
     }
   }
 
-  /* ── 10. Notes en marge : contour simple 1 px, liseré doré 2 px, zéro ombre ─ */
+  /* ── 10. Notes en marge : encart gravé, pur et cohérent avec la feuille ──── */
   [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) {
-    padding: 9px 14px;
-    border: 1px solid var(--folio-line);
-    border-inline-start: 2px solid var(--folio-gold);
+    padding: 8px 12px;
+    border: 1px solid color-mix(in oklab, var(--folio-line) 78%, transparent);
     border-radius: var(--folio-r);
-    background: var(--folio-paper);
-    color: var(--folio-ink);
-    box-shadow: none;
-    line-height: 1.65;
-    transition: border-color 180ms var(--folio-ease), background-color 180ms var(--folio-ease), transform 180ms var(--folio-ease);
+    background: color-mix(in oklab, var(--folio-paper-2) 54%, var(--folio-paper));
+    color: color-mix(in oklab, var(--folio-ink) 88%, var(--folio-ink-2));
+    box-shadow: var(--folio-engrave);
+    font-weight: 450;
+    line-height: 1.6;
+    transition: border-color 180ms var(--folio-ease), background-color 180ms var(--folio-ease), color 180ms var(--folio-ease);
   }
   [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) .editor-session-note {
-    border-inline-start-color: var(--folio-navy);
-    background: color-mix(in oklab, var(--folio-paper-2) 52%, var(--folio-paper));
+    border-color: color-mix(in oklab, var(--folio-line) 62%, transparent);
+    background: color-mix(in oklab, var(--folio-paper-2) 40%, transparent);
     color: var(--folio-ink-2);
-    padding: 6px 12px;
+    padding: 5px 10px;
+    font-weight: 500;
     line-height: 1.5;
   }
   @media (hover: hover) and (pointer: fine) {
     [data-editor-root] .editor-reading-table [data-remark-cell]:hover :is(.editor-type-remark, .editor-session-note) {
-      border-color: color-mix(in oklab, var(--folio-gold) 65%, var(--folio-line));
-      border-inline-start-color: var(--folio-gold);
-      background: var(--folio-paper);
-      box-shadow: none;
-      transform: translateY(-1px);
+      border-color: color-mix(in oklab, var(--folio-ink) 26%, var(--folio-line));
+      background: color-mix(in oklab, var(--folio-paper-2) 72%, var(--folio-paper));
+      color: var(--folio-ink);
+      box-shadow: var(--folio-engrave);
+      transform: none;
     }
     [data-editor-root] .editor-reading-table [data-remark-cell]:hover .editor-session-note {
-      border-inline-start-color: var(--folio-navy);
+      border-color: color-mix(in oklab, var(--folio-ink) 22%, var(--folio-line));
+      background: color-mix(in oklab, var(--folio-paper-2) 56%, var(--folio-paper));
     }
   }
 }
