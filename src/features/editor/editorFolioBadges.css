@@ -1,0 +1,234 @@
+/* ── Folio éditorial (2b) : badges SVG haute DPI à cadre unique, 0 px d'arrondi ─
+   Cartouches compacts et modernes (78 × 22 px), cadre vectoriel simple et net
+   sans double bordure (1 px exact sur 1x, 1 pixel physique Retina sur 2x+),
+   centrage optique `text-box: trim-both cap alphabetic` et harmonie complète
+   entre badge, titre de ligne et encadré. */
+
+@media screen {
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank] {
+    --badge-bg: color-mix(in oklab, var(--folio-paper-2) 70%, var(--folio-paper));
+    --badge-stroke: color-mix(in oklab, var(--folio-ink-2) 52%, var(--folio-line));
+    --badge-ink: color-mix(in oklab, var(--folio-ink) 88%, var(--folio-ink-2));
+    position: relative;
+    isolation: isolate;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: auto;
+    min-width: 78px !important;
+    height: var(--folio-badge-h);
+    padding-inline: 6px !important;
+    padding-block: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: var(--badge-ink) !important;
+    box-shadow: none !important;
+    overflow: hidden;
+    font-family: var(--reg-label, var(--font-mono));
+    font-weight: 700 !important;
+    line-height: 1 !important;
+    letter-spacing: .055em;
+    font-variant-numeric: tabular-nums;
+    font-optical-sizing: auto;
+    text-rendering: geometricPrecision;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: color 180ms var(--folio-ease);
+  }
+
+  /* Neutralise le fond/bord CSS d'editorRefinements.css au survol ou à la
+     sélection sans jamais réinitialiser les jetons `--badge-*` du rang actif. */
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-table-grid:hover .editor-kind-badge[data-badge-rank],
+  [data-editor-root] .editor-reading-table[data-editor-table] [data-row-state~='selected'] .editor-kind-badge[data-badge-rank] {
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  /* Cadre SVG unique 1:1 CSS px (sans viewBox) : neutralise `[&>svg]:size-3`. */
+  .editor-kind-badge[data-badge-rank] > .editor-badge-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .editor-kind-badge[data-badge-rank] > .editor-badge-frame .editor-badge-rect {
+    stroke-width: 2px;
+    transition: stroke 180ms var(--folio-ease), fill 180ms var(--folio-ease);
+  }
+  /* Écrans haute densité (2x Retina / 3x mobile) : filet vectoriel ultra-fin
+     calé sur le pixel physique (0,75 px CSS = 1,5 à 2,25 px physiques nets). */
+  @media (min-resolution: 2dppx) {
+    .editor-kind-badge[data-badge-rank] > .editor-badge-frame .editor-badge-rect {
+      stroke-width: 1.5px;
+    }
+  }
+
+  /* Typographie intérieure : haute netteté, compacte et centrée optiquement. */
+  .editor-kind-badge[data-badge-rank] > .editor-badge-code,
+  .editor-kind-badge[data-badge-rank] > .editor-badge-num {
+    position: relative;
+    z-index: 1;
+    line-height: 1;
+    text-box: trim-both cap alphabetic;
+  }
+  .editor-kind-badge[data-badge-rank] > .editor-badge-code {
+    font-weight: 700;
+  }
+  .editor-kind-badge[data-badge-rank] > .editor-badge-num {
+    margin-inline-start: 0 !important;
+    font-weight: 700;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+    opacity: .86;
+  }
+
+  /* ── Palette éditoriale unifiée par rang (mode clair, oklab, AA >= 6:1) ─── */
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='theorem'] {
+    --badge-bg: hsl(var(--reg-thm-bg));
+    --badge-stroke: hsl(var(--reg-thm-line));
+    --badge-ink: hsl(var(--reg-thm-ink));
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='definition'] {
+    --badge-bg: var(--folio-ink-fill);
+    --badge-stroke: var(--folio-ink-fill);
+    --badge-ink: var(--folio-paper);
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='property'] {
+    --badge-bg: color-mix(in oklab, var(--folio-navy) 7.5%, var(--folio-paper));
+    --badge-stroke: color-mix(in oklab, var(--folio-navy) 52%, var(--folio-line));
+    --badge-ink: var(--folio-navy);
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='remark'] {
+    --badge-bg: color-mix(in oklab, var(--folio-gold) 15%, var(--folio-paper));
+    --badge-stroke: color-mix(in oklab, var(--folio-gold) 58%, var(--folio-line));
+    --badge-ink: var(--folio-bronze);
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='activity'] {
+    --badge-bg: color-mix(in oklab, hsl(var(--reg-act-ink)) 7.5%, var(--folio-paper));
+    --badge-stroke: color-mix(in oklab, hsl(var(--reg-act-ink)) 48%, var(--folio-line));
+    --badge-ink: hsl(var(--reg-act-ink));
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='practice'] {
+    --badge-bg: color-mix(in oklab, hsl(var(--reg-exo-ink)) 8.5%, var(--folio-paper));
+    --badge-stroke: color-mix(in oklab, hsl(var(--reg-exo-ink)) 52%, var(--folio-line));
+    --badge-ink: hsl(var(--reg-exo-ink));
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='example'] {
+    --badge-bg: color-mix(in oklab, hsl(var(--reg-exo-ink)) 4.5%, var(--folio-paper));
+    --badge-stroke: color-mix(in oklab, hsl(var(--reg-exo-ink)) 42%, var(--folio-line));
+    --badge-ink: color-mix(in oklab, hsl(var(--reg-exo-ink)) 78%, var(--folio-ink));
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='method'] {
+    --badge-bg: color-mix(in oklab, var(--folio-paper-2) 72%, var(--folio-paper));
+    --badge-stroke: color-mix(in oklab, var(--folio-ink-2) 52%, var(--folio-line));
+    --badge-ink: color-mix(in oklab, var(--folio-ink) 88%, var(--folio-ink-2));
+  }
+
+  /* ── Mode sombre : surfaces veloutées désaturées, cadre unique net (AA) ─── */
+  .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='theorem'] {
+    --badge-bg: hsl(var(--reg-thm-bg));
+    --badge-stroke: hsl(var(--reg-thm-line));
+    --badge-ink: hsl(var(--reg-thm-ink));
+  }
+  .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='definition'] {
+    --badge-bg: color-mix(in oklab, hsl(var(--reg-def-bg)) 88%, hsl(var(--primary)));
+    --badge-stroke: color-mix(in oklab, hsl(var(--reg-def-ink)) 42%, hsl(var(--reg-def-line)));
+    --badge-ink: hsl(var(--reg-def-ink));
+  }
+  .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='property'] {
+    --badge-bg: hsl(var(--reg-propr-bg));
+    --badge-stroke: hsl(var(--reg-propr-line));
+    --badge-ink: hsl(var(--reg-propr-ink));
+  }
+  .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='remark'] {
+    --badge-bg: hsl(var(--reg-rem-bg));
+    --badge-stroke: hsl(var(--reg-rem-line));
+    --badge-ink: hsl(var(--reg-rem-ink));
+  }
+  .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='activity'] {
+    --badge-bg: hsl(var(--reg-act-bg));
+    --badge-stroke: hsl(var(--reg-act-line));
+    --badge-ink: hsl(var(--reg-act-ink));
+  }
+  .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='practice'] {
+    --badge-bg: hsl(var(--reg-exo-bg));
+    --badge-stroke: hsl(var(--reg-exo-line));
+    --badge-ink: hsl(var(--reg-exo-ink));
+  }
+  .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='example'] {
+    --badge-bg: color-mix(in oklab, hsl(var(--reg-exo-bg)) 72%, var(--folio-paper));
+    --badge-stroke: color-mix(in oklab, hsl(var(--reg-exo-line)) 84%, var(--folio-line));
+    --badge-ink: hsl(var(--reg-exo-ink));
+  }
+  .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='method'] {
+    --badge-bg: hsl(var(--reg-neutral-bg));
+    --badge-stroke: hsl(var(--reg-neutral-line));
+    --badge-ink: hsl(var(--reg-neutral-ink));
+  }
+
+  /* ── Harmonie texte ↔ badge : hiérarchie visuelle graduée par rang ──────── */
+  [data-editor-root] .editor-reading-table .editor-lesson-row:has(> .editor-kind-badge:is([data-badge-rank='theorem'], [data-badge-rank='definition'])) .editor-type-item-title {
+    color: var(--folio-ink);
+    font-weight: 620;
+  }
+  [data-editor-root] .editor-reading-table .editor-lesson-row:has(> .editor-kind-badge[data-badge-rank='property']) .editor-type-item-title {
+    color: color-mix(in oklab, var(--folio-ink) 94%, var(--folio-ink-2));
+    font-weight: 540;
+  }
+  [data-editor-root] .editor-reading-table .editor-lesson-row:has(> .editor-kind-badge:is([data-badge-rank='activity'], [data-badge-rank='method'])) .editor-type-item-title {
+    color: color-mix(in oklab, var(--folio-ink) 90%, var(--folio-ink-2));
+    font-weight: 500;
+  }
+  [data-editor-root] .editor-reading-table .editor-lesson-row:has(> .editor-kind-badge:is([data-badge-rank='practice'], [data-badge-rank='example'])) .editor-type-item-title {
+    color: color-mix(in oklab, var(--folio-ink) 86%, var(--folio-ink-2));
+    font-weight: 470;
+  }
+  [data-editor-root] .editor-reading-table .editor-lesson-row:has(> .editor-kind-badge[data-badge-rank='remark']) .editor-type-item-title {
+    color: color-mix(in oklab, var(--folio-ink) 78%, var(--folio-ink-2));
+    font-weight: 450;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-editor-root] .editor-reading-table [data-row-content]:hover .editor-kind-badge[data-badge-rank]:not([data-badge-rank='theorem'], [data-badge-rank='definition']) {
+      --badge-stroke: color-mix(in oklab, var(--badge-ink) 72%, var(--folio-line));
+    }
+  }
+
+  /* ── Conteneur étroit & téléphone : compacité fidèle au trait droit ─────── */
+  @container editor-sheet (inline-size <= 820px) {
+    .editor-kind-badge[data-badge-rank] {
+      min-width: 70px !important;
+      padding-inline: 5px !important;
+      gap: 3px;
+    }
+  }
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+    [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank] {
+      min-width: 0 !important;
+      height: 19px;
+      gap: 3px;
+      padding-inline: 5px !important;
+      padding-block: 0 !important;
+      letter-spacing: .04em;
+    }
+  }
+
+  /* ── Contrastes forcés (WCAG) : repli natif net, coins droits ───────────── */
+  @media (forced-colors: active) {
+    [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank] {
+      border: 1px solid CanvasText !important;
+      background: Canvas !important;
+      color: CanvasText !important;
+    }
+    .editor-kind-badge[data-badge-rank] > .editor-badge-frame {
+      display: none;
+    }
+  }
+}

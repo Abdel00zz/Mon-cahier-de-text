@@ -32,9 +32,9 @@
   }
 
   @media (min-width: 768px) {
-    /* Taille 12 px sur bureau via la variable consommée par `@layer components`. */
+    /* Taille 10,5 px sur bureau via la variable consommée par `@layer components`. */
     [data-editor-root] .editor-reading-table[data-editor-table] {
-      --editor-fs-badge: 12px;
+      --editor-fs-badge: 10.5px;
     }
     /* Grille de retrait exacte : A = 28 px, 1 = 52 px, i & lignes = 76 px. */
     [data-editor-root] .editor-reading-table [data-row-content].editor-row-content--sortable {
@@ -132,7 +132,7 @@
     [data-editor-root] .editor-reading-table .editor-lesson-row > .editor-kind-badge {
       grid-column: 1;
       align-self: start;
-      margin: 0 !important;
+      margin: 1.5px 0 0 !important;
     }
     [data-editor-root] .editor-reading-table .editor-lesson-row > .editor-type-item-title {
       grid-column: 2;
@@ -176,7 +176,6 @@
   /* ── 13. Requêtes de conteneur : adaptation au bloc réel du tableau ──────── */
   @container editor-sheet (inline-size <= 820px) {
     .editor-table-grid { --folio-i0: 18px; --folio-i1: 30px; --folio-i2: 44px; }
-    .editor-kind-badge[data-content-type] { min-width: 72px !important; }
     .editor-type-chapter { padding-block: 1.25rem .7rem; }
     .editor-assessment-pill { padding-inline: 1.15rem !important; }
   }
@@ -190,7 +189,25 @@
   }
 
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
-    [data-editor-root] { --folio-ctl: 20px; --folio-row-pad: 7px; --folio-session-pad: 6px; }
+    /* Texte plus compact sur téléphone : base 11 px (au lieu de 12 px), toute
+       l'échelle typographique du cahier suit ; le réglage « Taille du texte »
+       s'applique toujours par-dessus. */
+    [data-editor-root] .editor-reading-table[data-editor-table] {
+      --editor-scale: calc(0.6875rem * var(--app-text-scale-base, 1) * var(--app-text-density, 1));
+    }
+    [data-editor-root] .editor-reading-table .editor-type-item-title,
+    [data-editor-root] .editor-reading-table .editor-lesson-row.editor-table-content {
+      font-size: var(--editor-fs-item-title);
+      line-height: 1.45;
+    }
+    [data-editor-root] .editor-reading-table .editor-type-remark,
+    [data-editor-root] .editor-reading-table .editor-session-note {
+      font-size: max(var(--editor-fs-remark), 9.5px);
+    }
+    [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank] {
+      font-size: 9px !important;
+    }
+    [data-editor-root] { --folio-ctl: 20px; --folio-row-pad: 6px; --folio-session-pad: 5px; }
     [data-editor-root] .editor-reading-table[data-editor-table] { border-radius: 14px; }
     [data-editor-root] .editor-reading-table [data-row-content]:has(:is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection)) { padding-block: 9px; }
     [data-editor-root] .editor-reading-table [data-row-content]:has(:is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection))::before { inset-block-start: 2px; }
@@ -201,14 +218,6 @@
       font-size: .6rem;
       letter-spacing: -.02em;
     }
-    [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-content-type] {
-      min-width: 0 !important;
-      height: auto;
-      padding-inline: .35rem !important;
-      padding-block: .14rem !important;
-      font-size: var(--editor-fs-badge) !important;
-      line-height: 1.25 !important;
-    }
     [data-editor-root] .editor-reading-table[data-editor-table] :is(bdi.editor-section-letter, .editor-type-subsection > bdi[dir], .editor-type-subsubsection > bdi[dir]) {
       width: auto;
       min-width: 20px;
@@ -216,7 +225,8 @@
       padding: 0 4px;
       font-size: 10.5px !important;
     }
-    [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) { padding: 4px 6px; line-height: 1.45; }
+    [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) { padding: 1px 0 !important; line-height: 1.45; }
+    [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) [data-remark-bullet='true'] { padding-inline-start: 10px !important; }
     [data-editor-root] .editor-reading-table [data-session-group] > [data-session-cell='date'],
     [data-editor-root] .editor-reading-table [data-session-group] > [data-session-cell='remark'] { padding-inline: 2px; }
     [data-editor-root] .editor-reading-table[dir='rtl'] [data-row-content]:not(.editor-row-content--sortable) { padding-left: var(--reading-cell-inset); }
@@ -234,8 +244,7 @@
     [data-editor-root] .editor-reading-table[data-editor-table]::before,
     [data-editor-root] .editor-reading-table[data-editor-table]::after { display: none; }
     [data-editor-root] .editor-reading-table .editor-date-stamp,
-    [data-editor-root] .editor-reading-table .editor-assessment-pill,
-    [data-editor-root] .editor-reading-table :is(.editor-type-remark, .editor-session-note) {
+    [data-editor-root] .editor-reading-table .editor-assessment-pill {
       border: 1px solid CanvasText !important;
       background: Canvas !important;
       color: CanvasText !important;

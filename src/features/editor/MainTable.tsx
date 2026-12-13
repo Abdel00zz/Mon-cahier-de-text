@@ -339,7 +339,7 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
                                   className="flex min-h-[44px] h-full flex-1 w-full flex-col justify-center items-start text-start cursor-pointer touch-manipulation rounded-lg transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 p-2"
                                 >
                                   {groupedTeacherRemarks.map(item => (
-                                    <div key={item.dates[0]} dir={textDirectionAttribute(item.text)} className="editor-type-remark min-h-[22px] w-full whitespace-pre-wrap break-words p-0.5 text-start font-semibold leading-snug text-foreground/80 text-xs sm:text-sm">
+                                    <div key={item.dates[0]} data-remark-bullet={hasMultipleDistinct ? 'true' : undefined} dir={textDirectionAttribute(item.text)} className="editor-type-remark min-h-[22px] w-full whitespace-pre-wrap break-words p-0.5 text-start font-semibold leading-snug text-foreground/80 text-xs sm:text-sm">
                                       {hasMultipleDistinct && (
                                         <div className="mb-1 text-xs font-medium tabular-nums">
                                           {item.dates.map(date => (

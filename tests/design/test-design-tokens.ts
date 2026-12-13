@@ -19,6 +19,7 @@ const TOKENISED = [
   'src/features/editor/editorFolio.css',
   'src/features/editor/editorFolioSurface.css',
   'src/features/editor/editorFolioElements.css',
+  'src/features/editor/editorFolioBadges.css',
   'src/features/editor/editorFolioLayout.css',
   'src/features/dashboard/addClassCard.css',
   'src/styles/codex-modal.css',

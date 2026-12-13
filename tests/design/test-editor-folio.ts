@@ -7,8 +7,11 @@ const css = [
   folioEntry,
   readFileSync('src/features/editor/editorFolioSurface.css', 'utf8'),
   readFileSync('src/features/editor/editorFolioElements.css', 'utf8'),
+  readFileSync('src/features/editor/editorFolioBadges.css', 'utf8'),
   readFileSync('src/features/editor/editorFolioLayout.css', 'utf8'),
 ].join('\n');
+const badgeTsx = readFileSync('src/features/editor/ContentKindBadge.tsx', 'utf8');
+const remarksTsx = readFileSync('src/features/editor/RemarkEntries.tsx', 'utf8');
 const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
 const entry = readFileSync('src/features/editor/editorTable.css', 'utf8');
 const table = readFileSync('src/features/editor/MainTable.tsx', 'utf8');
@@ -54,7 +57,12 @@ test('folio : feuille papier avec @container, grain, lueur pointeur rAF et frise
   assert.match(code, /\.editor-type-section > span,/, 'la taille 22 px vise le titre seul, jamais le repère A/B/C');
   assert.match(code, /bdi\.editor-section-letter \{[\s\S]*?font-size: 12\.5px !important;/, 'repères A/B/C verrouillés à 12,5 px dans leur carré 26 × 26 px');
   assert.match(code, /\.editor-type-chapter::after \{\s*content: none;\s*display: none;/, 'aucun trait sous le titre de chapitre');
-  assert.match(code, /\.editor-kind-badge\[data-content-type\] \{[\s\S]*?min-width: 84px !important;/, 'largeur minimale commune des badges pour aligner les titres en colonne');
+  assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?min-width: 78px !important;/, 'largeur minimale compacte et commune des badges SVG');
+  assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?border-radius: 0 !important;/, 'badges strictement sans arrondi');
+  assert.match(code, /text-box: trim-both cap alphabetic;/, 'centrage optique du texte intérieur (Modern Web Guidance)');
+  assert.match(badgeTsx, /shapeRendering="crispEdges"/, 'cadre SVG haute DPI à pixels nets');
+  assert.doesNotMatch(badgeTsx, /editor-badge-glyph|editor-badge-inner/, 'cadre unique épuré sans figure intérieure ni double bordure');
+  assert.match(code, /@media \(min-resolution: 2dppx\)/, 'filet vectoriel calibré pour écrans haute densité (2x Retina / 3x)');
 });
 
 test('folio : plaque conique gravée, mouvement respecté, vecteurs KaTeX et contrastes forcés', () => {
@@ -77,8 +85,10 @@ test('folio : chirurgies CSS — cascade, dates d’alerte, absences, RTL, Fitts
   assert.doesNotMatch(reading, /--primary: 184 37% 32%/);
   assert.match(reading, /\.editor-reading-table\[dir='rtl'\][\s\S]*?--font-content: var\(--font-arabic-body\)/);
   assert.match(code, /\.editor-reading-table\[dir='rtl'\] \[data-row-content\] > \.editor-reorder-handle \{\s*right: auto;\s*left: 8px;\s*\}/);
-  assert.match(code, /:is\(\.editor-type-remark, \.editor-session-note\) \{[\s\S]*?box-shadow: var\(--folio-engrave\);/);
-  assert.doesNotMatch(code, /border-inline-start: 2px solid/, 'cadres de contenu et remarques purs, sans barre latérale lourde');
+  assert.match(code, /:is\(\.editor-type-remark, \.editor-session-note\) \{[\s\S]*?border: 0 !important;[\s\S]*?background: transparent !important;/, 'remarques flottantes sans boîte ni cadre');
+  assert.match(code, /\[data-remark-bullet='true'\]::before \{\s*content: '•';/, 'puces discrètes dès 2 remarques');
+  assert.match(remarksTsx, /const bulleted = totalCount >= 2;/, 'activation des puces à partir de 2 remarques');
+  assert.doesNotMatch(code, /border-inline-start: 2px solid/, 'cadres de contenu purs, sans barre latérale lourde');
   assert.match(table, /data-editor-cell="remark"[\s\S]*?data-remark-cell="true"/);
   assert.doesNotMatch(table, /data-remark-cell="true"[\s\S]{0,240}p-2 editor-type-remark"/);
   assert.match(code, /grid-template-columns: clamp\(44px, 11vw, 48px\)/);

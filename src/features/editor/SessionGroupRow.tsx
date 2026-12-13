@@ -5,10 +5,9 @@ import type { ContentDateOrder } from '@/domain/calendar/dateOrder';
 import { getMergeableDate, getMergeableRemark, type FlatDataItem } from '@/domain/notebook/tableRows';
 import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSync';
 import { useLocale } from '@/i18n/LocaleProvider';
-import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { hasHomeworkMention, splitRemarkContent } from '@/domain/evaluations/homeworkNumbering';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
 import { DateCard, MultiDateCard, TableRow } from './TableRow';
+import { RemarkEntries } from './RemarkEntries';
 import { SessionDocuments } from './SessionDocuments';
 import { sortAttributes } from './tableSortAttributes';
 import { TABLE_GRID_CLASS } from './editorConstants';
@@ -269,37 +268,13 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                     {(() => {
                       const { homeworkLine, otherRemark } = splitRemarkContent(displayRemark);
                       return (
-                        <>
-                          {homeworkLine && (
-                            <span
-                              data-session-homework="true"
-                              dir={textDirectionAttribute(homeworkLine)}
-                              className="editor-session-note block w-full whitespace-pre-line break-words text-start text-[11px] font-semibold leading-snug text-muted-foreground"
-                            >
-                              {homeworkLine}
-                            </span>
-                          )}
-                          {otherRemark && (
-                            <div
-                              dir={textDirectionAttribute(otherRemark)}
-                              className="editor-type-remark w-full whitespace-pre-wrap break-words text-start font-semibold leading-snug text-foreground/80 text-xs sm:text-sm"
-                            >
-                              {renderDescriptionWithBold(otherRemark)}
-                            </div>
-                          )}
-                        </>
+                        <RemarkEntries
+                          homeworkLine={homeworkLine}
+                          otherRemark={otherRemark}
+                          annotations={visibleAnnotations}
+                        />
                       );
                     })()}
-                    {visibleAnnotations.map(annotation => (
-                      <span
-                        key={annotation}
-                        data-session-annotation="true"
-                        dir={textDirectionAttribute(annotation)}
-                        className="editor-session-note mt-0.5 block w-full whitespace-pre-line break-words text-start text-[11px] font-semibold leading-snug text-muted-foreground"
-                      >
-                        {annotation}
-                      </span>
-                    ))}
                 </button>
                 <SessionDocuments documents={uniqueDates.flatMap(date => getSessionDocuments?.(date) ?? [])} onOpen={onOpenDocumentPreview}/>
             </div>

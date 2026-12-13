@@ -3,7 +3,7 @@ import { hasMathSyntax } from '@/lib/text/math';
 import { toDisplayText } from '@/lib/text/textValue';
 import { Indices, LessonItem, TopLevelItem, ElementType, TopLevelType } from '@/types';
 import { TYPE_MAP, BADGE_TEXT_MAP, contentBadgeClass, TOP_LEVEL_TYPE_CONFIG, BADGE_TOOLTIP_MAP } from '@/constants';
-import { Badge } from '@/components/ui/badge';
+import { ContentKindBadge } from './ContentKindBadge';
 import { contentBadgeTone } from '@/constants/type-keys';
 import { logger } from '@/lib/logger';
 import { renderDescriptionWithBold } from '@/components/typography/textFormat';
@@ -298,19 +298,13 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
 
       const content = (
         <div dir={textDirectionAttribute(item.title || item.description)} className={`editor-lesson-row editor-table-content block min-w-0 text-start font-editor-system py-0.5 text-muted-foreground ${lessonIndentClass}`}>
-          <Badge
-            variant="secondary"
-            dir={textDirectionAttribute(badgeText) ?? 'ltr'}
+          <ContentKindBadge
+            normalizedType={normalizedType}
+            badgeText={badgeText}
             className={`editor-kind-badge editor-type-badge me-1.5 inline-flex shrink-0 whitespace-nowrap px-1 align-baseline transition-colors duration-150 cursor-default ${badgeClass}`}
-            data-content-type={normalizedType}
-            data-content-number={displayNumber ?? ''}
-            data-tippy-content={fullTooltip}
-          >
-            <span>{badgeText}</span>
-            {displayNumber ? <bdi dir="ltr" className="ms-px font-bold lg:ms-0.5">{displayNumber}</bdi> : null}
-            {/* Lecteurs d'écran : la nature en toutes lettres, pas seulement l'abréviation. */}
-            <span className="sr-only">{fullTooltip}</span>
-          </Badge>
+            displayNumber={displayNumber}
+            fullTooltip={fullTooltip}
+          />
           {/* Titre : wrap multilingue / saut de ligne supporté */}
           <span
             title={item.title || t('editor.titlePlaceholder')}

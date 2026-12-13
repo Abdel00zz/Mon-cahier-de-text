@@ -84,63 +84,6 @@
     letter-spacing: 0 !important;
   }
 
-  /* ── 5c. Badges de nature : 26 px, 6 px, fond uni, contour 1 px, 84 px min ─ */
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-content-type] {
-    --folio-tag-c: var(--folio-ink-2);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    min-width: 84px !important;
-    height: var(--folio-ctl);
-    padding-inline: 9px !important;
-    padding-block: 0 !important;
-    border: 1px solid color-mix(in oklab, var(--folio-tag-c) 44%, transparent) !important;
-    border-radius: var(--folio-r) !important;
-    background: color-mix(in oklab, var(--folio-tag-c) 6%, var(--folio-paper)) !important;
-    color: var(--folio-tag-c) !important;
-    box-shadow: none !important;
-    font-size: 12px !important;
-    font-weight: 600 !important;
-    line-height: 1 !important;
-    letter-spacing: .04em;
-    transition: border-color 180ms var(--folio-ease), background-color 180ms var(--folio-ease);
-  }
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-content-type='définition'] {
-    --folio-tag-c: var(--folio-ink-fill);
-    border-color: var(--folio-ink-fill) !important;
-    background: var(--folio-ink-fill) !important;
-    color: var(--folio-paper) !important;
-  }
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge:is([data-content-type='théorème'], [data-content-type='corollaire'], [data-content-type='lemme']) {
-    --folio-tag-c: hsl(var(--reg-thm-line));
-    border-color: hsl(var(--reg-thm-line)) !important;
-    background: hsl(var(--reg-thm-bg)) !important;
-    color: hsl(var(--reg-thm-ink)) !important;
-  }
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge:is([data-content-type='propriété'], [data-content-type='proposition'], [data-content-type='règle'], [data-content-type='loi'], [data-content-type='principe'], [data-content-type='relation'], [data-content-type='conséquence'], [data-content-type='sécurité'], [data-content-type='introduction']) {
-    --folio-tag-c: var(--folio-navy);
-    border-color: color-mix(in oklab, var(--folio-navy) 42%, transparent) !important;
-    background: color-mix(in oklab, var(--folio-navy) 8%, var(--folio-paper)) !important;
-    color: var(--folio-navy) !important;
-  }
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-content-type='remarque'] {
-    --folio-tag-c: var(--folio-bronze);
-    border-color: color-mix(in oklab, var(--folio-gold) 55%, transparent) !important;
-    background: color-mix(in oklab, var(--folio-gold) 22%, var(--folio-paper)) !important;
-    color: var(--folio-bronze) !important;
-  }
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-content-type='activité'] {
-    --folio-tag-c: hsl(var(--reg-act-ink));
-    border-color: color-mix(in oklab, hsl(var(--reg-act-ink)) 40%, transparent) !important;
-    background: color-mix(in oklab, hsl(var(--reg-act-ink)) 8%, var(--folio-paper)) !important;
-    color: hsl(var(--reg-act-ink)) !important;
-  }
-  [data-editor-root] .editor-reading-table .editor-lesson-row:has(> .editor-kind-badge:is([data-content-type='théorème'], [data-content-type='corollaire'], [data-content-type='lemme'], [data-content-type='définition'])) .editor-type-item-title {
-    color: var(--folio-ink);
-    font-weight: 600;
-  }
-
   /* ── 7. Survol & focus calmes : voile papier doux, sans trait vertical ──── */
   [data-editor-root] .editor-reading-table [data-row-content] {
     transition: background-color 180ms var(--folio-ease);
@@ -164,9 +107,6 @@
       box-shadow: none;
       transform: none;
     }
-    [data-editor-root] .editor-reading-table [data-row-content]:hover .editor-kind-badge:not([data-content-type='définition'], [data-content-type='théorème'], [data-content-type='corollaire'], [data-content-type='lemme']) {
-      border-color: color-mix(in oklab, var(--folio-tag-c) 76%, transparent) !important;
-    }
   }
 
   /* ── 8. Cadres de contenu : gravés dans le papier, purs, sans barre lourde ─ */
@@ -189,7 +129,8 @@
   [data-editor-root] .editor-reading-table .editor-item-description:is([data-content-type='propriété'], [data-content-type='proposition'], [data-content-type='règle'], [data-content-type='loi'], [data-content-type='principe'], [data-content-type='relation'], [data-content-type='conséquence'], [data-content-type='sécurité'], [data-content-type='introduction']) { --frame-tone: var(--folio-navy); }
   [data-editor-root] .editor-reading-table .editor-item-description[data-content-type='remarque'] { --frame-tone: var(--folio-gold); }
   [data-editor-root] .editor-reading-table .editor-item-description[data-content-type='activité'] { --frame-tone: hsl(var(--reg-act-ink)); }
-  [data-editor-root] .editor-reading-table .editor-item-description:is([data-content-type='exercice'], [data-content-type='exemple'], [data-content-type='application'], [data-content-type='expérience'], [data-content-type='observation'], [data-content-type='comparaison'], [data-content-type='classification'], [data-content-type='interprétation'], [data-content-type='conclusion'], [data-content-type='structure'], [data-content-type='fonction'], [data-content-type='mécanisme'], [data-content-type='processus'], [data-content-type='modèle'], [data-content-type='grandeur'], [data-content-type='preuve'], [data-content-type='méthode'], [data-content-type='protocole']) { --frame-tone: var(--folio-ink-2); }
+  [data-editor-root] .editor-reading-table .editor-item-description:is([data-content-type='exercice'], [data-content-type='exemple'], [data-content-type='application'], [data-content-type='expérience'], [data-content-type='observation'], [data-content-type='comparaison'], [data-content-type='classification'], [data-content-type='interprétation'], [data-content-type='conclusion'], [data-content-type='structure'], [data-content-type='fonction'], [data-content-type='mécanisme'], [data-content-type='processus'], [data-content-type='modèle'], [data-content-type='grandeur']) { --frame-tone: hsl(var(--reg-exo-ink)); }
+  [data-editor-root] .editor-reading-table .editor-item-description:is([data-content-type='preuve'], [data-content-type='méthode'], [data-content-type='protocole']) { --frame-tone: var(--folio-ink-2); }
 
   /* ── 9. Plaque gravée d'épreuve / correction : fond plat + filet conique ── */
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-assessment-pill {
@@ -234,37 +175,54 @@
     }
   }
 
-  /* ── 10. Notes en marge : encart gravé, pur et cohérent avec la feuille ──── */
+  /* ── 10. Notes en marge : texte libre flottant (sans boîte ni cadre),
+     avec puces discrètes alignées dès 2 remarques ou plus. ─────────────── */
+  [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) [data-remark-cell] {
+    gap: 5px;
+  }
   [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) {
-    padding: 8px 12px;
-    border: 1px solid color-mix(in oklab, var(--folio-line) 78%, transparent);
-    border-radius: var(--folio-r);
-    background: color-mix(in oklab, var(--folio-paper-2) 54%, var(--folio-paper));
-    color: color-mix(in oklab, var(--folio-ink) 88%, var(--folio-ink-2));
-    box-shadow: var(--folio-engrave);
+    padding: 1px 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: color-mix(in oklab, var(--folio-ink) 84%, var(--folio-ink-2));
+    box-shadow: none !important;
     font-weight: 450;
-    line-height: 1.6;
-    transition: border-color 180ms var(--folio-ease), background-color 180ms var(--folio-ease), color 180ms var(--folio-ease);
+    line-height: 1.55;
+    transition: color 180ms var(--folio-ease);
   }
   [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) .editor-session-note {
-    border-color: color-mix(in oklab, var(--folio-line) 62%, transparent);
-    background: color-mix(in oklab, var(--folio-paper-2) 40%, transparent);
     color: var(--folio-ink-2);
-    padding: 5px 10px;
     font-weight: 500;
-    line-height: 1.5;
+    line-height: 1.48;
+  }
+  [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) [data-remark-bullet='true'] {
+    position: relative;
+    padding-inline-start: 12px !important;
+  }
+  [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) [data-remark-bullet='true']::before {
+    content: '•';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 1px;
+    color: color-mix(in oklab, var(--folio-ink-2) 76%, transparent);
+    font-weight: 700;
+    line-height: inherit;
+    pointer-events: none;
   }
   @media (hover: hover) and (pointer: fine) {
     [data-editor-root] .editor-reading-table [data-remark-cell]:hover :is(.editor-type-remark, .editor-session-note) {
-      border-color: color-mix(in oklab, var(--folio-ink) 26%, var(--folio-line));
-      background: color-mix(in oklab, var(--folio-paper-2) 72%, var(--folio-paper));
+      border: 0 !important;
+      background: transparent !important;
       color: var(--folio-ink);
-      box-shadow: var(--folio-engrave);
-      transform: none;
+      box-shadow: none !important;
+      transform: none !important;
     }
     [data-editor-root] .editor-reading-table [data-remark-cell]:hover .editor-session-note {
-      border-color: color-mix(in oklab, var(--folio-ink) 22%, var(--folio-line));
-      background: color-mix(in oklab, var(--folio-paper-2) 56%, var(--folio-paper));
+      color: color-mix(in oklab, var(--folio-ink) 86%, var(--folio-ink-2));
     }
+  }
+  [data-editor-root] .editor-reading-table [data-remark-cell]:active :is(.editor-type-remark, .editor-session-note) {
+    transform: none !important;
   }
 }

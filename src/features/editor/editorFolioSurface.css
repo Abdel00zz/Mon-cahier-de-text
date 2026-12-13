@@ -21,9 +21,10 @@
     --folio-sheen: hsl(var(--card) / .5);
     --folio-engrave: inset 0 1px 1px color-mix(in oklab, var(--folio-ink) 5.5%, transparent), 0 1px 0 var(--folio-hi);
     --folio-grain: .14;
-    /* Géométrie unique des micro-éléments et grille de retrait régulière. */
+    /* Géométrie des micro-éléments et grille de retrait régulière. */
     --folio-r: 6px;
     --folio-ctl: 26px;
+    --folio-badge-h: 22px;
     --folio-i0: 28px;
     --folio-i1: 52px;
     --folio-i2: 76px;

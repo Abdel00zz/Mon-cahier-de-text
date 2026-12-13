@@ -7,8 +7,8 @@ import { parseDateInput } from '@/domain/notebook/dataUtils';
 import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { hasHomeworkMention, splitRemarkContent } from '@/domain/evaluations/homeworkNumbering';
 import { normalizeActivityText } from '@/domain/evaluations/pedagogicalActivities';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
 import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSync';
+import { RemarkEntries } from './RemarkEntries';
 import { SessionDocuments } from './SessionDocuments';
 
 const longDate = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', calendar: 'gregory' } as const;
@@ -164,7 +164,7 @@ export const RemarkCell: FC<{
         const existingNormalized = new Set(
           (fullRemark ?? '').split('\n').map(normalizeActivityText).filter(Boolean),
         );
-        const visibleAnnotation = sessionAnnotation
+        const visibleAnnotations = sessionAnnotation
           ? sessionAnnotation
               .split('\n')
               .map(line => line.trim())
@@ -173,34 +173,14 @@ export const RemarkCell: FC<{
                 if (homeworkLine && hasHomeworkMention(line)) return false;
                 return !existingNormalized.has(normalizeActivityText(line));
               })
-              .join('\n')
-          : '';
+          : [];
         return (
-          <>
-            {showMainRemark && homeworkLine && (
-              <span
-                data-session-homework="true"
-                dir={textDirectionAttribute(homeworkLine)}
-                className="editor-session-note block w-full whitespace-pre-line break-words text-start text-[11px] font-semibold leading-snug text-muted-foreground"
-              >
-                {homeworkLine}
-              </span>
-            )}
-            {showMainRemark && otherRemark && (
-              <div dir={textDirectionAttribute(otherRemark)} className="editor-type-remark min-h-[22px] w-full whitespace-pre-wrap break-words p-0.5 text-start font-semibold leading-snug text-foreground/80 text-xs sm:text-sm">
-                {renderDescriptionWithBold(otherRemark)}
-              </div>
-            )}
-            {visibleAnnotation && (
-              <span
-                data-session-annotation="true"
-                dir={textDirectionAttribute(visibleAnnotation)}
-                className="editor-session-note mt-0.5 w-full whitespace-pre-line break-words text-start text-[11px] font-semibold leading-snug text-muted-foreground"
-              >
-                {visibleAnnotation}
-              </span>
-            )}
-          </>
+          <RemarkEntries
+            homeworkLine={homeworkLine}
+            otherRemark={otherRemark}
+            annotations={visibleAnnotations}
+            showMain={showMainRemark}
+          />
         );
       })()}
     </button>
