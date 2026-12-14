@@ -39,5 +39,5 @@ test('profil d’écran : posé avant le premier rendu, base du cahier dérivée
   assert.match(tokens, /--screen-base-px: 16px;/);
   assert.match(tokens, /\[data-screen='phone'\], \[data-screen='phone-landscape'\]\) \{\s*--screen-base-px: 11\.5px;/);
   const layout = readFileSync('src/features/editor/editorFolioLayout.css', 'utf8');
-  assert.match(layout, /--editor-scale: calc\(var\(--screen-base-px, 16px\) \* var\(--screen-text-scale, 1\) \* var\(--app-text-density, 1\)\);/);
+  assert.match(layout, /--editor-scale: calc\(var\(--screen-base-px, 16px\) \* var\(--screen-text-scale, 1\) \* var\(--app-text-density, 1\) \* \.95\);/);
 });

@@ -57,8 +57,10 @@ test('folio : feuille papier avec @container, grain, lueur pointeur rAF et frise
   assert.match(code, /\.editor-type-section > span,/, 'la taille 22 px vise le titre seul, jamais le repère A/B/C');
   assert.match(code, /bdi\.editor-section-letter \{[\s\S]*?font-size: 12\.5px !important;/, 'repères A/B/C verrouillés à 12,5 px dans leur carré 26 × 26 px');
   assert.match(code, /\.editor-type-chapter::after \{\s*content: none;\s*display: none;/, 'aucun trait sous le titre de chapitre');
-  assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?min-width: 7em !important;/, 'largeur minimale compacte, en em : elle suit le profil d’écran');
-  assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?height: 2\.05em;/, 'hauteur fine proportionnelle au texte du badge');
+  assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?min-width: 5\.8em !important;/, 'largeur minimale serrée, en em : elle suit le profil d’écran');
+  assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?height: 1\.65em;/, 'hauteur fine et serrée proportionnelle au texte du badge');
+  assert.match(code, /\.editor-badge-rect \{\s*stroke-width: 1px;/, 'cadre vectoriel ultra-mince');
+  assert.match(code, /--editor-scale: calc\([^\n;]*\* \.95\);/, 'échelle globale du tableau réduite de 5 % sur tous les axes');
   assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?border-radius: 0 !important;/, 'badges strictement sans arrondi');
   assert.match(code, /text-box: trim-both cap alphabetic;/, 'centrage optique du texte intérieur (Modern Web Guidance)');
   assert.match(badgeTsx, /shapeRendering="crispEdges"/, 'cadre SVG haute DPI à pixels nets');

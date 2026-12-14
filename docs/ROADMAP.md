@@ -35,7 +35,7 @@
 | 1 | Hygiène du front : dépendances, compilateur, outillage, mesures | 2–3 sem. | 0 | ⏳ À lancer |
 | 2 | Système de design natif : mise en page adaptative, mouvement, tactile | 4–6 sem. | 1 (en partie) | 🟡 Vague 1 en cours |
 | 3 | Écrans signatures : chaque écran fini, sur chaque format | 6–8 sem. | 2 | ⏳ |
-| 4 | Fondations Rust : espace Cargo, CI, hébergement, contrats | 2–3 sem. | 0 | ⏳ Parallélisable avec 2–3 |
+| 4 | Fondations Rust : espace Cargo, CI, hébergement, contrats | 2–3 sem. | 0 | 🟡 En cours (socle Cargo + CI + `/api/health` & `/api/calendar`) |
 | 5 | Les mécanismes passent en Rust, route par route | 10–12 sem. | 4 | ⏳ |
 | 6 | Consolidation : retrait de Node, observabilité, rétrospective | 2 sem. | 5 | ⏳ |
 
@@ -273,8 +273,8 @@ Les seuils sont déclarés une seule fois sous forme de jetons, puis utilisés p
 **Objectif :** un squelette Rust en production qui ne sert encore rien de critique.
 
 **Livrables**
-- [ ] Espace de travail Cargo `crates/`, avec les crates `cahier-core`, `cahier-api`, `cahier-store` et `cahier-push`.
-- [ ] CI : `cargo fmt`, `clippy -D warnings`, `cargo test`, `cargo deny`, image de conteneur.
+- [x] Espace de travail Cargo `crates/`, avec les crates `cahier-core`, `cahier-api`, `cahier-store` et `cahier-push`.
+- [x] CI : `cargo fmt`, `clippy -D warnings`, `cargo test` (`.github/workflows/rust.yml`) ; reste `cargo deny` et image de conteneur.
 - [ ] **Décision d'hébergement**, prise sur prototype (latence vers Firestore, démarrage à froid, coût) :
   - Cloud Run `europe-west9` (Paris) ;
   - ou runtime Rust sur Vercel.
@@ -284,7 +284,7 @@ Les seuils sont déclarés une seule fois sous forme de jetons, puis utilisés p
   - Redis Upstash, avec une limitation de débit atomique.
 - [ ] **Harnais de contrat :** les mêmes requêtes sont rejouées sur Node et sur Rust, et les réponses sont comparées champ par champ.
 - [ ] **Types partagés :** schémas exportés par `schemars` puis générés en types TypeScript et zod pour le client.
-- [ ] Traces `tracing` en JSON, avec un identifiant de requête propagé.
+- [x] Traces `tracing` en JSON, avec un identifiant de requête propagé (`x-request-id`).
 
 **Critères de sortie :** une route factice (`/api/health`) servie par Rust en préproduction, avec un p95 inférieur ou égal à celui de Node.
 

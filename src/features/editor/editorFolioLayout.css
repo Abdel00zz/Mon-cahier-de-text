@@ -9,7 +9,8 @@
      (téléphone, tablette, portable, bureau, grand écran). Toute l'échelle du
      cahier dérive de `--editor-scale`, y compris les badges (en `em`). */
   [data-editor-root] .editor-reading-table[data-editor-table] {
-    --editor-scale: calc(var(--screen-base-px, 16px) * var(--screen-text-scale, 1) * var(--app-text-density, 1));
+    /* Échelle globale -5 % sur tous les axes du tableau (titres, corps, formules KaTeX, remarques, badges). */
+    --editor-scale: calc(var(--screen-base-px, 16px) * var(--screen-text-scale, 1) * var(--app-text-density, 1) * .95);
     --editor-fs-badge: calc(var(--editor-scale) * .62);
   }
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {

@@ -14,11 +14,11 @@
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    gap: .35em;
+    gap: .25em;
     width: auto;
-    min-width: 7em !important;
-    height: 2.05em;
-    padding-inline: .6em !important;
+    min-width: 5.8em !important;
+    height: 1.65em;
+    padding-inline: .45em !important;
     padding-block: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -29,7 +29,7 @@
     font-family: var(--reg-label, var(--font-mono));
     font-weight: 600 !important;
     line-height: 1 !important;
-    letter-spacing: .05em;
+    letter-spacing: .04em;
     font-variant-numeric: tabular-nums;
     font-optical-sizing: auto;
     text-rendering: geometricPrecision;
@@ -59,14 +59,16 @@
     pointer-events: none;
   }
   .editor-kind-badge[data-badge-rank] > .editor-badge-frame .editor-badge-rect {
-    stroke-width: 2px;
+    stroke-width: 1px;
+    stroke-opacity: .72;
     transition: stroke 180ms var(--folio-ease), fill 180ms var(--folio-ease);
   }
-  /* Écrans haute densité (2x Retina / 3x mobile) : filet fin (hairline) — le trait
-     est centré sur le bord puis rogné, il reste donc 0,5 px CSS = 1 pixel physique net. */
+  /* Écrans haute densité (2x Retina / 3x mobile) : filet ultra-mince (hairline) — le trait
+     centré sur le bord est rogné de moitié, soit ~0,375 px CSS d'une netteté chirurgicale. */
   @media (min-resolution: 2dppx) {
     .editor-kind-badge[data-badge-rank] > .editor-badge-frame .editor-badge-rect {
-      stroke-width: 1px;
+      stroke-width: .75px;
+      stroke-opacity: .65;
     }
   }
 
@@ -205,17 +207,17 @@
      automatiquement le profil d'écran (téléphone, tablette, portable, bureau). ── */
   @container editor-sheet (inline-size <= 820px) {
     .editor-kind-badge[data-badge-rank] {
-      min-width: 6.6em !important;
-      padding-inline: .5em !important;
+      min-width: 5.4em !important;
+      padding-inline: .4em !important;
     }
   }
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
     [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank] {
       min-width: 0 !important;
-      height: 1.95em;
-      padding-inline: .5em !important;
+      height: 1.58em;
+      padding-inline: .4em !important;
       padding-block: 0 !important;
-      letter-spacing: .04em;
+      letter-spacing: .035em;
     }
   }
 
