@@ -60,10 +60,10 @@ interface ContentKindBadgeProps {
 }
 
 /**
- * Cartouche typographique haute DPI tracé en SVG à cadre unique, sans arrondi
- * ni double bordure (DÉF, THM, PROPR, REM, ACT, EXO, EX, APP, DÉM…).
- * Le `<svg>` fonctionne en pixels CSS 1:1 (sans viewBox) : filet net à 1 px
- * sur 1x et 1 pixel physique Retina sur 2x+ sans aucune déformation.
+ * Cartouche typographique haute DPI tracé en SVG plein, sans aucun contour ni
+ * arrondi (DÉF, THM, PROPR, REM, ACT, EXO, EX, APP, DÉM, MÉTH…).
+ * Le `<svg>` fonctionne en pixels CSS 1:1 avec `shapeRendering="crispEdges"` :
+ * bords parfaitement alignés sur la grille de pixels à 1x, 2x Retina et 3x mobile.
  */
 export const ContentKindBadge: React.FC<ContentKindBadgeProps> = React.memo(({
   normalizedType,
@@ -92,7 +92,7 @@ export const ContentKindBadge: React.FC<ContentKindBadgeProps> = React.memo(({
           width="100%"
           height="100%"
           fill="var(--badge-bg)"
-          stroke="var(--badge-stroke)"
+          stroke="none"
           shapeRendering="crispEdges"
         />
       </svg>

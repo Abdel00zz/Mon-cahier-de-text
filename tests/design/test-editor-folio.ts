@@ -57,15 +57,19 @@ test('folio : feuille papier avec @container, grain, lueur pointeur rAF et frise
   assert.match(code, /\.editor-type-section > span,/, 'la taille 22 px vise le titre seul, jamais le repère A/B/C');
   assert.match(code, /bdi\.editor-section-letter \{[\s\S]*?font-size: 12\.5px !important;/, 'repères A/B/C verrouillés à 12,5 px dans leur carré 26 × 26 px');
   assert.match(code, /\.editor-type-chapter::after \{\s*content: none;\s*display: none;/, 'aucun trait sous le titre de chapitre');
-  assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?min-width: 5\.8em !important;/, 'largeur minimale serrée, en em : elle suit le profil d’écran');
-  assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?height: 1\.65em;/, 'hauteur fine et serrée proportionnelle au texte du badge');
-  assert.match(code, /\.editor-badge-rect \{\s*stroke-width: 1px;/, 'cadre vectoriel ultra-mince');
+  assert.match(code, /\.editor-kind-badge\s*\{[\s\S]*?min-width: 5\.8em !important;/, 'largeur minimale serrée, en em : elle suit le profil d’écran');
+  assert.match(code, /\.editor-kind-badge\s*\{[\s\S]*?height: 1\.65em;/, 'hauteur fine et serrée proportionnelle au texte du badge');
+  assert.match(code, /\.editor-badge-rect \{\s*stroke: none !important;\s*stroke-width: 0 !important;/, 'aucun contour sur les badges SVG');
   assert.match(code, /--editor-scale: calc\([^\n;]*\* \.95\);/, 'échelle globale du tableau réduite de 5 % sur tous les axes');
-  assert.match(code, /\.editor-kind-badge\[data-badge-rank\][\s\S]*?border-radius: 0 !important;/, 'badges strictement sans arrondi');
+  assert.match(code, /\.editor-kind-badge\s*\{[\s\S]*?border: 0 !important;[\s\S]*?border-radius: 0 !important;/, 'badges strictement sans contour ni arrondi');
+  assert.match(code, /bdi\.editor-section-letter \{[\s\S]*?border: 0 !important;/, 'repères A/B/C sans contour');
+  assert.match(code, /:is\(\.editor-type-subsection, \.editor-type-subsubsection\) > bdi\[dir\] \{[\s\S]*?border: 0 !important;/, 'repères 1/2/3 et i/ii sans contour');
+  assert.match(code, /\.editor-date-stamp \{[\s\S]*?border: 0 !important;/, 'étiquettes Date sans contour');
   assert.match(code, /text-box: trim-both cap alphabetic;/, 'centrage optique du texte intérieur (Modern Web Guidance)');
-  assert.match(badgeTsx, /shapeRendering="crispEdges"/, 'cadre SVG haute DPI à pixels nets');
-  assert.doesNotMatch(badgeTsx, /editor-badge-glyph|editor-badge-inner/, 'cadre unique épuré sans figure intérieure ni double bordure');
-  assert.match(code, /@media \(min-resolution: 2dppx\)/, 'filet vectoriel calibré pour écrans haute densité (2x Retina / 3x)');
+  assert.match(badgeTsx, /shapeRendering="crispEdges"/, 'aplat SVG haute DPI à pixels nets');
+  assert.match(badgeTsx, /stroke="none"/, 'aucun trait de contour dans le SVG des badges');
+  assert.doesNotMatch(badgeTsx, /editor-badge-glyph|editor-badge-inner/, 'badge épuré sans figure intérieure ni double bordure');
+  assert.match(code, /@media \(min-resolution: 2dppx\)/, 'calibrage typographique haute densité (2x Retina / 3x)');
 });
 
 test('folio : plaque conique gravée, mouvement respecté, vecteurs KaTeX et contrastes forcés', () => {
