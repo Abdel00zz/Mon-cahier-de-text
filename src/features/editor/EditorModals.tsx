@@ -59,8 +59,8 @@ interface EditorModalsProps {
 const ModalFallback = () => {
   const { t } = useLocale();
   return (
-    <div role="status" aria-live="polite" className="dialog-overlay fixed inset-0 z-[100] flex items-center justify-center bg-foreground/25 p-4 backdrop-blur-[3px] animate-fade-in duration-200">
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-border/80 bg-card/98 shadow-[0_18px_48px_rgba(0,0,0,0.35)] animate-fade-in duration-200">
+    <div role="status" aria-live="polite" className="modal-loading-fallback dialog-overlay fixed inset-0 z-[100] flex items-center justify-center bg-foreground/25 p-4 backdrop-blur-[3px]">
+      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-border/80 bg-card/98 shadow-[0_18px_48px_rgba(0,0,0,0.35)]">
         <span className="sr-only">{t('common.loading')}</span>
         <div className="flex items-center gap-3 px-5 py-4 sm:px-7">
           <Skeleton className="h-10 w-10 rounded-xl" />

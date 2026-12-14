@@ -164,20 +164,23 @@ const App: React.FC = () => {
    * à zéro et l'écran disparaissait avant que l'espace n'arrive. Aucun blocage :
    * hors ligne ou en échec, le signal retombe et l'application reprend la main.
    */
+  const hasLocalWorkspace = classes.length > 0 || hasCompletedOnboarding(config, authUser);
   const isBooting = shouldShowBootScreen({
     configLoading: isConfigLoading,
     authLoading: AUTH_REQUIRED && authStatus === 'loading',
     authenticated: !AUTH_REQUIRED || authStatus === 'authenticated',
     firstLoadRunning: syncProgress.state === 'pulling',
     firstLoadComplete: bootProgress.complete,
+    hasLocalWorkspace,
   });
 
   useEffect(() => {
-    if (typeof window === 'undefined' || authStatus !== 'authenticated') return;
-    // Tous les écrans sont préparés pendant l'inactivité : la navigation ne doit
-    // plus afficher d'écran de chargement (voir app/prefetch).
+    const canPrefetch = !AUTH_REQUIRED || authStatus === 'authenticated' || (authStatus === 'offline' && Boolean(authUser));
+    if (typeof window === 'undefined' || !canPrefetch) return;
+    // Tous les écrans (et les polices de l'éditeur) sont préparés pendant
+    // l'inactivité : la navigation ne doit plus afficher d'écran de chargement.
     return startIdlePrefetch({ initialView });
-  }, [authStatus, initialView]);
+  }, [authStatus, authUser, initialView]);
 
   // Une authentification déclenchée depuis une ancienne vue (par exemple les
   // paramètres après une déconnexion) doit reprendre à l'accueil. Cela permet
@@ -359,9 +362,7 @@ const App: React.FC = () => {
         {/* Filet de sécurité : une erreur de rendu ne doit jamais laisser une
             page blanche ni faire perdre la saisie locale. */}
         <AppErrorBoundary onError={reportAppError}>
-          <Suspense fallback={<AppBootSkeleton />}>
-            <GuideNavigationContext.Provider value={useWorkspacePages ? handleOpenHelp : null}>{appSurface}</GuideNavigationContext.Provider>
-          </Suspense>
+          <GuideNavigationContext.Provider value={useWorkspacePages ? handleOpenHelp : null}>{appSurface}</GuideNavigationContext.Provider>
         </AppErrorBoundary>
 
 

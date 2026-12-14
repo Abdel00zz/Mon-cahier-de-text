@@ -31,3 +31,9 @@ test('écran d’attente : jamais de blocage, ni devant la page d’authentifica
   // Un visiteur non authentifié voit la page de connexion, pas l'écran d'attente.
   assert.equal(shouldShowBootScreen({ ...base, authenticated: false, firstLoadRunning: true }), false);
 });
+
+test('écran d’attente : si l’espace local est déjà prêt, la sync cloud ne bloque plus l’affichage', () => {
+  assert.equal(shouldShowBootScreen({ ...base, firstLoadRunning: true, hasLocalWorkspace: true }), false);
+  // La vérification de session reste prioritaire même avec un espace local.
+  assert.equal(shouldShowBootScreen({ ...base, authLoading: true, hasLocalWorkspace: true }), true);
+});

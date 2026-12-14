@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { preloadEditorFonts } from '../../src/features/editor/editorFontLoading';
+import { areEditorFontsLoaded, preloadEditorFonts } from '../../src/features/editor/editorFontLoading';
 
 type FontLoader = Parameters<typeof preloadEditorFonts>[0];
 
@@ -49,4 +49,15 @@ test('un échec de fonte est explicite et peut être retenté', async () => {
   await assert.rejects(preloadEditorFonts(fontSet, 'fira'), /No editor font face matched/);
   shouldFail = false;
   await preloadEditorFonts(fontSet, 'fira');
+});
+
+test('areEditorFontsLoaded détecte de façon synchrone les fontes déjà prêtes', async () => {
+  const fontSet: FontLoader = {
+    load: async () => [{} as FontFace],
+    check: () => false,
+  };
+  assert.equal(areEditorFontsLoaded(fontSet, 'registre'), false);
+  await preloadEditorFonts(fontSet, 'registre');
+  assert.equal(areEditorFontsLoaded(fontSet, 'registre'), true);
+  assert.equal(areEditorFontsLoaded({ load: async () => [], check: () => true }, 'editorial'), true);
 });

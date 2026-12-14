@@ -1,14 +1,35 @@
 import type { ContentTypography } from '@/types';
 import { activeContentTypography, contentFontRequests } from '@/constants/contentTypography';
 
-type FontLoader = Pick<FontFaceSet, 'load'>;
+type FontLoader = Pick<FontFaceSet, 'load'> & Partial<Pick<FontFaceSet, 'check'>>;
 
 const pendingLoads = new WeakMap<FontLoader, Map<ContentTypography, Promise<void>>>();
+const loadedStyles = new WeakMap<FontLoader, Set<ContentTypography>>();
+
+/**
+ * Synchronous check: returns true when the active typography faces are already
+ * in memory (either via an earlier preload or reported ready by `document.fonts`).
+ */
+export function areEditorFontsLoaded(
+  fontSet: FontLoader | undefined = typeof document === 'undefined' ? undefined : document.fonts,
+  style: ContentTypography = activeContentTypography(),
+): boolean {
+  if (!fontSet) return true;
+  if (loadedStyles.get(fontSet)?.has(style)) return true;
+  if (typeof fontSet.check !== 'function') return false;
+  return contentFontRequests(style).every(({ descriptor, sample }) => {
+    try {
+      return fontSet.check!(descriptor, sample);
+    } catch {
+      return false;
+    }
+  });
+}
 
 /**
  * Fetches the typefaces of the active content style (titles, body, Arabic and
- * the monospace badges) before the notebook table is shown. The requests run
- * together and are shared by concurrent editor mounts of the same style.
+ * the monospace badges) in parallel. Requests are shared by concurrent mounts
+ * and pre-warmed during idle time so opening a notebook never flashes a loader.
  */
 export function preloadEditorFonts(
   fontSet: FontLoader | undefined = typeof document === 'undefined' ? undefined : document.fonts,
@@ -26,7 +47,11 @@ export function preloadEditorFonts(
     if (loadedFaces.length === 0) {
       throw new Error(`No editor font face matched "${descriptor}"`);
     }
-  })).then(() => undefined);
+  })).then(() => {
+    let ready = loadedStyles.get(fontSet);
+    if (!ready) loadedStyles.set(fontSet, ready = new Set());
+    ready.add(style);
+  });
 
   byStyle.set(style, loading);
   void loading.catch(() => byStyle.delete(style));

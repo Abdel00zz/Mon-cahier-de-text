@@ -17,8 +17,8 @@ import { Header } from './Header';
 import { EditorOverlays } from './EditorOverlays';
 import { Toolbar } from './Toolbar';
 import { MainTable } from './MainTable';
-import { AppBootSkeleton, EditorSkeleton } from '@/components/ui/PageSkeleton';
-import { preloadEditorFonts } from './editorFontLoading';
+import { EditorSkeleton } from '@/components/ui/PageSkeleton';
+import { areEditorFontsLoaded, preloadEditorFonts } from './editorFontLoading';
 import { useHistoryState } from '@/features/editor/hooks/useHistoryState';
 import { useConfigManager } from '@/hooks/useConfigManager';
 import { indicesKey, resolveAddAfterTarget } from '@/domain/notebook/lessonRows';
@@ -61,7 +61,6 @@ import { todayInMorocco } from '@/domain/calendar/calendar';
 import { hasOnlyPristineStarterDiagnostic, withStarterDiagnostic, withoutPristineStarterDiagnostic } from '@/domain/notebook/starterDiagnostic';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { captureWorkspaceLease, registerWorkspaceWriter } from '@/infrastructure/storage/accountWorkspace';
-import { hasMathContent } from '@/lib/text/math';
 import { useSync } from '@/state/SyncContext';
 import { saveNotebook } from '@/infrastructure/storage/saveNotebook';
 import { recordNotebookOrigin } from '@/infrastructure/storage/notebookOrigin';
@@ -108,23 +107,15 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
   const historyContext = useRef({ operationType, historyAction });
   historyContext.current = { operationType, historyAction };
   const { config, updateConfig, isLoading: isConfigLoading } = useConfigManager();
-  const [editorFontsReady, setEditorFontsReady] = useState(false);
 
+  // Préchauffe les fontes du cahier en arrière-plan sans jamais bloquer l'affichage :
+  // elles sont embarquées localement (`fonts.css`) et déjà préchargées pendant l'inactivité.
   useEffect(() => {
-    let active = true;
-    let ceiling = 0;
-    const timeout = new Promise<void>(resolve => { ceiling = window.setTimeout(resolve, 1500); });
-    void Promise.race([preloadEditorFonts(), timeout])
-      .catch((error: unknown) => {
-        logger.error('Failed to load notebook fonts; using browser fallbacks.', error);
-        if (active) toast.error(t('editorNotice.fontLoadFallback'));
-      })
-      .finally(() => {
-        window.clearTimeout(ceiling);
-        if (active) setEditorFontsReady(true);
-      });
-    return () => { active = false; window.clearTimeout(ceiling); };
-  }, [t]);
+    if (areEditorFontsLoaded()) return;
+    void preloadEditorFonts().catch((error: unknown) => {
+      logger.error('Failed to load notebook fonts; using browser fallbacks.', error);
+    });
+  }, []);
 
   const [editorState, setEditorState] = useImmer({
     classInfo: initialClassInfo,
@@ -153,7 +144,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
   const editingIndicesRef = useRef<Indices | null>(null);
   const [sessionFocusKey, setSessionFocusKey] = useState<string | null>(null);
   const placementTimerRef = useRef<number | null>(null);
-  const [initialMathTypesetComplete, setInitialMathTypesetComplete] = useState(false);
   const lessonsDataRef = useRef<LessonsData>(lessonsData);
   const evaluationsBaseline = useRef(lessonsData);
   const eventArchive = useRef(new Map<string, import('@/types').PedagogicalEvent>());
@@ -200,10 +190,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
     () => lessonsData.length === 0 || hasOnlyPristineStarterDiagnostic(lessonsData),
     [lessonsData],
   );
-  const notebookHasMath = useMemo(
-    () => (initialMathTypesetComplete ? false : hasMathContent(lessonsData)),
-    [initialMathTypesetComplete, lessonsData],
-  );
 
   const sessionRemarkEntries = useMemo(
     () => buildSessionRemarkEntries(config, classInfo.id, t, locale === 'ar' ? '، ' : ', ', lessonsData),
@@ -248,22 +234,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
     if (Number.isNaN(date.getTime())) return undefined;
     return t('documentPreview.updated', { date: dateTimeFormat(locale, DOCUMENT_UPDATED_FORMAT).format(date) });
   }, [openDocument, locale, t]);
-
-  useEffect(() => {
-    if (initialMathTypesetComplete || isClassLoading || isConfigLoading) return;
-    if (!notebookHasMath) {
-      setInitialMathTypesetComplete(true);
-      return;
-    }
-    let secondFrame = 0;
-    const firstFrame = window.requestAnimationFrame(() => {
-      secondFrame = window.requestAnimationFrame(() => setInitialMathTypesetComplete(true));
-    });
-    return () => {
-      window.cancelAnimationFrame(firstFrame);
-      if (secondFrame) window.cancelAnimationFrame(secondFrame);
-    };
-  }, [initialMathTypesetComplete, isClassLoading, isConfigLoading, notebookHasMath]);
 
   useEffect(() => {
     editingIndicesRef.current = editingIndices;
@@ -676,7 +646,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
   }, [reloadStoredNotebook]);
 
   useNotebookOpeningFocus(classInfo.id, allRows,
-    !isClassLoading && !isConfigLoading && initialMathTypesetComplete,
+    !isClassLoading && !isConfigLoading,
     setSessionFocusKey);
 
   useEffect(() => () => {
@@ -1115,11 +1085,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
   }, [hasBlockingOverlay]);
 
   const isLoading = isClassLoading || isConfigLoading;
-  const isInitialMathPreparing = notebookHasMath && !initialMathTypesetComplete;
-
-  if (!editorFontsReady) {
-    return <AppBootSkeleton />;
-  }
 
   if (isLoading) {
     return <EditorSkeleton />;
@@ -1305,7 +1270,6 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
           onOpenChange: setConfirmBulkDelete,
           onConfirm: executeBulkDelete,
         }}
-        mathPreparing={isInitialMathPreparing}
       />
     </div>
   );

@@ -27,9 +27,16 @@ export interface BootScreenInput {
     firstLoadRunning: boolean;
     /** Emploi du temps ET classes déjà appliqués localement. */
     firstLoadComplete: boolean;
+    /**
+     * L'espace local contient déjà des données utilisables (classes ou parcours
+     * d'accueil terminé) : inutile de masquer l'application pendant la
+     * synchronisation cloud, le liseré SyncStrip suffit.
+     */
+    hasLocalWorkspace?: boolean;
 }
 
 export const shouldShowBootScreen = (input: BootScreenInput): boolean => {
     if (input.configLoading || input.authLoading) return true;
+    if (input.hasLocalWorkspace) return false;
     return input.authenticated && input.firstLoadRunning && !input.firstLoadComplete;
 };

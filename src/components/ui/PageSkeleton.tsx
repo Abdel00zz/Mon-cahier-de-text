@@ -27,12 +27,7 @@ export const PageTransitionLoader: React.FC<{ overlay?: boolean }> = ({ overlay 
   </div>;
 };
 
-type AppBootStage = 'workspace' | 'latex';
-
 interface AppBootSkeletonProps {
-  stage?: AppBootStage;
-  /** Couvre l'application pendant que le moteur LaTeX finit réellement de charger. */
-  overlay?: boolean;
   /** Progression réelle du premier chargement depuis le cloud. */
   progress?: BootstrapProgress;
 }
@@ -44,23 +39,21 @@ const STEP_LABELS: Record<BootstrapStep, string> = {
 };
 
 /**
- * Écran d'ouverture : spinner et un seul titre. La progression cloud
- * reste disponible pour les lecteurs d'écran (sr-only).
+ * Écran d'ouverture : affiché uniquement pendant la résolution initiale de
+ * session ou la reconstruction cloud d'un espace local encore vide.
  */
-export const AppBootSkeleton: React.FC<AppBootSkeletonProps> = ({ stage = 'workspace', overlay = false, progress }) => {
+export const AppBootSkeleton: React.FC<AppBootSkeletonProps> = ({ progress }) => {
   const { isRtl, t } = useLocale();
 
-  const isLatexLoading = stage === 'latex';
-  const showsProgress = !isLatexLoading && progress !== undefined;
-  const title = isLatexLoading ? t('boot.latex.title') : t('boot.workspace.title');
+  const showsProgress = progress !== undefined;
   const stepLabel = progress && !progress.complete ? t(STEP_LABELS[progress.steps[progress.index]]) : '';
 
   return (
     <div
-      className={`app-boot-skeleton relative flex items-center justify-center overflow-hidden bg-background px-6 py-[max(2rem,env(safe-area-inset-top))] text-foreground ${overlay ? 'fixed inset-0 z-(--z-overlay) min-h-[100dvh]' : 'min-h-dvh'}`}
+      className="app-boot-skeleton relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-6 py-[max(2rem,env(safe-area-inset-top))] text-foreground"
       role="status"
       aria-live="polite"
-      aria-label={isLatexLoading ? t('boot.latex.ariaLabel') : t('boot.teacher.ariaLabel')}
+      aria-label={t('boot.teacher.ariaLabel')}
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <section className="relative w-full max-w-xs text-center sm:max-w-sm">
@@ -68,7 +61,7 @@ export const AppBootSkeleton: React.FC<AppBootSkeletonProps> = ({ stage = 'works
           <LoadingSpinner />
         </div>
         <p className="app-boot-skeleton__title mt-4 text-sm font-semibold leading-relaxed text-foreground">
-          {title}
+          {t('boot.workspace.title')}
         </p>
         <LoadingHint />
         {showsProgress && (
@@ -82,76 +75,48 @@ export const AppBootSkeleton: React.FC<AppBootSkeletonProps> = ({ stage = 'works
     </div>
   );
 };
-export const DashboardSkeleton: React.FC = () => {
-  const { t } = useLocale();
-  return (
-  <div className="min-h-dvh bg-background p-3 pb-8 sm:p-8" role="status" aria-live="polite" aria-label={t('boot.teacher.schedule')}>
-    <div className="mx-auto max-w-5xl px-3 sm:px-4">
-      <div className="mb-6 flex items-center justify-between pb-3">
-        <div className="flex items-center gap-3">
-          <LoadingSpinner compact />
-          <div>
-            <Skeleton className="h-6 w-40" />
-            <Skeleton className="mt-2 h-3 w-52" />
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <Skeleton className="h-9 w-9 rounded-full" />
-          <Skeleton className="h-9 w-9 rounded-full" />
-        </div>
-      </div>
-      <div className="mb-5 grid grid-cols-3 gap-2 sm:gap-3">
-        {range(3).map(index => (
-          <Skeleton key={index} className="h-[92px] rounded-xl" />
-        ))}
-      </div>
-      <Skeleton className="mb-3.5 h-6 w-32" />
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 md:grid-cols-3">
-        {range(6).map(index => (
-          <Skeleton key={index} className="h-[128px] rounded-2xl" />
-        ))}
-      </div>
-    </div>
-  </div>
-  );
-};
 
 export const EditorSkeleton: React.FC<{ className?: string }> = ({ className }) => {
   const { t } = useLocale();
   return (
-  <div className="min-h-dvh bg-background p-2 sm:p-5" role="status" aria-live="polite" aria-label={t('boot.teacher.notebooks')}>
-    <div className="container mx-auto flex min-h-[calc(100dvh-2.5rem)] max-w-7xl flex-col bg-card p-3 shadow-2xl sm:p-6">
-      <div className="mb-6 flex items-center justify-center">
-        <Skeleton className="absolute left-4 h-10 w-10 rounded-xl" />
-        <div className="text-center">
-          <Skeleton className="mx-auto h-4 w-48" />
-          <Skeleton className="mx-auto mt-3 h-7 w-64 max-w-full" />
-        </div>
-      </div>
-      <Skeleton className="mb-4 h-14 w-full rounded-xl" />
-      <div className="overflow-hidden rounded-b-lg border border-border">
-        <div className="hidden border-b border-border bg-background md:flex">
-          <Skeleton className="m-3 h-4 w-[15%]" />
-          <Skeleton className="m-3 h-4 flex-1" />
-          <Skeleton className="m-3 h-4 w-[15%]" />
-        </div>
-        {range(9).map(index => (
-          <div key={index} className="flex">
-            <div className="w-[17%] border-r border-border px-2 py-2 sm:w-[15%]">
-              <Skeleton className="mx-auto h-10 w-12" />
-            </div>
-            <div className="flex-1 border-r border-border px-3 py-3">
-              <Skeleton className={`h-4 ${index % 3 === 0 ? 'w-2/3' : 'w-11/12'}`} />
-              {index % 3 === 1 && <Skeleton className="mt-2 h-8 w-4/5" />}
-            </div>
-            <div className="hidden w-[15%] p-2 md:block">
-              <Skeleton className="h-8 w-full" />
+    <div className="min-h-dvh bg-background px-3 py-3 sm:px-5 lg:px-8" role="status" aria-live="polite" aria-label={t('boot.teacher.notebooks')}>
+      <div className="mx-auto flex min-h-[calc(100dvh-1.5rem)] max-w-screen-2xl flex-col">
+        <div className="mb-3 flex items-center justify-between gap-3 border-b border-border/60 pb-3">
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-9 w-9 rounded-lg" />
+            <div>
+              <Skeleton className="h-5 w-44" />
+              <Skeleton className="mt-1.5 h-3 w-32" />
             </div>
           </div>
-        ))}
+          <div className="flex gap-2">
+            <Skeleton className="h-8 w-20 rounded-md" />
+            <Skeleton className="h-8 w-8 rounded-md" />
+          </div>
+        </div>
+        <div className="flex-1 overflow-hidden border border-border/70 bg-card">
+          <div className="hidden border-b border-border/70 bg-muted/30 md:flex">
+            <Skeleton className="m-3 h-3.5 w-[13%]" />
+            <Skeleton className="m-3 h-3.5 flex-1" />
+            <Skeleton className="m-3 h-3.5 w-[18%]" />
+          </div>
+          {range(8).map(index => (
+            <div key={index} className="flex border-b border-border/40 last:border-b-0">
+              <div className="w-[17%] border-r border-border/40 px-2 py-3 sm:w-[13%]">
+                <Skeleton className="mx-auto h-6 w-14" />
+              </div>
+              <div className="flex-1 border-r border-border/40 px-4 py-3">
+                <Skeleton className={`h-4 ${index % 3 === 0 ? 'w-1/2' : 'w-4/5'}`} />
+                {index % 3 === 1 && <Skeleton className="mt-2 h-3.5 w-2/3" />}
+              </div>
+              <div className="hidden w-[18%] px-3 py-3 md:block">
+                <Skeleton className="h-3.5 w-3/4" />
+              </div>
+            </div>
+          ))}
+        </div>
+        {className && <span className="sr-only">{className}</span>}
       </div>
-      {className && <span className="sr-only">{className}</span>}
     </div>
-  </div>
   );
 };

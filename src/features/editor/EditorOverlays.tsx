@@ -6,7 +6,6 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DateReviewModal } from './modals/DateReviewModal';
 import { TimetableNudgeModal } from './modals/TimetableNudgeModal';
 import { DocumentPreview } from '@/components/documents/DocumentPreview';
-import { AppBootSkeleton } from '@/components/ui/PageSkeleton';
 import { useLocale } from '@/i18n/LocaleProvider';
 
 interface EditorOverlaysProps {
@@ -19,13 +18,12 @@ interface EditorOverlaysProps {
   documentPreview: ComponentProps<typeof DocumentPreview>;
   printConfirmation: { open: boolean; onOpenChange: (open: boolean) => void; onConfirm: () => void };
   bulkDelete: { open: boolean; count: number; warning?: string; onOpenChange: (open: boolean) => void; onConfirm: () => void };
-  mathPreparing: boolean;
 }
 
 /** Toutes les surfaces qui se posent AU-DESSUS du cahier, dans un ordre stable. */
 export const EditorOverlays: React.FC<EditorOverlaysProps> = ({
   selectionBar, printModal, editorModals, evaluationConflict, dateReview,
-  timetableNudge, documentPreview, printConfirmation, bulkDelete, mathPreparing,
+  timetableNudge, documentPreview, printConfirmation, bulkDelete,
 }) => {
   const { t } = useLocale();
   return (
@@ -64,7 +62,6 @@ export const EditorOverlays: React.FC<EditorOverlaysProps> = ({
         confirmLabel={t('selection.delete')}
         onConfirm={bulkDelete.onConfirm}
       />
-      {mathPreparing && <AppBootSkeleton stage="latex" overlay />}
     </>
   );
 };

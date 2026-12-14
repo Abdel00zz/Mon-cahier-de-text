@@ -21,7 +21,10 @@ export const PREFETCH_ORDER: readonly PrefetchTarget[] = [
 
 const loaders: Record<PrefetchTarget, () => Promise<unknown>> = {
     dashboard: () => import('../features/dashboard/Dashboard'),
-    editor: () => import('../features/editor/Editor'),
+    editor: () => Promise.all([
+        import('../features/editor/Editor'),
+        import('../features/editor/editorFontLoading').then(module => module.preloadEditorFonts()),
+    ]),
     settings: () => import('../features/settings/SettingsPage'),
     evaluations: () => import('../features/evaluations/ClassEvaluationsSheet'),
     guide: () => Promise.all([import('../features/guide/GuidePage'), import('../features/guide/GuideModal')]),

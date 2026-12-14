@@ -6,7 +6,6 @@ import { useConfigManager } from '@/hooks/useConfigManager';
 import { useOptimizedLocalStorage } from '@/hooks/useOptimizedLocalStorage';
 import { useDevice } from '@/hooks/useDevice';
 import { Plus } from 'lucide-react';
-import { DashboardSkeleton } from '@/components/ui/PageSkeleton';
 import { DeferredMount } from '@/components/ui/DeferredMount';
 import { ClassCard } from './ClassCard';
 import { AddClassCard } from './AddClassCard';
@@ -70,7 +69,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const { locale, t } = useLocale();
     const reduceMotion = useReducedMotion();
     const { user: accountUser, completeWelcome } = useAuth();
-    const { classes, addClass, deleteClass, updateClass, isLoading: isClassesLoading } = useClassManager();
+    const { classes, addClass, deleteClass, updateClass } = useClassManager();
     const { config, updateConfig, isLoading: isConfigLoading } = useConfigManager();
     const [isCreateModalOpen, setCreateModalOpen] = useState(false);
     const [editingClass, setEditingClass] = useState<ClassInfo | null>(null);
@@ -89,8 +88,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const isMobile = isPhone || isMobileOS;
     const assistantReady = useDeferredReady();
     const defaultDisplayMode: ClassDisplayMode = isMobile ? 'double' : 'triple';
-    const { value: selectedCycle, setValue: setSelectedCycle, isLoading: isCycleLoading } = useOptimizedLocalStorage<Cycle>('selected_cycle_v1', 'college', 100);
-    const { value: classDisplayMode, setValue: setClassDisplayMode, isLoading: isDisplayModeLoading } = useOptimizedLocalStorage<ClassDisplayMode>('dashboard_class_display_v1', defaultDisplayMode, 100);
+    const { value: selectedCycle, setValue: setSelectedCycle } = useOptimizedLocalStorage<Cycle>('selected_cycle_v1', 'college', 100);
+    const { value: classDisplayMode, setValue: setClassDisplayMode } = useOptimizedLocalStorage<ClassDisplayMode>('dashboard_class_display_v1', defaultDisplayMode, 100);
     const [subjectFilter, setSubjectFilter] = useState<string>('all');
     const teacherName = (config.defaultTeacherName || accountTeacherName).trim();
     const welcomeCompleted = hasCompletedOnboarding(config, accountUser);
@@ -178,11 +177,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
         }
     }, [classDisplayMode, defaultDisplayMode, setClassDisplayMode]);
 
-    // Les cartes ne sont révélées qu'avec leur cycle et leur disposition réels,
-    // ce qui évite un flash dans le mauvais filtre ou le mauvais nombre de colonnes.
-    const isLoading = isClassesLoading || isConfigLoading || isCycleLoading || isDisplayModeLoading;
-
-
     useEffect(() => {
         if (isConfigLoading) return;
         const preferred = config.selectedCycles?.[0] as Cycle | undefined;
@@ -192,7 +186,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
     }, [isConfigLoading, config.selectedCycles, selectedCycle, setSelectedCycle]);
 
     useEffect(() => {
-        if (isLoading) return;
         // Le flag de fin est la seule source de vérité : une classe peut être
         // ajoutée pendant l'onboarding, puis l'utilisateur peut actualiser ou
         // fermer l'onglet avant l'étape finale. Dans ce cas le parcours doit
@@ -206,7 +199,7 @@ export const Dashboard: React.FC<DashboardProps> = ({
             setOnboardingOpen(true);
         }, 50);
         return () => clearTimeout(timer);
-    }, [isLoading, welcomeCompleted]);
+    }, [welcomeCompleted]);
 
     const isPreviewOnboarding = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('onboarding');
 
@@ -369,10 +362,6 @@ export const Dashboard: React.FC<DashboardProps> = ({
         .map(group => ({ ...group, items: group.items.map(item => ({
             ...item, palette: paletteByClassId.get(item.classInfo.id),
         })) })), [filteredClasses, scheduleStatusByClassId, locale, paletteByClassId]);
-
-    if (isLoading) {
-        return <DashboardSkeleton />;
-    }
 
     const currentDisplay = isClassDisplayMode(classDisplayMode) ? classDisplayMode : defaultDisplayMode;
 
