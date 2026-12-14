@@ -4,6 +4,19 @@
    accessibilité (mouvement réduit, contrastes forcés). */
 
 @media screen {
+  /* ── 0. Taille du texte dynamique : profil d'écran × facteur continu × réglage ─
+     `data-screen` et `--screen-text-scale` sont posés par platform/screenProfile.ts
+     (téléphone, tablette, portable, bureau, grand écran). Toute l'échelle du
+     cahier dérive de `--editor-scale`, y compris les badges (en `em`). */
+  [data-editor-root] .editor-reading-table[data-editor-table] {
+    --editor-scale: calc(var(--screen-base-px, 16px) * var(--screen-text-scale, 1) * var(--app-text-density, 1));
+    --editor-fs-badge: calc(var(--editor-scale) * .62);
+  }
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+    [data-editor-root] .editor-reading-table[data-editor-table] {
+      --editor-fs-badge: calc(var(--editor-scale) * .84);
+    }
+  }
   /* ── 6. Grille de retrait régulière (28 / 52 / 76 px) & titres équilibrés ─ */
   [data-editor-root] .editor-reading-table [data-row-content] { padding-block: var(--folio-row-pad); }
   [data-editor-root] .editor-reading-table [data-row-content]:has(.editor-type-section) { padding-block: 16px; }
@@ -32,10 +45,6 @@
   }
 
   @media (min-width: 768px) {
-    /* Taille 10,5 px sur bureau via la variable consommée par `@layer components`. */
-    [data-editor-root] .editor-reading-table[data-editor-table] {
-      --editor-fs-badge: 10.5px;
-    }
     /* Grille de retrait exacte : A = 28 px, 1 = 52 px, i & lignes = 76 px. */
     [data-editor-root] .editor-reading-table [data-row-content].editor-row-content--sortable {
       padding-left: 0;
@@ -93,14 +102,14 @@
     [data-editor-root] .editor-reading-table .editor-type-chapter,
     [data-editor-root] .editor-reading-table .editor-type-chapter > span,
     [data-editor-root] .editor-reading-table .editor-type-chapter > span [dir]:not(.katex, .katex *) {
-      font-size: calc(1.75rem * var(--app-text-density, 1));
+      font-size: calc(var(--editor-scale) * 1.75);
       line-height: 1.25;
       letter-spacing: -.012em;
     }
     [data-editor-root] .editor-reading-table .editor-type-section,
     [data-editor-root] .editor-reading-table .editor-type-section > span,
     [data-editor-root] .editor-reading-table .editor-type-section > span [dir]:not(.katex, .katex *) {
-      font-size: calc(1.375rem * var(--app-text-density, 1));
+      font-size: calc(var(--editor-scale) * 1.375);
       font-weight: 700;
       line-height: 1.3;
       letter-spacing: -.005em;
@@ -108,14 +117,14 @@
     [data-editor-root] .editor-reading-table .editor-type-subsection,
     [data-editor-root] .editor-reading-table .editor-type-subsection > span,
     [data-editor-root] .editor-reading-table .editor-type-subsection > span [dir]:not(.katex, .katex *) {
-      font-size: calc(1.15625rem * var(--app-text-density, 1));
+      font-size: calc(var(--editor-scale) * 1.156);
       font-weight: 700;
       line-height: 1.32;
     }
     [data-editor-root] .editor-reading-table .editor-type-subsubsection,
     [data-editor-root] .editor-reading-table .editor-type-subsubsection > span,
     [data-editor-root] .editor-reading-table .editor-type-subsubsection > span [dir]:not(.katex, .katex *) {
-      font-size: calc(1.03125rem * var(--app-text-density, 1));
+      font-size: calc(var(--editor-scale) * 1.031);
       font-weight: 600;
       line-height: 1.35;
     }
@@ -137,7 +146,7 @@
     [data-editor-root] .editor-reading-table .editor-lesson-row > .editor-type-item-title {
       grid-column: 2;
       align-self: center;
-      font-size: calc(1.03125rem * var(--app-text-density, 1));
+      font-size: calc(var(--editor-scale) * 1.031);
       line-height: 1.5;
     }
     [data-editor-root] .editor-reading-table .editor-lesson-row > .editor-item-description,
@@ -189,12 +198,8 @@
   }
 
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
-    /* Texte plus compact sur téléphone : base 11 px (au lieu de 12 px), toute
-       l'échelle typographique du cahier suit ; le réglage « Taille du texte »
-       s'applique toujours par-dessus. */
-    [data-editor-root] .editor-reading-table[data-editor-table] {
-      --editor-scale: calc(0.6875rem * var(--app-text-scale-base, 1) * var(--app-text-density, 1));
-    }
+    /* Texte compact sur téléphone : la base (11,5 px) et le facteur continu
+       viennent du profil d'écran (`styles/screen-profile.css`). */
     [data-editor-root] .editor-reading-table .editor-type-item-title,
     [data-editor-root] .editor-reading-table .editor-lesson-row.editor-table-content {
       font-size: var(--editor-fs-item-title);
@@ -203,9 +208,6 @@
     [data-editor-root] .editor-reading-table .editor-type-remark,
     [data-editor-root] .editor-reading-table .editor-session-note {
       font-size: max(var(--editor-fs-remark), 9.5px);
-    }
-    [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank] {
-      font-size: 9px !important;
     }
     [data-editor-root] { --folio-ctl: 20px; --folio-row-pad: 6px; --folio-session-pad: 5px; }
     [data-editor-root] .editor-reading-table[data-editor-table] { border-radius: 14px; }

@@ -35,6 +35,7 @@ import { AuthProvider } from '../state/AuthContext';
 import { SyncProvider } from '../state/SyncContext';
 import { startAppUpdateChecks } from '../platform/appUpdates';
 import { initAppViewport } from '../platform/appViewport';
+import { initScreenProfile } from '../platform/screenProfile';
 import { initPwaInstall } from '../platform/pwaInstall';
 import { initWebVitals } from '../platform/webVitals';
 import { requestPersistentStorage } from '../infrastructure/storage/safeStorage';
@@ -60,6 +61,10 @@ window.addEventListener('load', () => {
 }, { once: true });
 
 initAppViewport();
+// Profil d'écran (téléphone, tablette, portable, bureau, grand écran) et facteur
+// de texte continu : posés AVANT le premier rendu, donc sans saut de taille.
+const disposeScreenProfile = initScreenProfile();
+import.meta.hot?.dispose(() => disposeScreenProfile());
 const disposePwaInstall = initPwaInstall();
 const updateVisibility = () => { document.documentElement.dataset.appVisible = String(document.visibilityState === 'visible'); };
 updateVisibility();

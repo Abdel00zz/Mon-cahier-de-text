@@ -14,11 +14,11 @@
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: .35em;
     width: auto;
-    min-width: 78px !important;
-    height: var(--folio-badge-h);
-    padding-inline: 6px !important;
+    min-width: 7em !important;
+    height: 2.05em;
+    padding-inline: .6em !important;
     padding-block: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -27,9 +27,9 @@
     box-shadow: none !important;
     overflow: hidden;
     font-family: var(--reg-label, var(--font-mono));
-    font-weight: 700 !important;
+    font-weight: 600 !important;
     line-height: 1 !important;
-    letter-spacing: .055em;
+    letter-spacing: .05em;
     font-variant-numeric: tabular-nums;
     font-optical-sizing: auto;
     text-rendering: geometricPrecision;
@@ -62,11 +62,11 @@
     stroke-width: 2px;
     transition: stroke 180ms var(--folio-ease), fill 180ms var(--folio-ease);
   }
-  /* Écrans haute densité (2x Retina / 3x mobile) : filet vectoriel ultra-fin
-     calé sur le pixel physique (0,75 px CSS = 1,5 à 2,25 px physiques nets). */
+  /* Écrans haute densité (2x Retina / 3x mobile) : filet fin (hairline) — le trait
+     est centré sur le bord puis rogné, il reste donc 0,5 px CSS = 1 pixel physique net. */
   @media (min-resolution: 2dppx) {
     .editor-kind-badge[data-badge-rank] > .editor-badge-frame .editor-badge-rect {
-      stroke-width: 1.5px;
+      stroke-width: 1px;
     }
   }
 
@@ -79,11 +79,11 @@
     text-box: trim-both cap alphabetic;
   }
   .editor-kind-badge[data-badge-rank] > .editor-badge-code {
-    font-weight: 700;
+    font-weight: 600;
   }
   .editor-kind-badge[data-badge-rank] > .editor-badge-num {
     margin-inline-start: 0 !important;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
     opacity: .86;
@@ -201,20 +201,19 @@
     }
   }
 
-  /* ── Conteneur étroit & téléphone : compacité fidèle au trait droit ─────── */
+  /* ── Compacité : tout est en `em` de `--editor-fs-badge`, donc le cartouche suit
+     automatiquement le profil d'écran (téléphone, tablette, portable, bureau). ── */
   @container editor-sheet (inline-size <= 820px) {
     .editor-kind-badge[data-badge-rank] {
-      min-width: 70px !important;
-      padding-inline: 5px !important;
-      gap: 3px;
+      min-width: 6.6em !important;
+      padding-inline: .5em !important;
     }
   }
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
     [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank] {
       min-width: 0 !important;
-      height: 19px;
-      gap: 3px;
-      padding-inline: 5px !important;
+      height: 1.95em;
+      padding-inline: .5em !important;
       padding-block: 0 !important;
       letter-spacing: .04em;
     }
