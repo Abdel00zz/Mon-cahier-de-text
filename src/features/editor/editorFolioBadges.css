@@ -14,11 +14,11 @@
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    gap: .25em;
-    width: auto;
-    min-width: 5.8em !important;
-    height: 1.65em;
-    padding-inline: .45em !important;
+    gap: .2em;
+    width: max-content;
+    min-width: 5.2em !important;
+    height: 1.58em;
+    padding-inline: .42em .36em !important;
     padding-block: 0 !important;
     border: 0 !important;
     border-color: transparent !important;
@@ -31,13 +31,31 @@
     font-family: var(--reg-label, var(--font-mono));
     font-weight: 650 !important;
     line-height: 1 !important;
-    letter-spacing: .04em;
+    letter-spacing: .045em;
     font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "cv05" 1;
     font-optical-sizing: auto;
     text-rendering: geometricPrecision;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: color 180ms var(--folio-ease);
+  }
+
+  /* Filet d'attaque vertical haute précision (côté début de lecture, compatible RTL),
+     sans aucun contour autour du badge : signe typographique net sur tous les DPI. */
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 2px;
+    z-index: 1;
+    background: color-mix(in oklab, var(--badge-ink) 72%, transparent);
+    pointer-events: none;
+    transition: background-color 180ms var(--folio-ease);
+  }
+  [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='definition']::before {
+    background: color-mix(in oklab, var(--folio-gold) 85%, var(--folio-paper));
   }
 
   /* Élimine définitivement tout contour hérité d'editorRefinements / editorRegistre
@@ -82,21 +100,26 @@
   }
   .editor-kind-badge > .editor-badge-num {
     margin-inline-start: 0 !important;
-    font-weight: 650;
+    font-weight: 600;
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
-    opacity: .92;
+    opacity: .84;
   }
 
-  /* Écrans haute densité (2x Retina / 3x mobile) : graisse finement calibrée pour
-     éviter tout empâtement sur sous-pixels haute résolution. */
+  /* Écrans haute densité (2x Retina / 3x mobile) : graisse et filet finement calibrés
+     pour une netteté chirurgicale sans empâtement. */
   @media (min-resolution: 2dppx) {
     [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge {
       font-weight: 600 !important;
     }
-    .editor-kind-badge > .editor-badge-code,
-    .editor-kind-badge > .editor-badge-num {
+    [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge::before {
+      inline-size: 1.5px;
+    }
+    .editor-kind-badge > .editor-badge-code {
       font-weight: 600;
+    }
+    .editor-kind-badge > .editor-badge-num {
+      font-weight: 560;
     }
   }
 
@@ -216,15 +239,15 @@
      automatiquement le profil d'écran (téléphone, tablette, portable, bureau). ── */
   @container editor-sheet (inline-size <= 820px) {
     .editor-kind-badge {
-      min-width: 5.4em !important;
-      padding-inline: .4em !important;
+      min-width: 4.85em !important;
+      padding-inline: .38em .32em !important;
     }
   }
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
     [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge {
-      min-width: 0 !important;
-      height: 1.58em;
-      padding-inline: .4em !important;
+      min-width: 4.4em !important;
+      height: 1.52em;
+      padding-inline: .38em .32em !important;
       padding-block: 0 !important;
       letter-spacing: .035em;
     }
