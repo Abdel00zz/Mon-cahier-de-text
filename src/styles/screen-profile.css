@@ -11,3 +11,6 @@ html {
 html:is([data-screen='phone'], [data-screen='phone-landscape']) {
   --screen-base-px: 11.5px;
 }
+html[data-screen='tablet'] {
+  --screen-base-px: 16.5px;
+}

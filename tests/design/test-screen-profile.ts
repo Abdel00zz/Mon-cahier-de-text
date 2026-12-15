@@ -25,6 +25,7 @@ test('profil d’écran : le facteur de texte est continu, borné et croissant a
     assert.ok(scale >= 0.9 && scale <= 1.3, `${profile} ${width}px : ${scale}`);
   }
   assert.ok(screenTextScale('phone', 430) > screenTextScale('phone', 360), 'deux téléphones n’ont pas le même texte');
+  assert.ok(screenTextScale('tablet', 768) >= 1.05, 'tablette légèrement agrandie pour le confort de lecture');
   assert.ok(screenTextScale('desktop', 2000) > screenTextScale('laptop', 1400), 'un écran de bureau lit plus grand qu’un portable');
   assert.ok(screenTextScale('wide', 3000) > screenTextScale('desktop', 2000));
   assert.equal(screenTextScale('laptop', 100), screenTextScale('laptop', 1024), 'borné en dessous');
@@ -38,6 +39,7 @@ test('profil d’écran : posé avant le premier rendu, base du cahier dérivée
   const tokens = readFileSync('src/styles/screen-profile.css', 'utf8');
   assert.match(tokens, /--screen-base-px: 16px;/);
   assert.match(tokens, /\[data-screen='phone'\], \[data-screen='phone-landscape'\]\) \{\s*--screen-base-px: 11\.5px;/);
+  assert.match(tokens, /html\[data-screen='tablet'\] \{\s*--screen-base-px: 16\.5px;/);
   const layout = readFileSync('src/features/editor/editorFolioLayout.css', 'utf8');
   assert.match(layout, /--editor-scale: calc\(var\(--screen-base-px, 16px\) \* var\(--screen-text-scale, 1\) \* var\(--app-text-density, 1\) \* \.95\);/);
 });

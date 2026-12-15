@@ -43,8 +43,8 @@ const RANGES: Record<ScreenProfile, { from: number; to: number; min: number; max
     // Écran tenu près des yeux : texte compact, un peu plus généreux sur les grands téléphones.
     'phone': { from: 320, to: 767, min: 0.96, max: 1.04 },
     'phone-landscape': { from: 568, to: 960, min: 0.96, max: 1.02 },
-    // Tablette tenue à bout de bras : lecture confortable.
-    'tablet': { from: 768, to: 1366, min: 1, max: 1.06 },
+    // Tablette tenue à bout de bras : lecture confortable, légèrement agrandie (+5 %).
+    'tablet': { from: 768, to: 1366, min: 1.05, max: 1.11 },
     // Portable : surface dense, texte légèrement resserré.
     'laptop': { from: 1024, to: 1599, min: 0.94, max: 1 },
     // Écran de bureau : distance de lecture plus grande, texte plus large.
