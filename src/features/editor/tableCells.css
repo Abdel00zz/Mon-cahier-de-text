@@ -53,7 +53,7 @@
   }
 
   /* Longue séance : la date et la remarque restent visibles sous la barre. */
-  .editor-reading-table :is(.editor-session-date, [data-session-cell='remark'] .editor-type-remark) {
+  .editor-reading-table :is(.editor-session-date, .editor-session-remark) {
     position: sticky;
     top: calc(var(--editor-head-h, 112px) + 8px);
   }
@@ -105,7 +105,9 @@
   }
   .editor-reading-table [data-add-label]:focus-visible::after { opacity: 1; }
 
-  /* ── Remarques : texte libre, sans boîte ; puces dès deux lignes ── */
+  /* ── Remarques : texte libre, sans boîte ; puces dès deux lignes. Elles collent
+     ensemble : une par une, elles s'écrivaient les unes sur les autres. ── */
+  .editor-session-remark { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .editor-reading-table :is(.editor-type-remark, .editor-session-note) {
     position: relative;
     margin: 0;

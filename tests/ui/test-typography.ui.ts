@@ -57,8 +57,8 @@ test('les fontes arabes et latines ont des plages unicode disjointes sans mélan
 test('le tableau suit le style typographique choisi, l’interface garde ses polices fixes', () => {
   const editor = readFileSync('src/features/editor/tableTokens.css', 'utf8');
   const fonts = readFileSync('src/styles/fonts.css', 'utf8');
-  assert.match(editor, /--voice-title:\s*var\(--typo-latin-display\), var\(--typo-arabic-display\)/);
-  assert.match(editor, /--voice-text:\s*var\(--typo-latin-body\), var\(--typo-arabic-body\)/);
+  assert.match(editor, /--voice-title:\s*'Cahier Math', var\(--typo-latin-display\), var\(--typo-arabic-display\)/);
+  assert.match(editor, /--voice-text:\s*'Cahier Math', var\(--typo-latin-body\), var\(--typo-arabic-body\)/);
   for (const source of [editor, fonts]) assert.doesNotMatch(source, /Lexend|Bricolage|Figtree|Playpen|Nunito|Latin Modern/, 'anciennes fontes retirées');
   assert.ok(fonts.includes('@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2'));
   assert.ok(fonts.includes('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2'));
@@ -138,7 +138,7 @@ test('le tableau éditeur recalcule ses polices selon la langue du texte (dir="l
   assert.match(typography, /:where\(\[data-content-direction='rtl'\]\)[\s\S]*?--font-content:\s*var\(--font-arabic-body\)/, 'les blocs RTL reçoivent les polices arabes');
   // Dans le tableau, l'ordre des polices s'inverse dès qu'un bloc est en arabe.
   const tokens = readFileSync('src/features/editor/tableTokens.css', 'utf8');
-  assert.match(tokens, /\.editor-reading-table \[dir='rtl'\] \{\s*--voice-title: var\(--typo-arabic-display\)[^;]*;\s*--voice-text: var\(--typo-arabic-body\)/);
+  assert.match(tokens, /\.editor-reading-table \[dir='rtl'\] \{\s*--voice-title: 'Cahier Math', var\(--typo-arabic-display\)[^;]*;\s*--voice-text: 'Cahier Math', var\(--typo-arabic-body\)/);
 
   const renderInArabicApp = (element: React.ReactElement) =>
     renderToStaticMarkup(React.createElement(LocaleProvider, { locale: 'ar', manageDocument: false, children: element }));

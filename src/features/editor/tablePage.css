@@ -55,8 +55,9 @@
   [data-editor-root] .editor-sticky-head + main { padding-block-start: clamp(.75rem, 2vw, 1.75rem); }
 }
 
-/* Grand écran : la barre tient en une ligne, la page s'arrête à 1 360 px. */
-@media screen and (min-width: 1024px) {
+/* Dès la tablette (et téléphone couché) : le nom et les outils tiennent en une
+   ligne, le cahier gagne la hauteur. La page s'arrête à 1 360 px. */
+@media screen and (min-width: 640px) {
   [data-editor-root] .editor-sticky-head {
     display: flex;
     align-items: center;
@@ -66,8 +67,8 @@
   [data-editor-root] .editor-sticky-head > .editor-heading {
     flex: 0 1 auto;
     min-width: 0;
-    max-width: 38%;
-    padding-block: .375rem;
+    max-width: 42%;
+    padding-block: .25rem;
   }
   /* Le titre se mesure à son texte (et non à son mot le plus long). */
   [data-editor-root] .editor-sticky-head > .editor-heading header { flex: 0 1 auto; }
@@ -77,18 +78,28 @@
 }
 
 /* Téléphone : nom de la classe puis outils, 44 px chacun. */
+@media screen and (max-width: 639px) {
+  /* Le cahier va d'un bord à l'autre de l'écran, sans carte ni marge : 24 px de
+     plus pour le texte, exactement ce que coûte l'alignement sur les pastilles. */
+  [data-editor-root] .editor-sticky-head + main { padding-block-start: 0; }
+  .editor-reading-table[data-editor-table] {
+    margin-inline: -.75rem;
+    border-width: 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
 @media screen and (max-width: 767px) {
   [data-editor-root] .editor-sticky-head > .editor-heading { padding-block: 0; }
   [data-editor-root] .editor-heading__title { font-size: calc(.9375rem * var(--app-text-density, 1)); }
   [data-editor-root] [data-editor-toolbar] { min-height: 44px; padding-block: 0; }
   [data-editor-root] .editor-sync-label { font-size: .75rem; }
-  [data-editor-root] .editor-sticky-head + main { padding-block-start: .625rem; }
 }
 
 /* Une seule ligne pour le nom de la classe ; trop long, il s'achève par des
    points de suspension. `max-width: none` : les marges négatives du champ
    compensent son rembourrage, 100 % lui ôtait 12 px. */
-@media screen and (max-width: 767px), screen and (min-width: 1024px) {
+@media screen {
   [data-editor-root] .editor-heading__title { white-space: nowrap; }
   [data-editor-root] .editor-title-editable { max-width: none; overflow: hidden; text-overflow: ellipsis; }
 }

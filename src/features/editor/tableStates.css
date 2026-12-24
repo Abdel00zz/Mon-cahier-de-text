@@ -100,9 +100,11 @@
     }
   }
 
-  /* Téléphone : la place de la coche et de la poignée ne s'ouvre qu'à la sélection. */
-  @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+  @media (max-width: 767px) {
     .editor-reading-table [data-row-content]::before { inset-inline: 3px; }
+  }
+  /* Au doigt : la place de la coche et de la poignée ne s'ouvre qu'à la sélection. */
+  @media (pointer: coarse), (max-width: 767px) {
     .editor-reading-table :is([data-row-state~='selected'], [data-row-state~='editing'], [data-editor-pressing='true'], [data-editor-dragging='true']) { --content-end: 64px; }
     .editor-reading-table [data-row-state~='selected'] > [data-row-content]:not(.editor-row-content--sortable) { --content-end: 36px; }
   }

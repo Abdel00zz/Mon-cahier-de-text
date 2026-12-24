@@ -24,6 +24,11 @@
     overflow-wrap: anywhere;
     cursor: pointer;
   }
+  /* Chapitre et épreuve : marges égales, donc centrés dans la colonne et non
+     dans l'espace que laisse la place de la coche. */
+  @media (min-width: 768px) {
+    .editor-reading-table [data-row-content]:has(.editor-type-chapter, .editor-type-top) { --content-start: var(--content-end); }
+  }
   .editor-reading-table[dir='rtl'] [data-row-content] {
     padding: var(--row-pad) var(--content-start, 0px) var(--row-pad) var(--content-end);
   }
@@ -113,10 +118,14 @@
   /* Un théorème ou une définition s'écrit plus fort. */
   .editor-lesson-row:is([data-kind='theorem'], [data-kind='definition']) > .editor-type-item-title { font-weight: var(--w-strong); }
   .editor-lesson-row .katex { font-size: 1.02em; }
+  /* La page suit le titre, comme dans un cahier : jamais isolée sur sa ligne. */
   .editor-type-page {
-    justify-self: start;
+    display: inline-block;
+    margin-inline-start: .45em;
     color: var(--ink-mute);
-    font: var(--w-item) var(--editor-fs-date)/1.5 var(--voice-label);
+    font: var(--w-item) var(--editor-fs-date)/1 var(--voice-label);
+    letter-spacing: 0;
+    white-space: nowrap;
   }
 
   /* ── Description : cadre fin à la couleur de la nature du contenu ── */
@@ -180,10 +189,13 @@
     .editor-assessment-pill .editor-document-highlight:hover { text-decoration: underline; text-underline-offset: 3px; }
   }
 
-  /* Téléphone : la pastille coule avec le titre, la description prend la largeur. */
+  /* Téléphone : même alignement qu'au bureau (le titre ne revient jamais sous sa
+     pastille), mais la description prend toute la largeur. */
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
-    .editor-lesson-row { display: block; }
-    .editor-item-description { padding: 7px 10px; }
+    .editor-lesson-row { column-gap: 7px; }
+    .editor-lesson-row > .editor-item-description { grid-column: 1 / -1; padding: 7px 10px; }
+    .editor-type-chapter { padding-block: .8em .45em; }
+    .editor-reading-table :is(.editor-type-section, .editor-type-subsection) { padding-block: 0; }
     .editor-reading-table :is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection) { gap: 9px; }
     .editor-assessment-pill { min-height: 34px; max-width: 100%; padding: .35rem 1rem; }
   }

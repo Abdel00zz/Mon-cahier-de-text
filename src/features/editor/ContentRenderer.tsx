@@ -318,6 +318,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
             ) : (
               <span dir={textDirectionAttribute(t('editor.titlePlaceholder'))} className="italic text-muted-foreground/55">{t('editor.titlePlaceholder')}</span>
             )}
+            {item.page && <span dir="ltr" className="editor-type-page">(p. {String(item.page)})</span>}
           </span>
 
           {/* Description : encadré mathématique sobre sans arrondi sous le titre (masqué si un document dédié existe pour éliminer tout sous-titre redondant) */}
@@ -331,10 +332,6 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
             </div>
           )}
 
-          {/* Info page */}
-          {item.page && (
-            <div dir="ltr" className="editor-type-page">(p. {String(item.page)})</div>
-          )}
         </div>
       );
       

@@ -163,7 +163,9 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
             data-rule-top={hasTopRule || undefined}
             data-rule-bottom={hasAssignedDate || undefined}
             data-warning={hasWarning || undefined}
-            style={{ gridTemplateRows: `repeat(${visualRowCount}, auto)` }}
+            // Une remarque plus haute que la séance n'écarte pas ses contenus : la
+            // place en trop va tout entière sous le dernier.
+            style={{ gridTemplateRows: `${'auto '.repeat(visualRowCount - 1)}1fr` }}
         >
             <button
                 type="button"
@@ -238,11 +240,13 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                     {(() => {
                       const { homeworkLine, otherRemark } = splitRemarkContent(displayRemark);
                       return (
-                        <RemarkEntries
-                          homeworkLine={homeworkLine}
-                          otherRemark={otherRemark}
-                          annotations={visibleAnnotations}
-                        />
+                        <span className="editor-session-remark">
+                          <RemarkEntries
+                            homeworkLine={homeworkLine}
+                            otherRemark={otherRemark}
+                            annotations={visibleAnnotations}
+                          />
+                        </span>
                       );
                     })()}
                 </button>

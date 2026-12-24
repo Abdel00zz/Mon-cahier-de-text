@@ -19,9 +19,9 @@
 
     /* Voix : titres, sous-titres, texte, repères. Toutes viennent du style
        typographique choisi dans Réglages › Apparence (typography.css). */
-    --voice-title: var(--typo-latin-display), var(--typo-arabic-display), sans-serif;
+    --voice-title: 'Cahier Math', var(--typo-latin-display), var(--typo-arabic-display), sans-serif;
     --voice-sub: var(--voice-title);
-    --voice-text: var(--typo-latin-body), var(--typo-arabic-body), sans-serif;
+    --voice-text: 'Cahier Math', var(--typo-latin-body), var(--typo-arabic-body), sans-serif;
     --voice-label: var(--typo-label, var(--font-mono));
 
     /* Quatre graisses, toutes dessinées dans chaque police (latin et arabe) :
@@ -67,8 +67,8 @@
 
   .editor-reading-table[dir='rtl'],
   .editor-reading-table [dir='rtl'] {
-    --voice-title: var(--typo-arabic-display), var(--typo-latin-display), sans-serif;
-    --voice-text: var(--typo-arabic-body), var(--typo-latin-body), sans-serif;
+    --voice-title: 'Cahier Math', var(--typo-arabic-display), var(--typo-latin-display), sans-serif;
+    --voice-text: 'Cahier Math', var(--typo-arabic-body), var(--typo-latin-body), sans-serif;
   }
   /* « Atelier » : Fraunces pour les chapitres, la police du texte dessous. */
   html[data-typography='atelier'] .editor-reading-table { --voice-sub: var(--voice-text); }
@@ -126,6 +126,11 @@
       --indent-2: 46px;
     }
   }
+  /* Au doigt, rien n'apparaît au survol : la place de la coche et de la poignée
+     ne s'ouvre qu'à la sélection (tableStates.css). */
+  @media (pointer: coarse) {
+    .editor-reading-table { --content-end: 20px; }
+  }
 
   /* Téléphone, dans les deux sens : échelle resserrée, retraits courts. */
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
@@ -142,8 +147,8 @@
       --row-air: 8px;
       --row-pad-inner: 7px;
       --indent-0: 0px;
-      --indent-1: 5px;
-      --indent-2: 10px;
+      --indent-1: 4px;
+      --indent-2: 8px;
       --content-start: clamp(8px, 2.6vw, 12px);
       --content-end: var(--content-start);
     }
@@ -152,6 +157,6 @@
     .editor-reading-table { --col-date: 64px; --col-note: 96px; }
   }
   @media (max-width: 639px) {
-    .editor-reading-table { --col-date: clamp(46px, 12vw, 50px); --col-note: clamp(66px, 20.5vw, 84px); }
+    .editor-reading-table { --col-date: clamp(46px, 12vw, 50px); --col-note: clamp(68px, 20.5vw, 84px); }
   }
 }

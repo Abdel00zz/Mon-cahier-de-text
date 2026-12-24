@@ -213,12 +213,34 @@ test('sélection : coche toujours rendue, muette pour les lecteurs d’écran, j
   assert.match(read(`${DIR}/editorRowReorder.css`), /\.editor-reorder-handle:focus-visible \{[^}]*outline: 2px solid hsl\(var\(--ring\)\);/);
 });
 
-test('barre haute : une ligne sur grand écran, 44 px au doigt', () => {
+test('barre haute : une ligne dès la tablette, 44 px au doigt', () => {
   const page = sheet('tablePage');
-  assert.match(page, /@media screen and \(min-width: 1024px\) \{\s*\[data-editor-root\] \.editor-sticky-head \{\s*display: flex;/);
+  assert.match(page, /@media screen and \(min-width: 640px\) \{\s*\[data-editor-root\] \.editor-sticky-head \{\s*display: flex;/);
   assert.match(page, /\[data-editor-root\] main \{[^}]*max-width: 1360px;/);
   assert.match(page, /\[data-editor-toolbar\] \{ min-height: 44px;/);
   assert.match(page, /\.editor-title-editable \{ max-width: none; overflow: hidden; text-overflow: ellipsis; \}/, 'nom de classe sur une ligne');
+});
+
+test('mise en page : titres alignés, remarques groupées, séance sans vide entre les contenus', () => {
+  const text = sheet('tableText');
+  assert.match(text, /\.editor-lesson-row \{\s*display: grid;/);
+  assert.doesNotMatch(text, /\.editor-lesson-row \{ display: block/, 'un titre long ne revient jamais sous sa pastille, même sur téléphone');
+  assert.match(read(`${DIR}/ContentRenderer.tsx`), /<span dir="ltr" className="editor-type-page">/, 'la page suit le titre');
+  // Collées une par une, deux remarques s'écrivaient l'une sur l'autre au défilement.
+  assert.match(sheet('tableCells'), /:is\(\.editor-session-date, \.editor-session-remark\) \{\s*position: sticky;/);
+  assert.match(read(`${DIR}/SessionGroupRow.tsx`), /'auto '\.repeat\(visualRowCount - 1\)\}1fr/);
+  assert.match(tokens, /@media \(pointer: coarse\) \{\s*\.editor-reading-table \{ --content-end: 20px; \}/);
+});
+
+test('symboles hors formule : dessinés par les polices embarquées, pas par l’appareil', () => {
+  const faces = read('src/styles/fonts.css').split('@font-face').filter(face => face.includes("'Cahier Math'"));
+  assert.equal(faces.length, 4);
+  const covered = (char: string) => faces.some(face => face.match(/unicode-range: ([^;]+);/)![1].split(', ').some(range => {
+    const [from, to = from] = range.replace('U+', '').split('-').map(hex => parseInt(hex, 16));
+    return char.codePointAt(0)! >= from && char.codePointAt(0)! <= to;
+  }));
+  for (const char of '≤≥→⇒⇔∞∈∀∃∑∏∫√∩∪⊂∅≈αβπθ') assert.ok(covered(char), char);
+  for (const char of 'aéA1=+ن') assert.ok(!covered(char), `${char} reste à la police du texte`);
 });
 
 test('synchronisation : flèches qui tournent, puis coche verte', () => {

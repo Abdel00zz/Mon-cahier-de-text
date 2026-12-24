@@ -38,9 +38,7 @@
   }
 
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
-    .editor-kind-badge { min-width: 4.6em; margin: 0 .5em 0 0; vertical-align: .12em; }
-    /* La pastille se lit de gauche à droite : sa marge suit la page, pas elle. */
-    .editor-reading-table [dir='rtl'] .editor-kind-badge { margin: 0 0 0 .5em; }
+    .editor-kind-badge { min-width: 5em; padding-inline: .2em; letter-spacing: .02em; }
   }
   @media (forced-colors: active) {
     .editor-kind-badge { border: 1px solid CanvasText; }

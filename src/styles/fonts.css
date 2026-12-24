@@ -151,3 +151,35 @@
   font-style: normal; font-weight: 160 700; font-display: swap;
   unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
 }
+
+/* Symboles tapés hors formule (≤, →, ∞, ∈, ∑, α…) : aucune police de texte ne
+   les dessine, chaque appareil mettait la sienne. Ils viennent des polices des
+   formules, déjà embarquées. ≠, ∉ et ℝ n'y existent pas : `$\ne$`, `$\mathbb R$`. */
+@font-face {
+  font-family: 'Cahier Math';
+  src: url('katex/dist/fonts/KaTeX_Main-Regular.woff2') format('woff2');
+  font-weight: 100 500;
+  font-display: swap;
+  unicode-range: U+2190-2194, U+21A6, U+21D0-21D4, U+2200, U+2202-2203, U+2205, U+2207-2208, U+2212, U+2218, U+221A, U+221E, U+2225, U+2229-222B, U+2248, U+2261, U+2264-2265, U+2282, U+2286, U+22A5;
+}
+@font-face {
+  font-family: 'Cahier Math';
+  src: url('katex/dist/fonts/KaTeX_Main-Bold.woff2') format('woff2');
+  font-weight: 600 900;
+  font-display: swap;
+  unicode-range: U+2190-2194, U+21A6, U+21D0-21D4, U+2200, U+2202-2203, U+2205, U+2207-2208, U+2212, U+2218, U+221A, U+221E, U+2225, U+2229-222B, U+2248, U+2261, U+2264-2265, U+2282, U+2286, U+22A5;
+}
+@font-face {
+  font-family: 'Cahier Math';
+  src: url('katex/dist/fonts/KaTeX_Size1-Regular.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+220F, U+2211;
+}
+@font-face {
+  font-family: 'Cahier Math';
+  src: url('katex/dist/fonts/KaTeX_Math-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+03B1-03C9;
+}
