@@ -19,6 +19,8 @@ export const moroccoClockMinutes = (now: Date, zone = 'Africa/Casablanca'): numb
     return deviceClockMinutes(now);
   }
 };
+/** Un téléphone gèle la page dès que l'écran s'éteint : le rappel manqué reste utile une heure. */
+const MISSING_REMINDER_WINDOW = 60;
 /** Pure detector, shared by reminder dispatch and optional current-class navigation. */
 export function detectSessionAlerts(config: Partial<AppConfig>, classes: ClassInfo[], calendar: HolidayCalendar, now: Date, hasDate: (id: string, date: string) => boolean) {
   const today = todayInMorocco(now, calendar);
@@ -49,15 +51,16 @@ export function detectSessionAlerts(config: Partial<AppConfig>, classes: ClassIn
   const lead = sessionReminderMinutes(settings);
   const grace = reminderMinutes(settings?.missingDateReminderMinutes, 5);
   for (const [end, group] of groups) {
-    // 60-second freshness window survives ordinary re-renders but never rings after a finished session.
+    // Valable jusqu'à la sonnerie, jamais après : une page réveillée en retard annonce le temps qui reste vraiment.
+    // Le registre des réclamations garantit une seule diffusion par séance.
     const due = end - lead;
     if (settings?.sessionEndReminderEnabled ?? true) { wakeAt(due); wakeAt(Math.min(due + 1, end)); }
     if (settings?.missingDateReminderEnabled ?? true) { wakeAt(end + grace); wakeAt(end + grace + 1); }
-    if ((settings?.sessionEndReminderEnabled ?? true) && minute >= due && minute < Math.min(due + 1, end)) {
+    if ((settings?.sessionEndReminderEnabled ?? true) && minute >= due && minute < end) {
       const active = group.filter(block => minute >= block.startMin);
       if (active.length) events.push({ id: `cdt-session-end-${today}-${end}`, kind: 'end', classIds: active.map(block => block.classId).sort(), date: today, minute: due, remainingMinutes: Math.ceil(end - minute) });
     }
-    if ((settings?.missingDateReminderEnabled ?? true) && minute >= end + grace && minute < end + grace + 1) {
+    if ((settings?.missingDateReminderEnabled ?? true) && minute >= end + grace && minute < end + grace + MISSING_REMINDER_WINDOW) {
       const missing = group.filter(block => !hasDate(block.classId, today));
       if (missing.length) events.push({ id: `cdt-session-missing-${today}-${end}`, kind: 'missing', classIds: missing.map(block => block.classId).sort(), date: today, minute: end + grace });
     }

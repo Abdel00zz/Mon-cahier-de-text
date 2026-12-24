@@ -46,8 +46,8 @@ rien.
 |---|---|---|
 | `session-reminder` | Une séance va se terminer | « Pensez à renseigner la séance » |
 | `missing-date` | Une séance est terminée sans contenu daté | « Cette séance n’a pas encore de trace » |
-| `lateness` | Retard d’écriture constaté | « Votre cahier attend une mise à jour » |
-| `assessment` | Échéance d’évaluation proche | « Un devoir approche » |
+| `lateness` | Réservé : le retard est signalé par le robot, dans l’application | « Votre cahier attend une mise à jour » |
+| `assessment` | Réservé : l’échéance est signalée par le robot, dans l’application | « Un devoir approche » |
 | `admin` | Message de la direction | « La direction vous a écrit » |
 | `test` | Vérification manuelle | « Vos notifications fonctionnent » |
 
@@ -78,8 +78,8 @@ il reprogramme son prochain réveil.
 
 | Rappel | Moment | Contenu |
 |---|---|---|
-| **Fin proche** | `fin − préavis` | « Séance en cours · il reste n minutes » avec les classes concernées |
-| **Date manquante** | `fin + grâce` | « Séance terminée sans contenu daté », une seule fois |
+| **Fin proche** | `fin − préavis` | Titre « Fin de séance dans n min », puis la classe et l’action à faire |
+| **Date manquante** | `fin + grâce` | Titre « Séance à dater », puis la classe, une seule fois |
 
 | Réglage | Défaut | Bornes |
 |---|---|---|
@@ -95,11 +95,17 @@ ultérieur explicite reste respecté.
 
 ### 3.3 La fenêtre de fraîcheur
 
-Un rappel n’est émis que pendant une fenêtre de **soixante secondes** autour de
-son instant. Cette borne a deux effets :
+Android et iOS gèlent une page masquée : au réveil du téléphone, l’instant exact
+du rappel est souvent passé. La fenêtre en tient compte :
 
-1. Un simple redessin de l’interface ne redéclenche rien.
-2. Un rappel ne sonne **jamais** après la fin de la séance.
+| Rappel | Valable |
+|---|---|
+| Fin proche | de `fin − préavis` jusqu’à la sonnerie, avec le temps restant réel |
+| Date manquante | pendant une heure à partir de `fin + grâce` |
+
+1. Le registre des réclamations garantit **une seule** diffusion par séance.
+2. Un rappel de fin ne sonne **jamais** après la fin de la séance.
+3. Il quitte le volet dès que l’application est ouverte.
 
 Le réveil suivant est programmé au plus proche parmi : début de séance, fin de
 séance, instant de rappel, ou minuit local.
@@ -159,13 +165,23 @@ n’est pas en place.
 
 ---
 
+**Durée de vie et nouvel essai.** Un message de la direction attend un téléphone
+éteint pendant **sept jours**. Si le service de push répond « occupé » (429) ou
+« en panne » (5xx), un seul nouvel essai est fait. Les refus sont journalisés
+avec le nom du service et son code, sans l’adresse de l’appareil.
+
+**Messages lus.** Quand le compteur revient à zéro, l’annonce quitte aussi le
+volet du téléphone.
+
+---
+
 ## 6. Les variables du serveur
 
 | Variable | Rôle |
 |---|---|
 | `WEB_PUSH_PUBLIC_KEY` | Clé publique VAPID, transmise aux navigateurs |
 | `WEB_PUSH_PRIVATE_KEY` | Clé privée VAPID, signe chaque envoi (secret) |
-| `WEB_PUSH_SUBJECT` | `mailto:` ou URL `https` du responsable, exigé par les services de push |
+| `WEB_PUSH_SUBJECT` | `mailto:` ou URL `https` du responsable, exigé par les services de push ; à défaut, l’adresse publique du site |
 
 La paire se génère une fois (`npx web-push generate-vapid-keys`). Changer la
 paire invalide les abonnements : chaque appareil se réinscrit seul à sa

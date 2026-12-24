@@ -16,10 +16,13 @@ import type { NativeInboxPush, NativePushDevice } from './fcm.js';
 interface VapidConfig { publicKey: string; privateKey: string; subject: string }
 
 const KEY = /^[A-Za-z0-9_-]{40,140}$/;
+/** Apple refuse un contact fictif : à défaut de réglage, l'adresse publique du site convient. */
+const defaultSubject = (): string => process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'mailto:support@cahier.invalid';
 const vapid = (): VapidConfig | null => {
   const publicKey = process.env.WEB_PUSH_PUBLIC_KEY?.trim();
   const privateKey = process.env.WEB_PUSH_PRIVATE_KEY?.trim();
-  const subject = process.env.WEB_PUSH_SUBJECT?.trim() || 'mailto:support@cahier.invalid';
+  const subject = process.env.WEB_PUSH_SUBJECT?.trim() || defaultSubject();
   if (!publicKey || !privateKey || !KEY.test(publicKey) || !KEY.test(privateKey)) return null;
   if (!/^(?:mailto:|https:\/\/)/.test(subject)) return null;
   return { publicKey, privateKey, subject };
@@ -42,6 +45,24 @@ export const validPushKeys = (raw: unknown): raw is { p256dh: string; auth: stri
   && typeof (raw as { p256dh?: unknown }).p256dh === 'string' && /^[A-Za-z0-9_-]{80,100}={0,2}$/.test((raw as { p256dh: string }).p256dh)
   && typeof (raw as { auth?: unknown }).auth === 'string' && /^[A-Za-z0-9_-]{16,32}={0,2}$/.test((raw as { auth: string }).auth);
 
+/** Un téléphone éteint le week-end reçoit encore le message à son réveil. */
+const INBOX_TTL_SECONDS = 7 * 86_400;
+
+const statusOf = (error: unknown): number | undefined => {
+  const status = (error as { statusCode?: unknown } | null)?.statusCode;
+  return typeof status === 'number' ? status : undefined;
+};
+
+/** Un seul nouvel essai, quand le service de push répond « occupé » ou « en panne ». */
+export async function sendWithRetry(send: () => Promise<unknown>, wait = 800): Promise<void> {
+  try { await send(); } catch (error) {
+    const status = statusOf(error) ?? 0;
+    if (status !== 429 && status < 500) throw error;
+    await new Promise(resolve => { setTimeout(resolve, wait); });
+    await send();
+  }
+}
+
 let library: Promise<typeof import('web-push')> | null = null;
 
 /**
@@ -55,24 +76,26 @@ export async function sendWebPush(device: NativePushDevice, payload: NativeInbox
   const text = inboxPushText(device.locale, payload.kind, payload.badgeCount ?? 1);
   try {
     const webpush = await (library ??= import('web-push').then(module => (module as unknown as { default?: typeof import('web-push') }).default ?? module));
-    await webpush.sendNotification(
-      { endpoint: device.token, keys: device.web },
+    await sendWithRetry(() => webpush.sendNotification(
+      { endpoint: device.token, keys: device.web! },
       JSON.stringify({
         kind: payload.kind, binding: device.binding, locale: device.locale, title: text.title, body: text.body,
         badgeCount: payload.badgeCount ?? 0, timestamp: payload.timestamp,
       }),
       {
         vapidDetails: config,
-        TTL: payload.kind === 'test' ? 300 : 86_400,
+        TTL: payload.kind === 'test' ? 300 : INBOX_TTL_SECONDS,
         urgency: 'high',
         // Un nouveau message remplace la notification en attente au lieu de s'empiler.
         topic: payload.kind === 'admin' ? 'cahier-inbox' : 'cahier-test',
         timeout: 10_000,
       },
-    );
+    ));
     return { sent: true, expired: false };
   } catch (error) {
-    const status = (error as { statusCode?: unknown }).statusCode;
+    const status = statusOf(error);
+    // Le service et son code suffisent au diagnostic ; jamais l'adresse complète de l'appareil.
+    if (status !== 404 && status !== 410) console.warn('[web-push] envoi refusé', new URL(device.token).host, status ?? 'sans réponse');
     // 404/410 : abonnement révoqué par le navigateur ou l'utilisateur.
     return { sent: false, expired: status === 404 || status === 410 };
   }

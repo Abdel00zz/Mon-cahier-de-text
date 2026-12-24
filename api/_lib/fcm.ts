@@ -59,7 +59,7 @@ export async function sendNativePush(device: NativePushDevice, payload: NativeIn
                 token: device.token,
                 data: { kind: payload.kind, binding: device.binding, locale: device.locale,
                     badgeCount: String(payload.badgeCount ?? 0), timestamp: String(payload.timestamp) },
-                android: { priority: payload.kind === 'badge-sync' ? 'NORMAL' : 'HIGH', ttl: payload.kind === 'badge-sync' ? '3600s' : '86400s',
+                android: { priority: payload.kind === 'badge-sync' ? 'NORMAL' : 'HIGH', ttl: payload.kind === 'badge-sync' ? '3600s' : '604800s',
                     // A delayed acknowledgement must not replace a queued new message.
                     ...(payload.kind === 'badge-sync' ? { collapse_key: 'cahier-read' } : {}) },
             } }),

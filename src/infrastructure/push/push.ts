@@ -75,7 +75,8 @@ export interface PushUnsubscribeResult {
 export interface PushTestResult {
     ok: boolean;
     sent: number;
-    error?: string;
+    /** Le serveur a joint l'appareil : les messages arriveront application fermée. */
+    remote?: boolean;
 }
 
 /** Rappels locaux actifs : la permission système suffit, le push distant s'y ajoute. */
@@ -161,8 +162,9 @@ export const hasPendingPushCleanup = (): boolean =>
 
 /**
  * Notification système LOCALE (sans serveur) via le service worker : visible
- * dans le volet de notifications du téléphone, même app en arrière-plan ou
- * écran verrouillé, tant que la page vit (rappels de fin de séance).
+ * dans le volet de notifications du téléphone, tant que la page vit. Android
+ * et iOS gèlent une page masquée après quelques minutes au plus : un rappel de
+ * séance n'est donc garanti qu'application ouverte.
  * Silencieuse si la permission n'a pas été accordée : les couches vibration
  * et toast restent le signal de base.
  */
@@ -189,11 +191,19 @@ export const showLocalNotification = async (
     }
 };
 
+/** « Il reste 5 minutes » n'a plus de sens une fois l'application ouverte ou la séance finie. */
+export const closeEndReminders = async (): Promise<void> => {
+    try {
+        const shown = await (await currentServiceWorkerRegistration())?.getNotifications?.() ?? [];
+        shown.filter(notification => notification.tag.startsWith('cdt-session-end-')).forEach(notification => notification.close());
+    } catch { /* Volet inaccessible : sans conséquence. */ }
+};
+
 /** Test : un vrai push du serveur si l'appareil est inscrit, sinon une notification locale. */
 export const sendTestNotification = async (): Promise<PushTestResult> => {
     const locale = readLocale();
     const remote = await (await import('../../platform/webPush')).testWebPush();
-    if (remote?.ok) return remote;
+    if (remote?.ok) return { ...remote, remote: true };
     const title = translateLocaleMessage(locale, 'notifications.remindersTitle');
     const body = translateLocaleMessage(locale, 'notifications.nativeTestBody');
     const ok = await showLocalNotification(title, body, 'local-test', '/#/', 'test' as PushNotificationKind, true, () => true, locale);

@@ -29,6 +29,13 @@ test('one reminder at 09:50 for a continuous 08–10 session, independent of vib
   assert.equal(detect('09:50:59').events.length, 1);
   assert.equal(detect('10:00:00').events[0]?.kind, 'missing');
 });
+test('a phone that wakes late still gives a useful reminder, never after the bell nor hours later', () => {
+  assert.deepEqual([detect('09:53:30').events[0]?.kind, detect('09:53:30').events[0]?.remainingMinutes], ['end', 2]);
+  assert.ok(!detect('09:55:00').events.some(event => event.kind === 'end'));
+  assert.equal(detect('10:59:00').events[0]?.kind, 'missing');
+  assert.equal(detect('10:59:00').events[0]?.id, detect('10:00:00').events[0]?.id, 'same identity: the claim registry delivers it once');
+  assert.equal(detect('11:00:00').events.length, 0);
+});
 test('legacy profiles enable omitted session alert options by default', () => {
   const legacySettings: NotificationSettings = { ...config.notificationSettings! };
   delete legacySettings.sessionEndReminderEnabled;

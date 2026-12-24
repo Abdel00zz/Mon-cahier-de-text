@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { sendWebPush, validPushEndpoint, validPushKeys, webPushConfigured, webPushPublicKey } from '../../api/_lib/webPush.js';
+import { sendWebPush, sendWithRetry, validPushEndpoint, validPushKeys, webPushConfigured, webPushPublicKey } from '../../api/_lib/webPush.js';
 import { inboxPushText } from '../../src/domain/notifications/inboxPushText';
 
 const KEYS = { p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) };
@@ -38,6 +38,22 @@ test('Web Push : sans paire VAPID valide, rien n’est envoyé ni exposé', asyn
       if (before[key] === undefined) delete process.env[key]; else process.env[key] = before[key];
     }
   }
+});
+
+test('Web Push : un seul nouvel essai quand le service est occupé, aucun quand il refuse', async () => {
+  const run = async (codes: Array<number | null>) => {
+    let calls = 0;
+    const result = await sendWithRetry(async () => {
+      const code = codes[calls++];
+      if (code) throw Object.assign(new Error(String(code)), { statusCode: code });
+    }, 0).then(() => 'envoyé', (error: { statusCode?: number }) => error.statusCode);
+    return [result, calls];
+  };
+  assert.deepEqual(await run([null]), ['envoyé', 1]);
+  assert.deepEqual(await run([503, null]), ['envoyé', 2]);
+  assert.deepEqual(await run([429, 429]), [429, 2]);
+  assert.deepEqual(await run([410]), [410, 1]);
+  assert.deepEqual(await run([403]), [403, 1]);
 });
 
 test('Web Push : textes composés par le serveur dans la langue de l’appareil', () => {

@@ -82,15 +82,24 @@ async function applyBadge(count) {
   } catch { /* API Badging absente : la notification reste le signal. */ }
 }
 
+/* Messages lus dans l'application : leur annonce quitte aussi le volet du téléphone. */
+async function closeInboxNotifications() {
+  try {
+    const shown = await self.registration.getNotifications({ tag: 'cahier-inbox' });
+    shown.forEach(notification => notification.close());
+  } catch { /* Volet inaccessible : le système garde la main. */ }
+}
+
 self.addEventListener('message', event => {
   const data = event.data;
   if (!data || typeof data.type !== 'string') return;
   if (data.type === 'SKIP_WAITING') {
     void self.skipWaiting();
   } else if (data.type === 'INBOX_BADGE') {
-    event.waitUntil(applyBadge(Number(data.count) || 0));
+    const count = Number(data.count) || 0;
+    event.waitUntil(Promise.all([applyBadge(count), count ? undefined : closeInboxNotifications()]));
   } else if (data.type === 'CLEAR_INBOX_BADGE') {
-    event.waitUntil(applyBadge(0));
+    event.waitUntil(Promise.all([applyBadge(0), closeInboxNotifications()]));
   } else if (data.type === 'PUSH_BINDING') {
     event.waitUntil(writePushBinding(typeof data.binding === 'string' ? data.binding.slice(0, 100) : ''));
   }

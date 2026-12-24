@@ -39,14 +39,14 @@ test('14h–16h : un seul rappel à 15h50, y compris après mise à jour de l’
     const today = plan.filter(item => item.at.toISOString().startsWith('2026-09-14'));
     assert.equal(today.length, 1);
     assert.equal(today[0].at.toISOString(), '2026-09-14T14:50:00.000Z');
-    for (const time of ['14:55:00', '15:49:59', '15:51:00', '15:54:00', '16:01:00']) {
+    for (const time of ['14:55:00', '15:49:59', '15:55:00', '15:59:00', '17:00:00']) {
       assert.equal(at(time, config).events.length, 0, time);
     }
     const event = at('15:50:00', config).events[0];
     assert.equal(event?.kind, 'end');
     assert.equal(event?.remainingMinutes, 5);
     assert.equal(event?.id, today[0].key);
-    assert.equal(at('15:50:59', config).events.length, 1);
+    assert.deepEqual(at('15:53:00', config).events.map(item => [item.id, item.remainingMinutes]), [[event?.id, 2]], 'un réveil tardif garde la même identité et le temps réel');
     assert.deepEqual(activeIds('15:54:00', config), ['a'], 'la durée scolaire reste intacte');
   }
 });

@@ -49,7 +49,7 @@ export function buildSessionReminderPlan(config: AppConfig, classes: ClassInfo[]
       const at = schoolMinuteInstant(day, end - lead, calendar.fuseau);
       if (!at || at.getTime() <= now.getTime()) continue;
       const { events } = detectSessionAlerts(config, classes, calendar, at, () => true);
-      for (const event of events.filter(event => event.kind === 'end')) {
+      for (const event of events.filter(event => event.kind === 'end' && event.minute === end - lead)) {
         const copy = sessionNotificationCopy('end', event.classIds, classes, locale, lead);
         planned.push({
           key: event.id, at,

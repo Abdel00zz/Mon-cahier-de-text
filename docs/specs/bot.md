@@ -316,6 +316,15 @@ visuel, clavier ouvert, zoom, sens d’écriture) : la bulle se place au-dessus 
 en dessous de son ancre, reste dans la marge, et se limite en hauteur. Elle
 n’impose jamais de défilement horizontal.
 
+**Sur téléphone, une feuille.** Sous 640 px de large, ou téléphone couché, le
+compagnon s’ouvre au bas de l’écran, au-dessus d’un voile. Elle se ferme par la
+croix, en la glissant vers le bas ou en touchant à côté ; ce toucher n’ouvre pas
+la classe placée dessous. Elle se pose au-dessus du clavier. Un navigateur trop
+ancien garde la bulle ancrée au robot.
+
+**Un ordre fixe.** En-tête (robot, nombre de points, croix), message avec son
+action et « Plus tard », autres points à vérifier, puis la question en bas.
+
 ---
 
 ## 12. Ce que le compagnon ne fait jamais

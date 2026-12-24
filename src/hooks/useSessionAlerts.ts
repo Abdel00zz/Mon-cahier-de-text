@@ -10,7 +10,7 @@ import { subscribe } from '../infrastructure/sync/syncBus';
 import { captureWorkspaceLease, readWorkspaceScope } from '../infrastructure/storage/accountWorkspace';
 import { readCachedLessons } from '../infrastructure/storage/notebookStorage';
 import { collectSessionDates } from '../infrastructure/printing/printMeta';
-import { showLocalNotification } from '../infrastructure/push/push';
+import { closeEndReminders, showLocalNotification } from '../infrastructure/push/push';
 import type { ClassInfo } from '../types';
 
 const claimsKey = 'session_alert_claims_v2';
@@ -76,6 +76,7 @@ export function useSessionAlerts(enabled = true) {
     let timer: number | undefined;
     const lease = captureWorkspaceLease();
     const fresh = () => !cancelled && lease();
+    if (document.visibilityState === 'visible') void closeEndReminders();
     if (!enabled) { setCurrent({ key: '', classIds: [] }); return; }
     const config = readCachedConfig();
     let classes: ClassInfo[] = [];
@@ -121,6 +122,7 @@ export function useSessionAlerts(enabled = true) {
           if (latestConfig.notificationSettings?.sessionVibration) { try { navigator.vibrate?.(event.kind === 'end' ? [160, 80, 160] : [240, 100, 240]); } catch { /* Unsupported device. */ } }
           return true;
         } else if (latestConfig.notificationSettings?.pushEnabled) {
+          if (event.kind === 'missing') await closeEndReminders();
           return showLocalNotification(title, message, event.id, url, event.kind === 'end' ? 'session-reminder' : 'missing-date', latestConfig.notificationSettings.sessionVibration ?? false, fresh, locale);
         }
         return false;

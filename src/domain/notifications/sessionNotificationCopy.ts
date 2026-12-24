@@ -29,9 +29,9 @@ export function sessionNotificationCopy(kind: 'end' | 'missing', classIds: reado
   const names = (labels.join(locale === 'ar' ? ' و' : locale === 'en' ? ' and ' : ' et ')
     || t('sessionAlert.classFallback')) + (ids.length > 2 ? t(ids.length === 3 ? 'sessionAlert.otherClass' : 'sessionAlert.otherClasses', { count: ids.length - 2 }) : '');
   return {
-    title: t(kind === 'end' ? 'sessionAlert.endSoonTitle' : 'sessionAlert.missingDateTitle'),
+    title: t(kind === 'end' ? 'sessionAlert.endSoonTitle' : 'sessionAlert.missingDateTitle', { minutes }),
     body: conciseNotificationText(kind === 'end'
-      ? t('sessionAlert.endSoonBody', { classes: names, minutes })
+      ? t('sessionAlert.endSoonBody', { classes: names })
       : t(ids.length > 1 ? 'sessionAlert.missingDateMany' : 'sessionAlert.missingDateOne', { classes: names, className: names, count: ids.length }), 180),
   };
 }

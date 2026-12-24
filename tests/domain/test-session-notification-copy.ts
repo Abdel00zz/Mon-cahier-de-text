@@ -15,7 +15,8 @@ test('FR/AR/EN copy integrates class groups and remains within phone text limits
     assert.ok(Array.from(copy.body).length <= 180);
     assert.ok(Array.from(copy.title).length <= 72);
     assert.doesNotMatch(copy.body, /\{[^}]+\}/);
-    if (kind === 'end') assert.ok(copy.body.includes('5'));
+    if (kind === 'end') assert.ok(copy.title.includes('5'), 'le temps restant se lit dès le titre');
+    assert.ok(copy.body.startsWith('\u2068'), 'la classe ouvre le texte : c’est ce qu’un écran verrouillé montre');
   }
 });
 

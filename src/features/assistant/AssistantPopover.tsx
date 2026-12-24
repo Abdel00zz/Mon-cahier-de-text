@@ -5,13 +5,14 @@ import { BloubAvatar, type BloubExpression } from '@/components/ui/BloubAvatar';
 import { companionLabels, type CompanionMessage } from './companionCopy';
 import { attachAssistantDismiss } from './assistantPopoverController';
 import { attachAssistantPlacement } from './assistantPlacement';
+import { attachAssistantSheet, opensAsSheet } from './assistantSheet';
 import { useCompanionWelcome } from './welcomeSession';
 import type { GuideReference } from '../../constants/guide/model';
 import { companionHelpCopy } from './companionHelpCopy';
 import { companionEyebrow } from './companionEyebrow';
 import { CompanionText } from './CompanionText';
 import { AssistantTips } from './AssistantTips';
-import { ChevronRight, Clock3, X, BookOpen, Search } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronRight, Search, X } from 'lucide-react';
 import { AssistantAnswers, askLabels, type AssistantWorkspace } from './AssistantAnswers';
 import { QUICK_QUESTIONS } from './companionAnswers';
 import './companion.css';
@@ -65,8 +66,9 @@ function useAssistantPopover(onClose?: () => void) {
   }, [onClose]);
 
   useLayoutEffect(() => {
-    if (open && root.current && panel.current) return attachAssistantPlacement(root.current, panel.current);
-  }, [open]);
+    if (!open || !root.current || !panel.current) return;
+    return opensAsSheet(panel.current) ? attachAssistantSheet(panel.current, close) : attachAssistantPlacement(root.current, panel.current);
+  }, [open, close]);
 
   useEffect(() => {
     if (!open || !root.current) return;
@@ -138,6 +140,7 @@ export function AssistantPopover({
       .finally(() => { if (!request.signal.aborted) { helpRequest.current = null; setHelpBusy(false); } });
   };
   const eyebrow = companionEyebrow(message.context, message.title);
+  const concerned = problemCount > 0 && message.id !== 'standby';
   const badgeVariant = problemCount === 0 || message.id === 'standby' ? 'serene' : problemCount <= 2 ? 'minor' : 'alert';
 
   return (
@@ -150,7 +153,7 @@ export function AssistantPopover({
         aria-haspopup="dialog"
         aria-controls={`${id}-panel`}
         aria-describedby={!open ? `${id}-preview` : undefined}
-        aria-label={`${open ? labels.close : labels.open} · ${message.title}${problemCount > 0 && message.id !== 'standby' ? ` · ${help.findings(new Intl.NumberFormat(locale).format(problemCount))}` : unread ? ` · ${labels.attention}` : ''}`}
+        aria-label={`${open ? labels.close : labels.open} · ${message.title}${concerned ? ` · ${help.findings(new Intl.NumberFormat(locale).format(problemCount))}` : unread ? ` · ${labels.attention}` : ''}`}
         onPointerEnter={event => { if (event.pointerType !== 'touch') setHovered(true); }}
         onPointerLeave={() => setHovered(false)}
         onPointerCancel={() => setHovered(false)}
@@ -170,7 +173,7 @@ export function AssistantPopover({
           headRoundness={headRoundness}
           autoSleepMs={autoSleepMs}
         />
-        {problemCount > 0 && message.id !== 'standby' && !open && (
+        {concerned && !open && (
           <span
             className={`assistant-trigger__badge assistant-trigger__badge--${badgeVariant}`}
             aria-hidden="true"
@@ -196,24 +199,22 @@ export function AssistantPopover({
       >
         {open && (
           <>
-            <div className="assistant-panel__header">
-              {workspace ? <form role="search" className="assistant-ask" onSubmit={event => {
-                // « Entrée » range le clavier et passe à la première réponse, sans l'ouvrir.
-                event.preventDefault();
-                (body.current?.querySelector<HTMLElement>('.assistant-list button') ?? panel.current)?.focus();
-              }}>
-                <Search size={16} aria-hidden="true" />
-                <input type="search" dir="auto" enterKeyHint="search" autoComplete="off" aria-label={ask.ask} placeholder={ask.ask}
-                  value={query} maxLength={120} onChange={event => setQuery(event.target.value)} />
-              </form> : <span />}
-              <button type="button" className="assistant-panel__close" onClick={() => close(true)} aria-label={labels.close}>
-                <X size={16} aria-hidden="true" />
+            <header className="assistant-panel__header" data-assistant-grip>
+              {asking ? <button type="button" className="assistant-panel__round assistant-forward" aria-label={help.back}
+                onClick={() => { setQuery(''); panel.current?.focus({ preventScroll: true }); }}>
+                <ArrowLeft size={18} strokeWidth={2.25} aria-hidden="true" />
+              </button> : <span className="assistant-panel__face">
+                <BloubAvatar interactive={false} size={26} color="var(--assistant-avatar)" expression={baseExpression} headRoundness={headRoundness} autoSleepMs={autoSleepMs} />
+              </span>}
+              <p className="assistant-panel__name">
+                <strong>{asking ? ask.results : help.name}</strong>
+                {!asking && <span>{concerned ? help.findings(new Intl.NumberFormat(locale).format(problemCount)) : help.calm}</span>}
+              </p>
+              <button type="button" className="assistant-panel__round" onClick={() => close(true)} aria-label={labels.close}>
+                <X size={18} strokeWidth={2.25} aria-hidden="true" />
               </button>
-            </div>
+            </header>
             <div className="assistant-panel__body" ref={body}>
-            {workspace && !asking && workspace.classes.length > 0 && <div className="assistant-chips">
-              {QUICK_QUESTIONS[locale].map(question => <button key={question} type="button" onClick={() => setQuery(question)}>{question}</button>)}
-            </div>}
             {asking && workspace ? <AssistantAnswers query={query} workspace={workspace} locale={locale} guideBusy={helpBusy}
               onGuide={openReference} onNavigate={(action, note) => { close(); workspace.navigate(action, note); }} /> : <>
               <div className="assistant-panel__message">
@@ -227,7 +228,6 @@ export function AssistantPopover({
                     <dt>{fact.label}</dt><dd>{fact.value}</dd>
                   </div>)}
                 </dl>}
-              </div>
               {(primaryAction || (onAction && message.action)) && <div className="assistant-panel__actions">
                 {primaryAction ?? (onAction && message.action && <button type="button" className="assistant-panel__action"
                   disabled={actionBusy} aria-busy={actionBusy || undefined} onClick={() => { if (!keepOpenOnAction) close(); onAction(); }}>
@@ -239,8 +239,9 @@ export function AssistantPopover({
                   onClick={() => { close(); onSecondaryAction(); }}>{secondaryActionLabel}</button>}
                 {onDismiss && dismissLabel && <button type="button" className="assistant-panel__dismiss"
                   onClick={() => { if (keepOpenOnDismiss) onDismiss(); else handleDismissAndClose(true); }}>
-                  <Clock3 size={14} aria-hidden="true" />{dismissLabel}</button>}
+                  {dismissLabel}</button>}
               </div>}
+              </div>
               {findings && findings.items.length > 0 && <section className="assistant-findings" aria-labelledby={`${id}-findings`}>
                 <h3 id={`${id}-findings`}>{help.others}</h3>
                 <ul className="assistant-list">
@@ -265,6 +266,20 @@ export function AssistantPopover({
             </>}
             {helpError && <p role="alert" className="assistant-panel__detail">{help.error}</p>}
             </div>
+            {workspace && <footer className="assistant-panel__footer">
+              {!asking && workspace.classes.length > 0 && <div className="assistant-chips">
+                {QUICK_QUESTIONS[locale].map(question => <button key={question} type="button" onClick={() => setQuery(question)}>{question}</button>)}
+              </div>}
+              <form role="search" className="assistant-ask" onSubmit={event => {
+                // « Entrée » range le clavier et passe à la première réponse, sans l'ouvrir.
+                event.preventDefault();
+                (body.current?.querySelector<HTMLElement>('.assistant-list button') ?? panel.current)?.focus();
+              }}>
+                <Search size={18} aria-hidden="true" />
+                <input type="search" dir="auto" enterKeyHint="search" autoComplete="off" aria-label={ask.ask} placeholder={ask.ask}
+                  value={query} maxLength={120} onChange={event => setQuery(event.target.value)} />
+              </form>
+            </footer>}
           </>
         )}
       </div>

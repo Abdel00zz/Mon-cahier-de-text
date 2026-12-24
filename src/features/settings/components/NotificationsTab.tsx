@@ -174,9 +174,9 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
             const result = await sendTestNotification();
             if (!fresh()) return;
             setMessage({
-                text: result.ok ? t('notifications.testSuccess')
+                text: result.ok ? t(result.remote ? 'notifications.testSuccess' : 'notifications.testLocalOnly')
                     : result.sent === 0 ? t('notifications.testNoDelivery') : t('notifications.testFailure'),
-                tone: result.ok ? 'success' : result.sent === 0 ? 'warning' : 'error',
+                tone: result.ok ? (result.remote ? 'success' : 'info') : result.sent === 0 ? 'warning' : 'error',
             });
         } catch {
             if (fresh()) setMessage({ text: t('notifications.testFailure'), tone: 'error' });
@@ -237,7 +237,7 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
                     disabled={!settings.enabled || !settings.sessionEndReminderEnabled}
                     onChange={value => patch({ sessionReminderMinutes: value, sessionReminderTimingVersion: 1 })} />
                 <Toggle label={l('Rappel si aucune date', 'تذكير إن لم يُسجَّل تاريخ', 'Reminder if no date')}
-                    hint={l('Si aucune séance n’est datée aujourd’hui, lorsque l’application est active.', 'عند غياب حصة مؤرّخة اليوم، والتطبيق مفتوح.', 'When no session is dated today and the app is active.')}
+                    hint={l('Dans l’heure qui suit la séance, application ouverte.', 'خلال الساعة التالية للحصة، والتطبيق مفتوح.', 'Within an hour of the session, with the app open.')}
                     checked={settings.missingDateReminderEnabled}
                     onChange={value => patch({ missingDateReminderEnabled: value })} disabled={!settings.enabled} icon={CalendarCheck} />
                 <SelectRow label={l('Minutes après la séance', 'الدقائق بعد الحصة', 'Minutes after the session')}

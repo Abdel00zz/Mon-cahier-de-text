@@ -23,7 +23,7 @@ export function assistantPlacement(anchor: Box, panel: Pick<Box, 'width' | 'heig
   const below = viewport.top + viewport.height - margin - (anchor.top + anchor.height + gap);
   const above = anchor.top - gap - viewport.top - margin;
   const side = below < Math.min(panel.height, 200) && above > below ? 'above' : 'below';
-  const maxHeight = Math.max(0, Math.min(560, viewport.height - margin * 2, side === 'above' ? above : below));
+  const maxHeight = Math.max(0, Math.min(620, viewport.height - margin * 2, side === 'above' ? above : below));
   const height = Math.min(panel.height, maxHeight);
   const desiredY = side === 'above' ? anchor.top - gap - height : anchor.top + anchor.height + gap;
   const y = clamp(desiredY, viewport.top + margin, Math.max(viewport.top + margin, viewport.top + viewport.height - margin - height));
