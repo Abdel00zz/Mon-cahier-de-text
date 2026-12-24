@@ -44,9 +44,6 @@
 
   /* Réserve fixe : poignée (8–32 px) puis coche (40–62 px) côté droit. */
   .editor-reading-table[data-editor-table] { --reading-handle-inset: 4.25rem; }
-  .editor-reading-table [data-row-content]:not(.editor-row-content--sortable) {
-    padding-right: max(var(--reading-cell-inset, .75rem), 2.5rem);
-  }
 
   .editor-row-check {
     position: absolute;

@@ -8,26 +8,8 @@
    le paysage gagne en largeur sans faire regrossir brutalement le texte. */
 @layer components {
   [data-editor-table] {
-    --editor-fs-chapter: 22px;
-    --editor-fs-top: 19px;
-    --editor-fs-section: 18px;
-    --editor-fs-subsection: 17px;
-    --editor-fs-subsubsection: 16px;
-    --editor-fs-item-title: 15px;
-    --editor-fs-description: 14px;
-    --editor-fs-remark: 13px;
-    --editor-fs-table-main: 12.5px;
-    --editor-fs-table-side: 11.5px;
-    --editor-fs-date: 13px;
-    --editor-fs-page: 11.5px;
-    --editor-fs-badge: 11px;
-    --editor-badge-min-width: 30px;
-    --editor-badge-padding-inline: 5px;
     --editor-badge-padding-block: 1px;
-    --editor-lesson-gap: 6px;
-    --editor-lesson-indent: 0px;
     --editor-description-indent: 6px;
-    --editor-description-padding: 8px;
   }
 
   .editor-type-chapter,
@@ -90,7 +72,6 @@
   .editor-type-description {
     font-family: var(--font-content);
     font-size: var(--editor-fs-description);
-    line-height: 1.6;
   }
   .editor-type-page {
     font-family: var(--font-content);
@@ -98,9 +79,7 @@
     line-height: 1.25;
   }
   .editor-type-badge {
-    font-family: var(--font-secondary);
     font-size: var(--editor-fs-badge) !important;
-    line-height: 1.1;
   }
   .editor-type-table-side {
     font-family: var(--font-sans);
@@ -210,12 +189,6 @@
     border-radius: 0.375rem;
     background: color-mix(in srgb, currentColor 2.5%, transparent);
     color: inherit;
-    font-family: var(--font-sans);
-    font-style: normal !important;
-    font-size: 0.95em;
-    font-weight: 600;
-    line-height: 1.35;
-    letter-spacing: -0.005em;
     text-align: start;
     text-decoration: none;
     cursor: pointer;
@@ -270,7 +243,7 @@
     .editor-document-highlight:active { transform: none; }
   }
 
-  .editor-kind-badge { min-width: 0; padding-inline: var(--editor-badge-padding-inline) !important; padding-block: var(--editor-badge-padding-block, 1px) !important; border-radius: 5px; font-weight: 650; letter-spacing: 0.01em; vertical-align: baseline; }
+  .editor-kind-badge { padding-inline: var(--editor-badge-padding-inline) !important; padding-block: var(--editor-badge-padding-block, 1px) !important; font-weight: 650; vertical-align: baseline; }
 
   .editor-lesson-row {
     gap: var(--editor-lesson-gap);
@@ -279,7 +252,6 @@
 
   .editor-item-description {
     margin-inline-start: var(--editor-description-indent);
-    padding-inline-start: var(--editor-description-padding);
   }
 
   .editor-type-item-title[dir="rtl"],
@@ -287,9 +259,6 @@
   [data-editor-table][dir="rtl"] .editor-type-item-title:not([dir="ltr"]),
   [data-editor-table][dir="rtl"] .editor-type-description:not([dir="ltr"]) {
     line-height: 1.5;
-  }
-  .editor-type-description[dir="ltr"] {
-    line-height: 1.6;
   }
 
   /* Échelle typographique strictement proportionnelle selon la hiérarchie pédagogique
@@ -303,7 +272,6 @@
      rendu) et absorbait une partie de « Grand ». */
   [data-editor-table] {
     --editor-scale: calc(max(0.875rem, calc(clamp(0.9375rem, calc(0.875rem + 0.2vw), 1rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
-    --cdt-table-cols: minmax(5rem, 17%) minmax(0, 1fr) minmax(3.5rem, 19%);
     --editor-fs-chapter: calc(var(--editor-scale) * 1.38);
     --editor-fs-top: calc(var(--editor-scale) * 1.19);
     --editor-fs-section: calc(var(--editor-scale) * 1.10);
@@ -317,7 +285,6 @@
     --editor-fs-date: calc(var(--editor-scale) * 0.88);
     --editor-fs-page: calc(var(--editor-scale) * 0.71);
     --editor-fs-badge: calc(var(--editor-scale) * 0.65);
-    --editor-badge-min-width: 0px;
     --editor-badge-padding-inline: 4px;
     --editor-lesson-gap: clamp(5px, 1vw, 10px);
     --editor-lesson-indent: clamp(0px, calc(2vw - 14px), 6px);
@@ -345,7 +312,6 @@
     [data-editor-table] {
       --cdt-table-cols: minmax(3.5rem, 12.3%) minmax(0, 1fr) minmax(3rem, 13.5%);
       --editor-description-indent: 0px;
-      --editor-description-padding: 6px;
       /* Même échelle que le téléphone (bloc tactile plus bas). */
       --editor-scale: calc(max(0.75rem, calc(clamp(0.75rem, calc(0.72rem + 0.15vmin), 0.8125rem) * var(--app-text-scale-base, 1))) * var(--app-text-density, 1));
       --editor-fs-chapter: calc(var(--editor-scale) * 1.26);
@@ -548,10 +514,6 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
   padding-block: 6px;
 }
 
-.dark .editor-free-content {
-  border-color: rgba(200, 200, 190, 0.35);
-}
-
 /* ---------------------------------------------------------------------------
    Formules (KaTeX, embarqué : aucune requête réseau, donc hors ligne inclus).
    Option retenue : une formule d'affichage plus large que sa colonne devient
@@ -594,7 +556,6 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
 .content-badge {
   min-width: 30px;
   padding: 2px 5px;
-  border-radius: 0 !important;
   /* Sigle technique en chasse fixe (JetBrains Mono) : « EXO 1 » et « EXO 11 »
      s'alignent d'une ligne à l'autre, sur toutes les surfaces. */
   font-family: var(--font-mono);
@@ -668,13 +629,7 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
 /* Feuille éditoriale : fontes embarquées et marge de date continue. */
 @media screen {
   [data-editor-table] {
-    --editor-badge-min-width: 0px;
     --editor-lesson-gap: clamp(8px, 1.5vw, 20px);
-  }
-  [data-editor-table] .editor-kind-badge {
-    min-width: 0 !important;
-    border-radius: 4px !important;
-    padding: .12rem .35rem;
   }
   html:not(.dark) [data-editor-table] .editor-type-evaluation { color: #8c2f39; }
   [data-editor-table] .editor-type-top,
@@ -688,21 +643,11 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 9999px !important;
-    font-family: var(--notebook-heading, var(--font-display, system-ui));
     font-size: 0.85rem;
-    font-weight: 650;
     line-height: 1.35;
-    letter-spacing: -0.01em;
-    padding: 0.35rem 1.15rem !important;
-    border-width: 1px !important;
-    border-style: solid !important;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 0 0 1px inset rgb(255 255 255 / 0.3);
-    transition: transform 150ms cubic-bezier(0.25, 1, 0.5, 1), box-shadow 150ms ease;
   }
   .editor-assessment-pill:hover {
     transform: translateY(-0.5px);
-    box-shadow: 0 3px 8px -1px rgb(0 0 0 / 0.08), 0 0 0 1px inset rgb(255 255 255 / 0.5);
   }
   /* Élimination TOTALE de tout cadre intérieur et respect absolu de la couleur chic */
   [data-editor-table] .editor-assessment-pill,
@@ -710,7 +655,6 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
     color: inherit !important;
   }
   [data-editor-table] .editor-assessment-pill :is(button, .editor-document-highlight) {
-    border: none !important;
     background: transparent !important;
     box-shadow: none !important;
     padding: 0 !important;
@@ -725,9 +669,6 @@ html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }
   [data-editor-table] .editor-assessment-pill button:hover {
     text-decoration: underline;
     text-underline-offset: 2px;
-  }
-  .dark .editor-assessment-pill {
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.35), 0 0 0 1px inset rgb(255 255 255 / 0.05);
   }
   [data-editor-table] :is(.editor-table-grid > :first-child, [data-session-cell='date']) {
     border-inline-end: 1px solid hsl(var(--border));

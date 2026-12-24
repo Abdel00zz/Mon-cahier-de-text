@@ -18,32 +18,22 @@
     --reg-exo-bg: 120 14% 98.6%; --reg-exo-line: 155 11% 59.6%; --reg-exo-ink: 158 24% 19.6%;
     --reg-act-bg: 262 36% 95.7%; --reg-act-line: 260 23% 66.9%; --reg-act-ink: 261 32% 27.3%;
     --reg-neutral-bg: 220 16% 96.3%; --reg-neutral-line: 217 11% 67.5%; --reg-neutral-ink: 218 13% 23.9%;
-    /* Date, note, correction et annonce. */
-    --reg-date-bg: 48 20% 95.1%; --reg-date-line: 45 15% 84.3%;
-    --reg-note-bg: 45 29% 97.3%; --reg-note-line: 45 19% 87.8%; --reg-note-edge: 214 18% 61%;
-    --reg-corr-bg: 43 28% 95.1%; --reg-corr-line: 39 14% 72.2%; --reg-corr-ink: 38 11% 14.9%;
+    /* Date, note, correction et annonce. */ --reg-corr-line: 39 14% 72.2%;
     --reg-notice-bg: 48 33% 97.1%; --reg-notice-line: 40 14% 74.5%;
     /* Encres dérivées du thème : titres et carré cerclé. */
     --reg-title-ink: hsl(var(--foreground));
-    --reg-sub-line: color-mix(in srgb, hsl(var(--foreground)) 62%, hsl(var(--card)));
     --reg-label: var(--typo-label, var(--font-mono));
   }
   .dark [data-editor-root] {
     --reg-thm-bg: 346 41% 16.1%; --reg-thm-line: 345 35% 31.2%; --reg-thm-ink: 348 59% 85.5%;
     --reg-def-bg: 218 33% 18%; --reg-def-line: 219 27% 37.6%; --reg-def-ink: 219 43% 86.9%;
     --reg-propr-bg: 220 28% 14.7%; --reg-propr-line: 217 20% 41.6%; --reg-propr-ink: 217 35% 82.5%;
-    --reg-rem-bg: 36 22% 13.1%; --reg-rem-line: 38 20% 35.1%; --reg-rem-ink: 39 42% 80.4%;
-    --reg-exo-bg: 156 18% 11%; --reg-exo-line: 158 18% 35.3%; --reg-exo-ink: 154 32% 76.3%;
+    --reg-rem-bg: 36 22% 13.1%; --reg-rem-line: 38 20% 35.1%; --reg-rem-ink: 39 42% 80.4%; --reg-exo-line: 158 18% 35.3%; --reg-exo-ink: 154 32% 76.3%;
     --reg-act-bg: 257 23% 15.3%; --reg-act-line: 258 18% 43.1%; --reg-act-ink: 261 48% 85.7%;
-    --reg-neutral-bg: 215 16% 14.5%; --reg-neutral-line: 216 11% 34.5%; --reg-neutral-ink: 215 22% 83.3%;
-    --reg-date-bg: 218 22% 15%; --reg-date-line: 218 14% 27%;
-    --reg-note-bg: 218 22% 14.5%; --reg-note-line: 218 14% 24%; --reg-note-edge: 217 20% 46%;
-    --reg-corr-bg: 36 12% 15%; --reg-corr-line: 38 12% 34%; --reg-corr-ink: 40 24% 86%;
+    --reg-neutral-bg: 215 16% 14.5%; --reg-neutral-line: 216 11% 34.5%; --reg-neutral-ink: 215 22% 83.3%; --reg-corr-line: 38 12% 34%;
     --reg-notice-bg: 218 20% 13.5%; --reg-notice-line: 218 12% 34%;
     --reg-title-ink: color-mix(in srgb, hsl(var(--foreground)) 94%, hsl(var(--card)));
-    --reg-sub-line: color-mix(in srgb, hsl(var(--foreground)) 52%, hsl(var(--card)));
     /* Le carré A ne s'allume pas : encre claire adoucie, pas de blanc. */
-    --reg-square: color-mix(in srgb, hsl(var(--foreground)) 78%, hsl(var(--card)));
   }
 
   /* ── Chapitre : encre de titre, 700, approche serrée ; le fleuron reste,
@@ -60,26 +50,7 @@
   }
 
   /* ── Section : carré d'encre pleine (rayon 4 px), titre sans soulignement ── */
-  [data-editor-root] .editor-reading-table[data-editor-table] bdi.editor-section-letter {
-    border-radius: 4px !important;
-    background: var(--reg-square, var(--reg-title-ink)) !important;
-    box-shadow: 0 1px 2px hsl(var(--foreground) / .12);
-    color: hsl(var(--card)) !important;
-    font-family: var(--reg-label);
-    font-weight: 700;
-  }
   [data-editor-root] .editor-reading-table :is(.editor-type-section, .editor-type-section [dir]:not(.katex, .katex *)) { color: var(--reg-title-ink); font-weight: 700; }
-
-  /* ── Sous-section : carré cerclé, trait de 1,25 px à l'encre moyenne ── */
-  [data-editor-root] .editor-reading-table[data-editor-table] :is(.editor-type-subsection, .editor-type-subsubsection) > bdi[dir] {
-    border: 1.25px solid var(--reg-sub-line) !important;
-    border-radius: 4px !important;
-    background: color-mix(in srgb, hsl(var(--foreground)) 3%, hsl(var(--card))) !important;
-    box-shadow: none;
-    color: var(--reg-title-ink) !important;
-    font-family: var(--reg-label);
-    font-weight: 700;
-  }
 
   /* ── Badges par rang d'autorité ─────────────────────────────────────────
      Rayon 4 px, filet de la famille, repère en Inter (style Registre) ou en
@@ -88,7 +59,6 @@
   [data-editor-root] .editor-kind-badge { --reg-bg: var(--reg-neutral-bg); --reg-line: var(--reg-neutral-line); --reg-ink: var(--reg-neutral-ink); }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-content-type] {
     justify-content: center;
-    min-width: 5.4em;
     border: 1px solid hsl(var(--reg-line)) !important;
     border-radius: 4px !important;
     background: hsl(var(--reg-bg)) !important;
@@ -116,36 +86,15 @@
     --reg-bg: var(--reg-act-bg); --reg-line: var(--reg-act-line); --reg-ink: var(--reg-act-ink);
   }
 
-  /* ── Le texte suit le rang : un théorème ou une définition s'écrit plus
-     fort, à l'encre des titres ; une remarque plus doucement. ── */
-  [data-editor-root] .editor-reading-table .editor-lesson-row:has(> .editor-kind-badge:is([data-content-type='théorème'], [data-content-type='corollaire'], [data-content-type='lemme'], [data-content-type='définition'])) .editor-type-item-title {
-    color: var(--reg-title-ink);
-    font-weight: 560;
-  }
-  [data-editor-root] .editor-reading-table .editor-lesson-row:has(> .editor-kind-badge[data-content-type='remarque']) .editor-type-item-title {
-    color: color-mix(in srgb, hsl(var(--foreground)) 74%, hsl(var(--muted-foreground)));
-    font-weight: 440;
-  }
-
   /* ── Date : étiquette de registre, rayon 5 px, filet sable ── */
   [data-editor-root] .editor-reading-table .editor-date-stamp {
-    border-color: hsl(var(--reg-date-line));
-    border-radius: 5px;
-    background: hsl(var(--reg-date-bg));
-    box-shadow: none;
     font-family: var(--reg-label);
-    letter-spacing: .02em;
   }
 
   /* ── Capsules : l'épreuve garde son reflet, avec le trait de 1,25 px de la
      maquette ; la correction prend le sable du registre. ── */
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-assessment-pill {
-    border: 1.25px solid color-mix(in srgb, var(--pill-tone) 42%, hsl(var(--card))) !important;
-  }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-assessment-pill[data-tone='slate'] {
     border: 1px solid hsl(var(--reg-corr-line)) !important;
-    background: linear-gradient(180deg, hsl(var(--card) / .5), hsl(var(--card) / 0) 58%), hsl(var(--reg-corr-bg));
-    color: hsl(var(--reg-corr-ink)) !important;
   }
 
   /* ── Séance absente : annonce dans un cadre en pointillés ── */
@@ -160,22 +109,5 @@
     border-radius: 6px;
     background: hsl(var(--reg-notice-bg));
     pointer-events: none;
-  }
-
-  /* ── Remarque : carte de registre, liseré de 2,5 px au début de lecture ── */
-  [data-editor-root] .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) .editor-type-remark {
-    border: 1px solid hsl(var(--reg-note-line));
-    border-inline-start: 2.5px solid hsl(var(--reg-note-edge));
-    border-radius: 6px;
-    background: hsl(var(--reg-note-bg));
-    box-shadow: none;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    [data-editor-root] .editor-reading-table [data-remark-cell]:hover .editor-type-remark {
-      border-color: color-mix(in srgb, hsl(var(--reg-note-edge)) 55%, hsl(var(--reg-note-line)));
-      border-inline-start-color: hsl(var(--reg-note-edge));
-      background: hsl(var(--reg-note-bg));
-      box-shadow: 0 8px 18px -14px hsl(var(--foreground) / .3);
-    }
   }
 }

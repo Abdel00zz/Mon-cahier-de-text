@@ -8,7 +8,6 @@
      il ne doit pas ouvrir le sélecteur de texte (Android) ni la loupe (iOS).
      Les zones réellement éditables (.cursor-text, contenteditable) repassent
      en sélection textuelle juste en dessous. */
-  -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
   transition: background-color 180ms ease;
@@ -127,7 +126,6 @@
   outline: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .editor-row-content--sortable, .editor-row-drag-ghost, [data-editor-sorting="true"] [data-editor-sort-row] > * { transition: none; }
   [data-editor-drop-side] > * { translate: none; }
   .editor-row-content--sortable:active, [data-editor-dragging="true"] .editor-row-content--sortable { scale: 1; }
   [data-editor-drop-side]::after, .editor-row-drag-ghost { animation: none; }
@@ -152,8 +150,6 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  right: 8px;
-  left: auto;
   width: 24px;
   height: 32px;
   display: none;
@@ -169,7 +165,6 @@
   touch-action: pan-y;
   cursor: grab;
   -webkit-touch-callout: none;
-  -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: color 160ms ease, opacity 160ms ease, transform 160ms cubic-bezier(.34, 1.4, .5, 1), background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;

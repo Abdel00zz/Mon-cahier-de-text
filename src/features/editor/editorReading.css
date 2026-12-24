@@ -3,20 +3,12 @@
 @media screen {
   .editor-reading-table[data-editor-table] {
     --reading-mute: hsl(var(--muted-foreground));
-    --reading-teal: var(--editor-accent-ink, hsl(var(--primary)));
     --reading-date: var(--editor-accent-ink, hsl(var(--primary)));
-    --reading-note: var(--editor-accent-ink, hsl(var(--primary)));
-    border-radius: 0;
-    border: 1px solid hsl(var(--border)) !important;
     padding: 0;
     --border: var(--editor-rule-hsl, 220 10% 87%);
-    background: hsl(var(--card));
-    box-shadow: none;
-    overflow: hidden;
   }
   .dark .editor-reading-table[data-editor-table] {
     --border: var(--editor-rule-hsl, 224 21% 21.5%);
-    background: hsl(var(--card));
   }
   /* Deux voix, celles du style typographique choisi : titres (display) et
      corps. Les racines arrivent déjà remappées par `typography.css`. */
@@ -50,18 +42,14 @@
   }
   /* Repères A, 1, i : chasse fixe, quelle que soit la voix des titres. */
   .editor-reading-table[data-editor-table] :is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection) > bdi[dir] {
-    font-family: var(--font-mono);
     font-style: normal;
   }
   .editor-reading-table [data-editor-table-header] {
     display: block;
-    background: hsl(var(--muted) / .55);
-    border-bottom: 1px solid hsl(var(--border));
   }
   .editor-reading-table [data-editor-table-header] .editor-type-table-side,
   .editor-reading-table [data-editor-table-header] .editor-type-table-main {
     font: 500 calc(.75rem * var(--app-text-density, 1))/1.5 var(--font-content);
-    letter-spacing: normal;
     text-transform: none;
   }
   .editor-reading-table [data-editor-table-header] .sr-only {
@@ -76,56 +64,17 @@
     white-space: normal;
   }
   .editor-reading-table [data-editor-table-header] [aria-hidden='true'] { display: none; }
-  .editor-reading-table .editor-section-letter {
-    display: inline-flex; align-items: center; justify-content: center; align-self: center;
-    min-width: 1.38rem; height: 1.38rem; padding-inline: .3rem;
-    border-radius: 0 !important;
-    border: 1.25px solid color-mix(in srgb, var(--editor-number-color, var(--reading-teal)) 55%, hsl(var(--border))) !important;
-    background: transparent !important;
-    box-shadow: 0 1px 2px hsl(var(--foreground) / .03);
-    color: var(--editor-number-color, var(--reading-teal)) !important;
-    font-family: var(--font-mono, ui-monospace, monospace);
-    font-size: .70rem; font-weight: 700; line-height: 1;
-    font-variant-numeric: tabular-nums;
+  .editor-reading-table .editor-section-letter { justify-content: center; align-self: center;
   }
-  .dark .editor-reading-table .editor-section-letter {
-    border-color: color-mix(in srgb, var(--editor-number-color, var(--reading-teal)) 50%, hsl(var(--border))) !important;
-    background: transparent !important;
-    color: var(--editor-number-color, var(--reading-teal)) !important;
-  }
-  .editor-reading-table [data-row-content] { border-radius: 0; padding: .28rem .75rem; }
+  .editor-reading-table [data-row-content] { border-radius: 0; }
   /* La poignée est physiquement à droite dans les deux sens de lecture. */
   .editor-reading-table [data-row-content].editor-row-content--sortable {
     padding-left: var(--reading-cell-inset, .75rem);
     padding-right: var(--reading-handle-inset, 2.6rem);
   }
-  .editor-reading-table :is(.editor-type-chapter, .editor-type-top) { padding-block: .18rem; }
-  .editor-reading-table .editor-lesson-row { gap: .65rem; }
   /* Plancher de lisibilité des titres d'éléments, MULTIPLIÉ par le réglage
      « Taille du texte » : « Normal » garde son rendu, les autres crans agissent. */
-  .editor-reading-table .editor-type-item-title { font-size: max(calc(.875rem * var(--app-text-density, 1)), var(--editor-fs-item-title)); }
-  .editor-reading-table .editor-item-description { font-style: normal; box-shadow: none; }
-  .editor-reading-table :is(.editor-item-description, .editor-assessment-pill) { border-radius: 0 !important; }
-  /* Pastilles de type : AÉRÉES et nettes. Avant : 5px/1px de rembourrage et un
-     coli au titre (me-1.5) — le jeton paraissait comprimé, surtout en arabe.
-     Les paddings passent par VARIABLES : la règle !important qui les consomme
-     vit dans `@layer components` (editor-surface.css), et une couche inversée
-     battrait tout !important non-layerisé — alors qu'une déclaration de
-     variable NON-layerisée (ci-dessous) gagne la cascade normale. */
-  .editor-reading-table[data-editor-table] {
-    --editor-badge-padding-inline: .35rem;
-    --editor-badge-padding-block: .12rem;
-  }
-  .editor-reading-table[data-editor-table] .editor-kind-badge {
-    margin-inline-end: .45rem;
-    border-radius: 4px !important;
-    font-weight: 550 !important;
-    font-size: var(--editor-fs-badge, 10.5px);
-    line-height: 1.4;
-    letter-spacing: .02em;
-    font-variant-numeric: tabular-nums;
-    box-shadow: none;
-  }
+  .editor-reading-table .editor-item-description { font-style: normal; }
 
   /* The three columns remain aligned, including merged sessions. Only their
      inner date and note objects receive a pill treatment. */
@@ -136,7 +85,7 @@
   .editor-reading-table [data-editor-cell='date'] > div { min-height: 44px; padding: 0; background: transparent; }
   .editor-reading-table .editor-date-value {
     display: grid; justify-items: center; gap: 2px; position: relative;
-    width: fit-content; max-width: 100%; margin: .2rem auto;
+    width: fit-content; max-width: 100%;
     font: 500 .65rem/1.2 var(--font-content); text-align: center;
     font-variant-numeric: tabular-nums;
   }
@@ -146,57 +95,30 @@
   .editor-reading-table :is([data-session-cell='remark'], [data-editor-cell='remark']) { min-width: 0; padding: .25rem; background: transparent; }
   .editor-reading-table [data-remark-cell] { min-height: 44px; padding: .25rem; border-radius: 0; }
   .editor-reading-table :is(.editor-type-remark, .editor-session-note) {
-    font-size: .8125rem; line-height: 1.4; color: var(--reading-note); padding: .32rem .5rem;
-    border-radius: 0; background: color-mix(in srgb, var(--reading-note) 8%, hsl(var(--card)));
-    border: 1px solid color-mix(in srgb, var(--reading-note) 14%, transparent);
-    transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
-  }
-  .editor-reading-table [data-remark-cell]:hover :is(.editor-type-remark, .editor-session-note) {
-    background: color-mix(in srgb, var(--reading-note) 14%, hsl(var(--card)));
-    border-color: color-mix(in srgb, var(--reading-note) 24%, transparent);
-  }
-  .editor-reading-table [data-remark-cell]:active :is(.editor-type-remark, .editor-session-note) {
-    transform: scale(0.97);
+    font-size: .8125rem;
   }
   .editor-reading-table [data-absence-session] > * { padding: .5rem .25rem; }
   
   .editor-reading-table .editor-reorder-handle { border-radius: .6rem; color: var(--reading-mute); }
   .editor-reading-table [data-editor-dragging='true'] { box-shadow: 0 10px 28px -16px hsl(var(--foreground) / .3); }
-  
-  .editor-reading-table .editor-table-grid {
-    transition: background-color 160ms ease;
-  }
   /* Survol, appui et sélection : portés par la pastille de chaque ligne de
      contenu (editorAtelier.css, editorSelection.css), pas par toute la rangée. */
 
   @media (max-width: 639px) {
-    .editor-reading-table .editor-table-grid {
-      grid-template-columns: clamp(39px, 10vw, 44px) minmax(0, 1fr) clamp(66px, 21vw, 88px);
-    }
     .editor-reading-table :is([data-session-cell='remark'], [data-editor-cell='remark'], [data-remark-cell]) { padding-inline: .1rem; }
-    .editor-reading-table :is(.editor-type-remark, .editor-session-note) { padding-inline: .25rem; }
   }
 }
 
 @media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
   .editor-reading-table[data-editor-table] {
-    --reading-cell-inset: clamp(5px, 1.4vw, 8px);
-    --reading-handle-inset: var(--reading-cell-inset);
     --editor-indent-1: 3px;
     --editor-indent-2: 6px;
     --editor-indent-3: 9px;
     --editor-lesson-indent: 0px;
     --editor-description-indent: 0px;
-    --editor-description-padding: 2px;
   }
-  .editor-reading-table [data-row-content] { padding: .28rem var(--reading-cell-inset); }
   /* Plancher téléphone : 12 px (et non 14) ; l'échelle du téléphone place
      déjà la ligne de contenu sous les titres de section. */
-  .editor-reading-table .editor-type-item-title { font-size: max(calc(.75rem * var(--app-text-density, 1)), var(--editor-fs-item-title)); }
-  .editor-reading-table :is([data-row-state~="selected"], [data-row-state~="editing"], [data-editor-pressing="true"], [data-editor-dragging="true"]) {
-    --reading-handle-inset: 44px;
-  }
-  .editor-reading-table .editor-lesson-row { gap: .3rem; }
   .editor-reading-table[data-editor-table] .editor-kind-badge { margin-inline-end: .25rem; }
   .editor-reading-table [data-editor-table-header] .editor-column-icon {
     display: block;

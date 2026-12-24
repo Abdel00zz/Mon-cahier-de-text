@@ -13,16 +13,12 @@
   .editor-reading-table .editor-session-date { display: block; }
   /* Appui : la date cède d'un rien, en ressort ; le lavis de la cellule
      (survol, pression) reste le seul fond. */
-  .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']) .editor-date-stamp {
-    transition: color 160ms ease-out, transform 220ms cubic-bezier(.22, 1, .36, 1);
-  }
   .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):active .editor-date-stamp {
     transform: scale(.96);
   }
 
   /* Séance groupée : date et note s'alignent en haut et restent visibles
      sous la barre d'outils tant que la séance défile. */
-  .editor-reading-table [data-session-group] > [data-session-cell='date'] { align-items: flex-start; }
   .editor-reading-table [data-session-group] > [data-session-cell='date'] .editor-session-date,
   .editor-reading-table [data-session-group] > [data-session-cell='remark'] .editor-type-remark {
     position: sticky;
@@ -30,13 +26,10 @@
   }
   /* L'étiquette se centre sur la première ligne de la séance (marge du bloc
      .5 rem + ligne .62 rem + demi-interligne), la note s'aligne sur son haut. */
-  .editor-reading-table [data-session-group] > [data-session-cell='date'] .editor-session-date { padding-block-start: .72rem; }
-  .editor-reading-table [data-session-group] > [data-session-cell='remark'] { padding-block-start: .75rem; }
   .editor-reading-table [data-session-group] > [data-session-cell='remark'],
   .editor-reading-table [data-session-group] > [data-session-cell='remark'] > [data-remark-cell] { justify-content: flex-start; }
 
   /* ── Colonne Contenu ──────────────────────────────────────────────────── */
-  .editor-reading-table .editor-type-item-title { color: var(--atelier-body-ink, hsl(var(--foreground))); }
   .editor-reading-table .editor-lesson-row .katex { font-size: 1.02em; }
 
   /* ── Colonne Remarques ────────────────────────────────────────────────── */
@@ -64,19 +57,6 @@
    l'abréviation l'exige, sans jamais rogner. */
 @media screen and (min-width: 768px) {
   .editor-reading-table[data-editor-table] .editor-kind-badge {
-    display: inline-table;
-    width: 4.6rem;
     text-align: center;
-  }
-  .editor-reading-table[data-editor-table] .editor-kind-badge > bdi { margin-inline-start: .3em; }
-}
-
-/* Téléphone : colonne étroite ; l'étiquette se resserre sans rogner « jj-mm ». */
-@media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
-  .editor-reading-table .editor-date-stamp {
-    padding: 3px 2px;
-    border-radius: 6px;
-    font-size: .6rem;
-    letter-spacing: -.02em;
   }
 }

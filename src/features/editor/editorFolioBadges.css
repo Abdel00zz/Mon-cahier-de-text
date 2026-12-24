@@ -6,32 +6,18 @@
 
 @media screen {
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge {
-    --badge-bg: color-mix(in oklab, var(--folio-ink-2) 13%, var(--folio-paper));
-    --badge-bg-hover: color-mix(in oklab, var(--folio-ink-2) 20%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, var(--folio-ink) 92%, var(--folio-ink-2));
     position: relative;
     isolation: isolate;
     display: inline-flex !important;
     align-items: center;
-    justify-content: center;
     gap: .18em;
     width: max-content;
     min-width: 4.8em !important;
     height: 1.56em;
-    padding-inline: .24em !important;
-    padding-block: 0 !important;
-    border: 0 !important;
-    border-color: transparent !important;
-    border-radius: 0 !important;
     outline: 0 !important;
-    background: transparent !important;
-    color: var(--badge-ink) !important;
     box-shadow: none !important;
     overflow: hidden;
-    font-family: var(--reg-label, var(--font-mono));
-    font-weight: 650 !important;
     line-height: 1 !important;
-    letter-spacing: .04em;
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1, "cv05" 1;
     font-optical-sizing: auto;
@@ -82,24 +68,14 @@
     font-weight: 650;
   }
   .editor-kind-badge > .editor-badge-num {
-    margin-inline-start: 0 !important;
-    font-weight: 600;
-    letter-spacing: 0;
-    font-variant-numeric: tabular-nums;
     opacity: .84;
   }
 
   /* Écrans haute densité (2x Retina / 3x mobile) : graisse finement calibrée
      pour une netteté chirurgicale sans empâtement. */
   @media (min-resolution: 2dppx) {
-    [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge {
-      font-weight: 600 !important;
-    }
     .editor-kind-badge > .editor-badge-code {
       font-weight: 600;
-    }
-    .editor-kind-badge > .editor-badge-num {
-      font-weight: 560;
     }
   }
 
@@ -107,84 +83,68 @@
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='theorem'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-thm-ink)) 14%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-thm-ink)) 21%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-thm-ink)) 92%, var(--folio-ink));
   }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='definition'] {
     --badge-bg: var(--folio-ink-fill);
     --badge-bg-hover: color-mix(in oklab, var(--folio-ink-fill) 88%, var(--folio-navy));
-    --badge-ink: var(--folio-paper);
   }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='property'] {
     --badge-bg: color-mix(in oklab, var(--folio-navy) 13%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, var(--folio-navy) 20%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, var(--folio-navy) 92%, var(--folio-ink));
   }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='remark'] {
     --badge-bg: color-mix(in oklab, var(--folio-gold) 19%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, var(--folio-gold) 27%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, var(--folio-bronze) 88%, var(--folio-ink));
   }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='activity'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-act-ink)) 13%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-act-ink)) 20%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-act-ink)) 90%, var(--folio-ink));
   }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='practice'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-exo-ink)) 14%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-exo-ink)) 21%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-exo-ink)) 92%, var(--folio-ink));
   }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='example'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-exo-ink)) 10%, var(--folio-paper-2));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-exo-ink)) 16%, var(--folio-paper-2));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-exo-ink)) 84%, var(--folio-ink));
   }
   [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='method'] {
     --badge-bg: color-mix(in oklab, var(--folio-ink-2) 13%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, var(--folio-ink-2) 20%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, var(--folio-ink) 92%, var(--folio-ink-2));
   }
 
   /* ── Mode sombre : surfaces veloutées désaturées, encres lumineuses (AA) ── */
   .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='theorem'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-thm-ink)) 20%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-thm-ink)) 28%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-thm-ink)) 88%, var(--folio-ink));
   }
   .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='definition'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-def-ink)) 24%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-def-ink)) 32%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-def-ink)) 92%, var(--folio-ink));
   }
   .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='property'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-propr-ink)) 20%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-propr-ink)) 28%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-propr-ink)) 88%, var(--folio-ink));
   }
   .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='remark'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-rem-ink)) 20%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-rem-ink)) 28%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-rem-ink)) 90%, var(--folio-ink));
   }
   .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='activity'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-act-ink)) 20%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-act-ink)) 28%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-act-ink)) 88%, var(--folio-ink));
   }
   .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='practice'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-exo-ink)) 21%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-exo-ink)) 29%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-exo-ink)) 90%, var(--folio-ink));
   }
   .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='example'] {
     --badge-bg: color-mix(in oklab, hsl(var(--reg-exo-ink)) 15%, var(--folio-paper-2));
     --badge-bg-hover: color-mix(in oklab, hsl(var(--reg-exo-ink)) 22%, var(--folio-paper-2));
-    --badge-ink: color-mix(in oklab, hsl(var(--reg-exo-ink)) 86%, var(--folio-ink));
   }
   .dark [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge[data-badge-rank='method'] {
     --badge-bg: color-mix(in oklab, var(--folio-ink-2) 22%, var(--folio-paper));
     --badge-bg-hover: color-mix(in oklab, var(--folio-ink-2) 30%, var(--folio-paper));
-    --badge-ink: color-mix(in oklab, var(--folio-ink) 92%, var(--folio-ink-2));
   }
 
   /* ── Harmonie texte ↔ badge : hiérarchie visuelle graduée par rang ──────── */
@@ -217,29 +177,15 @@
 
   /* ── Compacité : tout est en `em` de `--editor-fs-badge`, donc le cartouche suit
      automatiquement le profil d'écran (téléphone, tablette, portable, bureau). ── */
-  @container editor-sheet (inline-size <= 820px) {
-    .editor-kind-badge {
-      min-width: 4.5em !important;
-      padding-inline: .22em !important;
-    }
-  }
   @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
     [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge {
       min-width: 4em !important;
       height: 1.5em;
-      padding-inline: .22em !important;
-      padding-block: 0 !important;
-      letter-spacing: .035em;
     }
   }
 
   /* ── Contrastes forcés (WCAG) : repli natif net, coins droits ───────────── */
   @media (forced-colors: active) {
-    [data-editor-root] .editor-reading-table[data-editor-table] .editor-kind-badge {
-      border: 1px solid CanvasText !important;
-      background: Canvas !important;
-      color: CanvasText !important;
-    }
     .editor-kind-badge > .editor-badge-frame {
       display: none;
     }

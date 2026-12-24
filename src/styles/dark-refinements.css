@@ -29,9 +29,6 @@
 .dark [data-editor-table] :is(.border-b, .border-t, .border-e, .border-s, .border-y, .border-x, .border) {
   border-color: var(--dark-rule-soft);
 }
-.dark [data-editor-table] :is(.editor-table-grid > :first-child, [data-session-cell='date']) {
-  border-inline-end-color: var(--dark-rule-strong);
-}
 .dark [data-editor-table] .editor-table-grid > :not(:last-child) { border-inline-end-color: var(--dark-rule); }
 .dark [data-editor-table] [data-editor-table-header] {
   background: hsl(var(--dark-raised-hsl));
@@ -80,7 +77,6 @@
 .dark :is(input, textarea, select):not([type='checkbox']):not([type='radio']):not([type='range']) {
   border-color: hsl(var(--input));
 }
-.dark :is(input, textarea):focus-visible { border-color: hsl(var(--ring)); }
 
 /* ── Barres de défilement discrètes sur fond sombre ──────────────────── */
 .dark *::-webkit-scrollbar-thumb { background: hsl(var(--muted-foreground) / .32); background-clip: padding-box; }

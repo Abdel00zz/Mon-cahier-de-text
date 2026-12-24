@@ -7,28 +7,17 @@
 @media screen {
   /* Rayon et filets du tableau. */
   [data-editor-root] {
-    --airy-radius: 20px;
-    --airy-edge: hsl(var(--border) / .75);
     /* Filet de l'atelier : l'encre à 8 % sur la carte, opaque (aucun
        assombrissement là où deux traits se croisent). */
     --airy-rule: color-mix(in srgb, hsl(var(--foreground)) 8%, hsl(var(--card)));
   }
   .dark [data-editor-root] {
-    --airy-edge: var(--dark-rule, hsl(var(--border)));
     --airy-rule: var(--dark-rule-soft, hsl(var(--border) / .8));
   }
   .editor-reading-table[data-editor-table] {
     --reading-cell-inset: 1.5rem;
-    border: 1px solid var(--airy-edge) !important;
-    border-radius: var(--airy-radius);
     /* clip et non hidden : hidden ferait du tableau un conteneur de défilement
        et empêcherait les tuiles collantes des séances longues. */
-    overflow: clip;
-    box-shadow: 0 2px 10px -2px hsl(var(--foreground) / .04), 0 20px 50px -24px hsl(var(--foreground) / .1);
-  }
-  .dark .editor-reading-table[data-editor-table] {
-    border-color: var(--airy-edge) !important;
-    box-shadow: 0 1px 0 hsl(var(--foreground) / .03) inset, 0 16px 36px -24px hsl(var(--background) / .9);
   }
 
   /* La barre haute en verre et l'écart qui la sépare du tableau vivent
@@ -37,7 +26,6 @@
   /* En-tête de colonnes : étiquettes discrètes, sans fond. */
   .editor-reading-table [data-editor-table-header] {
     background: transparent;
-    border-bottom: 1px solid var(--airy-rule);
   }
   .dark .editor-reading-table[data-editor-table] [data-editor-table-header] {
     background: transparent;
@@ -64,7 +52,6 @@
     grid-column: 2 / 3;
     inset-block: 0 -1px;
     inset-inline: -1px 0;
-    border-inline: 1px solid var(--airy-rule);
     pointer-events: none;
   }
   .editor-reading-table .editor-table-grid > :not(:last-child):not([class*='border-e-alert']):not([class*='border-e-primary']) {
@@ -73,38 +60,11 @@
 
   /* Rythme vertical de l'atelier : .62 rem au-dessus et au-dessous de chaque
      ligne (les blocs de séance et les titres ajoutent le leur, editorAtelier.css). */
-  .editor-reading-table [data-row-content] { padding-block: .62rem; }
   .editor-reading-table [data-row-content]:not(.editor-row-content--sortable) { padding-inline: var(--reading-cell-inset); }
   .editor-reading-table :is(.editor-type-chapter, .editor-type-top) { padding-block: .5rem; }
   .editor-reading-table .editor-lesson-row { gap: .75rem; }
-
-  /* Cadres de description : plus de marge intérieure, interligne ample,
-     rayon doux des deux côtés (le filet de famille épouse la courbe) et
-     filet allégé. */
-  .editor-reading-table .editor-item-description {
-    margin-block: .5rem .25rem;
-    padding: .75rem 1rem;
-    line-height: 1.75;
-    border-color: color-mix(in srgb, var(--frame-tone) 16%, hsl(var(--border) / .6));
-    border-radius: 12px !important;
-  }
-
-  /* Remarques : même douceur que les cadres. */
-  .editor-reading-table :is(.editor-type-remark, .editor-session-note) { border-radius: 8px; padding: .4rem .6rem; }
-
-  /* Téléphone : plus d'espace au contenu, colonne des remarques resserrée. */
-  @media (max-width: 639px) {
-    [data-editor-root] { --airy-radius: 16px; }
-    .editor-reading-table .editor-table-grid {
-      grid-template-columns: clamp(39px, 10vw, 44px) minmax(0, 1fr) clamp(58px, 16vw, 72px);
-    }
-    /* Cadre de description : rayon 10 = rayon de la pastille (13) moins son
-       retrait ; texte de 11,5 px à l'interligne 1,6. */
-    .editor-reading-table .editor-item-description { margin-block: .375rem .125rem; padding: .5rem .625rem; line-height: 1.6; border-radius: 10px !important; }
-  }
 }
 
 @media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
   .editor-reading-table[data-editor-table] { --reading-cell-inset: clamp(8px, 2.6vw, 12px); }
-  .editor-reading-table [data-row-content] { padding-block: .4rem; }
 }

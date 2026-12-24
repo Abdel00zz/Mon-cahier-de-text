@@ -7,9 +7,6 @@
   .editor-reading-table[data-editor-table] {
     --ease-out-soft: cubic-bezier(.22, 1, .36, 1);
     --refine-fast: 160ms;
-    --refine-tone-rule: 1px;
-    --editor-badge-padding-inline: .5rem;
-    --editor-badge-padding-block: .2rem;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -19,27 +16,6 @@
   .editor-reading-table :is(.editor-type-item-title, .editor-type-description, .editor-item-description, .editor-type-remark, .editor-session-note) {
     text-wrap: pretty;
     hanging-punctuation: first;
-  }
-
-  /* ── Pastilles de nature (EXO, DÉF, PROPR…) ─────────────────────────────
-     Micro-étiquette de l'atelier : un lavis et un filet fin de la couleur de
-     la famille, rayon 7 px, chasse fixe (JetBrains Mono) légèrement espacée :
-     « EXO 1 » et « EXO 11 » s'alignent. Dessin symétrique (LTR et RTL). */
-  .editor-reading-table[data-editor-table] .editor-kind-badge {
-    position: relative;
-    gap: 0;
-    align-items: baseline;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent) !important;
-    border-radius: 7px !important;
-    background: color-mix(in srgb, currentColor 8%, hsl(var(--card))) !important;
-    box-shadow: none !important;
-    font-family: var(--font-mono);
-    font-size: max(.625rem, var(--editor-fs-badge, 10.5px)) !important;
-    font-weight: 600 !important;
-    letter-spacing: .05em;
-    line-height: 1.4 !important;
-    padding-inline: var(--editor-badge-padding-inline) !important;
-    transition: background-color var(--refine-fast) var(--ease-out-soft), box-shadow var(--refine-fast) var(--ease-out-soft);
   }
   /* Le sigle reste LTR ; dans une ligne arabe, l'espace vers le titre passe à gauche. */
   .editor-reading-table[data-editor-table] .editor-lesson-row[dir='rtl'] > .editor-kind-badge {
@@ -54,11 +30,6 @@
     letter-spacing: 0;
     font-variant-numeric: tabular-nums;
   }
-  .editor-reading-table .editor-table-grid:hover .editor-kind-badge,
-  .editor-reading-table [data-row-state~='selected'] .editor-kind-badge {
-    background: color-mix(in srgb, currentColor 12%, hsl(var(--card))) !important;
-    border-color: color-mix(in srgb, currentColor 26%, transparent) !important;
-  }
 
   /* ── Date : étiquette « jj-mm » de l'atelier ─────────────────────────────
      Un jeton arrondi (10 px), fond carte à peine teinté, filet fin, chiffres
@@ -69,30 +40,11 @@
     align-items: center;
     justify-content: center;
     max-width: 100%;
-    padding: .38rem .78rem;
-    border: 1px solid color-mix(in srgb, hsl(var(--foreground)) 11%, transparent);
-    border-radius: 10px;
-    background: color-mix(in srgb, hsl(var(--primary)) 4%, hsl(var(--card)));
-    box-shadow: 0 1px 2px hsl(var(--foreground) / .04), inset 0 1px 0 hsl(var(--card) / .6);
-    color: var(--reading-date);
-    font-family: var(--font-mono);
-    font-size: .84rem;
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: .05em;
-    font-variant-numeric: tabular-nums lining-nums;
     white-space: nowrap;
-    transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out, box-shadow 160ms ease-out;
   }
   .editor-reading-table .editor-date-year { display: none; }
   .editor-reading-table .text-alert-strong .editor-date-stamp {
     --reading-date: hsl(var(--alert, 0 70% 45%));
-    border-color: hsl(var(--alert, 0 70% 45%) / .3);
-    background: color-mix(in srgb, hsl(var(--alert, 0 70% 45%)) 6%, hsl(var(--card)));
-  }
-  .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):hover .editor-date-stamp {
-    border-color: color-mix(in srgb, var(--reading-date) 32%, transparent);
-    box-shadow: 0 6px 16px -10px color-mix(in srgb, var(--reading-date) 50%, transparent);
   }
   .editor-reading-table .editor-date-join {
     margin-block: .15rem; color: hsl(var(--muted-foreground)); font-size: .58rem; text-transform: lowercase; letter-spacing: .02em;
@@ -100,32 +52,13 @@
 
   /* ── Cadres de description : filet de famille, sans boîte lourde ─────────── */
   .editor-reading-table .editor-item-description {
-    border: var(--refine-tone-rule) solid color-mix(in srgb, var(--frame-tone) 22%, hsl(var(--border) / .7));
-    border-inline-start: 2px solid color-mix(in srgb, var(--frame-tone) 62%, transparent);
     /* Rayon doux des deux côtés : le filet de famille épouse la courbe comme
        un signet, en LTR comme en RTL. Lumière d'en haut, à peine. */
-    border-radius: 12px !important;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--frame-tone) 4.5%, hsl(var(--card))), color-mix(in srgb, var(--frame-tone) 2%, hsl(var(--card))));
-    box-shadow: inset 0 1px 0 hsl(var(--card) / .7), 0 6px 18px -16px color-mix(in srgb, var(--frame-tone) 45%, transparent);
     transition: background-color var(--refine-fast) var(--ease-out-soft), border-color var(--refine-fast) var(--ease-out-soft);
-  }
-  .dark .editor-reading-table .editor-item-description {
-    border-color: color-mix(in srgb, var(--frame-tone) 16%, hsl(var(--border) / .5));
-    border-inline-start-color: color-mix(in srgb, var(--frame-tone) 55%, transparent);
-    background: linear-gradient(180deg, color-mix(in srgb, var(--frame-tone) 6%, hsl(var(--card))), color-mix(in srgb, var(--frame-tone) 3%, hsl(var(--card))));
-    box-shadow: inset 0 1px 0 hsl(var(--foreground) / .03);
   }
   .editor-reading-table .editor-table-grid:hover .editor-item-description {
     background: color-mix(in srgb, var(--frame-tone) 5%, hsl(var(--card)));
     border-inline-start-color: var(--frame-tone);
-  }
-
-  /* ── Remarques : note marginale, même grammaire que les cadres ───────────── */
-  .editor-reading-table :is(.editor-type-remark, .editor-session-note) {
-    border-radius: 4px;
-    border: var(--refine-tone-rule) solid color-mix(in srgb, var(--reading-note) 18%, transparent);
-    background: color-mix(in srgb, var(--reading-note) 6%, hsl(var(--card)));
-    transition: background-color var(--refine-fast) var(--ease-out-soft), border-color var(--refine-fast) var(--ease-out-soft), transform var(--refine-fast) var(--ease-out-soft);
   }
 
   /* ── Rangées : retour d'état doux, jamais un saut ────────────────────────── */
@@ -144,26 +77,18 @@
     border-radius: 9999px !important;
     padding-block: .625rem !important;
     padding-inline: 1.75rem !important;
-    border: 1px solid color-mix(in srgb, var(--pill-tone) 24%, transparent) !important;
     /* Reflet nacré sur la moitié haute, comme une capsule de verre teinté. */
-    background:
-      linear-gradient(180deg, hsl(var(--card) / .6), hsl(var(--card) / 0) 58%),
-      linear-gradient(180deg, color-mix(in srgb, var(--pill-tone) 5%, hsl(var(--card))), color-mix(in srgb, var(--pill-tone) 10%, hsl(var(--card))));
     color: color-mix(in srgb, var(--pill-tone) 80%, hsl(var(--foreground))) !important;
-    box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--pill-tone) 60%, transparent), inset 0 1px 0 hsl(var(--card) / .7);
     font-weight: 600;
     letter-spacing: .005em;
     transition: border-color 200ms var(--ease-out-soft), box-shadow 240ms var(--ease-out-soft), transform 260ms var(--ease-out-soft);
   }
   .editor-reading-table[data-editor-table] .editor-assessment-pill[data-tone='slate'] {
     font-weight: 500;
-    box-shadow: 0 8px 20px -16px color-mix(in srgb, var(--pill-tone) 45%, transparent), inset 0 1px 0 hsl(var(--card) / .7);
   }
   @media (hover: hover) {
     .editor-reading-table[data-editor-table] .editor-assessment-pill:hover {
       transform: translateY(-2px);
-      border-color: color-mix(in srgb, var(--pill-tone) 40%, transparent) !important;
-      box-shadow: 0 14px 28px -16px color-mix(in srgb, var(--pill-tone) 70%, transparent), inset 0 1px 0 hsl(var(--card) / .7);
     }
   }
   /* Téléphone : la pastille tient sur une ligne autant que possible —
@@ -179,12 +104,7 @@
   }
   .editor-reading-table[data-editor-table] .editor-assessment-pill:active { transform: translateY(0) scale(.97); }
   .dark .editor-reading-table[data-editor-table] .editor-assessment-pill {
-    background:
-      linear-gradient(180deg, hsl(var(--foreground) / .06), hsl(var(--foreground) / 0) 58%),
-      linear-gradient(180deg, color-mix(in srgb, var(--pill-tone) 9%, hsl(var(--card))), color-mix(in srgb, var(--pill-tone) 15%, hsl(var(--card))));
-    border-color: color-mix(in srgb, var(--pill-tone) 34%, transparent) !important;
     color: color-mix(in srgb, var(--pill-tone) 88%, hsl(var(--foreground))) !important;
-    box-shadow: 0 10px 24px -16px hsl(var(--background) / .9), inset 0 1px 0 hsl(var(--foreground) / .05);
   }
 
   /* Suite d'un chapitre repris (X début, Y, X suite) : simple mention discrète. */

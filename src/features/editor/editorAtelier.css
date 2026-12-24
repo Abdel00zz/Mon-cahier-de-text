@@ -8,13 +8,9 @@
 
 @media screen {
   [data-editor-root] {
-    --atelier-hairline: color-mix(in srgb, hsl(var(--foreground)) 8%, hsl(var(--card)));
-    --atelier-row-radius: 13px;
-    --atelier-row-inset: .16rem .4rem;
     /* Courbe d'arrivée douce, sans rebond : rien de brusque. */
     --atelier-spring: cubic-bezier(.22, 1, .36, 1);
     /* Encre du texte courant : un cran plus douce que celle des titres. */
-    --atelier-body-ink: color-mix(in srgb, hsl(var(--foreground)) 70%, hsl(var(--muted-foreground)));
   }
 
   /* ── Barre d'outils : annuler et rétablir en un seul bloc (le verre de la
@@ -26,14 +22,6 @@
     background: color-mix(in srgb, hsl(var(--foreground)) 4%, transparent);
     box-shadow: inset 0 0 0 1px hsl(var(--foreground) / .05);
   }
-
-  /* ── Filets : limites de séance à l'encre pâle, pointillés internes à peine visibles ── */
-  .editor-reading-table :is(.editor-table-grid, [data-session-group], [data-row-content])[class*='border-t-border'] { border-top-color: var(--atelier-hairline); }
-  .editor-reading-table :is(.editor-table-grid, [data-session-group], [data-row-content])[class*='border-b-border'] { border-bottom-color: var(--atelier-hairline); }
-  /* Sélecteurs renforcés : ils doivent primer sur les filets du mode sombre
-     (dark-refinements.css). */
-  .editor-reading-table[data-editor-table] [data-session-cell][data-session-row-divider]:not([class*='border-b-primary'], [class*='border-b-alert']) { border-bottom-color: hsl(var(--foreground) / .1); }
-  .dark .editor-reading-table[data-editor-table] [data-session-cell][data-session-row-divider]:not([class*='border-b-primary'], [class*='border-b-alert']) { border-bottom-color: hsl(var(--foreground) / .09); }
   /* Ligne sélectionnée non datée : la pastille suffit, aucun filet ne
      traverse plus les cellules date et remarque. */
   .editor-reading-table[data-editor-table] [data-row-state~='selected'] > [class*='border-b-primary'] { border-bottom-color: transparent; }
@@ -57,10 +45,8 @@
   .editor-reading-table [data-row-content]::before {
     content: '';
     position: absolute;
-    inset: var(--atelier-row-inset);
     z-index: -1;
     border: 1px solid transparent;
-    border-radius: var(--atelier-row-radius);
     pointer-events: none;
     transition: background-color 200ms var(--atelier-spring), border-color 200ms var(--atelier-spring), box-shadow 240ms var(--atelier-spring), transform 260ms var(--atelier-spring);
   }
@@ -107,18 +93,6 @@
   .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):not([class*='bg-warning']):is(:hover, :active),
   .editor-reading-table [data-remark-cell]:is(:hover, :active) { background-color: transparent; }
 
-  /* ── Rythme vertical de la maquette ──────────────────────────────────────
-     Texte à l'interligne « relaxed » (1,625) ; une séance s'ouvre et se ferme
-     sur .5 rem ; une section prend 1 rem d'air au-dessus d'elle, une
-     sous-section .5 rem. Cet air reste HORS de la pastille de la ligne. */
-  .editor-reading-table .editor-type-item-title { line-height: 1.55; }
-  .editor-reading-table [data-session-group] > [data-session-cell='date'] + [data-session-cell='content'] { padding-block-start: .5rem; }
-  .editor-reading-table [data-session-group] > [data-session-cell='content']:not(:has(~ [data-session-cell='content'])) { padding-block-end: .5rem; }
-  .editor-reading-table [data-row-content]:has(.editor-type-section) { padding-block-start: calc(.62rem + 1rem); }
-  .editor-reading-table [data-row-content]:has(.editor-type-subsection) { padding-block-start: calc(.62rem + .5rem); }
-  .editor-reading-table [data-row-content]:has(.editor-type-section)::before { inset-block-start: calc(.16rem + 1rem); }
-  .editor-reading-table [data-row-content]:has(.editor-type-subsection)::before { inset-block-start: calc(.16rem + .5rem); }
-
   /* Style « Atelier » : Fraunces (500-600, -0,02 em) pour les chapitres et
      les pastilles d'épreuve seulement ; sections, sous-sections et lignes de
      contenu se lisent en Plus Jakarta Sans, comme dans la maquette. */
@@ -142,76 +116,15 @@
      page s'ouvre comme un livre. Dessiné en dégradés, aucun glyphe ajouté. */
   .editor-reading-table .editor-type-chapter { flex-direction: column; }
   .editor-reading-table .editor-type-chapter::after {
-    content: '';
     width: min(8rem, 42%);
     height: 9px;
     margin-block-start: .55rem;
-    background:
-      radial-gradient(circle, color-mix(in srgb, currentColor 60%, transparent) 0 2.1px, transparent 2.7px) center / 9px 9px no-repeat,
-      linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 34%, transparent) 30%, transparent 44%, transparent 56%, color-mix(in srgb, currentColor 34%, transparent) 70%, transparent) center / 100% 1px no-repeat;
     pointer-events: none;
   }
 
-  /* ── Repères de section : A plein et sculpté, 1 et i au trait ───────────── */
-  .editor-reading-table[data-editor-table] .editor-type-section { gap: .7rem !important; }
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-section-letter {
-    min-width: 1.75rem;
-    height: 1.75rem;
-    padding-inline: .35rem;
-    border: 0 !important;
-    border-radius: 8px !important;
-    background: linear-gradient(145deg, color-mix(in srgb, var(--editor-number-color) 86%, hsl(var(--card))), var(--editor-number-color)) !important;
-    box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--editor-number-color) 55%, transparent), inset 0 1px 0 hsl(var(--card) / .2);
-    color: hsl(var(--card)) !important;
-    font-size: .78rem;
-    font-weight: 600;
-    letter-spacing: 0;
-  }
-  [data-editor-root] .editor-reading-table[data-editor-table] :is(.editor-type-subsection, .editor-type-subsubsection) > bdi {
-    min-width: 1.45rem;
-    height: 1.45rem;
-    padding-inline: .3rem;
-    border: 1.25px solid color-mix(in srgb, var(--editor-number-color) 24%, hsl(var(--card))) !important;
-    border-radius: 7px !important;
-    background: hsl(var(--card)) !important;
-    box-shadow: 0 1px 2px hsl(var(--foreground) / .04);
-    font-size: .7rem;
-    font-weight: 600;
-  }
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-type-subsubsection > bdi {
-    min-width: 1.3rem;
-    height: 1.3rem;
-    border-radius: 6px !important;
-  }
-
   /* ── Remarques : la note est une carte posée en marge ─────────────────── */
-  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) {
-    padding: .5rem .7rem;
-    border: 1px solid hsl(var(--primary) / .14);
-    border-radius: 12px;
-    background: linear-gradient(160deg, hsl(var(--card)), color-mix(in srgb, hsl(var(--primary)) 5%, hsl(var(--card))));
-    box-shadow: 0 6px 18px -14px hsl(var(--primary) / .45);
-    color: var(--reading-note);
-    font-weight: 500;
-    line-height: 1.7;
-    transition: border-color 200ms var(--atelier-spring), box-shadow 240ms var(--atelier-spring), transform 260ms var(--atelier-spring);
-  }
-  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) .editor-session-note {
-    padding: .3rem .6rem;
-    border-radius: 9px;
-    color: hsl(var(--muted-foreground));
-    line-height: 1.5;
-  }
-  .dark .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) {
-    border-color: hsl(var(--primary) / .22);
-    background: linear-gradient(160deg, color-mix(in srgb, hsl(var(--foreground)) 3%, hsl(var(--card))), color-mix(in srgb, hsl(var(--primary)) 9%, hsl(var(--card))));
-    box-shadow: 0 8px 20px -14px hsl(var(--background) / .9);
-  }
   @media (hover: hover) and (pointer: fine) {
     .editor-reading-table [data-remark-cell]:hover :is(.editor-type-remark, .editor-session-note) {
-      border-color: hsl(var(--primary) / .26);
-      background: linear-gradient(160deg, hsl(var(--card)), color-mix(in srgb, hsl(var(--primary)) 7%, hsl(var(--card))));
-      box-shadow: 0 12px 24px -14px hsl(var(--primary) / .5);
       transform: translateY(-1.5px);
     }
   }
@@ -229,35 +142,7 @@
 
 /* Téléphone : pastilles plus serrées, notes compactes dans la colonne étroite. */
 @media screen and (max-width: 767px), screen and (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
-  [data-editor-root] {
-    --atelier-row-radius: 10px;
-    --atelier-row-inset: .1rem .15rem;
-  }
-  /* Repères à l'échelle du texte de 12 px : carré A de 20 px (rayon 6),
-     sous-section de 18 px (rayon 5). */
-  [data-editor-root] .editor-reading-table[data-editor-table] .editor-section-letter { min-width: 1.25rem; height: 1.25rem; padding-inline: .25rem; border-radius: 6px !important; font-size: .625rem; }
-  [data-editor-root] .editor-reading-table[data-editor-table] :is(.editor-type-subsection, .editor-type-subsubsection) > bdi { min-width: 1.125rem; height: 1.125rem; padding-inline: .2rem; border-radius: 5px !important; font-size: .6rem; }
-  .editor-reading-table[data-editor-table] .editor-type-section { gap: .45rem !important; }
-  /* Rythme vertical resserré : l'air d'une section passe de 1 rem à
-     .625 rem, celui d'une sous-section de .5 à .375 rem, toujours hors de la
-     pastille de la ligne. */
-  .editor-reading-table [data-row-content]:has(.editor-type-section) { padding-block-start: calc(.4rem + .625rem); }
-  .editor-reading-table [data-row-content]:has(.editor-type-subsection) { padding-block-start: calc(.4rem + .375rem); }
-  .editor-reading-table [data-row-content]:has(.editor-type-section)::before { inset-block-start: calc(.1rem + .625rem); }
-  .editor-reading-table [data-row-content]:has(.editor-type-subsection)::before { inset-block-start: calc(.1rem + .375rem); }
-  .editor-reading-table .editor-type-item-title { line-height: 1.5; }
-  /* Le bloc qui porte la ligne gardait 16 px / 24 px : son interligne
-     s'imposait à chaque ligne du texte de 12 px (24 px au lieu de 18). */
-  .editor-reading-table .editor-lesson-row.editor-table-content {
-    font-size: max(calc(.75rem * var(--app-text-density, 1)), var(--editor-fs-item-title));
-    line-height: 1.5;
-  }
   /* Chapitre : interligne serré, marges réduites, fleuron plus court. */
-  .editor-reading-table .editor-type-chapter { margin-block: .25rem; line-height: 1.3; }
+  .editor-reading-table .editor-type-chapter { line-height: 1.3; }
   .editor-reading-table .editor-type-chapter::after { width: min(5rem, 36%); margin-block-start: .4rem; }
-  .editor-reading-table :is([data-editor-cell='remark'], [data-session-cell='remark']) :is(.editor-type-remark, .editor-session-note) {
-    padding: .3rem .35rem;
-    border-radius: 8px;
-    line-height: 1.45;
-  }
 }

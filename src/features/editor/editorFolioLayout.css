@@ -111,7 +111,6 @@
     [data-editor-root] .editor-reading-table .editor-type-section > span,
     [data-editor-root] .editor-reading-table .editor-type-section > span [dir]:not(.katex, .katex *) {
       font-size: calc(var(--editor-scale) * 1.375);
-      font-weight: 700;
       line-height: 1.3;
       letter-spacing: -.005em;
     }
@@ -186,8 +185,6 @@
   /* ── 13. Requêtes de conteneur : adaptation au bloc réel du tableau ──────── */
   @container editor-sheet (inline-size <= 820px) {
     .editor-table-grid { --folio-i0: 18px; --folio-i1: 30px; --folio-i2: 44px; }
-    .editor-type-chapter { padding-block: 1.25rem .7rem; }
-    .editor-assessment-pill { padding-inline: 1.15rem !important; }
   }
 
   /* ── 14. Téléphone : cible tactile Date >= 44 px (Loi de Fitts) & compacité ─ */

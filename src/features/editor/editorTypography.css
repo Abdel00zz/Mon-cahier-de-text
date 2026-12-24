@@ -37,15 +37,11 @@
   [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content) :is(strong, b):not(.katex, .katex *) { font-weight: 600; }
   [data-editor-table] :is(.editor-type-description, .editor-item-description, .editor-free-content) :is(em, i, .italic):not(.katex, .katex *) { font-style: italic; }
   [data-editor-table] :is(.editor-type-remark, .editor-session-note) {
-    font-size: var(--editor-fs-remark);
-    line-height: 1.6;
     word-break: normal;
     overflow-wrap: anywhere;
   }
   /* Lignes de contenu : graisse 500, plus fine que les titres de section. */
-  [data-editor-table] .editor-type-item-title { font-family: var(--notebook-heading); font-weight: 500; letter-spacing: -0.005em; line-height: 1.6; }
-  [data-editor-table] .editor-type-description { line-height: 1.65; }
-  [data-editor-table] .editor-date-value { font-weight: 550; }
+  [data-editor-table] .editor-type-item-title { letter-spacing: -0.005em; }
   /* Repères techniques en chasse fixe : sigles DÉF, EXO… et pages du manuel. */
   [data-editor-table] :is(.editor-kind-badge, .editor-type-badge, .editor-type-page) {
     font-family: var(--font-mono);

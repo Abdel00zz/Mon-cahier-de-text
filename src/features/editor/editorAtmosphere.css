@@ -8,19 +8,11 @@
 
 @media screen {
   [data-editor-root] {
-    --atmo-ease: cubic-bezier(.22, 1, .36, 1);
-    --atmo-glass: hsl(var(--background) / .8);
-    --atmo-hairline: hsl(var(--foreground) / .07);
-    --atmo-card-radius: 24px;
     /* Le fond vit sous le contenu de la page, jamais au-dessus. La vitre de la
        barre déborde sur les côtés : clip (et non hidden) la coupe sans créer
        de conteneur de défilement, les éléments collants restent possibles. */
     isolation: isolate;
     overflow-x: clip;
-  }
-  .dark [data-editor-root] {
-    --atmo-glass: hsl(var(--background) / .82);
-    --atmo-hairline: hsl(var(--foreground) / .08);
   }
 
   /* ── Fond : trois halos immobiles, puis le grain du papier ─────────────── */
@@ -47,10 +39,8 @@
   /* Bruit fractal en niveaux de gris, à peine perceptible : la page a le
      toucher d'une feuille sans qu'aucune couleur ne soit ajoutée. */
   [data-editor-root]::after {
-    opacity: .022;
     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .dark [data-editor-root]::after { opacity: .035; }
 
   /* ── Barre haute : verre dépoli d'un bord à l'autre de la fenêtre ──────── */
   /* La barre ne s'élève plus au défilement (editor-save.css) : le verre
@@ -67,15 +57,7 @@
     z-index: -1;
     inset-block: calc(-1 * env(safe-area-inset-top, 0px)) 0;
     inset-inline: -100vw;
-    border-bottom: 1px solid var(--atmo-hairline);
-    background: var(--atmo-glass);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-    backdrop-filter: blur(12px) saturate(150%);
-    box-shadow: inset 0 -1px 0 hsl(var(--card) / .35), 0 6px 26px -18px hsl(var(--foreground) / .14);
     pointer-events: none;
-  }
-  .dark [data-editor-root] .editor-sticky-head::before {
-    box-shadow: 0 8px 28px -18px hsl(var(--background) / .9);
   }
   /* Les outils se posent sur la vitre : ni cadre ni aplat propres. */
   [data-editor-root] .editor-toolbar-row {
@@ -91,16 +73,8 @@
 
   /* ── Le tableau : une carte détachée de la barre, quatre coins ─────────── */
   [data-editor-root] .editor-sticky-head + main { padding-block-start: clamp(.75rem, 2vw, 1.75rem); }
-  [data-editor-root] {
-    --airy-radius: var(--atmo-card-radius);
-  }
-  [data-editor-root] .editor-reading-table[data-editor-table] {
-    background: hsl(var(--card) / .92);
-    box-shadow: inset 0 1px 0 hsl(var(--card) / .6), 0 2px 10px -2px hsl(var(--foreground) / .04), 0 22px 54px -26px hsl(var(--foreground) / .12);
-  }
   .dark [data-editor-root] .editor-reading-table[data-editor-table] {
     background: hsl(var(--card) / .94);
-    box-shadow: inset 0 1px 0 hsl(var(--foreground) / .04), 0 18px 40px -24px hsl(var(--background) / .9);
   }
   /* Les intitulés de colonnes restent lus par les lecteurs d'écran ; à l'œil,
      la date, le texte et la note se reconnaissent d'eux-mêmes. */
@@ -170,7 +144,6 @@
    lieu de 114) — nom de la classe sur une ligne de 44 px, outils sur une
    rangée de 44 px ; chaque cible garde ses 44 px. */
 @media screen and (max-width: 767px) {
-  [data-editor-root] { --atmo-card-radius: 18px; }
   [data-editor-root] .editor-sticky-head > .editor-heading { padding-block: 0; }
   [data-editor-root] .editor-sticky-head .editor-heading__title {
     font-size: calc(.9375rem * var(--app-text-density, 1));

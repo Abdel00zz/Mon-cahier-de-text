@@ -15,8 +15,6 @@
     /* Teintes éditoriales unifiées, dérivées des jetons du thème en oklab. */
     --folio-gold: color-mix(in oklab, hsl(var(--warning)) 70%, hsl(var(--foreground)));
     --folio-navy: color-mix(in oklab, hsl(var(--primary)) 78%, hsl(var(--foreground)));
-    --folio-bronze: color-mix(in oklab, hsl(var(--warning-strong, var(--warning))) 75%, hsl(var(--foreground)));
-    --folio-accent: var(--editor-accent-ink, hsl(var(--primary)));
     --folio-hi: hsl(var(--card) / .55);
     --folio-sheen: hsl(var(--card) / .5);
     --folio-engrave: inset 0 1px 1px color-mix(in oklab, var(--folio-ink) 5.5%, transparent), 0 1px 0 var(--folio-hi);
@@ -44,7 +42,6 @@
     --folio-line-dashed: color-mix(in oklab, var(--folio-line) 76%, transparent);
     --folio-gold: color-mix(in oklab, hsl(var(--warning)) 76%, hsl(var(--foreground)));
     --folio-navy: color-mix(in oklab, hsl(var(--primary)) 82%, hsl(var(--foreground)));
-    --folio-bronze: color-mix(in oklab, hsl(var(--warning)) 82%, hsl(var(--foreground)));
     --folio-hi: hsl(var(--foreground) / .06);
     --folio-sheen: hsl(var(--foreground) / .08);
     --folio-engrave: inset 0 1px 1px hsl(var(--background) / .42), 0 1px 0 hsl(var(--foreground) / .05);
