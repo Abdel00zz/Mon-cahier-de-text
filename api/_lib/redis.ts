@@ -51,6 +51,10 @@ export const KEYS = {
   adminSnapshots: 'admin:snapshots',
   nativePushOwners: 'push:native-owners',
   nativePushDevices: (phone: string) => `push:native:${phone}`,
+  /** Rappels application fermée : agenda du jour, verrou d'un passage, dernier passage utile. */
+  reminderAgenda: 'reminders:agenda',
+  reminderLock: 'reminders:lock',
+  reminderPulse: 'reminders:pulse',
   adminCalendar: 'admin:calendar',
   adminOfficialEvents: 'admin:official-events',
   /** Translation horaire globale publiée par la direction. */

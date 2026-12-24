@@ -1,5 +1,5 @@
 import { getBundledCalendar, todayInMorocco, type HolidayCalendar } from '../domain/calendar/calendar.js';
-import { isNetworkOnline } from './networkStatus';
+import { isNetworkOnline } from './networkStatus.js';
 
 /** Local midnight, including Morocco's Ramadan offset changes; never assumes a 24h day. */
 export function millisecondsUntilNextMoroccoDay(now = new Date(), calendar: HolidayCalendar = getBundledCalendar()): number {

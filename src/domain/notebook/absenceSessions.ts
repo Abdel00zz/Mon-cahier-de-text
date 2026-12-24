@@ -1,8 +1,8 @@
-import { addDaysIso } from './dataUtils';
+import { addDaysIso } from './dataUtils.js';
 import type { AppConfig, LessonsData } from '../../types';
-import { absenceDates, classSessionsDuring, notebookSessionDates } from './absenceInjection';
-import type { LessonRow } from './lessonRows';
-import { groupLessonRows } from './tableRows';
+import { absenceDates, classSessionsDuring, notebookSessionDates } from './absenceInjection.js';
+import type { LessonRow } from './lessonRows.js';
+import { groupLessonRows } from './tableRows.js';
 
 export interface AbsenceSession {
     date: string;

@@ -1,12 +1,12 @@
 import { clamp } from 'es-toolkit';
-import type { AppConfig, ClassInfo } from '../../types/index.js';
+import type { AppConfig, ClassInfo, NotificationSettings } from '../../types/index.js';
 import { getDaySessionBlocks, getDayTeachingBlocks, type SessionBlock } from '../calendar/timetable.js';
 import { deviceClockMinutes, getEffectiveSchoolYear, isHoliday, isVacation, isWeeklyRestDay, todayInMorocco, type HolidayCalendar } from '../calendar/calendar.js';
 import { dateTimeFormat } from '../../lib/formatters.js';
 import { millisecondsUntilNextMoroccoDay } from '../../platform/mobileScheduling.js';
 import { sessionReminderMinutes } from './sessionReminderTiming.js';
 
-interface SessionAlert { id: string; kind: 'end' | 'missing'; classIds: string[]; date: string; minute: number; remainingMinutes?: number }
+interface SessionAlert { id: string; kind: 'end' | 'missing'; classIds: string[]; date: string; minute: number; end: number; remainingMinutes?: number }
 const reminderMinutes = (value: number | undefined, fallback: number, max = 30): number =>
   Number.isFinite(value) ? clamp(Math.round(value!), 1, max) : fallback;
 export const moroccoClockMinutes = (now: Date, zone = 'Africa/Casablanca'): number => {
@@ -21,6 +21,17 @@ export const moroccoClockMinutes = (now: Date, zone = 'Africa/Casablanca'): numb
 };
 /** Un téléphone gèle la page dès que l'écran s'éteint : le rappel manqué reste utile une heure. */
 const MISSING_REMINDER_WINDOW = 60;
+/**
+ * Quand un rappel a encore un sens, en minutes de la journée [de, à[. Seule source de ces bornes,
+ * pour la page comme pour le serveur. Le rappel de fin vaut jusqu'à la sonnerie, jamais après.
+ */
+export function sessionAlertWindows(settings: Partial<NotificationSettings> | undefined, date: string, end: number) {
+  const missingFrom = end + reminderMinutes(settings?.missingDateReminderMinutes, 5);
+  return [
+    ...(settings?.sessionEndReminderEnabled ?? true ? [{ id: `cdt-session-end-${date}-${end}`, kind: 'end' as const, from: end - sessionReminderMinutes(settings), to: end }] : []),
+    ...(settings?.missingDateReminderEnabled ?? true ? [{ id: `cdt-session-missing-${date}-${end}`, kind: 'missing' as const, from: missingFrom, to: missingFrom + MISSING_REMINDER_WINDOW }] : []),
+  ];
+}
 /** Pure detector, shared by reminder dispatch and optional current-class navigation. */
 export function detectSessionAlerts(config: Partial<AppConfig>, classes: ClassInfo[], calendar: HolidayCalendar, now: Date, hasDate: (id: string, date: string) => boolean) {
   const today = todayInMorocco(now, calendar);
@@ -48,21 +59,15 @@ export function detectSessionAlerts(config: Partial<AppConfig>, classes: ClassIn
   const groups = new Map<number, SessionBlock[]>();
   blocks.forEach(block => groups.set(block.endMin, [...groups.get(block.endMin) ?? [], block]));
   const events: SessionAlert[] = [];
-  const lead = sessionReminderMinutes(settings);
-  const grace = reminderMinutes(settings?.missingDateReminderMinutes, 5);
   for (const [end, group] of groups) {
-    // Valable jusqu'à la sonnerie, jamais après : une page réveillée en retard annonce le temps qui reste vraiment.
-    // Le registre des réclamations garantit une seule diffusion par séance.
-    const due = end - lead;
-    if (settings?.sessionEndReminderEnabled ?? true) { wakeAt(due); wakeAt(Math.min(due + 1, end)); }
-    if (settings?.missingDateReminderEnabled ?? true) { wakeAt(end + grace); wakeAt(end + grace + 1); }
-    if ((settings?.sessionEndReminderEnabled ?? true) && minute >= due && minute < end) {
-      const active = group.filter(block => minute >= block.startMin);
-      if (active.length) events.push({ id: `cdt-session-end-${today}-${end}`, kind: 'end', classIds: active.map(block => block.classId).sort(), date: today, minute: due, remainingMinutes: Math.ceil(end - minute) });
-    }
-    if ((settings?.missingDateReminderEnabled ?? true) && minute >= end + grace && minute < end + grace + MISSING_REMINDER_WINDOW) {
-      const missing = group.filter(block => !hasDate(block.classId, today));
-      if (missing.length) events.push({ id: `cdt-session-missing-${today}-${end}`, kind: 'missing', classIds: missing.map(block => block.classId).sort(), date: today, minute: end + grace });
+    // Une page réveillée en retard annonce le temps qui reste vraiment ; le registre
+    // des réclamations garantit une seule diffusion par séance.
+    for (const { id, kind, from, to } of sessionAlertWindows(settings, today, end)) {
+      wakeAt(from); wakeAt(Math.min(from + 1, to));
+      if (minute < from || minute >= to) continue;
+      const concerned = group.filter(block => kind === 'end' ? minute >= block.startMin : !hasDate(block.classId, today));
+      if (concerned.length) events.push({ id, kind, classIds: concerned.map(block => block.classId).sort(), date: today, minute: from, end,
+        ...(kind === 'end' ? { remainingMinutes: Math.ceil(end - minute) } : {}) });
     }
   }
   return { current, events, today, nextCheckDelay };

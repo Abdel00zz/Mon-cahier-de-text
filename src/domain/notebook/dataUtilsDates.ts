@@ -1,8 +1,8 @@
 import { separateAbsenceContent } from './separateAbsenceContent.js';
 import { produce } from 'immer';
-import { buildLessonRows } from './lessonRows';
+import { buildLessonRows } from './lessonRows.js';
 import type { LessonsData } from '../../types/index.js';
-import type { DataItem } from './dataUtilsTree';
+import type { DataItem } from './dataUtilsTree.js';
 import { logger } from '../../lib/logger.js';
 import { memoize } from '../../lib/memoize.js';
 

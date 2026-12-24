@@ -105,6 +105,25 @@ self.addEventListener('message', event => {
   }
 });
 
+/* Rappel de séance : l'étiquette est celle du rappel local, les deux ne font donc qu'une ligne. */
+const SESSION_TAG = /^cdt-session-(?:end|missing)-\d{4}-\d{2}-\d{2}-\d{1,4}$/;
+
+async function showSessionReminder(payload, options) {
+  if (payload.kind === 'missing-date') {
+    // « Il reste 5 minutes » n'a plus de sens une fois la séance finie.
+    const shown = await self.registration.getNotifications().catch(() => []);
+    shown.filter(item => item.tag.startsWith('cdt-session-end-')).forEach(item => item.close());
+  }
+  // Cahier à l'écran : le message y est déjà affiché. Le push doit rester visible
+  // (sinon le navigateur retire l'abonnement) : il passe sans son et se retire.
+  const windows = await self.clients.matchAll({ type: 'window' });
+  const open = windows.some(client => client.visibilityState === 'visible');
+  await self.registration.showNotification(String(payload.title).slice(0, 72), { ...options, ...(open ? { silent: true } : {}) });
+  if (!open) return;
+  const shown = await self.registration.getNotifications({ tag: options.tag });
+  shown.forEach(item => item.close());
+}
+
 self.addEventListener('push', event => {
   let payload = null;
   try { payload = event.data ? event.data.json() : null; } catch { payload = null; }
@@ -115,17 +134,21 @@ self.addEventListener('push', event => {
     const count = Number(payload.badgeCount) || 0;
     if (payload.kind === 'admin') await applyBadge(count);
     const rtl = payload.locale === 'ar';
-    await self.registration.showNotification(String(payload.title).slice(0, 72), {
+    const session = typeof payload.tag === 'string' && SESSION_TAG.test(payload.tag);
+    const options = {
       body: typeof payload.body === 'string' ? payload.body.slice(0, 180) : '',
-      tag: payload.kind === 'admin' ? 'cahier-inbox' : 'cahier-test',
+      tag: session ? payload.tag : payload.kind === 'admin' ? 'cahier-inbox' : 'cahier-test',
       renotify: payload.kind === 'admin',
       icon: '/icons/icon-192.png',
       badge: '/icons/notification-badge-96.png',
       lang: payload.locale === 'en' ? 'en' : rtl ? 'ar' : 'fr',
       dir: rtl ? 'rtl' : 'ltr',
       timestamp: Number(payload.timestamp) || Date.now(),
-      data: { url: '/#/', kind: payload.kind },
-    });
+      // La cible est validée au toucher.
+      data: { url: session ? payload.url : '/#/', kind: payload.kind },
+    };
+    if (session) await showSessionReminder(payload, options);
+    else await self.registration.showNotification(String(payload.title).slice(0, 72), options);
   })());
 });
 

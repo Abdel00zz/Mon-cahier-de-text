@@ -1,6 +1,6 @@
 import { uniq } from 'es-toolkit';
 import type { LessonsData, TimetableClockPolicy, TimetableEntry } from '@/types';
-import { classSessionsDuring, notebookSessionDates } from './absenceInjection';
+import { classSessionsDuring, notebookSessionDates } from './absenceInjection.js';
 
 /**
  * Calcule l'intersection d'une plage de dates [startDate, endDate] avec les séances

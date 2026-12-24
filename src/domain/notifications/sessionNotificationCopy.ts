@@ -1,16 +1,22 @@
 import { uniq } from 'es-toolkit';
-import type { AppLocale, ClassInfo } from '../../types';
-import { formatLocalizedClassDisplayName } from '../../constants/class-levels';
-import { classIdentityFor } from '../classes/classIdentity';
-import { scheduleClassLabel } from '../classes/classAbbreviation';
-import { bidiIsolate } from '../../lib/text/textDirection';
-import { translateLocaleMessage } from '../../i18n/messages';
-import { conciseNotificationText } from './notificationPresentation';
+import type { AppLocale, ClassInfo } from '../../types/index.js';
+import { formatLocalizedClassDisplayName } from '../../constants/class-levels.js';
+import { classIdentityFor } from '../classes/classIdentity.js';
+import { scheduleClassLabel } from '../classes/classAbbreviation.js';
+import { bidiIsolate } from '../../lib/text/textDirection.js';
+import { messages as ar } from '../../i18n/messages/ar/sessionAlert.js';
+import { messages as en } from '../../i18n/messages/en/sessionAlert.js';
+import { messages as fr } from '../../i18n/messages/fr/sessionAlert.js';
+import { conciseNotificationText } from './notificationPresentation.js';
 
-/** Same wording and class identity in the foreground and in Android's scheduled reminders. */
+/** Seuls ces textes sont chargés : le serveur compose les mêmes rappels sans embarquer toutes les traductions. */
+const MESSAGES: Record<AppLocale, Record<string, string>> = { ar, en, fr };
+
+/** Same wording and class identity in the application and in the reminders pushed by the server. */
 export function sessionNotificationCopy(kind: 'end' | 'missing', classIds: readonly string[],
   classes: readonly ClassInfo[], locale: AppLocale, minutes = 5): { title: string; body: string } {
-  const t = (key: string, values?: Record<string, string | number>) => translateLocaleMessage(locale, key, values);
+  const t = (key: string, values: Record<string, string | number> = {}) => (MESSAGES[locale][key] ?? fr[key])
+    .replace(/\{(\w+)\}/g, (_, token: string) => String(values[token] ?? ''));
   const ids = uniq(classIds);
   const labels = ids.slice(0, 2).map(id => {
     const name = classes.find(item => item.id === id)?.name?.trim();

@@ -13,7 +13,7 @@ Vocabulaire employé :
 
 | Terme | Sens exact dans ce document |
 |---|---|
-| **Rappel** | Une notification **calculée sur l’appareil**, à partir de l’emploi du temps |
+| **Rappel** | Une notification **calculée** à partir de l’emploi du temps, sur l’appareil et, page fermée, par le serveur |
 | **Message** | Une notification **envoyée par la direction**, avec un état de lecture |
 | **Abonnement** | L’inscription Web Push d’un appareil (point d’arrivée et clés du navigateur) |
 | **Pastille** | Le compteur sur l’icône de l’application |
@@ -30,7 +30,7 @@ Vocabulaire employé :
 | Origine | Calcul local (emploi du temps, calendrier, cahier) | Serveur, sur décision humaine |
 | Transport | Service worker de la PWA (page vivante) | Web Push standard (VAPID), affiché par le service worker |
 | Fonctionne hors ligne | Oui, entièrement | Non (le message doit d’abord arriver) |
-| Fonctionne application fermée | Non : le calcul se fait sur l’appareil, page ouverte | Oui, sur Android, ordinateur et iPhone/iPad installés |
+| Fonctionne application fermée | Oui si un planificateur est branché au serveur ; sinon page ouverte seulement | Oui, sur Android, ordinateur et iPhone/iPad installés |
 | Compteur de pastille | Ne touche jamais le compteur | Seule source du compteur |
 | Contenu | Titre et corps calculés dans la langue de l’application | Titre et corps rédigés par la direction |
 
@@ -144,7 +144,7 @@ Ce qui remplace le natif :
 |---|---|
 | Transport distant | **Web Push** : abonnement navigateur, clé publique VAPID fournie par le serveur |
 | Notifications locales | Rappels affichés par le service worker tant que **la page vit** |
-| Page fermée | Les messages de la direction arrivent ; les rappels de séance, calculés localement, attendent l’ouverture |
+| Page fermée | Les messages de la direction arrivent ; les rappels de séance aussi, si le planificateur est branché |
 | iOS | Notifications uniquement si la page est **installée** sur l’écran d’accueil (iOS 16.4+) |
 | Permission refusée | Les couches internes (message à l’écran, vibration, pastille) restent le signal de base |
 | Service worker absent | Aucune exception : l’envoi local renvoie simplement « non envoyé » |
@@ -158,10 +158,12 @@ abonnement qui reçoit des push silencieux : la synchronisation du compteur
 seul n’est donc jamais envoyée à un navigateur, la pastille se recale à
 l’ouverture.
 
-**Rappels application fermée.** Les rappels de séance se calculent sur
-l’appareil. Les envoyer page fermée demanderait un planificateur côté serveur
-(file différée ou tâche planifiée) qui pousse un Web Push à l’heure dite ; ce
-n’est pas en place.
+**Rappels application fermée.** Un planificateur extérieur réveille le serveur
+chaque minute. Celui-ci applique les **mêmes règles et les mêmes textes** que la
+page au cahier synchronisé, et pousse un Web Push à l’heure dite, une fois par
+séance. Le rappel porte la même étiquette que le rappel local : les deux ne font
+qu’une ligne. Cahier à l’écran, il passe sans son et se retire. Sans
+planificateur, l’écran des réglages indique « Application ouverte ».
 
 ---
 
@@ -182,6 +184,7 @@ volet du téléphone.
 | `WEB_PUSH_PUBLIC_KEY` | Clé publique VAPID, transmise aux navigateurs |
 | `WEB_PUSH_PRIVATE_KEY` | Clé privée VAPID, signe chaque envoi (secret) |
 | `WEB_PUSH_SUBJECT` | `mailto:` ou URL `https` du responsable, exigé par les services de push ; à défaut, l’adresse publique du site |
+| `CRON_SECRET` | Secret du planificateur des rappels ; absent, la route reste fermée |
 
 La paire se génère une fois (`npx web-push generate-vapid-keys`). Changer la
 paire invalide les abonnements : chaque appareil se réinscrit seul à sa

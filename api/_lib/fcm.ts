@@ -43,8 +43,17 @@ const accessToken = async (config: Credentials): Promise<string> => {
 
 /** Appareil inscrit : jeton FCM (ancienne application Android) ou abonnement
  *  Web Push de la PWA (`token` = point d'arrivée, `web` = clés de chiffrement). */
-export interface NativePushDevice { token: string; binding: string; locale: AppLocale; installationId?: string; web?: { p256dh: string; auth: string } }
+export interface NativePushDevice { token: string; binding: string; locale: AppLocale; installationId?: string; web?: { p256dh: string; auth: string };
+    /** Décalage affiché par l'appareil (minutes à l'est de UTC) et instant du relevé. */
+    clock?: { offset: number; at: number } }
 export interface NativeInboxPush { kind: 'admin' | 'test' | 'badge-sync'; badgeCount?: number; timestamp: number }
+/** Rappel de séance composé par le serveur, réservé à la PWA : les anciens APK gardent leurs rappels locaux. */
+export interface SessionPush {
+    kind: 'session-reminder' | 'missing-date'; tag: string; url: string; timestamp: number;
+    /** Secondes pendant lesquelles le rappel a encore un sens : au-delà, le service de push l'abandonne. */
+    ttl: number;
+    text: (locale: AppLocale) => { title: string; body: string };
+}
 
 /** FCM data-only delivery: native code checks the account binding before displaying. */
 export async function sendNativePush(device: NativePushDevice, payload: NativeInboxPush): Promise<{ sent: boolean; expired: boolean }> {

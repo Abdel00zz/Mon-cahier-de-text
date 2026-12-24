@@ -1,5 +1,5 @@
 import type { ElementType, Indices, LessonsData, LessonItem, Section, SubSection, SubSubSection, TopLevelItem } from '../../types';
-import { FREE_TYPE } from './freeLineType';
+import { FREE_TYPE } from './freeLineType.js';
 
 type LessonNode = TopLevelItem | Section | SubSection | SubSubSection | LessonItem;
 export interface LessonRow {

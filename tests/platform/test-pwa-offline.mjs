@@ -167,3 +167,29 @@ test('Web Push : notification visible, liaison du compte vérifiée, pastille mi
   assert.equal(shown.length, 3, 'sans liaison enregistrée (désinscription locale), le message reste visible');
 });
 
+
+test('rappel de séance : même ligne que le rappel local, cible du cahier, discret si le cahier est à l’écran', async () => {
+  const shown = [], closed = [];
+  let visible = false;
+  const tray = [{ tag: 'cdt-session-end-2026-09-14-960' }, { tag: 'cahier-inbox' }];
+  const sw = worker(false, {
+    registration: {
+      showNotification: async (title, options) => { shown.push({ title, ...options }); },
+      getNotifications: async ({ tag } = {}) => [...tray, ...shown].filter(item => !tag || item.tag === tag)
+        .map(item => ({ tag: item.tag, close: () => closed.push(item.tag) })),
+    },
+    navigator: { setAppBadge: async () => assert.fail('la pastille ne compte que les messages'), clearAppBadge: async () => {} },
+    clients: { matchAll: async () => [{ visibilityState: visible ? 'visible' : 'hidden' }] },
+  });
+  const push = (kind, tag, url = '/#/classe/a') => sw.push({ kind, tag, url, locale: 'fr', title: 'Rappel', body: 'x', badgeCount: 0 });
+  await push('session-reminder', 'cdt-session-end-2026-09-14-960');
+  assert.deepEqual([shown[0].tag, shown[0].data.url, shown[0].renotify, shown[0].silent, closed.length], ['cdt-session-end-2026-09-14-960', '/#/classe/a', false, undefined, 0]);
+  await push('missing-date', 'cdt-session-missing-2026-09-14-960');
+  assert.ok(closed.length > 0 && closed.every(tag => tag === 'cdt-session-end-2026-09-14-960'), 'la fin de séance quitte le volet, pas les messages');
+  visible = true; closed.length = 0;
+  await push('session-reminder', 'cdt-session-end-2026-09-14-1080');
+  assert.equal(shown[2].silent, true);
+  assert.deepEqual(closed, ['cdt-session-end-2026-09-14-1080']);
+  await push('session-reminder', 'étiquette-inconnue');
+  assert.deepEqual([shown[3].tag, shown[3].data.url], ['cahier-test', '/#/']);
+});

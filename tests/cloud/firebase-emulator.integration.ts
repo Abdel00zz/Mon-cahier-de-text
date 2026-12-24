@@ -17,6 +17,7 @@ import syncHandler from '../../api/sync.js';
 import adminHandler from '../../api/admin.js';
 import messagesHandler from '../../api/messages.js';
 import type { ApiRequest, ApiResponse } from '../../api/_lib/http.js';
+import { runSessionReminders } from '../../api/_lib/sessionReminders.js';
 import { subscribeNativeDevice, unsubscribeNativeDevice, nativeDeviceStatus } from '../../api/_lib/nativePush.js';
 import { importFirebaseTeacher, verifyFirebasePassword } from '../../api/_lib/firebaseIdentity.js';
 import { firebaseAuth, teacherUid } from '../../api/_lib/firebaseAdmin.js';
@@ -160,6 +161,28 @@ async function call(handler: (req: ApiRequest, res: ApiResponse) => Promise<unkn
   await handler(req, res);
   return { status, body, headers };
 }
+
+test('session reminders: real store, one delivery per session under overlapping scheduler runs', async () => {
+  const phone = '212600000977';
+  const redis = client;
+  const classes = [{ id: 'a', name: '1AC 1' }];
+  await redis.set(KEYS.user(phone), { phone, nom: 'Test', prenom: 'Rappel' });
+  await redis.set(KEYS.classes(phone), { classes, timetable: [{ day: 1, slot: 4, classId: 'a' }], settings: {} });
+  await redis.set(KEYS.lessons(phone, 'a'), { lessonsData: [] });
+  await redis.hset(KEYS.nativePushOwners, { 'rappel-test': phone });
+  await redis.hset(KEYS.nativePushDevices(phone), { 'rappel-test': { token: 'https://push.test/a', binding: 'liaison-0000000977', locale: 'fr', web: { p256dh: 'k', auth: 'a' }, clock: { offset: 60, at: 1 } } });
+  const sent: string[] = [];
+  const run = (clock: string) => runSessionReminders(redis, new Date(`2026-09-14T${clock}+01:00`), async (owner, push) => { if (owner === phone) sent.push(push.tag); return 1; });
+  await run('14:40:00');
+  assert.deepEqual(sent, []);
+  await Promise.all([run('14:50:00'), run('14:50:01'), run('14:50:02')]);
+  await run('14:51:00');
+  assert.deepEqual(sent, ['cdt-session-end-2026-09-14-895']);
+  await run('15:05:00'); await run('15:06:00');
+  assert.deepEqual(sent, ['cdt-session-end-2026-09-14-895', 'cdt-session-missing-2026-09-14-895']);
+  await redis.hdel(KEYS.nativePushOwners, 'rappel-test');
+  await redis.del(KEYS.reminderAgenda);
+});
 
 test('email accounts work without phone across authentication, sync, messages, push and administration', async () => {
   process.env.AUTH_SECRET = 'emulator-only-secret-with-sufficient-length';

@@ -1,8 +1,8 @@
 import { uniq } from 'es-toolkit';
-import type { LessonRow } from './lessonRows';
-import { toDisplayText } from '../../lib/text/textValue';
-import { FREE_TYPE } from './freeLineType';
-import { normalizeDateForMerge } from './classSessionDates';
+import type { LessonRow } from './lessonRows.js';
+import { toDisplayText } from '../../lib/text/textValue.js';
+import { FREE_TYPE } from './freeLineType.js';
+import { normalizeDateForMerge } from './classSessionDates.js';
 
 export interface DateMergeMeta {
   isMerged: boolean;

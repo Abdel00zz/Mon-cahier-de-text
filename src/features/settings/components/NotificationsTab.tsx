@@ -237,7 +237,7 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
                     disabled={!settings.enabled || !settings.sessionEndReminderEnabled}
                     onChange={value => patch({ sessionReminderMinutes: value, sessionReminderTimingVersion: 1 })} />
                 <Toggle label={l('Rappel si aucune date', 'تذكير إن لم يُسجَّل تاريخ', 'Reminder if no date')}
-                    hint={l('Dans l’heure qui suit la séance, application ouverte.', 'خلال الساعة التالية للحصة، والتطبيق مفتوح.', 'Within an hour of the session, with the app open.')}
+                    hint={t(pushState.remoteReminders ? 'notifications.afterClassAlways' : 'notifications.afterClass')}
                     checked={settings.missingDateReminderEnabled}
                     onChange={value => patch({ missingDateReminderEnabled: value })} disabled={!settings.enabled} icon={CalendarCheck} />
                 <SelectRow label={l('Minutes après la séance', 'الدقائق بعد الحصة', 'Minutes after the session')}
@@ -269,8 +269,8 @@ export const NotificationsTab: React.FC<NotificationsTabProps> = ({ config, onCh
                         <p className="mt-0.5 text-[13px] leading-snug">{t('notifications.nativeDescription')}</p>
                         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                             <NotificationKind icon={TriangleAlert} label={t('notifications.kindDelay')} detail={t('notifications.smartCheck')} />
-                            <NotificationKind icon={Clock} label={t('notifications.kindEnd')} detail={t('notifications.localReminder')} />
-                            <NotificationKind icon={CalendarCheck} label={t('notifications.kindMissingDate')} detail={t('notifications.afterClass')} />
+                            <NotificationKind icon={Clock} label={t('notifications.kindEnd')} detail={t(pushState.remoteReminders ? 'notifications.directMessage' : 'notifications.localReminder')} />
+                            <NotificationKind icon={CalendarCheck} label={t('notifications.kindMissingDate')} detail={t(pushState.remoteReminders ? 'notifications.afterClassAlways' : 'notifications.afterClass')} />
                             <NotificationKind icon={Bell} label={t('notifications.kindAdmin')} detail={t('notifications.directMessage')} />
                         </div>
                     </div>

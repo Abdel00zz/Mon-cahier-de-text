@@ -6,7 +6,8 @@
   "outputDirectory": "dist",
   "regions": ["cdg1"],
   "functions": {
-    "api/messages.ts": { "maxDuration": 30 }
+    "api/messages.ts": { "maxDuration": 30 },
+    "api/reminders.ts": { "maxDuration": 60 }
   },
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" }

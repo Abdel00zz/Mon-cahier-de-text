@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { HttpError } from './http.js';
 import { getRedis, KEYS, isFirestoreStore, type RedisClient } from './redis.js';
-import { fcmConfigured, sendNativePush, type NativeInboxPush, type NativePushDevice } from './fcm.js';
+import { fcmConfigured, sendNativePush, type NativeInboxPush, type NativePushDevice, type SessionPush } from './fcm.js';
 import { sendWebPush, validPushEndpoint, validPushKeys, webPushConfigured } from './webPush.js';
 
 /*
@@ -21,7 +21,7 @@ const bindingValid = (raw: unknown): raw is string => typeof raw === 'string' &&
 const isDevice = (raw: unknown): raw is NativePushDevice => !!raw && typeof raw === 'object'
     && typeof (raw as NativePushDevice).token === 'string' && bindingValid((raw as NativePushDevice).binding);
 
-export async function subscribeNativeDevice(phone: string, raw: unknown, locale: unknown, installationId: unknown, keys?: unknown) {
+export async function subscribeNativeDevice(phone: string, raw: unknown, locale: unknown, installationId: unknown, keys?: unknown, utcOffset?: unknown) {
     const web = keys !== undefined;
     if (!configuredFor(web)) return { ok: true, configured: false, registered: false };
     const token = validateNativeToken(raw);
@@ -30,7 +30,8 @@ export async function subscribeNativeDevice(phone: string, raw: unknown, locale:
     const redis = await getRedis();
     const field = fieldFor(token);
     const device: NativePushDevice = { token, binding: randomUUID(), locale: locale === 'fr' || locale === 'en' ? locale : 'ar', installationId,
-        ...(web && validPushKeys(keys) ? { web: { p256dh: keys.p256dh, auth: keys.auth } } : {}) };
+        ...(web && validPushKeys(keys) ? { web: { p256dh: keys.p256dh, auth: keys.auth } } : {}),
+        ...(Number.isInteger(utcOffset) && Math.abs(utcOffset as number) <= 840 ? { clock: { offset: utcOffset as number, at: Date.now() } } : {}) };
     // Atomic ownership transfer: a late unsubscribe cannot remove a newer binding.
     const [result, binding] = isFirestoreStore(redis) ? await redis.atomic(async view => {
         if (!await view.get(KEYS.user(phone))) return [-1, ''] as [number, string];
@@ -114,13 +115,14 @@ export async function nativeDeviceStatus(phone: string, raw: unknown, binding: u
     return { ok: true, configured: true, registered: isDevice(device) && device.binding === binding };
 }
 
-export async function sendNativeToOwner(phone: string, payload: NativeInboxPush, onlyToken?: string): Promise<number> {
+export async function sendNativeToOwner(phone: string, payload: NativeInboxPush | SessionPush, onlyToken?: string): Promise<number> {
     if (!fcmConfigured() && !webPushConfigured()) return 0;
     const redis = await getRedis();
     const devices = Object.values(await redis.hgetall<Record<string, NativePushDevice>>(KEYS.nativePushDevices(phone)) ?? {})
         .filter(isDevice).filter(device => !onlyToken || device.token === onlyToken).slice(0, 5);
     const results = await Promise.all(devices.map(async device => {
-        const result = device.web ? await sendWebPush(device, payload) : await sendNativePush(device, payload);
+        const result = device.web ? await sendWebPush(device, payload)
+            : 'text' in payload ? { sent: false, expired: false } : await sendNativePush(device, payload);
         if (result.expired) await removeDevice(redis, phone, device.token, device.binding);
         return result.sent ? 1 : 0;
     }));

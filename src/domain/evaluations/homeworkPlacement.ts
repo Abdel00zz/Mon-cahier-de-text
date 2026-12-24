@@ -1,8 +1,8 @@
 import { uniq } from 'es-toolkit';
 import type { LessonsData } from '../../types';
-import { buildLessonRows, type LessonRow } from '../notebook/lessonRows';
-import { addDaysIso, parseDateInput } from '../notebook/dataUtils';
-import { EVALUATION_TYPES } from '../notebook/contentNumbering';
+import { buildLessonRows, type LessonRow } from '../notebook/lessonRows.js';
+import { addDaysIso, parseDateInput } from '../notebook/dataUtils.js';
+import { EVALUATION_TYPES } from '../notebook/contentNumbering.js';
 
 const isHomeworkRow = (row: LessonRow): boolean =>
   'type' in row.data && (row.data.type === 'devoir_maison' || String(row.data.type) === 'maison');

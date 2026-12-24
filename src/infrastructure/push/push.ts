@@ -1,7 +1,8 @@
 import { translateLocaleMessage } from '../../i18n/messages';
 /*
  * Notifications de la PWA :
- *  - rappels de séance LOCAUX, affichés par le service worker tant que la page vit ;
+ *  - rappels de séance LOCAUX, affichés par le service worker tant que la page vit,
+ *    et envoyés par le serveur page fermée si un planificateur est branché ;
  *  - messages de la direction par Web Push standard (VAPID), application
  *    fermée comprise, sur Android, ordinateur et iPhone/iPad installés
  *    (voir platform/webPush.ts).
@@ -53,6 +54,8 @@ export interface PushNotificationState {
     serverRegistered: boolean | null;
     /** true = le serveur et le navigateur permettent la livraison application fermée. */
     remoteAvailable?: boolean;
+    /** Les rappels de séance arrivent aussi application fermée. */
+    remoteReminders?: boolean;
     reason?: NotificationActivationReason;
 }
 
@@ -147,7 +150,8 @@ export const getPushNotificationState = async (): Promise<PushNotificationState>
     }
     if (permission !== 'granted') return { permission, subscribed: false, serverRegistered: false };
     const remote = await (await import('../../platform/webPush')).webRemoteState();
-    return { permission, subscribed: remote.registered === true, serverRegistered: remote.registered, remoteAvailable: remote.configured !== false && remote.available };
+    return { permission, subscribed: remote.registered === true, serverRegistered: remote.registered, remoteAvailable: remote.configured !== false && remote.available,
+        remoteReminders: remote.registered === true && remote.reminders === true };
 };
 
 export const unsubscribeFromPush = async (): Promise<PushUnsubscribeResult> => {

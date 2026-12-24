@@ -17,7 +17,9 @@ import { pendingNativePushCleanup, rememberNativePushCleanup, forgetNativePushCl
  * explicite (voir activateNativeNotifications).
  */
 
-export type WebRemoteState = { available: boolean; registered: boolean | null; configured?: boolean };
+export type WebRemoteState = { available: boolean; registered: boolean | null; configured?: boolean;
+  /** Un planificateur envoie les rappels de séance, application fermée comprise. */
+  reminders?: boolean };
 
 const enabledKey = (owner: string) => `cdt_web_push_v1_${owner}`;
 const bindingKey = (owner: string) => `cdt_web_push_binding_v1_${owner}`;
@@ -134,7 +136,7 @@ export async function connectWebPush(locale: AppLocale, options: { force?: boole
       const json = subscription.toJSON();
       if (!current() || !json.endpoint || !json.keys) return { available: true, registered: false };
       const result = await request<{ configured: boolean; registered: boolean; binding?: string }>(owner,
-        { action: 'webSubscribe', token: json.endpoint, keys: json.keys, locale, installationId: installationId() });
+        { action: 'webSubscribe', token: json.endpoint, keys: json.keys, locale, installationId: installationId(), utcOffset: -new Date().getTimezoneOffset() });
       if (!current()) return { available: true, registered: false };
       if (result.registered && result.binding) {
         writeBinding(owner, { endpoint: json.endpoint, binding: result.binding });
@@ -171,7 +173,7 @@ export async function webRemoteState(): Promise<WebRemoteState> {
     const registration = await navigator.serviceWorker.getRegistration();
     const subscription = await registration?.pushManager.getSubscription();
     if (!subscription || subscription.endpoint !== stored.endpoint) return { available: true, registered: false };
-    const result = await request<{ configured: boolean; registered: boolean }>(owner,
+    const result = await request<{ configured: boolean; registered: boolean; reminders?: boolean }>(owner,
       { action: 'webStatus', token: stored.endpoint, binding: stored.binding });
     return { available: true, ...result };
   } catch { return { available: true, registered: null }; }

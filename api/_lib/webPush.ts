@@ -1,5 +1,5 @@
-import { inboxPushText } from '../../src/domain/notifications/inboxPushText.js';
-import type { NativeInboxPush, NativePushDevice } from './fcm.js';
+import { inboxPushText, type InboxPushKind } from '../../src/domain/notifications/inboxPushText.js';
+import type { NativeInboxPush, NativePushDevice, SessionPush } from './fcm.js';
 
 /*
  * Web Push standard (RFC 8030 + VAPID) pour la PWA installée : Chrome, Edge,
@@ -70,24 +70,26 @@ let library: Promise<typeof import('web-push')> | null = null;
  * abonnements qui reçoivent des push silencieux. La mise à jour de pastille
  * (`badge-sync`) n'est donc jamais envoyée à un navigateur.
  */
-export async function sendWebPush(device: NativePushDevice, payload: NativeInboxPush): Promise<{ sent: boolean; expired: boolean }> {
+export async function sendWebPush(device: NativePushDevice, payload: NativeInboxPush | SessionPush): Promise<{ sent: boolean; expired: boolean }> {
   const config = vapid();
   if (!config || !device.web || payload.kind === 'badge-sync') return { sent: false, expired: false };
-  const text = inboxPushText(device.locale, payload.kind, payload.badgeCount ?? 1);
+  const session = 'text' in payload ? payload : null;
+  const badgeCount = 'text' in payload ? 0 : payload.badgeCount ?? 0;
+  const text = 'text' in payload ? payload.text(device.locale) : inboxPushText(device.locale, payload.kind as InboxPushKind, payload.badgeCount ?? 1);
   try {
     const webpush = await (library ??= import('web-push').then(module => (module as unknown as { default?: typeof import('web-push') }).default ?? module));
     await sendWithRetry(() => webpush.sendNotification(
       { endpoint: device.token, keys: device.web! },
       JSON.stringify({
         kind: payload.kind, binding: device.binding, locale: device.locale, title: text.title, body: text.body,
-        badgeCount: payload.badgeCount ?? 0, timestamp: payload.timestamp,
+        badgeCount, timestamp: payload.timestamp, ...(session ? { tag: session.tag, url: session.url } : {}),
       }),
       {
         vapidDetails: config,
-        TTL: payload.kind === 'test' ? 300 : INBOX_TTL_SECONDS,
+        TTL: session?.ttl ?? (payload.kind === 'test' ? 300 : INBOX_TTL_SECONDS),
         urgency: 'high',
         // Un nouveau message remplace la notification en attente au lieu de s'empiler.
-        topic: payload.kind === 'admin' ? 'cahier-inbox' : 'cahier-test',
+        topic: session ? 'cahier-seance' : payload.kind === 'admin' ? 'cahier-inbox' : 'cahier-test',
         timeout: 10_000,
       },
     ));

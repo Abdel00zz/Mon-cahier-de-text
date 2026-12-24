@@ -1,7 +1,7 @@
-import { addDaysIso } from './dataUtils';
+import { addDaysIso } from './dataUtils.js';
 import type { TimetableClockPolicy, TimetableEntry } from '../../types';
-import { getDaySessionBlocks } from '../calendar/timetable';
-import { FREE_TYPE } from './freeLineType';
+import { getDaySessionBlocks } from '../calendar/timetable.js';
+import { FREE_TYPE } from './freeLineType.js';
 
 /*
  * Absence justifiée → cahier : une ligne « certificat de maladie » naît dans le
