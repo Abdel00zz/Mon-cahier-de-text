@@ -1,0 +1,66 @@
+/* Barre d'actions de la sélection, flottante en bas de l'écran. */
+.selection-bar-anchor {
+  position: fixed;
+  inset-inline: max(12px, env(safe-area-inset-left, 0px)) max(12px, env(safe-area-inset-right, 0px));
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 5.75rem);
+  z-index: var(--z-overlay);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 5px 7px;
+  border: 1px solid hsl(var(--border) / 0.7);
+  border-radius: 14px;
+  background: hsl(var(--card) / 0.90);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  color: hsl(var(--card-foreground));
+  box-shadow: 0 16px 36px -4px rgb(0 0 0 / 0.16), 0 4px 12px -2px rgb(0 0 0 / 0.08), inset 0 1px 0.5px 0 rgb(255 255 255 / 0.45);
+  pointer-events: auto;
+  position: relative;
+}
+@media (max-width: 639px) {
+  .selection-bar { border-radius: 12px; flex-wrap: nowrap; }
+}
+.dark .selection-bar {
+  box-shadow: 0 16px 36px -4px rgb(0 0 0 / 0.45), 0 4px 12px -2px rgb(0 0 0 / 0.25), inset 0 1px 0.5px 0 rgb(255 255 255 / 0.15);
+  border-color: hsl(var(--border) / 0.85);
+  background: hsl(var(--card) / 0.88);
+}
+.selection-action {
+  min-width: 44px;
+  min-height: 44px;
+  transition: background-color 150ms ease, color 150ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.selection-action:active:not(:disabled) { transform: scale(0.92); }
+@media (hover: hover) {
+  .selection-action:hover:not(:disabled) { transform: scale(1.04); }
+}
+/* Entrée et sortie en CSS pur (transform + opacity seulement, 220 / 180 ms). */
+.selection-bar[data-state='open'] { animation: selection-bar-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.selection-bar[data-state='closed'] { animation: selection-bar-out 180ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
+@keyframes selection-bar-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes selection-bar-out {
+  to { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.97); }
+}
+.selection-bar { touch-action: pan-x; }
+@media (min-width: 640px) {
+  .selection-bar-anchor { bottom: calc(env(safe-area-inset-bottom, 0px) + 2rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .selection-bar, .selection-bar[data-state] { animation: none; }
+  .selection-action, .selection-action:active:not(:disabled) { transition: none; transform: none; }
+}
+/* Aucune barre contextuelle par-dessus le champ et le clavier virtuel. */
+html[data-keyboard='open'] .selection-bar-anchor { visibility: hidden; }

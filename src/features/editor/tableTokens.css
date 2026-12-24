@@ -1,0 +1,157 @@
+/* ── Tableau du cahier (1/6) : jetons ────────────────────────────────────────
+   Tout ce qui se règle est ici : couleurs, voix, tailles, espacements, filets.
+   Les cinq feuilles suivantes ne font que consommer ces jetons ; une valeur
+   n'est jamais redéfinie plus loin. Écran seulement : le papier garde son
+   propre dessin (print.css, printRows.css, printRules.css).
+   Les jetons vivent sur `.editor-reading-table` et non sur la page : la copie
+   qui suit le doigt pendant un déplacement en hérite aussi. */
+
+@media screen {
+  .editor-reading-table {
+    /* Couleurs : trois encres, une feuille, une bande, deux filets. */
+    --sheet: hsl(var(--card));
+    --ink: hsl(var(--foreground));
+    --ink-mute: color-mix(in oklab, hsl(var(--foreground)) 34%, hsl(var(--muted-foreground)));
+    --accent-ink: color-mix(in oklab, hsl(var(--primary)) 82%, hsl(var(--foreground)));
+    --band: color-mix(in oklab, hsl(var(--foreground)) 4%, hsl(var(--card)));
+    --rule: color-mix(in oklab, hsl(var(--foreground)) 25%, hsl(var(--card)));
+    --rule-soft: color-mix(in oklab, hsl(var(--foreground)) 17%, hsl(var(--card)));
+
+    /* Voix : titres, sous-titres, texte, repères. Toutes viennent du style
+       typographique choisi dans Réglages › Apparence (typography.css). */
+    --voice-title: var(--typo-latin-display), var(--typo-arabic-display), sans-serif;
+    --voice-sub: var(--voice-title);
+    --voice-text: var(--typo-latin-body), var(--typo-arabic-body), sans-serif;
+    --voice-label: var(--typo-label, var(--font-mono));
+
+    /* Quatre graisses, toutes dessinées dans chaque police (latin et arabe) :
+       aucune valeur intermédiaire, qui rendait un style plus maigre qu'un autre. */
+    --w-title: 700;
+    --w-strong: 600;
+    --w-item: 500;
+    --w-text: 400;
+
+    /* Tailles : base du profil d'écran × facteur continu × « Taille du texte ».
+       Aucune taille fixe dans le tableau : chaque texte suit le réglage. */
+    --editor-scale: calc(var(--screen-base-px, 15.25px) * var(--screen-text-scale, 1) * var(--app-text-density, 1));
+    --editor-fs-chapter: calc(var(--editor-scale) * 1.7);
+    --editor-fs-section: calc(var(--editor-scale) * 1.34);
+    --editor-fs-subsection: calc(var(--editor-scale) * 1.14);
+    --editor-fs-subsubsection: calc(var(--editor-scale) * 1.06);
+    --editor-fs-item: calc(var(--editor-scale) * 1.02);
+    --editor-fs-description: calc(var(--editor-scale) * .94);
+    --editor-fs-remark: calc(var(--editor-scale) * .87);
+    --editor-fs-date: calc(var(--editor-scale) * .82);
+    --editor-fs-marker: calc(var(--editor-scale) * .82);
+    --editor-fs-badge: calc(var(--editor-scale) * .68);
+
+    /* Rythme : date, pastille, titre et remarque se posent sur la même première
+       ligne. `--row-pad` garantit une rangée d'au moins 44 px (loi de Fitts). */
+    --line: calc(var(--editor-fs-item) * 1.5);
+    --row-air: 11px;
+    --row-pad: max(var(--row-air), calc((44px - var(--line)) / 2));
+    --row-pad-inner: 8px;
+    --marker: calc(var(--editor-fs-marker) * 1.95);
+    --radius-ctl: 6px;
+
+    /* Colonnes et retraits. */
+    --col-date: 118px;
+    --col-note: clamp(230px, 18vw, 250px);
+    --indent-0: 28px;
+    --indent-1: 52px;
+    --indent-2: 76px;
+    --content-end: 68px;
+
+    --ease: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .editor-reading-table[dir='rtl'],
+  .editor-reading-table [dir='rtl'] {
+    --voice-title: var(--typo-arabic-display), var(--typo-latin-display), sans-serif;
+    --voice-text: var(--typo-arabic-body), var(--typo-latin-body), sans-serif;
+  }
+  /* « Atelier » : Fraunces pour les chapitres, la police du texte dessous. */
+  html[data-typography='atelier'] .editor-reading-table { --voice-sub: var(--voice-text); }
+
+  /* Sombre : la feuille est un cran sous la carte, les encres sont désaturées. */
+  .dark .editor-reading-table {
+    --card: var(--dark-sheet-hsl);
+    --muted: var(--dark-raised-hsl);
+    --ink: color-mix(in oklab, hsl(var(--foreground)) 95%, hsl(var(--card)));
+    --band: color-mix(in oklab, hsl(var(--foreground)) 5%, hsl(var(--card)));
+  }
+
+  /* ── Une couleur par nature de contenu ─────────────────────────────────────
+     `--kind` colore la pastille et le cadre de la description d'une même ligne.
+     Théorème et définition sont pleins, les autres teintés : l'autorité se lit
+     avant le mot. Contraste ≥ 4,5:1 vérifié dans les sept thèmes, clair et
+     sombre (tests/design/test-editor-table.ts). */
+  .editor-reading-table {
+    --kind-theorem: hsl(345 62% 32%);
+    --kind-definition: hsl(222 48% 25%);
+    --kind-property: hsl(212 70% 37%);
+    --kind-remark: hsl(32 84% 31%);
+    --kind-activity: hsl(265 48% 43%);
+    --kind-practice: hsl(158 64% 24%);
+    --kind-example: hsl(186 62% 25%);
+    --kind-method: hsl(220 14% 34%);
+    --kind-tint: 19%;
+  }
+  .dark .editor-reading-table {
+    --kind-theorem: hsl(348 72% 80%);
+    --kind-definition: hsl(222 72% 83%);
+    --kind-property: hsl(208 74% 77%);
+    --kind-remark: hsl(38 74% 71%);
+    --kind-activity: hsl(265 74% 84%);
+    --kind-practice: hsl(155 44% 69%);
+    --kind-example: hsl(184 46% 69%);
+    --kind-method: hsl(218 16% 78%);
+    --kind-tint: 20%;
+  }
+  .editor-reading-table [data-kind] { --kind: var(--kind-method); }
+  .editor-reading-table [data-kind='theorem'] { --kind: var(--kind-theorem); }
+  .editor-reading-table [data-kind='definition'] { --kind: var(--kind-definition); }
+  .editor-reading-table [data-kind='property'] { --kind: var(--kind-property); }
+  .editor-reading-table [data-kind='remark'] { --kind: var(--kind-remark); }
+  .editor-reading-table [data-kind='activity'] { --kind: var(--kind-activity); }
+  .editor-reading-table [data-kind='practice'] { --kind: var(--kind-practice); }
+  .editor-reading-table [data-kind='example'] { --kind: var(--kind-example); }
+
+  @media (max-width: 1023px) {
+    .editor-reading-table {
+      --col-date: 98px;
+      --col-note: clamp(150px, 21vw, 215px);
+      --indent-0: 18px;
+      --indent-1: 32px;
+      --indent-2: 46px;
+    }
+  }
+
+  /* Téléphone, dans les deux sens : échelle resserrée, retraits courts. */
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+    .editor-reading-table {
+      --editor-fs-chapter: calc(var(--editor-scale) * 1.4);
+      --editor-fs-section: calc(var(--editor-scale) * 1.22);
+      --editor-fs-subsection: calc(var(--editor-scale) * 1.12);
+      --editor-fs-subsubsection: calc(var(--editor-scale) * 1.06);
+      --editor-fs-description: calc(var(--editor-scale) * .97);
+      --editor-fs-remark: calc(var(--editor-scale) * .92);
+      --editor-fs-date: calc(var(--editor-scale) * .92);
+      --editor-fs-marker: calc(var(--editor-scale) * .9);
+      --editor-fs-badge: calc(var(--editor-scale) * .8);
+      --row-air: 8px;
+      --row-pad-inner: 7px;
+      --indent-0: 0px;
+      --indent-1: 5px;
+      --indent-2: 10px;
+      --content-start: clamp(8px, 2.6vw, 12px);
+      --content-end: var(--content-start);
+    }
+  }
+  @media (max-width: 767px) {
+    .editor-reading-table { --col-date: 64px; --col-note: 96px; }
+  }
+  @media (max-width: 639px) {
+    .editor-reading-table { --col-date: clamp(46px, 12vw, 50px); --col-note: clamp(66px, 20.5vw, 84px); }
+  }
+}

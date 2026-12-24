@@ -6,7 +6,8 @@ import { getMergeableDate, getMergeableRemark, type FlatDataItem } from '@/domai
 import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSync';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { hasHomeworkMention, splitRemarkContent } from '@/domain/evaluations/homeworkNumbering';
-import { DateCard, MultiDateCard, TableRow } from './TableRow';
+import { TableRow } from './TableRow';
+import { DateCard, MultiDateCard, dateCellLabel } from './tableRowCells';
 import { RemarkEntries } from './RemarkEntries';
 import { SessionDocuments } from './SessionDocuments';
 import { sortAttributes } from './tableSortAttributes';
@@ -70,7 +71,7 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
     onOpenDocumentPreview,
     sortable,
 }) => {
-    const { t } = useLocale();
+    const { locale, t } = useLocale();
     const mergeContent = items[0].dateMerge?.mergeType === 'content';
     const toggleMerged = () => {
         if (onToggleSelectGroup) {
@@ -119,33 +120,10 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
     // même axe, même si une remarque ou une description occupe plusieurs lignes.
     const visualRowCount = mergeContent ? 1 : items.length;
     const firstMerge = items[0].dateMerge;
-    const lastMerge = items[items.length - 1].dateMerge;
 
-    const dividerClass = groupIsSelected
-        ? 'border-e border-e-primary/45'
-        : hasWarning
-            ? 'border-e border-e-alert/45'
-            : 'border-e border-e-border';
-
-    // Séparateur INTERNE d'une séance (contenus d'une MÊME date) : filet fin
-    // POINTILLÉ, plus discret qu'un trait plein, pour marquer la suite sans
-    // couper la séance.
-    const innerLineClass = `${groupIsSelected
-        ? 'border-b border-b-primary/25'
-        : hasWarning
-            ? 'border-b border-b-alert/35'
-            : 'border-b border-b-border/50'} [border-bottom-style:dotted]!`;
     const hasAssignedDate = uniqueDates.length > 0;
-    const topBoundaryClass = (hasAssignedDate && firstMerge?.isDatedSequenceStart)
-        ? (hasWarning ? 'border-t border-t-alert/[0.7]' : 'border-t border-t-border')
-        : '';
-    // Une seule bordure porte la limite avec la séance suivante : aucun
-    // empilement border-bottom + border-top entre deux groupes datés.
-    const bottomBoundaryClass = hasAssignedDate
-        ? (lastMerge?.isDatedSequenceEnd
-            ? (hasWarning ? 'border-b border-b-alert/[0.7]' : 'border-b border-b-border')
-            : (hasWarning ? 'border-b border-b-alert/[0.6]' : 'border-b border-b-border/70'))
-        : (groupIsSelected ? 'border-b border-b-primary/15' : '');
+    // Une seule bordure porte la limite avec la séance suivante.
+    const hasTopRule = hasAssignedDate && !!firstMerge?.isDatedSequenceStart;
 
     const remarkIsEmpty = !displayRemark && visibleAnnotations.length === 0;
 
@@ -158,7 +136,6 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                 indices={item.indices}
                 elementType={item.elementType}
                 dateMerge={item.dateMerge}
-                lineClassOverride=""
                 layout="content-only"
                 sortable={sortable}
                 onToggleSelect={merged ? toggleMerged : onToggleSelect}
@@ -182,20 +159,15 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
     return (
         <div
             data-session-group="true"
-            className={[
-                `group relative grid ${TABLE_GRID_CLASS} transition-colors duration-200`,
-                topBoundaryClass,
-                bottomBoundaryClass,
-                hasWarning
-                    ? 'bg-alert/[0.07]'
-                    : 'bg-card',
-            ].filter(Boolean).join(' ')}
-            style={{ gridTemplateRows: `repeat(${visualRowCount}, minmax(38px, auto))` }}
+            className={`group grid ${TABLE_GRID_CLASS}`}
+            data-rule-top={hasTopRule || undefined}
+            data-rule-bottom={hasAssignedDate || undefined}
+            data-warning={hasWarning || undefined}
+            style={{ gridTemplateRows: `repeat(${visualRowCount}, auto)` }}
         >
             <button
                 type="button"
                 data-session-cell="date"
-                className={`flex min-h-[44px] min-w-0 items-center justify-center self-stretch px-1 py-1 cursor-pointer touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary hover:bg-primary/5 active:bg-primary/10 transition-colors ${dividerClass} ${hasWarning ? 'bg-alert/[0.12]' : (hasAssignedDate ? 'bg-muted/10' : 'bg-transparent')}`}
                 style={{ gridColumn: 1, gridRow: `1 / span ${visualRowCount}` }}
                 onClick={(e) => {
                     e.stopPropagation();
@@ -211,7 +183,7 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                     }
                 }}
                 title={t('selection.chooseDate')}
-                aria-label={t('selection.chooseDate')}
+                aria-label={dateCellLabel(uniqueDates, locale, t('selection.chooseDate'))}
                 disabled={!onOpenDateModal}
             >
                 <span className="editor-session-date">
@@ -230,7 +202,7 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                     data-editor-sort-last-key={items[items.length - 1].key}
                     data-focus-key={items.some(item => item.key === focusKey) ? focusKey : undefined}
                     data-session-content-key={items[0].key}
-                    className={`min-w-0 self-stretch ${dividerClass} flex flex-col justify-center [&>div]:w-full`}
+                    className="min-w-0"
                     style={{ gridColumn: 2, gridRow: `1 / span ${visualRowCount}` }}
                 >
                     {renderContent(items[0], true)}
@@ -243,7 +215,7 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                     data-focus-key={item.key === focusKey ? focusKey : undefined}
                     data-session-content-key={item.key}
                     data-session-row-divider={index < items.length - 1 ? 'true' : undefined}
-                    className={`min-w-0 self-stretch ${dividerClass} ${index < items.length - 1 ? innerLineClass : ''}`}
+                    className="min-w-0"
                     style={{ gridColumn: 2, gridRow: index + 1 }}
                 >
                     {renderContent(item, false)}
@@ -253,7 +225,6 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
             {/* Colonne 3 : Remarque unique et fusionnée pour toute la séance */}
             <div
                 data-session-cell="remark"
-                className={`flex flex-col justify-center items-start min-w-0 self-stretch p-1 sm:p-1.5 transition-colors ${hasWarning ? 'bg-alert/[0.055]' : 'bg-transparent'}`}
                 style={{ gridColumn: 3, gridRow: `1 / span ${visualRowCount}` }}
             >
                 <button
@@ -263,7 +234,6 @@ export const SessionGroupRow: React.FC<SessionGroupRowProps> = React.memo(({
                     aria-label={t('remark.editTitle')}
                     data-remark-cell="true"
                     data-add-label={remarkIsEmpty && onOpenRemark ? t('editor.addNote') : undefined}
-                    className="flex min-h-11 h-full flex-1 w-full cursor-pointer touch-manipulation flex-col items-start justify-center text-start gap-1.5 rounded-lg px-2 py-1.5 transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                 >
                     {(() => {
                       const { homeworkLine, otherRemark } = splitRemarkContent(displayRemark);

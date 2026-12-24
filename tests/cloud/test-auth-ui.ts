@@ -106,42 +106,22 @@ test('éditeur : la hiérarchie typographique du titre de chapitre reste verroui
     '../../src/features/editor/ContentRenderer.tsx',
     '../../src/features/editor/contentRendererText.tsx',
   ].map(path => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
-  const css = readIndexCss();
+  const css = readFileSync('src/features/editor/tableText.css', 'utf8');
   assert.match(content, /renderChapterLabel/);
   assert.match(content, /text-\[1em\]/);
   assert.match(content, /text-\[0\.94em\]/);
   // Teinte et échelle du chapitre : un seul jeton, partagé écran et papier.
-  assert.match(css, /\.editor-type-chapter[\s\S]*?font-size:\s*var\(--editor-fs-chapter\)/);
+  assert.match(css, /\.editor-type-chapter \{[^}]*font: var\(--w-title\) var\(--editor-fs-chapter\)/);
 });
 
 test('éditeur : une échelle mobile unique reste stable après rotation', () => {
-  const css = readIndexCss();
-  const content = [
-    '../../src/features/editor/ContentRenderer.tsx',
-    '../../src/features/editor/contentRendererText.tsx',
-  ].map(path => readFileSync(new URL(path, import.meta.url), 'utf8')).join('\n');
-
-  for (const role of [
-    'chapter',
-    'top',
-    'section',
-    'subsection',
-    'subsubsection',
-    'item-title',
-    'description',
-    'page',
-    'badge',
-  ]) {
-    assert.match(content, new RegExp(`editor-type-${role}`));
+  const tokens = readFileSync('src/features/editor/tableTokens.css', 'utf8');
+  // Portrait et paysage tactile partagent un seul bloc : tourner le téléphone
+  // ne change pas la taille des textes.
+  const phone = tokens.slice(tokens.indexOf('@media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape)'));
+  for (const role of ['chapter', 'section', 'subsection', 'subsubsection', 'description', 'remark', 'date', 'marker', 'badge']) {
+    assert.equal((phone.match(new RegExp(`--editor-fs-${role}:`, 'g')) ?? []).length, 1, role);
   }
-
-  assert.match(css, /--editor-fs-chapter: 22px/);
-  assert.match(css, /--editor-fs-item-title: 15px/);
-  assert.match(css, /--editor-fs-badge: 11px/);
-  assert.match(css, /editor-type-badge[\s\S]*font-size: var\(--editor-fs-badge\) !important/);
-  assert.match(css, /padding-inline: var\(--editor-badge-padding-inline\) !important/);
-  assert.match(css, /pointer: coarse\) and \(max-width: 960px\) and \(max-height: 540px\) and \(orientation: landscape/);
-  assert.match(css, /input:focus, select:focus, textarea:focus \{ font-size: max\(16px, 1em\) !important/);
 });
 
 test('modales & sidebar arabe : augmentation de taille (+15%)', () => {

@@ -27,9 +27,6 @@
   --destructive-foreground: 200 30% 98%;
   --scheduled: 158 45% 92%;
   --scheduled-foreground: 158 50% 28%;
-  --badge-bg: 200 7% 92%;
-  --badge-border: 200 7% 83%;
-  --badge-text: 205 30% 12%;
   --sidebar: 200 9% 94.5%;
   --sidebar-foreground: 205 30% 12%;
   --sidebar-primary: 158 44% 29%;
@@ -51,8 +48,6 @@
   --chart-3: 150 26% 34%;
   --chart-4: 208 42% 46%;
   --chart-5: 338 42% 48%;
-  --dock-shadow: 0 1px 2px hsl(200 20% 12% / 0.06), 0 8px 24px -12px hsl(200 20% 12% / 0.12);
-  --editor-rule-hsl: 200 8% 86%;
 }
 
 :root[data-palette='minerale'].dark,
@@ -76,9 +71,6 @@
   --ring: 154 42% 60%;
   --scheduled: 156 22% 19.5%;
   --scheduled-foreground: 156 60% 84%;
-  --badge-bg: 205 13% 18.0%;
-  --badge-border: 205 13% 25.5%;
-  --badge-text: 205 14% 86%;
   --sidebar: 205 18% 6%;
   --sidebar-foreground: 200 18% 91%;
   --sidebar-primary: 154 42% 60%;
@@ -101,11 +93,8 @@
   --chart-3: 150 26% 62%;
   --chart-4: 208 44% 68%;
   --chart-5: 338 45% 70%;
-  --dock-shadow: 0 1px 2px hsl(205 30% 4% / 0.3), 0 12px 32px -16px hsl(205 30% 4% / 0.5);
-  --editor-rule-hsl: 205 13% 22.5%;
   --dark-rule-hsl: 205 13% 28.5%;
   --dark-rule-soft-hsl: 205 13% 21.5%;
-  --dark-rule-strong-hsl: 205 13% 36.5%;
   --dark-sheet-hsl: 205 13% 11.75%;
   --dark-raised-hsl: 205 13% 17.0%;
   --dark-chip-hsl: 205 13% 20.0%;

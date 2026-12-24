@@ -1,9 +1,4 @@
 
-.dark .evaluation-reference .eval-subject-tilted-tag {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--hero-ink);
-}
-
 .evaluation-reference .modal-header [data-ui-title] p,
 .evaluation-reference .modal-header [data-description] {
   display: none !important;
@@ -29,7 +24,6 @@
 /* ── Familles : accordéons pastel (.ac) avec icône ronde (.ci) et compteur (.cnt) ── */
 .evaluation-reference .ev-accordion {
   --panel-bg: #fdeede;
-  --panel-border: #f6d9bd;
   --panel-ink: #6b3a12;
   --panel-secondary: #a8642a;
 
@@ -44,53 +38,45 @@
 
 .evaluation-reference .ev-accordion[data-panel-tone='peach'] {
   --panel-bg: oklch(0.96 0.04 65);
-  --panel-border: oklch(0.85 0.08 65);
   --panel-ink: oklch(0.35 0.12 65);
   --panel-secondary: oklch(0.48 0.14 65);
 }
 
 .evaluation-reference .ev-accordion[data-panel-tone='lavender'] {
   --panel-bg: oklch(0.97 0.03 285);
-  --panel-border: oklch(0.88 0.08 285);
   --panel-ink: oklch(0.32 0.14 285);
   --panel-secondary: oklch(0.48 0.16 285);
 }
 
 .evaluation-reference .ev-accordion[data-panel-tone='green'] {
   --panel-bg: oklch(0.96 0.04 155);
-  --panel-border: oklch(0.85 0.08 155);
   --panel-ink: oklch(0.35 0.12 155);
   --panel-secondary: oklch(0.48 0.14 155);
 }
 
 .evaluation-reference .ev-accordion[data-panel-tone='blue'] {
   --panel-bg: oklch(0.96 0.04 245);
-  --panel-border: oklch(0.85 0.08 245);
   --panel-ink: oklch(0.35 0.12 245);
   --panel-secondary: oklch(0.48 0.14 245);
 }
 
 .dark .evaluation-reference .ev-accordion[data-panel-tone='peach'] {
   --panel-bg: oklch(0.25 0.04 65);
-  --panel-border: oklch(0.38 0.08 65);
   --panel-ink: oklch(0.88 0.08 65);
   --panel-secondary: oklch(0.72 0.12 65);
 }
 .dark .evaluation-reference .ev-accordion[data-panel-tone='lavender'] {
   --panel-bg: oklch(0.24 0.05 285);
-  --panel-border: oklch(0.36 0.09 285);
   --panel-ink: oklch(0.90 0.08 285);
   --panel-secondary: oklch(0.74 0.14 285);
 }
 .dark .evaluation-reference .ev-accordion[data-panel-tone='green'] {
   --panel-bg: oklch(0.25 0.04 155);
-  --panel-border: oklch(0.38 0.08 155);
   --panel-ink: oklch(0.88 0.08 155);
   --panel-secondary: oklch(0.72 0.12 155);
 }
 .dark .evaluation-reference .ev-accordion[data-panel-tone='blue'] {
   --panel-bg: oklch(0.25 0.04 245);
-  --panel-border: oklch(0.38 0.08 245);
   --panel-ink: oklch(0.88 0.08 245);
   --panel-secondary: oklch(0.72 0.12 245);
 }

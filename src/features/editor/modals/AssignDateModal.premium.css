@@ -20,8 +20,6 @@
   --remark-chip-default-text: #5e5e5a;
   --remark-textarea-bg: #fafaf8;
   --remark-textarea-border: #e4e4e0;
-  --remark-textarea-focus-border: hsl(var(--primary));
-  --remark-textarea-focus-ring: hsl(var(--primary) / 0.18);
 }
 
 .dark {
@@ -35,8 +33,6 @@
   --remark-chip-default-text: #a8a8a2;
   --remark-textarea-bg: #141412;
   --remark-textarea-border: #2e2e28;
-  --remark-textarea-focus-border: hsl(var(--primary));
-  --remark-textarea-focus-ring: hsl(var(--primary) / 0.28);
 }
 
 /* Grille de puces centrée avec espacement doux */

@@ -5,10 +5,8 @@ import { TOP_LEVEL_TYPE_CONFIG } from '@/constants';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { detectTextDirection } from '@/lib/text/textDirection';
 import { indicesKey } from '@/domain/notebook/lessonRows';
-import { DateCell, RemarkCell } from './tableRowCells';
+import { DateCell, RemarkCell, dateCellLabel } from './tableRowCells';
 import type { TableRowProps } from './tableRowTypes';
-export { DateCard, MultiDateCard } from './tableRowCells';
-import './editorRowStates.css';
 import { GripVertical } from 'lucide-react';
 import { TABLE_GRID_CLASS } from './editorConstants';
 
@@ -18,7 +16,6 @@ const TableRowComponent: FC<TableRowProps> = ({
   elementType,
   dateMerge,
   layout = 'full',
-  lineClassOverride,
   onToggleSelect,
   onDoubleClickEdit,
   onOpenDateModal,
@@ -73,48 +70,10 @@ const TableRowComponent: FC<TableRowProps> = ({
    * - une séance datée, seule ou fusionnée sur plusieurs lignes, est marquée
    *   par une entrée/sortie visuelle, sans couper l'intérieur du groupe.
    */
-  const isMergedDateGroup = !!dateMerge?.isMerged;
-  const isDatedGroupEnd = hasAssignedDate && (!isMergedDateGroup || dateMerge?.isEnd);
-
-  const isDatedSequenceStart = !!dateMerge?.isDatedSequenceStart;
-  const isDatedSequenceEnd = !!dateMerge?.isDatedSequenceEnd;
-
-  const topBorderClass = isDatedSequenceStart
-    ? (hasWarning ? 'border-t border-t-alert/[0.7]' : 'border-t border-t-border')
-    : '';
-
-  const bottomBorderClass = isDatedSequenceEnd
-    ? (hasWarning ? 'border-b border-b-alert/[0.7]' : 'border-b border-b-border')
-    : isDatedGroupEnd
-      ? (hasWarning ? 'border-b border-b-alert/[0.65]' : 'border-b border-b-border/70')
-      : '';
-
-  const datedLineClass = [topBorderClass, bottomBorderClass].filter(Boolean).join(' ');
-  const undatedLineClass = isSelected ? 'border-b border-b-primary/15' : '';
-  const rowLineClass = hasAssignedDate ? datedLineClass : undatedLineClass;
-
-  const dateBottomBorder = rowLineClass;
-  const contentBottomBorder = lineClassOverride ?? rowLineClass;
-
-  const datedWash = hasWarning ? 'bg-alert/[0.07]' : 'bg-transparent';
+  const isDatedGroupEnd = !dateMerge?.isMerged || !!dateMerge.isEnd;
+  const hasTopRule = hasAssignedDate && !!dateMerge?.isDatedSequenceStart;
+  const hasBottomRule = hasAssignedDate && (isDatedGroupEnd || !!dateMerge?.isDatedSequenceEnd);
   const rowState = [isSelected ? 'selected' : null, isEditing ? 'editing' : null].filter(Boolean).join(' ') || undefined;
-  const rowWash = (isSelected || isEditing) ? '' : datedWash;
-  const hoverWash = isSelected
-    ? ''
-    : hasWarning
-      ? 'hover:bg-alert/[0.11]'
-      : hasAssignedDate
-        ? 'hover:bg-muted/20'
-        : 'hover:bg-muted/30';
-  const frameClasses = `editor-row group relative ${rowWash} ${hoverWash} transition-colors duration-150`;
-
-  const dividerClass = isSelected
-    ? 'border-e border-e-border'
-    : hasAssignedDate && hasWarning
-      ? 'border-e border-e-alert/40'
-      : 'border-e border-e-border';
-  const contentDividerClass = layout === 'content-only' ? '' : dividerClass;
-
   const isHeading = elementType === 'chapter' || elementType.endsWith('section');
   const isCorrection = elementType.startsWith('correction_');
   const isTopLevelBlock = (elementType in TOP_LEVEL_TYPE_CONFIG && elementType !== 'chapter') || isCorrection;
@@ -135,7 +94,7 @@ const TableRowComponent: FC<TableRowProps> = ({
 
   const contentCell = (
     <div
-      className={`relative min-w-0 flex-1 ${isTopLevelBlock ? 'flex items-center justify-start' : ''} cursor-pointer py-0.5 ps-2.5 pe-10 sm:ps-3 sm:pe-11 ${sortable ? 'editor-row-content--sortable' : ''} ${contentDividerClass} ${isSelected ? '' : hasWarning ? 'hover:bg-alert/[0.08]' : hasAssignedDate ? 'hover:bg-muted/40' : 'hover:bg-muted/50'} transition-colors duration-150 ${contentBottomBorder}`}
+      className={`relative flex-1 ${isTopLevelBlock ? 'flex items-center' : ''} ${sortable ? 'editor-row-content--sortable' : ''}`}
       data-row-content="true"
       data-reorder-direction={reorderDirection}
       tabIndex={sortable ? 0 : undefined}
@@ -181,7 +140,7 @@ const TableRowComponent: FC<TableRowProps> = ({
   if (layout === 'content-only') {
     return (
       <div
-        className={['relative touch-manipulation transition-colors duration-100', frameClasses].filter(Boolean).join(' ')}
+        className="editor-row group relative touch-manipulation"
         data-row-state={rowState}
         data-row-metadata={hasRowMetadata}
         onDoubleClickCapture={handleContentDoubleClickCapture}
@@ -194,7 +153,11 @@ const TableRowComponent: FC<TableRowProps> = ({
 
   return (
     <div
-      className={[`grid ${TABLE_GRID_CLASS} touch-manipulation transition-colors duration-100`, frameClasses].filter(Boolean).join(' ')}
+      className={`editor-row group grid ${TABLE_GRID_CLASS} touch-manipulation`}
+      data-rule-top={hasTopRule || undefined}
+      data-rule-bottom={hasBottomRule || undefined}
+      data-row-heading={isHeading || undefined}
+      data-warning={(hasWarning && !isSelected) || undefined}
       data-row-state={rowState}
       data-row-metadata={hasRowMetadata}
       onDoubleClickCapture={handleContentDoubleClickCapture}
@@ -204,7 +167,6 @@ const TableRowComponent: FC<TableRowProps> = ({
         type="button"
         data-editor-cell="date"
         data-add-label={!hasAssignedDate && !isHeading && onOpenDateModal ? t('editor.addDate') : undefined}
-        className={`min-w-0 flex flex-col items-stretch justify-center self-stretch select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${dividerClass} ${dateBottomBorder} cursor-pointer hover:bg-primary/5 active:bg-primary/10 transition-colors`}
         onClick={(event) => {
           event.stopPropagation();
           if (onOpenDateModal) {
@@ -214,9 +176,9 @@ const TableRowComponent: FC<TableRowProps> = ({
           }
         }}
         title={t('selection.chooseDate')}
-        aria-label={t('selection.chooseDate')}
+        aria-label={dateCellLabel([data.date], locale, t('selection.chooseDate'))}
       >
-        <DateCell dateStr={data.date} merge={dateMerge} hasWarning={hasWarning} isSelected={isSelected} hasAssignedDate={hasAssignedDate} />
+        <DateCell dateStr={data.date} merge={dateMerge} hasWarning={hasWarning} />
       </button>
 
       {contentCell}
@@ -224,10 +186,6 @@ const TableRowComponent: FC<TableRowProps> = ({
       <RemarkCell
         value={data.remark || ''}
         merge={dateMerge}
-        lineClass={contentBottomBorder}
-        hasAssignedDate={hasAssignedDate}
-        isSelected={isSelected}
-        hasWarning={hasWarning}
         onOpenRemark={onOpenRemark ? () => onOpenRemark(indices) : undefined}
         sessionAnnotation={sessionAnnotation}
         sessionDocuments={sessionDocuments}
@@ -259,7 +217,6 @@ export const TableRow = memo(TableRowComponent, (prev, next) => {
   if (prev.elementType !== next.elementType) return false;
   if (prev.searchQuery !== next.searchQuery) return false;
   if (prev.layout !== next.layout) return false;
-  if (prev.lineClassOverride !== next.lineClassOverride) return false;
 
   // Compare les résultats résolus pour cette ligne plutôt que la seule référence
   // des fonctions de lookup : évite de re-rendre tout le tableau quand une ligne est supprimée.

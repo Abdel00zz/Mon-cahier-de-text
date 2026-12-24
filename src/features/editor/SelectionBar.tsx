@@ -7,6 +7,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useHapticFeedback } from '@/hooks/useHapticFeedback';
+import './selectionBar.css';
 
 export interface SelectionBarProps {
   /** Sert à la logique et à l'annonce vocale ; jamais affiché. */

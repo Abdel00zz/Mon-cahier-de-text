@@ -2,8 +2,8 @@ import React from 'react';
 import { hasMathSyntax } from '@/lib/text/math';
 import { toDisplayText } from '@/lib/text/textValue';
 import { Indices, LessonItem, TopLevelItem, ElementType, TopLevelType } from '@/types';
-import { TYPE_MAP, BADGE_TEXT_MAP, contentBadgeClass, TOP_LEVEL_TYPE_CONFIG, BADGE_TOOLTIP_MAP } from '@/constants';
-import { ContentKindBadge } from './ContentKindBadge';
+import { TYPE_MAP, BADGE_TEXT_MAP, TOP_LEVEL_TYPE_CONFIG, BADGE_TOOLTIP_MAP } from '@/constants';
+import { ContentKindBadge, contentBadgeRank } from './ContentKindBadge';
 import { contentBadgeTone } from '@/constants/type-keys';
 import { logger } from '@/lib/logger';
 import { renderDescriptionWithBold } from '@/components/typography/textFormat';
@@ -67,7 +67,6 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
         );
     }
     
-    const isCorrection = toDisplayText(item.type).startsWith('correction_');
     /*
      * Un DEVOIR (maison / contrôle continu) est un repère de l'année : son titre
      * porte sa propre voix (rouge profond, fonte éditoriale) sur l'écran comme
@@ -101,32 +100,19 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
       ? getDocumentPreview(indicesKey(indices))
       : undefined;
     
-    let indentClass = '';
-    // Ne pas appliquer d'indentation pour les chapitres et évaluations de premier niveau
-    if (indices.itemIndex !== undefined) {
-        // Un cran de marge par niveau : c'est le plan du cahier.
-        if (indices.subsubsectionIndex !== undefined) indentClass = 'editor-indent-3';
-        else if (indices.subsectionIndex !== undefined) indentClass = 'editor-indent-2';
-        else if (indices.sectionIndex !== undefined) indentClass = 'editor-indent-1';
-    }
-
     // System UI : les titres structurels (chapitre, bloc, évaluation de tête)
     // restent centrés — c'est la ligne de repère du cahier ; les niveaux
     // imbriqués (section, sous-section, contenu) se calent sur le bord de
     // lecture. Le corps du texte, lui, ne se centre jamais.
     const justificationClass = 'justify-center text-center';
     
-    if (isCorrection) {
-      indentClass = 'editor-indent-1';
-    }
-
     if (item.type === 'chapter') {
       const chapterTitle = toDisplayText(item.title) || toDisplayText(config.name);
       const cleanChapterNumber = contentNumber ? String(contentNumber).replace(/\.+$/, '').trim() : null;
       return (
         <MaybeKaTeX key={highlight ?? ""} mathSource={chapterTitle} cacheKey={`chapter-${chapterTitle}`}>
-          <div dir={textDirectionAttribute(chapterTitle)} className="editor-type-chapter my-3 flex w-full items-center justify-center text-center font-bold tracking-tight select-none">
-            <span dir={textDirectionAttribute(chapterTitle)} className="max-w-[min(100%,calc(100%-2.5rem))] break-words text-pretty">
+          <div dir={textDirectionAttribute(chapterTitle)} className="editor-type-chapter flex w-full items-center justify-center text-center select-none">
+            <span dir={textDirectionAttribute(chapterTitle)} className="max-w-[min(100%,calc(100%-2.5rem))] ">
               {cleanChapterNumber && <bdi dir="ltr" className="me-2">{cleanChapterNumber}</bdi>}
               {highlight || hasMathSyntax(chapterTitle) ? (
                 <HighlightedText text={chapterTitle} query={highlight} />
@@ -147,15 +133,15 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
       // MaybeKaTeX : les titres de chapitres/blocs acceptent aussi le LaTeX
       // (ex. « Chapitre 3 : Étude de $f(x)=\frac{1}{x}$ »), comme les sections.
       <MaybeKaTeX key={highlight ?? ""} mathSource={item.title} cacheKey={`top-${item.type}-${item.title}`}>
-        <div dir={textDirectionAttribute(item.title)} className={`editor-type-top w-full font-bold tracking-tight py-0.5 flex items-center ${titleColorClass} ${indentClass} ${justificationClass}`}>
-            <span data-tone={config.tone ?? 'blue'} className="editor-assessment-pill evaluation-tone inline-flex min-w-0 max-w-[calc(100%-2.5rem)] items-center justify-center text-xs sm:text-sm font-semibold">
+        <div dir={textDirectionAttribute(item.title)} className={`editor-type-top flex w-full items-center ${justificationClass}`}>
+            <span data-tone={config.tone ?? 'blue'} className="editor-assessment-pill evaluation-tone inline-flex min-w-0 max-w-full items-center justify-center">
               {documentPreview ? (
                 <button
                   type="button"
                   dir={textDirectionAttribute(item.title)}
                   data-document-title-link="true"
                   data-document-highlight="true"
-                  className="editor-document-highlight group max-w-full inline-flex items-center cursor-pointer"
+                  className="editor-document-highlight group max-w-full"
                   onClick={(event) => {
                     event.stopPropagation();
                     onOpenDocumentPreview?.(documentPreview);
@@ -259,7 +245,6 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
       const hasDescription = typeof item.description === 'string' && item.description.trim().length > 0;
       const allowDescription = hasDescription && (showDescriptions === true || (showDescriptions === undefined && descriptionTypes.includes(normalizedType)));
       const badgeText = BADGE_TEXT_MAP[normalizedType] || normalizedType;
-      const badgeClass = contentBadgeClass(normalizedType);
       // Numéro saisi à la main prioritaire, sinon compteur du chapitre.
       const displayNumber = toDisplayText(contentNumber ?? item.number);
 
@@ -297,11 +282,11 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
         : undefined;
 
       const content = (
-        <div dir={textDirectionAttribute(item.title || item.description)} className={`editor-lesson-row editor-table-content block min-w-0 text-start font-editor-system py-0.5 text-muted-foreground ${lessonIndentClass}`}>
+        <div dir={textDirectionAttribute(item.title || item.description)} data-kind={contentBadgeRank(normalizedType)} className={`editor-lesson-row min-w-0 text-start ${lessonIndentClass}`}>
           <ContentKindBadge
             normalizedType={normalizedType}
             badgeText={badgeText}
-            className={`editor-kind-badge editor-type-badge me-1.5 inline-flex shrink-0 whitespace-nowrap px-1 align-baseline transition-colors duration-150 cursor-default ${badgeClass}`}
+            className="editor-kind-badge"
             displayNumber={displayNumber}
             fullTooltip={fullTooltip}
           />
@@ -309,7 +294,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
           <span
             title={item.title || t('editor.titlePlaceholder')}
             dir={textDirectionAttribute(item.title)}
-            className="editor-type-item-title text-start min-w-0 break-words p-0 font-medium text-foreground"
+            className="editor-type-item-title min-w-0"
           >
             {itemDocumentPreview ? (
               <button
@@ -338,7 +323,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
           {/* Description : encadré mathématique sobre sans arrondi sous le titre (masqué si un document dédié existe pour éliminer tout sous-titre redondant) */}
           {allowDescription && !itemDocumentPreview && (
             <div
-              className="editor-item-description editor-type-description text-start mt-1 block px-1.5 py-1 text-foreground whitespace-pre-wrap break-words"
+              className="editor-item-description editor-type-description whitespace-pre-wrap"
               data-content-type={normalizedType}
               dir={textDirectionAttribute(item.description)}
             >
@@ -348,11 +333,7 @@ export const ContentRenderer: React.FC<ContentRendererProps> = React.memo(({ dat
 
           {/* Info page */}
           {item.page && (
-            <div dir="ltr" className="editor-type-page flex items-center gap-1 text-muted-foreground italic">
-              <span>(p.</span>
-              <span>{String(item.page)}</span>
-              <span>)</span>
-            </div>
+            <div dir="ltr" className="editor-type-page">(p. {String(item.page)})</div>
           )}
         </div>
       );

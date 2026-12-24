@@ -84,7 +84,6 @@ const PAIRS: { fg: string; bg: string; min: number; label: string }[] = [
   { fg: 'secondary-foreground', bg: 'secondary', min: 4.5, label: 'texte sur un bouton secondaire' },
   { fg: 'accent-foreground', bg: 'accent', min: 4.5, label: 'texte sur un survol d’accent' },
   { fg: 'destructive-foreground', bg: 'destructive', min: 4.5, label: 'texte sur une action destructive' },
-  { fg: 'badge-text', bg: 'badge-bg', min: 4.5, label: 'texte de pastille sur son aplat' },
   { fg: 'scheduled-foreground', bg: 'scheduled', min: 4.5, label: 'texte de séance planifiée sur son aplat' },
   { fg: 'primary', bg: 'background', min: 3, label: 'accent repère sur le fond' },
   { fg: 'primary', bg: 'card', min: 3, label: 'accent repère sur une carte' },

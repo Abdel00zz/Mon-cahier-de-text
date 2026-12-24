@@ -1,4 +1,3 @@
-import { readIndexCss } from '../readIndexCss';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -93,11 +92,11 @@ test('l’aperçu est une fenêtre de lecture, minimale par construction', () =>
     assert.match(source, /overflow-y-auto/, 'une page longue défile dans la fenêtre, jamais la page entière');
 
     // La classe de la pastille vit dans la charte, pas en ligne.
-    const css = readIndexCss();
+    const css = readFileSync('src/features/editor/tableCells.css', 'utf8');
     assert.match(css, /\.editor-doc-chip \{/, 'style dédié');
-    assert.match(css, /\.editor-doc-chip:active \{[\s\S]*?brightness\(0\.92\)/, 'état pressé conforme (assombri)');
+    assert.match(css, /\.editor-doc-chip:active \{[\s\S]*?brightness\(\.92\)/, 'état pressé conforme (assombri)');
     assert.match(css, /touch-action: manipulation/, 'réactif au doigt, sans délai de double-tap');
-    assert.match(css, /prefers-reduced-motion[\s\S]{0,200}\.editor-doc-chip/, 'animations désactivables');
+    assert.match(css, /prefers-reduced-motion[\s\S]{0,260}\.editor-doc-chip/, 'animations désactivables');
 });
 
 test('la fenêtre affiche une phrase et le document sans contexte ajouté', () => {

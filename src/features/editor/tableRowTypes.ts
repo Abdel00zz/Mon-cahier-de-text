@@ -9,7 +9,6 @@ export interface TableRowProps {
   elementType: ElementType;
   dateMerge?: DateMergeMeta;
   layout?: 'full' | 'content-only';
-  lineClassOverride?: string;
   onToggleSelect: (indices: Indices) => void;
   onDoubleClickEdit?: (indices: Indices) => void;
   onOpenDateModal?: (indices: Indices, currentDate?: string) => void;

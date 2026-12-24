@@ -2,21 +2,12 @@
 
 :root {
   /* ── Motion curves ────────────────────────────────────────────────────── */
-  --modal-spring-golden: cubic-bezier(0.19, 1, 0.22, 1);
   --modal-spring-smooth: cubic-bezier(0.18, 1.01, 0.24, 1);
-  --modal-spring-bounce: cubic-bezier(0.16, 1.08, 0.28, 1);
   --modal-spring-snappy: cubic-bezier(0.24, 1.02, 0.35, 1);
 
   /* ── Discreet glass blur levels ───────────────────────────────────────── */
-  --modal-blur-subtle: 10px;
-  --modal-blur-medium: 18px;
-  --modal-blur-intense: 26px;
 
   /* ── Semantic feedback shadows ────────────────────────────────────────── */
-  --glow-success: 0 0 34px -8px hsl(var(--success) / .32);
-  --glow-warning: 0 0 34px -8px hsl(var(--warning) / .35);
-  --glow-danger: 0 0 34px -8px hsl(var(--destructive) / .38);
-  --glow-primary: 0 0 32px -8px color-mix(in srgb, hsl(var(--primary)) 44%, transparent);
 
   /* ── Neutral elevation shadows ────────────────────────────────────────── */
   --modal-shadow-low: 0 6px 18px -4px hsl(var(--foreground) / .08);
@@ -27,12 +18,10 @@
   --modal-timing-backdrop: 200ms;
   --modal-timing-surface: 260ms;
   --modal-timing-content: 180ms;
-  --modal-timing-stagger: 0ms;
 
   /* ── Palette neutre (une surface, un filet, un verre) ──────────────────── */
   --modal-surface-bg: hsl(var(--card));
   /* Voile de lumière discret, sans motif ni vignette colorée. */
-  --modal-surface-tint: none;
   --modal-header-bg: hsl(var(--card));
   --modal-footer-bg: hsl(var(--card));
   --modal-border-artistic: hsl(var(--border));
@@ -70,22 +59,12 @@
   --modal-close-radius: 9999px;
   --modal-close-bg: color-mix(in srgb, hsl(var(--muted)) 70%, transparent);
   --modal-close-ink: hsl(var(--muted-foreground));
-  --modal-close-border: color-mix(in srgb, hsl(var(--border)) 78%, transparent);
-  --modal-close-hover-bg: color-mix(in srgb, hsl(var(--primary)) 8.5%, hsl(var(--card)));
-  --modal-close-hover-border: color-mix(in srgb, hsl(var(--primary)) 36%, hsl(var(--border)));
 
   /* ── Magnetic & Ambient Breath Tokens ──────────────────────────────────── */
-  --modal-magnetic-glow: 0 0 36px -4px color-mix(in srgb, hsl(var(--primary)) 46%, transparent);
-  --modal-ambient-glow: 0 0 26px -8px color-mix(in srgb, hsl(var(--primary)) 20%, transparent);
-  --modal-ambient-glow-peak: 0 0 42px -4px color-mix(in srgb, hsl(var(--primary)) 34%, transparent);
 }
 
 .dark {
   /* Desaturated feedback colors and layered dark surfaces. */
-  --glow-success: 0 0 38px -8px hsl(var(--success) / .26);
-  --glow-warning: 0 0 38px -8px hsl(var(--warning) / .28);
-  --glow-danger: 0 0 38px -8px hsl(var(--destructive) / .30);
-  --glow-primary: 0 0 34px -10px color-mix(in srgb, hsl(var(--primary)) 36%, transparent);
 
   /* ── Dark elevation shadows ───────────────────────────────────────────── */
   --modal-shadow-low: 0 6px 18px -4px hsl(var(--background) / .6);
@@ -94,7 +73,6 @@
 
   /* ── Dark neutral surfaces ───────────────────────────────────────────── */
   --modal-surface-bg: hsl(var(--card));
-  --modal-surface-tint: none;
   --modal-header-bg: hsl(var(--card));
   --modal-footer-bg: hsl(var(--card));
   --modal-border-artistic: hsl(var(--border));
@@ -110,12 +88,6 @@
 
   /* ── Dark close button ────────────────────────────────────────────────── */
   --modal-close-bg: color-mix(in srgb, hsl(var(--muted)) 85%, transparent);
-  --modal-close-border: color-mix(in srgb, hsl(var(--border)) 82%, transparent);
-  --modal-close-hover-bg: color-mix(in srgb, hsl(var(--primary)) 16%, hsl(var(--card)));
-  --modal-close-hover-border: color-mix(in srgb, hsl(var(--primary)) 45%, hsl(var(--border)));
 
   /* ── Dark ambient feedback ────────────────────────────────────────────── */
-  --modal-magnetic-glow: 0 0 40px -4px color-mix(in srgb, hsl(var(--primary)) 40%, transparent);
-  --modal-ambient-glow: 0 0 28px -8px color-mix(in srgb, hsl(var(--primary)) 16%, transparent);
-  --modal-ambient-glow-peak: 0 0 44px -4px color-mix(in srgb, hsl(var(--primary)) 30%, transparent);
 }

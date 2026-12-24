@@ -12,9 +12,7 @@
   --cm-text-sec: #453F5D;
   --cm-text-muted: #7E7896;
   --cm-border: rgba(40, 30, 80, 0.12);
-  --cm-border-subtle: rgba(40, 30, 80, 0.06);
   --cm-accent: hsl(var(--primary));
-  --cm-accent-hover: hsl(var(--primary) / .9);
   --cm-accent-grad: var(--cm-accent);
   --cm-danger: #B3261E;
   --cm-danger-bg: #FBEBE8;
@@ -32,9 +30,7 @@
   --cm-text-sec: #C8C3DE;
   --cm-text-muted: #958FA8;
   --cm-border: rgba(230, 220, 255, 0.12);
-  --cm-border-subtle: rgba(230, 220, 255, 0.06);
   --cm-accent: hsl(var(--primary));
-  --cm-accent-hover: hsl(var(--primary) / .9);
   --cm-accent-grad: var(--cm-accent);
   --cm-danger: #F2958E;
   --cm-danger-bg: #3B2523;
@@ -49,29 +45,11 @@
   -webkit-font-smoothing: antialiased;
 }
 
-.claude-sheet-dialog--wide {
-  max-width: min(94vw, 520px);
-}
-
 .claude-sheet-dialog--eval {
   max-width: min(96vw, 68rem);
 }
 
 /* ── 2. POIGNÉE DE GLISSEMENT ET EN-TÊTE ── */
-.claude-sheet-handle {
-  width: 38px;
-  height: 4.5px;
-  border-radius: 9999px;
-  background-color: var(--cm-text-muted);
-  opacity: 0.35;
-  margin: 10px auto 6px;
-  transition: opacity 150ms ease, transform 150ms ease;
-}
-
-.claude-sheet-handle:hover,
-.claude-sheet-handle:active {
-  opacity: 0.6;
-}
 
 .claude-sheet-header {
   padding: 12px 20px 14px;
@@ -98,91 +76,6 @@
   color: var(--cm-text-muted) !important;
   line-height: 1.4 !important;
   margin-top: 2px;
-}
-
-.claude-sheet-close-btn {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  min-height: 44px;
-  border-radius: 9999px;
-  border: 0;
-  background: var(--cm-sunken);
-  color: var(--cm-text-sec);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  transition: transform 220ms cubic-bezier(0.18, 1.01, 0.24, 1), background-color 180ms ease, color 180ms ease;
-  flex-shrink: 0;
-}
-
-.claude-sheet-close-btn:hover {
-  background: var(--cm-border);
-  color: var(--cm-text);
-}
-
-.claude-sheet-close-btn:active {
-  transform: scale(0.92);
-}
-
-/* ── 3. LISTES GROUPÉES ET CARTES ── */
-.claude-grouped-list {
-  background-color: var(--cm-surface);
-  border: 1px solid var(--cm-border);
-  border-radius: 16px;
-  overflow: hidden;
-  margin: 0 20px;
-}
-
-.claude-list-item {
-  min-height: 56px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 18px;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--cm-border-subtle);
-  color: var(--cm-text);
-  font-size: 16px;
-  font-weight: 500;
-  text-align: start;
-  cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease;
-  touch-action: manipulation;
-}
-
-.claude-list-item:last-child {
-  border-bottom: 0;
-}
-
-.claude-list-item:hover {
-  background-color: var(--cm-sunken);
-}
-
-.claude-list-item:active {
-  transform: scale(0.99);
-  background-color: var(--cm-sunken);
-}
-
-.claude-list-item--danger {
-  color: var(--cm-danger);
-}
-
-.claude-list-item--danger:hover {
-  background-color: var(--cm-danger-bg);
-}
-
-.claude-list-item-icon {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  color: var(--cm-text-sec);
-}
-
-.claude-list-item--danger .claude-list-item-icon {
-  color: var(--cm-danger);
 }
 
 /* ── 4. BOUTONS CLAUDE MOBILE ── */
@@ -248,33 +141,6 @@
 }
 
 .claude-btn-secondary:active {
-  transform: scale(0.98);
-}
-
-.claude-btn-cancel {
-  height: 52px;
-  min-height: 52px;
-  border-radius: 14px;
-  border: 0;
-  background-color: var(--cm-sunken);
-  color: var(--cm-text);
-  font-family: var(--cm-font-sans);
-  font-size: 16px;
-  font-weight: 500;
-  padding: 0 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 180ms ease, transform 150ms ease;
-  width: 100%;
-}
-
-.claude-btn-cancel:hover {
-  background-color: var(--cm-border);
-}
-
-.claude-btn-cancel:active {
   transform: scale(0.98);
 }
 

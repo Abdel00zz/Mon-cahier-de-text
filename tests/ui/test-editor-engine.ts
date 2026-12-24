@@ -1061,8 +1061,7 @@ test('séance fusionnée : les séparateurs de contenu et remarque partagent les
   assert.equal(occurrences('data-session-row-divider="true"'), 1);
   // Le filet interne d'une seance (contenus d'une MEME date) est POINTILLE et
   // fin (1 px) : un seul, et les frontieres de seance restent pleines.
-  assert.equal(occurrences('[border-bottom-style:dotted]!'), 1);
-  assert.ok(html.includes('border-b border-b-border/50 [border-bottom-style:dotted]!'));
+  assert.match(readFileSync('src/features/editor/tableCells.css', 'utf8'), /\[data-session-row-divider\] \{ border-bottom: 1px dashed var\(--rule-soft\); \}/);
   assert.match(html, /grid-row:1 \/ span 2/);
   assert.equal(html.includes('border-y'), false);
 });
@@ -1127,12 +1126,12 @@ test('regroupement : même date, remarques distinctes et grandes séances borné
 });
 
 test('tableau : les colonnes viennent des jetons, pas de pourcentages codés en dur', () => {
-  const css = readIndexCss();
   const table = readFileSync('src/features/editor/MainTable.tsx', 'utf8');
-  // Le jeton existe pour le téléphone (bornes minimales) et pour le desktop.
-  assert.equal((css.match(/--cdt-table-cols:/g) ?? []).length >= 2, true, 'Les deux jeux de colonnes existent');
-  assert.match(css, /--cdt-table-cols:\s*minmax\(\s*5rem/);
-  assert.match(css, /--cdt-table-cols:\s*minmax\(\s*9rem/);
+  // Un jeu de largeurs par taille d'écran : ordinateur, tablette, grand et petit téléphone.
+  const tokens = readFileSync('src/features/editor/tableTokens.css', 'utf8');
+  assert.equal((tokens.match(/--col-date:/g) ?? []).length, 4);
+  assert.equal((tokens.match(/--col-note:/g) ?? []).length, 4);
+  assert.match(readFileSync('src/features/editor/tableCells.css', 'utf8'), /grid-template-columns: var\(--col-date\) minmax\(0, 1fr\) var\(--col-note\);/);
   // La grille du tableau consomme le jeton, jamais des pourcentages bruts :
   // sinon le téléphone perd ses largeurs minimales (date tronquée, rails tassés).
   const constants = readFileSync('src/features/editor/editorConstants.ts', 'utf8');
@@ -1560,19 +1559,16 @@ test('formateurs Intl : une seule instance partagee par locale et options', () =
 
 test('retrait hierarchique : un cran par niveau, renforce en paysage tactile', () => {
   // Le runner s'execute depuis la racine du depot.
-  const css = readIndexCss();
+  const text = readFileSync('src/features/editor/tableText.css', 'utf8');
+  const tokens = readFileSync('src/features/editor/tableTokens.css', 'utf8');
   const renderer = readFileSync('src/features/editor/ContentRenderer.tsx', 'utf8');
-  for (const level of ['1', '2', '3']) {
-    assert.match(css, new RegExp('\\.editor-indent-' + level + ' \\{ margin-inline-start: var\\(--editor-indent-' + level + '\\)'));
+  for (const [level, selector] of [['0', 'editor-type-section'], ['1', 'editor-type-subsection'], ['2', 'editor-type-subsubsection']]) {
+    assert.match(text, new RegExp(':is\\(\\.' + selector + ', [^{]*\\{ margin-inline-start: var\\(--indent-' + level + '\\)'));
   }
-  // Aucun filet vertical : le plan ne tient qu'aux crans de marge.
-  assert.doesNotMatch(css, /editor-indent-rail/);
-  // Le portrait reste sobre, le paysage tactile creuse davantage.
-  assert.match(css, /--editor-indent-3: 14px/);
-  const landscape = css.slice(css.indexOf('(pointer: coarse) and (orientation: landscape)'));
-  assert.match(landscape, /--editor-indent-1: 22px/);
-  assert.match(landscape, /--editor-indent-3: 62px/);
-  assert.match(landscape, /--editor-lesson-indent: 16px/);
+  // Chaque écran creuse d'un cran par niveau, sans jamais reculer.
+  const steps = ['0', '1', '2'].map(level => [...tokens.matchAll(new RegExp('--indent-' + level + ': (\\d+)px', 'g'))].map(match => Number(match[1])));
+  assert.equal(steps[0].length, 3, 'ordinateur, tablette, téléphone');
+  steps[0].forEach((first, index) => assert.ok(first < steps[1][index] && steps[1][index] < steps[2][index]));
   // Chaque niveau du plan porte son propre cran, rien d'autre.
   assert.match(renderer, /editor-type-section editor-indent-1 font-semibold/);
   assert.match(renderer, /editor-type-subsection editor-indent-2 font-semibold/);
@@ -1679,14 +1675,11 @@ test('titre d’un devoir : rouge profond et voix éditoriale, écran comme papi
   // Le repère de l'année, pas une action : une seule paire de types le porte.
   assert.match(content, /const isAssessment = item\.type === 'devoir_maison' \|\| item\.type === 'controle_continu'/, 'seuls les devoirs portent la voix du document');
   assert.match(content, /titleColorClass = isAssessment \? 'editor-type-evaluation' : config\.color/, 'les corrections gardent leur couleur de famille');
-  assert.match(content, /flex items-center \$\{titleColorClass\} \$\{indentClass\}/, 'écran');
   assert.match(content, /'text-red-700' : titleColorClass/, 'papier : le chapitre garde son rouge, le devoir prend la teinte éditoriale');
-  const css = readIndexCss();
-  const start = css.indexOf('.editor-type-evaluation {');
-  const rule = css.slice(start, css.indexOf('}', start));
-  assert.match(rule, /font-family: var\(--font-display\)/, 'fonte des titres, pas la fonte du corps');
-  assert.match(rule, /color: #9f1239/, 'rouge profond, contrasté sur fond clair');
-  assert.match(css, /\.dark \.editor-type-evaluation \{ color: #f0a3b4; \}/, 'teinte adoucie en mode sombre');
+  const css = readFileSync('src/features/editor/print.css', 'utf8');
+  assert.match(css, /\.editor-type-evaluation \{[^}]*font-family: var\(--font-display\)/, 'papier : fonte des titres, pas la fonte du corps');
+  // À l'écran, la capsule porte la teinte de la page Évaluations.
+  assert.match(content, /editor-assessment-pill evaluation-tone/);
 });
 
 test('numerotation : la pastille porte le numero calcule, la saisie reste maitresse', () => {
@@ -2020,20 +2013,14 @@ test('seance fusionnee : la ligne selectionnee et la ligne editee restent distin
 
   // Le visuel vit dans son module, en registre MINIMAL (Keep / Vercel) : deux
   // aplats calibres, un filet de 1 px pour l'edition, ni rail ni ombre.
-  const rowSource = readFileSync('src/features/editor/TableRow.tsx', 'utf8');
-  assert.ok(rowSource.includes("import './editorRowStates.css';"));
-  const css = readFileSync('src/features/editor/editorRowStates.css', 'utf8');
-  assert.ok(css.includes('var(--workspace-active-ink) 14%'), 'aplat de selection');
-  assert.ok(css.includes('var(--workspace-active-ink) 20%'), 'aplat d edition, un cran plus dense');
-  assert.ok(css.includes('outline: 1px solid'), 'filet de 1 px, sans changer la boite');
-  assert.equal(css.includes('box-shadow'), false, 'aucune ombre');
-  assert.equal(css.includes('::before'), false, 'aucun rail a gauche');
+  const css = readFileSync('src/features/editor/tableStates.css', 'utf8');
+  assert.match(css, /\[data-row-state~='editing'\] > \[data-row-content\]::before \{[^}]*var\(--workspace-active-ink\) 12%/, 'edition : accent');
+  assert.match(css, /\[data-row-state~='selected'\] > \[data-row-content\]::before \{[^}]*hsl\(var\(--success\) \/ \.12\)/, 'selection : vert');
   assert.equal(css.includes('linear-gradient'), false, 'aucun degrade');
-  assert.ok(css.includes('.editor-row {'), 'transition portee par la ligne');
 
-  // La seance qui porte une selection reste sur la surface de la carte :
-  // l'accent ne teinte que les lignes visees.
-  const groupClass = selection.match(/data-session-group="true"[^>]*class="([^"]*)"/)?.[1] ?? '';
-  assert.ok(groupClass.includes('bg-card'), 'la seance garde la surface de la carte');
-  assert.equal(groupClass.includes('bg-muted'), false, 'la seance ne porte plus de teinte');
+  // La seance qui porte une selection reste neutre : l'accent ne teinte que
+  // les lignes visees.
+  const groupClass = selection.match(/class="([^"]*)"[^>]*data-session-group="true"|data-session-group="true"[^>]*class="([^"]*)"/)?.[0] ?? '';
+  assert.ok(groupClass);
+  assert.doesNotMatch(groupClass, /\bbg-|data-warning/, 'la seance ne porte pas de teinte');
 });

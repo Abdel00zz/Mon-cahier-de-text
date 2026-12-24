@@ -1,16 +1,9 @@
-/* Feuilles d'écran du tableau de l'éditeur, dans l'ordre de la cascade :
-   lecture (géométrie et voix), finitions (objets posés), aération (espace),
-   sélection (pastille et coche vertes), colonnes (date, chapitres, remarques),
-   atelier (pastilles de ligne, repères, notes), atmosphère (barre haute en
-   verre, carte du tableau, grille 118 | texte | 250, fond d'albâtre),
-   registre (rangs d'autorité AA), folio (papier texturé, frise dorée,
-   balayage au survol, plaque conique, notes unifiées et @container). */
-@import './editorReading.css';
-@import './editorRefinements.css';
-@import './editorAiry.css';
-@import './editorSelection.css';
-@import './editorColumns.css';
-@import './editorAtelier.css';
-@import './editorAtmosphere.css';
-@import './editorRegistre.css';
-@import './editorFolio.css';
+/* Tableau du cahier à l'écran : six feuilles, chacune son rôle, aucune ne
+   corrige la précédente. Une valeur se change dans tableTokens.css.
+   Pas de `!important` : la spécificité suffit. */
+@import './tableTokens.css';
+@import './tablePage.css';
+@import './tableCells.css';
+@import './tableText.css';
+@import './tableBadges.css';
+@import './tableStates.css';

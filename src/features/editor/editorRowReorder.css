@@ -68,12 +68,6 @@
     0 1px 2px hsl(var(--foreground) / .06);
   pointer-events: none;
   will-change: transform;
-  /* Qualité du texte du ghost : lissage et rendu optimisé — la copie doit
-     être AU MOINS aussi nette que la ligne source, jamais un crénelé ou un
-     voile de flou sous le doigt. */
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
   animation: editor-content-lift 180ms cubic-bezier(.2,.8,.2,1) both;
 }
 /* Liseré spéculaire : une ligne claire en haut du ghost, comme une surface

@@ -1,0 +1,94 @@
+/* ── Tableau du cahier (2/6) : la page, la barre haute, la feuille ───────────
+   Une page unie, une barre pleine largeur, une feuille. Rien n'est posé
+   par-dessus le texte (ni grain, ni voile) : les couleurs restent franches. */
+
+@media screen {
+  /* La barre déborde sur les côtés : `clip` (et non `hidden`) la coupe sans
+     créer de conteneur de défilement, donc les éléments collants restent possibles. */
+  [data-editor-root] { overflow-x: clip; }
+
+  /* ── Barre haute ── */
+  [data-editor-root] .editor-sticky-head {
+    isolation: isolate;
+    background: transparent;
+  }
+  [data-editor-root] .editor-sticky-head::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset-block: calc(-1 * env(safe-area-inset-top, 0px)) 0;
+    inset-inline: -100vw;
+    border-bottom: 1px solid color-mix(in oklab, hsl(var(--foreground)) 22%, hsl(var(--card)));
+    background: color-mix(in oklab, hsl(var(--muted)) 55%, hsl(var(--card)));
+    pointer-events: none;
+  }
+  .editor-heading__title { font-weight: 600; letter-spacing: -.02em; }
+
+  /* ── Feuille : bande des dates et deux filets verticaux peints une seule fois.
+     Tracés par ligne, ils laissaient des coupures entre deux rangées. ── */
+  .editor-reading-table[data-editor-table] {
+    --edge-date: calc(var(--col-date) - 1px);
+    --edge-note: calc(100% - var(--col-note));
+    --band-at: 0;
+    position: relative;
+    overflow: clip;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background:
+      linear-gradient(var(--rule) 0 0) var(--edge-date) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--rule) 0 0) var(--edge-note) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--band) 0 0) var(--band-at) 0 / var(--col-date) 100% no-repeat,
+      var(--sheet);
+    box-shadow: 0 1px 2px hsl(var(--foreground) / .07), 0 24px 48px -36px hsl(var(--foreground) / .2);
+  }
+  .editor-reading-table[data-editor-table][dir='rtl'] {
+    --edge-date: calc(100% - var(--col-date) + 1px);
+    --edge-note: calc(var(--col-note) - 1px);
+    --band-at: 100%;
+  }
+  .dark .editor-reading-table[data-editor-table] {
+    box-shadow: 0 1px 2px hsl(var(--background) / .7), 0 24px 48px -34px hsl(var(--background) / .9);
+  }
+  /* Bas de feuille (« Créer un chapitre ») : pleine largeur, sans colonnes. */
+  .editor-reading-table .editor-table-foot { position: relative; background: var(--sheet); }
+
+  [data-editor-root] .editor-sticky-head + main { padding-block-start: clamp(.75rem, 2vw, 1.75rem); }
+}
+
+/* Grand écran : la barre tient en une ligne, la page s'arrête à 1 360 px. */
+@media screen and (min-width: 1024px) {
+  [data-editor-root] .editor-sticky-head {
+    display: flex;
+    align-items: center;
+    gap: clamp(.75rem, 1.6vw, 1.5rem);
+    padding-inline: max(0px, calc((100% - 1360px) / 2));
+  }
+  [data-editor-root] .editor-sticky-head > .editor-heading {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 38%;
+    padding-block: .375rem;
+  }
+  /* Le titre se mesure à son texte (et non à son mot le plus long). */
+  [data-editor-root] .editor-sticky-head > .editor-heading header { flex: 0 1 auto; }
+  [data-editor-root] .editor-sticky-head > .editor-toolbar-row { flex: 1 1 0; min-width: 0; }
+  [data-editor-root] .editor-heading__title { font-size: calc(1.0625rem * var(--app-text-density, 1)); }
+  [data-editor-root] main { width: 100%; max-width: 1360px; margin-inline: auto; }
+}
+
+/* Téléphone : nom de la classe puis outils, 44 px chacun. */
+@media screen and (max-width: 767px) {
+  [data-editor-root] .editor-sticky-head > .editor-heading { padding-block: 0; }
+  [data-editor-root] .editor-heading__title { font-size: calc(.9375rem * var(--app-text-density, 1)); }
+  [data-editor-root] [data-editor-toolbar] { min-height: 44px; padding-block: 0; }
+  [data-editor-root] .editor-sync-label { font-size: .75rem; }
+  [data-editor-root] .editor-sticky-head + main { padding-block-start: .625rem; }
+}
+
+/* Une seule ligne pour le nom de la classe ; trop long, il s'achève par des
+   points de suspension. `max-width: none` : les marges négatives du champ
+   compensent son rembourrage, 100 % lui ôtait 12 px. */
+@media screen and (max-width: 767px), screen and (min-width: 1024px) {
+  [data-editor-root] .editor-heading__title { white-space: nowrap; }
+  [data-editor-root] .editor-title-editable { max-width: none; overflow: hidden; text-overflow: ellipsis; }
+}

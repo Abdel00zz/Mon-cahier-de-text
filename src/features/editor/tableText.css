@@ -1,0 +1,197 @@
+/* ── Tableau du cahier (4/6) : hiérarchie du texte ───────────────────────────
+   Chapitre, sections A / 1 / i, contenus, descriptions, lignes libres,
+   épreuves. Une encre pour tous les titres : la taille et la graisse disent le
+   niveau, la couleur est réservée à la nature du contenu. */
+
+@media screen {
+  .editor-reading-table {
+    color: var(--ink);
+    font-family: var(--voice-text);
+    font-kerning: normal;
+    /* Mac : le lissage « antialiased » amaigrit le texte foncé sur clair. Il
+       n'est gardé qu'en sombre, où il évite l'effet inverse. */
+    -webkit-font-smoothing: auto;
+    -moz-osx-font-smoothing: auto;
+  }
+  .dark .editor-reading-table { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+  /* ── Cellule de contenu ── */
+  .editor-reading-table [data-row-content] {
+    isolation: isolate;
+    min-width: 0;
+    padding: var(--row-pad) var(--content-end) var(--row-pad) var(--content-start, 0px);
+    font-family: var(--voice-text);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+  }
+  .editor-reading-table[dir='rtl'] [data-row-content] {
+    padding: var(--row-pad) var(--content-start, 0px) var(--row-pad) var(--content-end);
+  }
+  /* Dans une séance, seuls le premier et le dernier contenu gardent la marge pleine. */
+  .editor-reading-table [data-session-cell='content'] [data-row-content] { padding-block: var(--row-pad-inner); }
+  .editor-reading-table [data-session-cell='date'] + [data-session-cell='content'] [data-row-content] { padding-block-start: var(--row-pad); }
+  .editor-reading-table [data-session-cell='content']:not(:has(~ [data-session-cell='content'])) [data-row-content] { padding-block-end: var(--row-pad); }
+
+  /* ── Titres ── */
+  .editor-type-chapter {
+    padding-block: 1.1em .7em;
+    font: var(--w-title) var(--editor-fs-chapter)/1.28 var(--voice-title);
+    letter-spacing: -.012em;
+    text-wrap: balance;
+  }
+  /* « Chapitre 1 : » et son titre dans la même graisse : le chapitre domine ses sections. */
+  .editor-type-chapter span:not(.editor-chapter-continued, .katex, .katex *) { font-weight: inherit; }
+  /* Suite d'un chapitre repris : simple mention. */
+  .editor-chapter-continued {
+    margin-inline-start: .5em;
+    color: var(--ink-mute);
+    font-size: .62em;
+    font-weight: var(--w-item);
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .editor-reading-table :is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection) {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    color: var(--ink);
+    font-style: normal;
+    text-wrap: balance;
+  }
+  .editor-reading-table .editor-type-section {
+    --fs: var(--editor-fs-section);
+    padding-block: 5px;
+    font: var(--w-title) var(--fs)/1.35 var(--voice-sub);
+    letter-spacing: -.005em;
+  }
+  .editor-reading-table .editor-type-subsection {
+    --fs: var(--editor-fs-subsection);
+    padding-block: 3px;
+    font: var(--w-strong) var(--fs)/1.35 var(--voice-sub);
+  }
+  .editor-reading-table .editor-type-subsubsection {
+    --fs: var(--editor-fs-subsubsection);
+    font: var(--w-strong) var(--fs)/1.35 var(--voice-sub);
+  }
+  /* Repères : A plein, 1 et i teintés, centrés sur la première ligne du titre. */
+  .editor-reading-table :is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection) > bdi {
+    display: inline-grid;
+    flex: 0 0 auto;
+    place-items: center;
+    min-width: var(--marker);
+    height: var(--marker);
+    margin-block-start: calc((var(--fs) * 1.35 - var(--marker)) / 2);
+    padding-inline: .4em;
+    border-radius: var(--radius-ctl);
+    background: color-mix(in oklab, var(--ink) 13%, var(--sheet));
+    font: var(--w-strong) var(--editor-fs-marker)/1 var(--voice-label);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  .editor-reading-table .editor-type-section > .editor-section-letter { background: var(--ink); color: var(--sheet); }
+
+  /* ── Retrait : A, 1 et i creusent d'un cran ; un contenu s'aligne sous le
+     texte de son titre. ── */
+  .editor-reading-table :is(.editor-type-section, .editor-lesson-row, .editor-free-content) { margin-inline-start: var(--indent-0); }
+  .editor-reading-table :is(.editor-type-subsection, .editor-lesson-row.editor-indent-1, .editor-free-content.editor-indent-1) { margin-inline-start: var(--indent-1); }
+  .editor-reading-table :is(.editor-type-subsubsection, .editor-lesson-row:is(.editor-indent-2, .editor-indent-3), .editor-free-content:is(.editor-indent-2, .editor-indent-3)) { margin-inline-start: var(--indent-2); }
+
+  /* ── Ligne de contenu : pastille, titre, description, page ── */
+  .editor-lesson-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+    font-size: var(--editor-fs-item);
+    line-height: 1.5;
+  }
+  .editor-lesson-row > :not(.editor-kind-badge) { grid-column: 2; }
+  .editor-type-item-title {
+    font: var(--w-item) var(--editor-fs-item)/1.5 var(--voice-text);
+    letter-spacing: -.003em;
+    text-wrap: pretty;
+  }
+  /* Un théorème ou une définition s'écrit plus fort. */
+  .editor-lesson-row:is([data-kind='theorem'], [data-kind='definition']) > .editor-type-item-title { font-weight: var(--w-strong); }
+  .editor-lesson-row .katex { font-size: 1.02em; }
+  .editor-type-page {
+    justify-self: start;
+    color: var(--ink-mute);
+    font: var(--w-item) var(--editor-fs-date)/1.5 var(--voice-label);
+  }
+
+  /* ── Description : cadre fin à la couleur de la nature du contenu ── */
+  .editor-item-description {
+    margin-block: 6px 3px;
+    padding: 8px 13px;
+    border: 1px solid color-mix(in oklab, var(--kind) 42%, var(--sheet));
+    border-radius: var(--radius-ctl);
+    background: color-mix(in oklab, var(--kind) 5%, var(--sheet));
+    font: var(--w-text) var(--editor-fs-description)/1.62 var(--voice-text);
+    text-wrap: pretty;
+  }
+  .editor-reading-table :is(.editor-item-description, .editor-free-content) :is(strong, b):not(.katex *) { font-weight: var(--w-strong); }
+
+  /* ── Ligne libre : hors du plan du cours, d'où les tirets ── */
+  .editor-reading-table .editor-free-content {
+    padding: 8px 12px;
+    border: 1px dashed var(--rule);
+    border-radius: var(--radius-ctl);
+    background: var(--band);
+    font: var(--w-text) var(--editor-fs-item)/1.55 var(--voice-text);
+  }
+
+  /* ── Épreuve : capsule teintée. `--tone` vient de la page Évaluations. ── */
+  .editor-assessment-pill {
+    --pill-tone: var(--tone, hsl(var(--primary)));
+    min-height: 40px;
+    padding: .5rem 1.6rem;
+    border: 1px solid color-mix(in oklab, var(--pill-tone) 52%, var(--sheet));
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--pill-tone) 11%, var(--sheet));
+    color: color-mix(in oklab, var(--pill-tone) 72%, var(--ink));
+    font: var(--w-strong) var(--editor-fs-item)/1.35 var(--voice-sub);
+    transition: background-color 180ms var(--ease);
+  }
+
+  /* ── Sujet rédigé : le titre ouvre le document ── */
+  .editor-document-highlight {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 28px;
+    padding: .15rem .6rem;
+    border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+    border-radius: var(--radius-ctl);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+  .editor-document-highlight:active { transform: scale(.985); }
+  .editor-document-highlight:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+  @media (pointer: coarse) { .editor-document-highlight { min-height: 44px; } }
+  /* Dans une capsule, le bouton n'ajoute pas de second cadre. */
+  .editor-assessment-pill .editor-document-highlight { min-height: 0; padding: 0; border: 0; border-radius: 9999px; }
+  @media (hover: hover) and (pointer: fine) {
+    .editor-lesson-row .editor-document-highlight:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+    .editor-assessment-pill:has(.editor-document-highlight):hover { background: color-mix(in oklab, var(--pill-tone) 18%, var(--sheet)); }
+    .editor-assessment-pill .editor-document-highlight:hover { text-decoration: underline; text-underline-offset: 3px; }
+  }
+
+  /* Téléphone : la pastille coule avec le titre, la description prend la largeur. */
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+    .editor-lesson-row { display: block; }
+    .editor-item-description { padding: 7px 10px; }
+    .editor-reading-table :is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection) { gap: 9px; }
+    .editor-assessment-pill { min-height: 34px; max-width: 100%; padding: .35rem 1rem; }
+  }
+
+  @media (forced-colors: active) {
+    .editor-assessment-pill { border-color: CanvasText; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .editor-document-highlight:active { transform: none; }
+  }
+}

@@ -20,7 +20,7 @@
     font-family: var(--font-sans);
     font-variant-numeric: proportional-nums;
   }
-  html:not([lang="ar"]) :is(h1, h2, h3, .keep-class-title, [data-ui-title]) {
+  html:not([lang="ar"]) :is(h1, h2, h3, [data-ui-title]) {
     font-family: var(--font-display);
     font-feature-settings: 'liga', 'kern';
     letter-spacing: -0.025em;
@@ -33,7 +33,6 @@
     font-family: var(--font-sans);
   }
   html[lang="fr"] .workspace-nav,
-  html[lang="fr"] .dashboard-artisan-nav,
   html[lang="fr"] .onboarding-artisan-shell,
   html[lang="fr"] [role="dialog"] {
     font-family: var(--font-sans);
@@ -65,15 +64,8 @@
   }
 
   /* Modales en version arabe : augmentation de taille (+15%) pour une lisibilité optimale */
-  html[lang="ar"] [role="dialog"],
-  html[lang="ar"] [data-sheet-detent],
-  html[lang="ar"] .modal-body,
-  html[lang="ar"] .modal-header,
-  html[lang="ar"] .modal-footer {
-    --modal-text-scale: 1.15;
-  }
 
-  html[lang="ar"] [role="dialog"] :is(.text-xs, .text-\[10px\], .text-\[11px\], [data-slot="description"], .form-hint) {
+  html[lang="ar"] [role="dialog"] :is(.text-xs, .text-\[10px\], .text-\[11px\], [data-slot="description"]) {
     font-size: calc(0.75rem * 1.15 * var(--app-text-scale, 1));
     line-height: 1.45;
   }
@@ -132,18 +124,6 @@
   }
 
   /* Titres de classe : police d'affichage de la langue courante. */
-  .keep-class-title {
-    font-family: var(--font-display);
-    font-size: 1.25em;
-    line-height: 1.22;
-  }
-
-  html[lang="ar"] .keep-class-title {
-    font-family: var(--font-display);
-    font-size: 1.3em;
-    line-height: 1.25;
-    font-weight: 600;
-  }
 
   html {
     scroll-behavior: smooth;
@@ -209,31 +189,12 @@
     font-family: var(--font-display);
   }
 
-  /* A lighter paper surface shared by content, dates and remarks. Keep the
-     surrounding workspace warm and let the dark theme retain its own surfaces. */
-  html:not(.dark) [data-editor-table] {
-    --muted: 48 20% 96%;
-  }
-
-  [data-content-direction="ltr"] [data-row-content="true"],
   .content-font-latin {
     font-family: var(--content-font-latin), var(--content-font-arabic), sans-serif;
   }
 
-  [data-content-direction="rtl"] [data-row-content="true"],
   .content-font-arabic {
     font-family: var(--content-font-arabic), var(--content-font-latin), sans-serif;
-  }
-
-  /* Éditeur : polices système fluides pour éviter les blocages de chargement */
-  .font-editor-system {
-    font-family: var(--font-content);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
-
-  .editor-table-content {
-    color: hsl(var(--foreground));
   }
 
   /* Métriques propres au moteur (KaTeX) : aucune police imposée, aucun italique global. */
@@ -280,13 +241,6 @@
     white-space: normal;
     overflow-wrap: anywhere;
     hyphens: auto;
-  }
-
-  .dark .glass-card {
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
   }
 
   .dark .katex .mord,
@@ -339,9 +293,7 @@
   /* Le verre redevient une surface opaque quand la transparence est refusée. */
   @media (prefers-reduced-transparency: reduce) {
     :root {
-      --ui-glass-bg: hsl(var(--card));
       --ui-glass-border: hsl(var(--border));
-      --ui-glass-filter: none;
     }
   }
 }

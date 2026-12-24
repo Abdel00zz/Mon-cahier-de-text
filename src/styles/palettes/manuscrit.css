@@ -27,9 +27,6 @@
   --destructive-foreground: 40 30% 98%;
   --scheduled: 224 45% 92%;
   --scheduled-foreground: 224 50% 28%;
-  --badge-bg: 40 13% 92%;
-  --badge-border: 40 13% 83%;
-  --badge-text: 225 40% 16%;
   --sidebar: 40 15% 94.5%;
   --sidebar-foreground: 225 40% 16%;
   --sidebar-primary: 224 70% 42%;
@@ -51,8 +48,6 @@
   --chart-3: 150 26% 34%;
   --chart-4: 208 42% 46%;
   --chart-5: 338 42% 48%;
-  --dock-shadow: 0 1px 2px hsl(40 20% 12% / 0.06), 0 8px 24px -12px hsl(40 20% 12% / 0.12);
-  --editor-rule-hsl: 40 14% 85%;
 }
 
 :root[data-palette='manuscrit'].dark,
@@ -76,9 +71,6 @@
   --ring: 220 80% 74%;
   --scheduled: 224 22% 20.5%;
   --scheduled-foreground: 224 60% 84%;
-  --badge-bg: 225 15% 19.0%;
-  --badge-border: 225 15% 26.5%;
-  --badge-text: 225 14% 86%;
   --sidebar: 225 22% 7%;
   --sidebar-foreground: 40 24% 91%;
   --sidebar-primary: 220 80% 74%;
@@ -101,11 +93,8 @@
   --chart-3: 150 26% 62%;
   --chart-4: 208 44% 68%;
   --chart-5: 338 45% 70%;
-  --dock-shadow: 0 1px 2px hsl(225 30% 4% / 0.3), 0 12px 32px -16px hsl(225 30% 4% / 0.5);
-  --editor-rule-hsl: 225 15% 23.5%;
   --dark-rule-hsl: 225 15% 29.5%;
   --dark-rule-soft-hsl: 225 15% 22.5%;
-  --dark-rule-strong-hsl: 225 15% 37.5%;
   --dark-sheet-hsl: 225 15% 12.75%;
   --dark-raised-hsl: 225 15% 18.0%;
   --dark-chip-hsl: 225 15% 21.0%;

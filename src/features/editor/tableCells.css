@@ -1,0 +1,201 @@
+/* ── Tableau du cahier (3/6) : rangées, dates, remarques ─────────────────────
+   La rangée porte ses filets horizontaux ; ses trois cellules n'en portent
+   aucun. Trait plein entre deux séances, tirets à l'intérieur d'une séance :
+   même couleur et même épaisseur d'un bord à l'autre de la feuille. */
+
+@media screen {
+  .editor-table-grid {
+    position: relative;
+    grid-template-columns: var(--col-date) minmax(0, 1fr) var(--col-note);
+  }
+  .editor-table-grid[data-rule-top] { border-top: 1px solid var(--rule); }
+  .editor-table-grid[data-rule-bottom] { border-bottom: 1px solid var(--rule); }
+  .editor-reading-table [data-session-row-divider] { border-bottom: 1px dashed var(--rule-soft); }
+  .editor-table-grid[data-warning] {
+    border-color: hsl(var(--alert) / .6);
+    background: hsl(var(--alert) / .07);
+  }
+
+  /* ── Les trois cellules partagent la première ligne de texte ── */
+  .editor-reading-table :is([data-editor-cell], [data-session-cell='date'], [data-session-cell='remark']) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']) {
+    align-items: center;
+    justify-content: flex-start;
+    padding: var(--row-pad) 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .editor-reading-table [data-remark-cell] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    width: 100%;
+    min-height: 44px;
+    padding: calc(var(--row-pad) + (var(--line) - var(--editor-fs-remark) * 1.5) / 2) 14px var(--row-pad);
+    text-align: start;
+    touch-action: manipulation;
+  }
+  .editor-reading-table [data-remark-cell]:enabled { cursor: pointer; }
+  /* Devant un titre de section, les cellules voisines se centrent sur lui. */
+  .editor-table-grid[data-row-heading] :is([data-editor-cell='date'], [data-remark-cell]) { justify-content: center; }
+  .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date'], [data-remark-cell]):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -3px;
+    border-radius: 9px;
+  }
+
+  /* Longue séance : la date et la remarque restent visibles sous la barre. */
+  .editor-reading-table :is(.editor-session-date, [data-session-cell='remark'] .editor-type-remark) {
+    position: sticky;
+    top: calc(var(--editor-head-h, 112px) + 8px);
+  }
+
+  /* ── Date : « jj-mm », encre d'accent. L'année et la forme longue restent dans
+     l'info-bulle ; sur papier, l'année réapparaît. ── */
+  .editor-date-value,
+  .editor-date-entry { display: grid; justify-items: center; gap: 2px; min-width: 0; }
+  .editor-date-stamp,
+  .editor-reading-table [data-editor-cell='date'][data-add-label]::after {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 4.7em;
+    height: var(--line);
+    padding-inline: 8px;
+    border-radius: var(--radius-ctl);
+    font: var(--w-strong) var(--editor-fs-date)/1 var(--voice-label);
+    white-space: nowrap;
+    transition: background-color 160ms var(--ease), transform 160ms var(--ease);
+  }
+  .editor-date-stamp {
+    background: color-mix(in oklab, hsl(var(--primary)) 13%, var(--sheet));
+    color: var(--accent-ink);
+    letter-spacing: .03em;
+  }
+  .editor-date-year { display: none; }
+  .editor-date-join { color: var(--ink-mute); font-size: calc(var(--editor-fs-date) * .85); line-height: 1.3; }
+  .editor-date-value.text-alert-strong .editor-date-stamp {
+    background: color-mix(in oklab, hsl(var(--alert)) 15%, var(--sheet));
+    color: hsl(var(--alert-strong));
+  }
+  .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):active .editor-date-stamp { transform: scale(.96); }
+
+  /* « + Date » et « + Note » : l'action se découvre au survol et au clavier.
+     Sur le prochain contenu à dater, elle est toujours visible. */
+  .editor-reading-table [data-add-label]::after {
+    content: attr(data-add-label);
+    color: var(--ink-mute);
+    font: var(--w-item) var(--editor-fs-date)/1.5 var(--voice-label);
+    opacity: 0;
+    transition: opacity 160ms ease-out;
+  }
+  .editor-reading-table [data-editor-cell='date'][data-add-label]::after { border: 1px dashed var(--rule); }
+  .editor-reading-table [data-next-content] [data-editor-cell='date'][data-add-label]::after {
+    border-color: color-mix(in oklab, hsl(var(--primary)) 55%, var(--sheet));
+    color: var(--accent-ink);
+    opacity: 1;
+  }
+  .editor-reading-table [data-add-label]:focus-visible::after { opacity: 1; }
+
+  /* ── Remarques : texte libre, sans boîte ; puces dès deux lignes ── */
+  .editor-reading-table :is(.editor-type-remark, .editor-session-note) {
+    position: relative;
+    margin: 0;
+    color: var(--ink);
+    font: var(--w-item) var(--editor-fs-remark)/1.5 var(--voice-text);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  .editor-reading-table .editor-session-note { color: var(--ink-mute); }
+  .editor-reading-table [data-remark-bullet] { padding-inline-start: 12px; }
+  .editor-reading-table [data-remark-bullet]::before {
+    content: '•';
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--ink-mute);
+  }
+
+  /* Sujet joint à une séance. */
+  .editor-doc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    min-width: 44px;
+    min-height: 44px;
+    margin-block-end: 6px;
+    padding: .1rem .5rem;
+    border: 1px solid color-mix(in oklab, hsl(var(--primary)) 38%, var(--sheet));
+    border-radius: var(--radius-ctl);
+    background: color-mix(in oklab, hsl(var(--primary)) 9%, var(--sheet));
+    color: var(--accent-ink);
+    font: var(--w-strong) var(--editor-fs-date)/1.25 var(--voice-text);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background-color 160ms ease, transform 160ms ease;
+  }
+  .editor-doc-chip:active { filter: brightness(.92); transform: scale(.97); }
+  .editor-doc-chip:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+
+  /* ── Séance absente : l'annonce dans un cadre en tirets ── */
+  .editor-table-grid[data-absence-session] { border-bottom: 1px solid var(--rule); }
+  .editor-reading-table [data-absence-date] { display: flex; justify-content: center; padding-block: calc(var(--row-pad) + 4px); }
+  .editor-reading-table [data-absence-label] {
+    align-self: center;
+    margin: 6px 10px;
+    padding: calc(var(--row-pad) - 4px) 14px;
+    border: 1px dashed var(--rule);
+    border-radius: var(--radius-ctl);
+    background: var(--band);
+    color: var(--ink);
+    font: var(--w-item) var(--editor-fs-item)/1.5 var(--voice-text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):hover .editor-date-stamp {
+      background: color-mix(in oklab, hsl(var(--primary)) 23%, var(--sheet));
+    }
+    .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):hover .text-alert-strong .editor-date-stamp {
+      background: color-mix(in oklab, hsl(var(--alert)) 24%, var(--sheet));
+    }
+    .editor-table-grid:hover [data-add-label]::after { opacity: 1; }
+    .editor-reading-table [data-editor-cell='date'][data-add-label]:hover::after {
+      background: color-mix(in oklab, hsl(var(--primary)) 13%, var(--sheet));
+      color: var(--accent-ink);
+    }
+    .editor-doc-chip:hover { background: color-mix(in oklab, hsl(var(--primary)) 17%, var(--sheet)); }
+  }
+
+  /* Téléphone : colonnes étroites, un mot long se coupe au lieu de déborder ;
+     trois lignes au plus par remarque, le toucher ouvre le texte complet. */
+  @media (max-width: 767px) {
+    .editor-reading-table [data-remark-cell] { padding-inline: 5px 3px; }
+    .editor-date-stamp,
+    .editor-reading-table [data-editor-cell='date'][data-add-label]::after { min-width: 0; padding-inline: 3px; letter-spacing: 0; }
+    .editor-reading-table :is(.editor-type-remark, .editor-session-note) {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      overflow: hidden;
+      line-height: 1.4;
+      hyphens: auto;
+    }
+    .editor-reading-table [data-remark-bullet] { padding-inline-start: 8px; }
+  }
+
+  @media (forced-colors: active) {
+    .editor-date-stamp { border: 1px solid CanvasText; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .editor-reading-table :is([data-editor-cell='date'], [data-session-cell='date']):active .editor-date-stamp,
+    .editor-doc-chip:active { transform: none; }
+  }
+}

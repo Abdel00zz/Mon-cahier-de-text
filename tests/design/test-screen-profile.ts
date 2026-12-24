@@ -37,9 +37,9 @@ test('profil d’écran : posé avant le premier rendu, base du cahier dérivée
   assert.match(main, /initScreenProfile\(\)/, 'profil détecté au démarrage');
   assert.ok(main.indexOf('initScreenProfile()') < main.indexOf('root.render'), 'avant le premier rendu');
   const tokens = readFileSync('src/styles/screen-profile.css', 'utf8');
-  assert.match(tokens, /--screen-base-px: 16px;/);
-  assert.match(tokens, /\[data-screen='phone'\], \[data-screen='phone-landscape'\]\) \{\s*--screen-base-px: 11\.5px;/);
-  assert.match(tokens, /html\[data-screen='tablet'\] \{\s*--screen-base-px: 16\.5px;/);
-  const layout = readFileSync('src/features/editor/editorFolioLayout.css', 'utf8');
-  assert.match(layout, /--editor-scale: calc\(var\(--screen-base-px, 16px\) \* var\(--screen-text-scale, 1\) \* var\(--app-text-density, 1\) \* \.95\);/);
+  assert.match(tokens, /--screen-base-px: 15\.25px;/);
+  assert.match(tokens, /\[data-screen='phone'\], \[data-screen='phone-landscape'\]\) \{\s*--screen-base-px: 12px;/);
+  assert.match(tokens, /html\[data-screen='tablet'\] \{\s*--screen-base-px: 15\.75px;/);
+  const table = readFileSync('src/features/editor/tableTokens.css', 'utf8');
+  assert.match(table, /--editor-scale: calc\(var\(--screen-base-px, 15\.25px\) \* var\(--screen-text-scale, 1\) \* var\(--app-text-density, 1\)\);/);
 });

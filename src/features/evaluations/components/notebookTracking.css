@@ -160,7 +160,6 @@ html[lang='ar'] :is(.action-link, .notebook-text-action) {
 
 
 
-    .card-sub-line,
     .notebook-student__sub-line {
         width: 100%;
         padding-top: 2px;
@@ -233,7 +232,6 @@ html[lang='ar'] :is(.action-link, .notebook-text-action) {
 }
 
 /* Note /20 par élève (oral, colle) : saisie libre, jamais bloquante. */
-.card-sub-line,
 .notebook-student__sub-line {
     display: flex;
     align-items: center;
@@ -296,15 +294,6 @@ html[lang='ar'] :is(.action-link, .notebook-text-action) {
    restent des boutons à un seul geste (loi de Fitts).
    ────────────────────────────────────────────────────────────── */
 
-@keyframes feedback-option-enter {
-    from { opacity: 0.45; scale: 0.96; }
-    to { opacity: 1; scale: 1; }
-}
-
-@keyframes feedback-option-leave {
-    from { opacity: 1; scale: 1; }
-    to { opacity: 0.45; scale: 0.96; }
-}
 @media (max-width: 680px) {
     .grade-chip input, .notebook-grade__input { font-size: 16px; }
 }

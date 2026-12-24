@@ -106,15 +106,15 @@ test('repères : Inter à l’écran pour « Registre », chasse fixe pour les a
   const registre = styleBlock('registre');
   assert.match(registre, /--typo-label: 'Inter', system-ui;/);
   assert.match(typography, /html\[data-typography\]:not\(\[data-typography='registre'\]\) \{ --typo-label: initial; \}/, 'les autres styles retombent sur la chasse fixe');
-  assert.match(read('src/features/editor/editorRegistre.css'), /--reg-label: var\(--typo-label, var\(--font-mono\)\);/);
+  assert.match(read('src/features/editor/tableTokens.css'), /--voice-label: var\(--typo-label, var\(--font-mono\)\);/);
 });
 
 test('repères techniques en JetBrains Mono : pastilles, sigles imprimés, pages et horaires', () => {
   assert.match(fonts, /font-family: 'JetBrains Mono'; src: url\('@fontsource-variable\/jetbrains-mono/);
   const badge = read('src/styles/editor-surface.css');
   assert.match(badge.slice(badge.indexOf('.content-badge {')), /^[^}]*font-family: var\(--font-mono\);/);
-  assert.match(read('src/features/editor/editorTypography.css'), /:is\(\.editor-kind-badge, \.editor-type-badge, \.editor-type-page\) \{\s*font-family: var\(--font-mono\);/);
-  assert.match(read('src/features/editor/editorReading.css'), /:is\(\.editor-type-section, \.editor-type-subsection, \.editor-type-subsubsection\) > bdi\[dir\] \{\s*font-family: var\(--font-mono\);/, 'repères A, 1, i à l’écran');
+  assert.match(read('src/features/editor/tableBadges.css'), /\.editor-kind-badge \{[^}]*font: [^;]*var\(--voice-label\);/);
+  assert.match(read('src/features/editor/tableText.css'), /:is\(\.editor-type-section, \.editor-type-subsection, \.editor-type-subsubsection\) > bdi \{[^}]*font: [^;]*var\(--voice-label\);/, 'repères A, 1, i à l’écran');
   const print = read('src/features/editor/print.css');
   for (const selector of ['.print-document .editor-section-letter', '.print-document .editor-type-subsection > bdi', '.print-document .editor-type-subsubsection > bdi', '.print-document .print-item-kind']) {
     const start = print.indexOf(`${selector} {`);

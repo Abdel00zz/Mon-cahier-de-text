@@ -6,44 +6,15 @@
   /* Canaux HSL : chaque thème (src/styles/palettes) les redéfinit. */
   --dark-rule-hsl: 224 21% 27.5%;          /* filet structurant du cahier */
   --dark-rule-soft-hsl: 224 21% 20.5%;     /* filet secondaire entre lignes */
-  --dark-rule-strong-hsl: 224 21% 35.5%;   /* colonne de date, cadre extérieur */
   --dark-sheet-hsl: 224 21% 10.25%;         /* feuille du cahier, entre fond et carte */
   --dark-raised-hsl: 224 21% 16.0%;        /* en-têtes posés sur la feuille */
   --dark-chip-hsl: 224 21% 19.0%;          /* petites pastilles de commande */
   --dark-gloss-hsl: 224 20% 96%;        /* reflet spéculaire et lueur de survol */
   --dark-rule: hsl(var(--dark-rule-hsl));
   --dark-rule-soft: hsl(var(--dark-rule-soft-hsl));
-  --dark-rule-strong: hsl(var(--dark-rule-strong-hsl));
   --dark-sheet: hsl(var(--dark-sheet-hsl));
   --dark-specular: inset 0 1px 0 hsl(var(--dark-gloss-hsl) / .05);
 }
-
-/* ── Tableau de l'éditeur : lignes claires, modernes et lisibles ───────── */
-.dark [data-editor-table] {
-  --card: var(--dark-sheet-hsl);
-  --muted: var(--dark-raised-hsl);
-  background: var(--dark-sheet);
-  border-color: var(--dark-rule-strong) !important;
-  box-shadow: var(--dark-specular), 0 18px 48px -24px rgb(0 0 0 / .7);
-}
-.dark [data-editor-table] :is(.border-b, .border-t, .border-e, .border-s, .border-y, .border-x, .border) {
-  border-color: var(--dark-rule-soft);
-}
-.dark [data-editor-table] .editor-table-grid > :not(:last-child) { border-inline-end-color: var(--dark-rule); }
-.dark [data-editor-table] [data-editor-table-header] {
-  background: hsl(var(--dark-raised-hsl));
-  border-bottom-color: var(--dark-rule-strong);
-}
-/* Survol de ligne : une lueur douce plutôt qu'un aplat. */
-@media (hover: hover) {
-  .dark [data-editor-table] .editor-table-grid:hover { background: hsl(var(--dark-gloss-hsl) / .025); }
-}
-.dark [data-editor-table] .editor-item-description {
-  background: color-mix(in srgb, var(--frame-tone) 6%, color-mix(in srgb, var(--dark-sheet) 60%, hsl(var(--dark-raised-hsl))));
-  border-color: color-mix(in srgb, var(--frame-tone) 34%, var(--dark-rule));
-  box-shadow: var(--dark-specular);
-}
-.dark [data-editor-table] .editor-free-content { border-color: var(--dark-rule); }
 
 /* ── Cartes, pages et paramètres : élévation et liseré spéculaire ─────── */
 .dark :is(.class-card, .hub-card, .settings-overview__section--dropdown, .settings-section) {

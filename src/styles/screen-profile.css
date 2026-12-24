@@ -3,14 +3,14 @@
    tablet, laptop, desktop, wide) et `--screen-text-scale`, un facteur continu
    interpolé sur la largeur à l'intérieur de chaque profil. La taille finale du
    cahier = base du profil × facteur continu × réglage « Taille du texte ».
-   Sans JavaScript, les valeurs par défaut (16 px, facteur 1) s'appliquent. */
+   Sans JavaScript, les valeurs par défaut (15,25 px, facteur 1) s'appliquent. */
 html {
-  --screen-base-px: 16px;
+  --screen-base-px: 15.25px;
   --screen-text-scale: 1;
 }
 html:is([data-screen='phone'], [data-screen='phone-landscape']) {
-  --screen-base-px: 11.5px;
+  --screen-base-px: 12px;
 }
 html[data-screen='tablet'] {
-  --screen-base-px: 16.5px;
+  --screen-base-px: 15.75px;
 }

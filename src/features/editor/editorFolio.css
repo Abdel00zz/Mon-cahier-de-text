@@ -1,9 +1,0 @@
-/* ── Folio éditorial : point d'entrée de la couche finale à l'écran ─────────
-   1. Surface : jetons oklab, bandeau haut sans flou, feuille papier.
-   2. Éléments : date, repères A/B/C & 1/2/3, cadres gravés, notes & survol.
-   3. Badges : cartouches SVG haute DPI sans arrondi et harmonie texte ↔ badge.
-   4. Mise en page : grille 28 / 52 / 76 px, titres équilibrés, RTL & mobile. */
-@import './editorFolioSurface.css';
-@import './editorFolioElements.css';
-@import './editorFolioBadges.css';
-@import './editorFolioLayout.css';

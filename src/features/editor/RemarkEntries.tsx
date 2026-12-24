@@ -49,7 +49,7 @@ export const RemarkEntries: React.FC<RemarkEntriesProps> = React.memo(({
           data-session-homework="true"
           data-remark-bullet={bulletFor(hw)}
           dir={textDirectionAttribute(hw)}
-          className="editor-session-note block w-full whitespace-pre-line break-words text-start text-[11px] font-semibold leading-snug text-muted-foreground"
+          className="editor-session-note block w-full whitespace-pre-line text-start"
         >
           {hw}
         </span>
@@ -59,7 +59,7 @@ export const RemarkEntries: React.FC<RemarkEntriesProps> = React.memo(({
           key={`remark-${index}-${line.slice(0, 24)}`}
           data-remark-bullet={bulletFor(line)}
           dir={textDirectionAttribute(line)}
-          className="editor-type-remark w-full whitespace-pre-wrap break-words text-start font-semibold leading-snug text-foreground/80 text-xs sm:text-sm"
+          className="editor-type-remark w-full whitespace-pre-wrap text-start"
         >
           {renderDescriptionWithBold(line)}
         </div>
@@ -70,7 +70,7 @@ export const RemarkEntries: React.FC<RemarkEntriesProps> = React.memo(({
           data-session-annotation="true"
           data-remark-bullet={bulletFor(annotation)}
           dir={textDirectionAttribute(annotation)}
-          className="editor-session-note mt-0.5 block w-full whitespace-pre-line break-words text-start text-[11px] font-semibold leading-snug text-muted-foreground"
+          className="editor-session-note block w-full whitespace-pre-line text-start"
         >
           {annotation}
         </span>

@@ -5,28 +5,18 @@
   --serenite-mute: hsl(var(--muted-foreground));
   --serenite-line: hsl(var(--border));
   --serenite-glass: hsl(var(--card));
-  --serenite-solid: hsl(var(--background));
   --serenite-sheet: hsl(var(--background));
-  --serenite-g1: hsl(var(--primary));
-  --serenite-g2: hsl(var(--primary));
   /* Un seul accent : la couleur d'action de l'application, sans dégradé. */
-  --serenite-grad: linear-gradient(0deg, var(--serenite-g1), var(--serenite-g2));
-  --serenite-ease: cubic-bezier(.34, 1.4, .5, 1);
   --spring: cubic-bezier(.34, 1.4, .5, 1);
   --dash-bg: var(--serenite-bg);
   --dash-header-ink: var(--serenite-ink);
   --dash-group-ink: var(--serenite-mute);
   --dash-btn-bg: hsl(var(--primary));
   --dash-btn-shadow: 0 8px 18px -12px hsl(var(--primary) / .8);
-  --dash-tabbar-bg: var(--serenite-glass);
-  --dash-tabbar-border: var(--serenite-line);
-  --dash-tabbar-inactive: var(--serenite-mute);
-  --dash-tabbar-active-bg: var(--serenite-grad);
 }
 @supports (transition-timing-function: linear(0, 1)) {
   :root {
     --spring: linear(0, .22 4%, .62 9%, .93 15%, 1.06 22%, 1.08 26%, 1.04 33%, .995 42%, .985 50%, 1.002 65%, 1);
-    --serenite-ease: var(--spring);
   }
 }
 .dark {
@@ -35,15 +25,9 @@
   --serenite-mute: hsl(var(--muted-foreground));
   --serenite-line: hsl(var(--border));
   --serenite-glass: hsl(var(--card));
-  --serenite-solid: hsl(var(--background));
   --serenite-sheet: hsl(var(--background));
-  --serenite-g1: hsl(var(--primary));
-  --serenite-g2: hsl(var(--primary));
 }
-[data-dashboard-surface], [data-dashboard-root], .keep-dashboard-canvas, .keep-futuristic-surface {
-  --pixel-spring: var(--spring);
-  --pixel-golden: var(--spring);
-  --pixel-bounce: cubic-bezier(.16, 1.08, .28, 1);
+[data-dashboard-surface], [data-dashboard-root], .keep-dashboard-canvas {
   position: relative; min-height: 100dvh;
   font-family: var(--font-sans); color: var(--serenite-ink);
   background-color: var(--dash-bg) !important; background-image: none !important;

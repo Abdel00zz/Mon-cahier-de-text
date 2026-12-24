@@ -51,8 +51,6 @@ test('M5b : RemarkCell ne duplique pas le titre Contrôle des cahiers quand sess
   const html = renderFr(React.createElement(RemarkCell, {
     value: 'Contrôle des cahiers des élèves\nNote libre',
     sessionAnnotation: 'Contrôle des cahiers des élèves\nBon: 12, Moyen: 3',
-    lineClass: '',
-    hasAssignedDate: true,
   }));
 
   const count = html.split('Contrôle des cahiers des élèves').length - 1;

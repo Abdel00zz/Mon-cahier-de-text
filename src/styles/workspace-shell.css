@@ -51,7 +51,6 @@
 [data-app-sidebar] {
   --sidebar-shadow-x: 5px;
   --sidebar-radius: 20px;
-  --sidebar-body-bg: var(--serenite-sheet);
   background: var(--serenite-sheet);
   border-inline-end: 1px solid var(--serenite-line);
   border-start-end-radius: var(--sidebar-radius);
@@ -90,11 +89,6 @@
   [data-app-sidebar], [data-app-sidebar] * { transition: none !important; animation: none !important; }
 }
 /* ── Fin de la feuille : aucune couleur hors palette ─────────────────── */
-
-.dark .artistic-dot-grid {
-  background-image: radial-gradient(hsl(var(--foreground) / 0.09) 1.5px, transparent 1.5px);
-  background-size: 11px 11px;
-}
 
 .artistic-cta-button {
   background-color: hsl(var(--primary));

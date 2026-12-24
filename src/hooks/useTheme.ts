@@ -14,7 +14,7 @@ const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffec
  * `--app-text-scale-base` pour produire `--app-text-scale` (voir `theme-tokens.css`).
  * Toute l'échelle typographique en dépend sans altérer les cibles tactiles minimales (≥ 44 px).
  */
-const TEXT_SIZE_SCALE: Record<AppTextSize, number> = {
+export const TEXT_SIZE_SCALE: Record<AppTextSize, number> = {
   sm: 0.94,
   md: 1,
   lg: 1.08,

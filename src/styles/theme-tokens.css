@@ -11,8 +11,6 @@
   --z-sidebar: 20;
   --z-overlay: 50;
   --z-toast: 100;
-  --ui-action-bg: hsl(var(--primary));
-  --ui-action-ink: hsl(var(--primary-foreground));
   --font-companion: var(--font-sans);
   /* Encre des commandes secondaires : l'accent assombri par l'encre du thème. */
   --control-ink: color-mix(in srgb, hsl(var(--primary)) 62%, hsl(var(--foreground)));
@@ -23,19 +21,11 @@
   --workspace-focus: color-mix(in srgb, hsl(var(--primary)) 55%, hsl(var(--foreground)));
   /* System UI : une surface de carte, un filet, un verre. Aucune carte ne
      porte sa propre teinte ; la couleur reste au contenu et aux badges. */
-  --ui-hairline: hsl(var(--border));
-  --ui-hairline-soft: color-mix(in srgb, hsl(var(--border)) 72%, transparent);
-  --ui-hairline-strong: color-mix(in srgb, hsl(var(--border)) 74%, hsl(var(--foreground)));
-  --ui-card-surface: hsl(var(--card));
   --ui-card-shadow: 0 1px 2px hsl(var(--foreground) / 0.045), 0 8px 24px -20px hsl(var(--foreground) / 0.16);
   --ui-card-shadow-raised: 0 2px 6px -2px hsl(var(--foreground) / 0.06), 0 12px 28px -24px hsl(var(--foreground) / 0.22);
-  --ui-glass-bg: color-mix(in srgb, hsl(var(--card)) 84%, transparent);
   --ui-glass-border: color-mix(in srgb, hsl(var(--border)) 88%, transparent);
-  --ui-glass-filter: blur(20px) saturate(150%);
   /* Mouvement : une seule grammaire temporelle, calée sur la charte 150–300 ms. */
   --motion-fast: 160ms;
-  --motion-base: 220ms;
-  --motion-slow: 300ms;
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   /* Densité de texte : base contextuelle (réduite sur téléphone) × choix du
      professeur. Seules les tailles de police en dépendent. */
@@ -43,8 +33,6 @@
   --app-text-density: 1;
 }
 .dark {
-  --ui-action-bg: hsl(var(--primary));
-  --ui-action-ink: hsl(var(--primary-foreground));
   --control-ink: color-mix(in srgb, hsl(var(--primary)) 70%, hsl(var(--foreground)));
   --control-ink-hover: color-mix(in srgb, hsl(var(--primary)) 45%, hsl(var(--foreground)));
   --control-wash: color-mix(in srgb, hsl(var(--primary)) 14%, hsl(var(--card)));
@@ -274,20 +262,6 @@ html {
   &::-webkit-scrollbar {
     display: none;
   }
-}
-
-/* La famille du titre suit la langue du panneau. */
-html[lang="ar"] .keep-class-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0;
-}
-
-/* Lecture latine : interlignage optique des titres sans serif. Les titres de
-   classe portent leur propre typographie, posée en ligne depuis
-   `constants/classTitleTypography.ts`, qui l'emporte sur cette règle. */
-[dir='ltr'] .keep-class-title {
-  letter-spacing: -0.025em;
 }
 
 /* Transition, à retirer avec l'étape « modales » : tant que les modales maison

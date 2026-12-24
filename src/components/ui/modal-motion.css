@@ -129,7 +129,6 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
 /* Rangée d'actions partagée : l'action secondaire au début, la principale à la fin (côté pouce). */
 .modal-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--modal-footer-gap, 12px); width: 100%; }
 .modal-actions > .modal-actions__lead { margin-inline-end: auto; }
-.modal-actions__group { display: flex; align-items: center; gap: var(--modal-footer-gap, 12px); }
 .modal-actions__primary { order: 99; }
 .modal-motion-surface :is(button:not([role="checkbox"]):where(:not([data-slot="radio-group-item"], [data-slot="switch"])), summary) { min-width: var(--touch-min, 44px); min-height: var(--touch-min, 44px); }
 .modal-motion-surface summary { align-content: center; cursor: pointer; }
@@ -164,8 +163,6 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
 /* Semantic attention remains visible with subtle halo pulse. */
 .glow-pulse-primary { outline: 2px solid hsl(var(--primary) / .3); outline-offset: 1px; animation: modal-glow-pulse 2.4s ease-in-out infinite; }
 .glow-pulse-danger { outline: 2px solid hsl(var(--destructive) / .35); outline-offset: 1px; animation: modal-glow-pulse 2.4s ease-in-out infinite; }
-.glow-pulse-success { outline: 2px solid hsl(var(--success) / .35); outline-offset: 1px; animation: modal-glow-pulse 2.4s ease-in-out infinite; }
-.glow-pulse-warning { outline: 2px solid hsl(var(--warning) / .4); outline-offset: 1px; animation: modal-glow-pulse 2.4s ease-in-out infinite; }
 
 @keyframes modal-glow-pulse {
   0%, 100% { opacity: 0.85; transform: scale(1); }
@@ -295,8 +292,7 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
     border-radius: var(--modal-btn-radius-compact, 14px);
   }
   .modal-actions { flex-wrap: nowrap; }
-  .modal-actions > :is(button, .modal-actions__group),
-  .modal-actions__group > button { flex: 1 1 0; min-width: 0; }
+  .modal-actions > :where(button):nth-child(n) { flex: 1 1 0; min-width: 0; }
   .modal-actions > .modal-actions__lead { margin-inline-end: 0; }
   /* Le verre reste réservé aux barres collantes : le corps, lui, est opaque. */
   .modal-motion-surface.liquid-modal {
@@ -348,7 +344,7 @@ html:has(body[data-scroll-locked]) { overflow-y: hidden; }
   .modal-motion-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .modal-motion-surface[data-state], .command-palette-surface[data-state], .modal-motion-overlay[data-state], .modal-motion-surface .dialog-close, .glow-pulse-primary, .glow-pulse-danger, .glow-pulse-success, .glow-pulse-warning { animation: none; transition: none; }
+  .modal-motion-surface[data-state], .command-palette-surface[data-state], .modal-motion-overlay[data-state], .modal-motion-surface .dialog-close, .glow-pulse-primary, .glow-pulse-danger { animation: none; transition: none; }
   .dialog-close::before, .dialog-close svg { transition: none; }
   .dialog-close:active svg, .dialog-close:active::before { transform: none; }
 }

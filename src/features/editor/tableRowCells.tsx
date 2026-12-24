@@ -4,7 +4,6 @@ import { FC, memo } from 'react';
 import { useLocale, type AppLocale } from '@/i18n/LocaleProvider';
 import { dateTimeFormat } from '@/lib/formatters';
 import { parseDateInput } from '@/domain/notebook/dataUtils';
-import { textDirectionAttribute } from '@/lib/text/textDirection';
 import { hasHomeworkMention, splitRemarkContent } from '@/domain/evaluations/homeworkNumbering';
 import { normalizeActivityText } from '@/domain/evaluations/pedagogicalActivities';
 import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSync';
@@ -75,7 +74,7 @@ export const MultiDateCard: FC<{ dates: string[]; hasWarning?: boolean }> = memo
         <div key={date.source} className="editor-date-entry">
           {i > 0 && <span className="editor-date-join">{separator}</span>}
           {/* Étiquette « jj-mm » à l'écran ; l'année, toujours dans l'info-bulle,
-              n'apparaît qu'à l'impression (editorAtelier.css). */}
+              n'apparaît qu'à l'impression (tableCells.css). */}
           <bdi dir="ltr" data-date-token className="editor-date-stamp" title={date.label}>
             <span className="editor-date-daymonth">{date.dayMonth}</span>
             {date.year && <span className="editor-date-year">-{date.year}</span>}
@@ -88,32 +87,15 @@ export const MultiDateCard: FC<{ dates: string[]; hasWarning?: boolean }> = memo
 
 MultiDateCard.displayName = 'MultiDateCard';
 
-export const DateCell: FC<{ dateStr?: string; merge?: DateMergeMeta; hasWarning?: boolean; isSelected?: boolean; hasAssignedDate?: boolean }> = memo(({ dateStr, merge, hasWarning, isSelected, hasAssignedDate }) => {
-  const isMerged = !!merge?.isMerged;
-  const bgClass = isSelected
-    ? 'bg-muted dark:bg-muted/80'
-    : hasWarning
-      ? 'bg-alert/[0.12]'
-    : hasAssignedDate
-      ? 'bg-muted/40'
-      : 'bg-card';
+/** Libellé d'une cellule datée : la date en toutes lettres, puis le geste. */
+export function dateCellLabel(dates: readonly unknown[], locale: AppLocale, action: string): string {
+  const labels = dates.flatMap(date => (typeof date === 'string' && date.trim() ? [calendarDate(date.trim(), locale)?.label ?? date.trim()] : []));
+  return [...labels, action].join(' · ');
+}
 
-  if (isMerged) {
-    const isMiddle = merge.indexInGroup === Math.floor(merge.count / 2);
-
-    return (
-      <div className={`flex h-full min-h-[48px] w-full flex-col items-center justify-center px-1 py-1 transition-colors duration-200 ${bgClass}`}>
-        {isMiddle && <DateCard dateStr={dateStr} hasWarning={hasWarning} />}
-      </div>
-    );
-  }
-
-  // Not merged
-  return (
-    <div className={`flex h-full min-h-[48px] w-full flex-col items-center justify-center px-1 py-1 transition-colors duration-200 ${bgClass}`}>
-      <DateCard dateStr={dateStr} hasWarning={hasWarning} />
-    </div>
-  );
+export const DateCell: FC<{ dateStr?: string; merge?: DateMergeMeta; hasWarning?: boolean }> = memo(({ dateStr, merge, hasWarning }) => {
+  if (merge?.isMerged && merge.indexInGroup !== 0) return null;
+  return <DateCard dateStr={dateStr} hasWarning={hasWarning} />;
 });
 
 DateCell.displayName = 'DateCell';
@@ -121,32 +103,20 @@ DateCell.displayName = 'DateCell';
 export const RemarkCell: FC<{
   value?: string;
   merge?: DateMergeMeta;
-  lineClass: string;
-  hasAssignedDate?: boolean;
-  isSelected?: boolean;
-  hasWarning?: boolean;
   onOpenRemark?: () => void;
   sessionAnnotation?: string;
   sessionDocuments?: readonly NotebookDocumentPreview[];
   onOpenDocumentPreview?: (preview: NotebookDocumentPreview) => void;
-}> = memo(({ value, merge, lineClass, hasAssignedDate, isSelected, hasWarning, onOpenRemark, sessionAnnotation, sessionDocuments, onOpenDocumentPreview }) => {
+}> = memo(({ value, merge, onOpenRemark, sessionAnnotation, sessionDocuments, onOpenDocumentPreview }) => {
   const { t } = useLocale();
   const shouldMerge = !!merge?.isMerged;
-
-  const bgClass = isSelected
-    ? 'bg-muted dark:bg-muted/80'
-    : hasWarning
-      ? 'bg-alert/[0.055]'
-    : hasAssignedDate
-      ? 'bg-card/55'
-      : 'bg-card';
 
   // La remarque d'une séance fusionnée s'écrit PARTOUT : une seule cible, donc
   // une seule saisie et une seule annulation pour tout le groupe.
   const editable = typeof onOpenRemark === 'function';
   const cellTitle = editable ? t('remark.editTitle') : undefined;
-  const body = (isMergedCell: boolean) => (
-    <div className="flex w-full h-full flex-col justify-center items-start text-start">
+  return (
+    <div data-editor-cell="remark">
     <button
       type="button"
       onClick={(e) => { e.stopPropagation(); onOpenRemark?.(); }}
@@ -154,11 +124,10 @@ export const RemarkCell: FC<{
       title={cellTitle}
       aria-label={cellTitle}
       data-remark-cell="true"
-      data-add-label={editable && !isMergedCell && !value && !sessionAnnotation ? t('editor.addNote') : undefined}
-      className={`flex min-h-[44px] h-full flex-1 w-full flex-col justify-center items-start text-start ${editable ? 'cursor-pointer touch-manipulation rounded-lg transition-colors hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40' : ''}`}
+      data-add-label={editable && !shouldMerge && !value && !sessionAnnotation ? t('editor.addNote') : undefined}
     >
       {(() => {
-        const showMainRemark = !isMergedCell || merge!.indexInGroup === Math.floor(merge!.count / 2);
+        const showMainRemark = !shouldMerge || merge!.indexInGroup === Math.floor(merge!.count / 2);
         const fullRemark = merge?.sharedRemark ?? value;
         const { homeworkLine, otherRemark } = splitRemarkContent(fullRemark);
         const existingNormalized = new Set(
@@ -185,22 +154,6 @@ export const RemarkCell: FC<{
       })()}
     </button>
     <SessionDocuments documents={sessionDocuments} onOpen={onOpenDocumentPreview}/>
-    </div>
-  );
-
-  if (shouldMerge) {
-    return (
-      <div data-editor-cell="remark" className={`relative flex min-w-0 p-1 md:p-1.5 transition-colors items-center justify-start ${lineClass} ${bgClass}`}>
-        <div className="relative z-10 h-full flex flex-col justify-center items-start text-start w-full">
-          {body(true)}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div data-editor-cell="remark" className={`flex min-w-0 p-1 md:p-1.5 transition-colors items-center justify-start ${lineClass} ${bgClass}`}>
-      {body(false)}
     </div>
   );
 });

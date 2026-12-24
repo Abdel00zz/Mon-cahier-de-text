@@ -6,9 +6,7 @@
   /* Contour de la séance en cours : le ton de la classe. */
   --session-accent: var(--class-accent);
   --class-vivid: var(--class-palette-border, var(--keep-vivid, #f59e0b));
-  --class-border: var(--class-palette-border, color-mix(in srgb, var(--class-accent) 24%, hsl(var(--border))));
   --class-ink: var(--class-accent, hsl(var(--foreground)));
-  --class-muted: color-mix(in srgb, var(--class-ink) 72%, transparent);
   --card-bg: var(--class-palette-bg, hsl(var(--card)));
   --card-bg2: var(--class-palette-bg2, var(--card-bg));
   --card-border: var(--class-palette-border, hsl(var(--border)));
@@ -19,7 +17,6 @@
   --class-radius: 1.3rem;
   --class-title-scale: 1;
   --class-badge-scale: 1;
-  --spring-out: var(--spring, cubic-bezier(.34, 1.4, .5, 1));
   --spring-golden: var(--spring, cubic-bezier(.34, 1.4, .5, 1));
   --spring-bounce: var(--spring, cubic-bezier(.34, 1.4, .5, 1));
 

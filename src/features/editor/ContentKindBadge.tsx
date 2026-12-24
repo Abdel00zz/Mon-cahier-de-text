@@ -48,7 +48,7 @@ const BADGE_RANK_MAP: Record<string, ContentBadgeRank> = {
   'protocole': 'method',
 };
 
-const contentBadgeRank = (normalizedType: string): ContentBadgeRank =>
+export const contentBadgeRank = (normalizedType: string): ContentBadgeRank =>
   BADGE_RANK_MAP[normalizedType] ?? 'method';
 
 interface ContentKindBadgeProps {
@@ -60,10 +60,8 @@ interface ContentKindBadgeProps {
 }
 
 /**
- * Cartouche typographique haute DPI tracé en SVG plein, sans aucun contour ni
- * arrondi (DÉF, THM, PROPR, REM, ACT, EXO, EX, APP, DÉM, MÉTH…).
- * Le `<svg>` fonctionne en pixels CSS 1:1 avec `shapeRendering="crispEdges"` :
- * bords parfaitement alignés sur la grille de pixels à 1x, 2x Retina et 3x mobile.
+ * Pastille DÉF, THM, EXO… : un aplat net sans contour ni arrondi. Sa couleur
+ * vient de la nature du contenu, posée sur la ligne (`data-kind`, tableTokens.css).
  */
 export const ContentKindBadge: React.FC<ContentKindBadgeProps> = React.memo(({
   normalizedType,
@@ -84,20 +82,8 @@ export const ContentKindBadge: React.FC<ContentKindBadgeProps> = React.memo(({
       data-content-number={displayNumber ?? ''}
       data-tippy-content={fullTooltip}
     >
-      <svg className="editor-badge-frame print:hidden" aria-hidden="true" focusable="false">
-        <rect
-          className="editor-badge-rect"
-          x="0"
-          y="0"
-          width="100%"
-          height="100%"
-          fill="var(--badge-bg)"
-          stroke="none"
-          shapeRendering="crispEdges"
-        />
-      </svg>
-      <span className="editor-badge-code">{badgeText}</span>
-      {displayNumber ? <bdi dir="ltr" className="editor-badge-num ms-px font-bold lg:ms-0.5">{displayNumber}</bdi> : null}
+      <span>{badgeText}</span>
+      {displayNumber ? <bdi dir="ltr">{displayNumber}</bdi> : null}
       {/* Lecteurs d'écran : la nature en toutes lettres, pas seulement l'abréviation. */}
       <span className="sr-only">{fullTooltip}</span>
     </Badge>

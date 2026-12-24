@@ -22,7 +22,6 @@ test('thèmes : chaque palette redéfinit tous les jetons de couleur d’Ardoise
     for (const token of defaultDark) assert.ok(darkTokens.has(token), `${id} sombre : --${token}`);
     // Le bloc clair s'applique aussi en sombre : chaque couleur doit y être redéfinie.
     for (const token of lightTokens) if (!SHARED.has(token)) assert.ok(darkTokens.has(token), `${id} sombre doit redéfinir --${token}`);
-    assert.ok(lightTokens.has('editor-rule-hsl'), `${id} : --editor-rule-hsl`);
     // Ces jetons se déduisent de --primary, --card et --border : un thème ne les fixe plus.
     for (const token of [...lightTokens, ...darkTokens]) assert.doesNotMatch(token, /^(?:codex|control)-/, `${id} : --${token} dérivé, pas fixé`);
     for (const token of ['dark-rule-hsl', 'dark-sheet-hsl', 'dark-raised-hsl', 'dark-chip-hsl', 'dark-gloss-hsl']) assert.ok(darkTokens.has(token), `${id} : --${token}`);
@@ -104,7 +103,6 @@ test('thèmes : couleurs seulement, les documents suivent le style typographique
   assert.match(scope, /--font-latin-display: var\(--typo-latin-display\);/, 'documents et cahier : titres du style choisi');
   assert.match(scope, /--font-arabic-display: var\(--typo-arabic-display\);/);
   assert.match(read('src/features/editor/print.css'), /--font-display: var\(--content-font-display\);/);
-  assert.doesNotMatch(read('src/features/editor/editorTypography.css'), /--font-latin-display: var\(--font-latin-body\);/, 'plus de neutralisation des polices de thème');
   for (const id of THEME_PALETTES.filter(palette => palette !== 'ardoise')) {
     assert.doesNotMatch(read(`src/styles/palettes/${id}.css`), /--font-[a-z-]+:/, `${id} : aucune police`);
   }

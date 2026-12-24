@@ -9,12 +9,9 @@
     --bg-page: hsl(var(--card));
     --card-bg: hsl(var(--card));
     --surface-subtle: #f6f5f0;
-    --surface-subtle-hover: #eeede6;
     --border-card: #e5e3dd;
     --border-subtle: #eae8e1;
-    --border-subtle-hover: #dedad0;
     --border-focus: #c29180;
-    --focus-ring: rgba(204, 151, 133, 0.22);
     
     --text-dark: #1f201d;
     --text-regular: #444540;
@@ -24,25 +21,12 @@
     
     /* Tons Terracotta / Pêche terre cuite */
     --btn-add-bg: hsl(var(--primary));
-    --btn-add-hover: hsl(var(--primary) / .9);
     --btn-save-bg: hsl(var(--primary));
     --btn-save-hover: hsl(var(--primary) / .9);
     
     /* États d'acquisition (Oral / Suivi des élèves) */
-    --acquis-bg: #e1f4ea;
-    --acquis-text: #166b44;
-    --cours-bg: #fdf3e7;
-    --cours-text: #b16518;
-    --accompagner-bg: #eaf0fc;
-    --accompagner-text: #325bbd;
 
     /* Tons Devoir Maison (Rendu & Non rendu) */
-    --rendu-bg: #e1f4ea;
-    --rendu-text: #166b44;
-    --non-rendu-bg: #f5f4ef;
-    --non-rendu-text: #6b6d65;
-    --non-rendu-active-bg: #faece7;
-    --non-rendu-active-text: #b34a2e;
 
     /* Couleurs secondaires */
     --danger-color: #c45555;
@@ -56,10 +40,6 @@
     --transition: 0.18s cubic-bezier(0.2, 0.9, 0.4, 1);
 
     /* États du suivi des cahiers */
-    --notebook-good: #137333;
-    --notebook-average: #185abc;
-    --notebook-needs-work: #995300;
-    --notebook-missing: #b3261e;
 }
 
 .dark .notebook-tracker,
@@ -68,12 +48,9 @@
     --bg-page: #1a1b18;
     --card-bg: #22231f;
     --surface-subtle: #252622;
-    --surface-subtle-hover: #2e302b;
     --border-card: #383934;
     --border-subtle: #363732;
-    --border-subtle-hover: #454740;
     --border-focus: #d08770;
-    --focus-ring: rgba(208, 135, 112, 0.25);
 
     --text-dark: #f2f1eb;
     --text-regular: #dedcd5;
@@ -82,32 +59,12 @@
     --text-placeholder: hsl(var(--muted-foreground));
 
     --btn-add-bg: hsl(var(--primary));
-    --btn-add-hover: hsl(var(--primary) / .9);
     --btn-save-bg: hsl(var(--primary));
     --btn-save-hover: hsl(var(--primary) / .9);
 
     --danger-color: #e07676;
     --danger-soft: #e07676;
     --danger-soft-hover: #ec8787;
-
-    --acquis-bg: rgba(22, 107, 68, 0.28);
-    --acquis-text: #85e0b0;
-    --cours-bg: rgba(177, 101, 24, 0.28);
-    --cours-text: #f5be7e;
-    --accompagner-bg: rgba(50, 91, 189, 0.28);
-    --accompagner-text: #a5c2f8;
-
-    --rendu-bg: rgba(22, 107, 68, 0.28);
-    --rendu-text: #85e0b0;
-    --non-rendu-bg: #252622;
-    --non-rendu-text: #9b9a93;
-    --non-rendu-active-bg: rgba(179, 74, 46, 0.25);
-    --non-rendu-active-text: #fca5a5;
-
-    --notebook-good: #88d5a0;
-    --notebook-average: #9bbcf5;
-    --notebook-needs-work: #e5bb79;
-    --notebook-missing: #f1a29e;
 }
 
 /* Modale et conteneur principal */
@@ -128,14 +85,6 @@
     color: var(--text-dark);
     background: var(--bg-page);
 }
-
-.notebook-tracker [data-condition='good'] { --notebook-state: var(--notebook-good); }
-.notebook-tracker [data-condition='average'] { --notebook-state: var(--notebook-average); }
-.notebook-tracker [data-condition='needs_work'] { --notebook-state: var(--notebook-needs-work); }
-.notebook-tracker [data-condition='missing'] { --notebook-state: var(--notebook-missing); }
-.notebook-tracker [data-condition='mastered'] { --notebook-state: var(--notebook-good); }
-.notebook-tracker [data-condition='developing'] { --notebook-state: var(--notebook-average); }
-.notebook-tracker [data-condition='needs_support'] { --notebook-state: var(--notebook-needs-work); }
 
 .notebook-tracker__scroll {
     display: flex;

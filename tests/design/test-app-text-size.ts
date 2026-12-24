@@ -18,19 +18,11 @@ test('Taille du texte : le script de démarrage pose les mêmes crans que le con
   assert.match(html, /setProperty\('--app-text-density'/, 'densité posée avant le premier rendu (aucun saut)');
 });
 
-test('Taille du texte : chaque cran agit sur le cahier, le plancher de lisibilité ne l’absorbe plus', () => {
-  const surface = read('src/styles/editor-surface.css');
-  const scales = [...surface.matchAll(/--editor-scale:\s*([^;]+);/g)].map(match => match[1]);
-  assert.ok(scales.length >= 4, 'échelles écran, tablette, tactile et téléphone');
-  for (const value of scales) {
-    // La densité multiplie le résultat du plancher, jamais l'inverse.
-    assert.match(value, /^calc\(max\(.+\) \* var\(--app-text-density, 1\)\)$/, value);
-  }
-  const reading = read('src/features/editor/editorReading.css');
-  assert.match(reading, /editor-type-item-title \{ font-size: max\(calc\(\.875rem \* var\(--app-text-density, 1\)\)/, 'le plancher des titres d’éléments suit le réglage');
-  assert.match(reading, /calc\(\.75rem \* var\(--app-text-density, 1\)\)/, 'les en-têtes de colonnes suivent le réglage');
-  // Sur téléphone, le plancher descend à 12 px et suit lui aussi le réglage.
-  const phone = reading.slice(reading.indexOf('@media screen and (max-width: 767px)'));
-  assert.match(phone, /\.editor-reading-table \.editor-type-item-title \{ font-size: max\(calc\(\.75rem \* var\(--app-text-density, 1\)\), var\(--editor-fs-item-title\)\); \}/, 'plancher du téléphone à 12 px');
-  assert.match(read('src/features/editor/header.css'), /var\(--app-text-density, 1\)/, 'le titre du cahier suit le réglage');
+test('Taille du texte : chaque cran agit sur tout le cahier, et l’aperçu montre la vraie proportion', () => {
+  const tokens = read('src/features/editor/tableTokens.css');
+  // Un seul multiplicateur, sans plancher qui absorberait le réglage.
+  assert.match(tokens, /--editor-scale: calc\([^;]*\* var\(--app-text-density, 1\)\);/);
+  assert.doesNotMatch(tokens, /--editor-(?:scale|fs-[a-z]+): (?:max|clamp)\(/);
+  assert.match(read('src/features/editor/tablePage.css'), /\.editor-heading__title \{ font-size: calc\([\d.]+rem \* var\(--app-text-density, 1\)\);/, 'le titre du cahier suit le réglage');
+  assert.match(read('src/features/settings/components/AppearanceTab.tsx'), /TEXT_SIZE_SCALE\[size\]/, 'l’aperçu des réglages utilise les mêmes crans');
 });

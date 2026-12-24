@@ -1,0 +1,48 @@
+/* ── Tableau du cahier (5/6) : pastilles DÉF, THM, EXO… ──────────────────────
+   Aplat net, sans contour ni arrondi, même largeur pour toutes : les titres
+   partent sur la même verticale. La couleur vient de `--kind` (tableTokens.css). */
+
+@media screen {
+  .editor-kind-badge {
+    --badge-h: 1.72em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35em;
+    min-width: 6em;
+    height: var(--badge-h);
+    margin-block-start: calc((var(--line) - var(--editor-fs-badge) * 1.72) / 2);
+    padding: 0 .3em;
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in oklab, var(--kind) var(--kind-tint), var(--sheet));
+    color: color-mix(in oklab, var(--kind) 90%, var(--ink));
+    font: var(--w-title) var(--editor-fs-badge)/1 var(--voice-label);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 160ms var(--ease);
+  }
+  .editor-kind-badge > span:not(.sr-only),
+  .editor-kind-badge > bdi { text-box: trim-both cap alphabetic; }
+  .editor-kind-badge > bdi { letter-spacing: 0; }
+
+  /* Théorème et définition : pleins en clair, teinte dense en sombre. */
+  .editor-kind-badge:is([data-badge-rank='theorem'], [data-badge-rank='definition']) {
+    background: var(--kind);
+    color: var(--sheet);
+  }
+  .dark .editor-kind-badge:is([data-badge-rank='theorem'], [data-badge-rank='definition']) {
+    background: color-mix(in oklab, var(--kind) 34%, var(--sheet));
+    color: color-mix(in oklab, var(--kind) 78%, hsl(var(--foreground)));
+  }
+
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+    .editor-kind-badge { min-width: 4.6em; margin: 0 .5em 0 0; vertical-align: .12em; }
+    /* La pastille se lit de gauche à droite : sa marge suit la page, pas elle. */
+    .editor-reading-table [dir='rtl'] .editor-kind-badge { margin: 0 0 0 .5em; }
+  }
+  @media (forced-colors: active) {
+    .editor-kind-badge { border: 1px solid CanvasText; }
+  }
+}

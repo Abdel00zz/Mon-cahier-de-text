@@ -13,10 +13,8 @@
     --modal-header-bg: var(--codex-stone);
     --modal-footer-bg: var(--codex-stone);
     --modal-border-artistic: var(--codex-rule);
-    --modal-surface-tint: none;
     --cm-sheet: var(--codex-stone);
     --cm-sunken: color-mix(in srgb, var(--codex-rule) 22%, var(--codex-stone));
-    --cm-border-subtle: var(--codex-rule);
   }
   [data-codex-surface] .modal-pro-header,
   [data-codex-heading] {

@@ -26,8 +26,6 @@
   --font-feedback: var(--font-sans);
   --content-font-latin: var(--font-latin-reading);
   --content-font-arabic: var(--font-arabic-body);
-  --ui-font-ar: var(--font-arabic-body);
-  --ui-font-latin: var(--font-latin-body);
 }
 
 /* Style typographique du contenu : « Registre » par défaut (Source Serif 4
@@ -168,7 +166,7 @@ html[data-typography='geist'],
 }
 
 /* Arabic labels preserve connected letterforms even in tracked Latin controls. */
-.paper-button:lang(ar), .settings-choice:lang(ar) { letter-spacing: normal; }
+.settings-choice:lang(ar) { letter-spacing: normal; }
 
 /* Les marques, ligatures et attaches arabes restent explicites : sans cela,
    certains navigateurs coupent les signes diacritiques ou les ligatures
@@ -261,7 +259,7 @@ html[lang='ar'] body,
     font-family: var(--font-sans);
   }
   table { font-family: var(--font-content); }
-  :where(label, legend, th, th button, .form-hint, [data-description], [data-slot='description'], [data-slot='badge'], .tone-chip) {
+  :where(label, legend, th, th button, [data-description], [data-slot='description'], [data-slot='badge'], .tone-chip) {
     font-family: var(--font-secondary);
   }
 }

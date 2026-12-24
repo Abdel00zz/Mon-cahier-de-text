@@ -47,14 +47,12 @@
 .dark .class-card[data-keep-tone] {
   --class-surface: var(--keep-dark, #252729);
   --class-accent: var(--keep-accent);
-  --class-border: color-mix(in srgb, var(--class-accent) 28%, hsl(var(--border)));
   --class-pill-bg: color-mix(in srgb, var(--class-accent) 22%, hsl(var(--card)));
 }
 
 .dark .class-card[data-class-color] {
   --class-surface: hsl(var(--class-hue) 24% 17%);
   --class-accent: hsl(var(--class-hue) 62% 76%);
-  --class-border: hsl(var(--class-hue) 28% 32%);
   --class-vivid: hsl(var(--class-hue) 65% 65%);
   --class-pill-bg: hsl(var(--class-hue) 32% 24%);
 }
@@ -67,7 +65,6 @@
   --card-secondary: color-mix(in srgb, var(--class-palette-secondary, hsl(var(--foreground))) 36%, hsl(var(--foreground)));
   --class-paper: color-mix(in srgb, hsl(var(--card)) 88%, var(--class-surface));
   --class-ink: hsl(var(--foreground));
-  --class-muted: hsl(var(--muted-foreground));
   box-shadow: 0 4px 12px hsl(var(--background) / 0.28);
 }
 

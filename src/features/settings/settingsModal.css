@@ -2,15 +2,8 @@
 .settings-modal-frame {
   --settings-rule: hsl(var(--border) / .85);
   --settings-inset: 24px;
-  --settings-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
 }
 @supports (transition-timing-function: linear(0, 1)) {
-  .settings-modal-frame {
-    --settings-spring: linear(
-      0, 0.22 4%, 0.62 9%, 0.93 15%, 1.06 22%, 1.08 26%,
-      1.04 33%, 0.995 42%, 0.985 50%, 1.002 65%, 1
-    );
-  }
 }
 .settings-modal-frame.modal-motion-surface .modal-pro-header {
   border-bottom: 0;

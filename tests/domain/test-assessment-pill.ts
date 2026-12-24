@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 const typeMaps = readFileSync('src/constants/type-maps.ts', 'utf8');
 const catalog = readFileSync('src/features/evaluations/kindCatalog.ts', 'utf8');
 const renderer = readFileSync('src/features/editor/ContentRenderer.tsx', 'utf8');
-const css = readFileSync('src/features/editor/editorRefinements.css', 'utf8');
+const css = readFileSync('src/features/editor/tableText.css', 'utf8');
 
 const toneOf = (source: string, key: string) => source.match(new RegExp(`\\n  '?${key}'?: \\{[^\\n]*?tone: '([a-z]+)'`))?.[1];
 
@@ -40,13 +40,13 @@ test('la pastille porte la palette partagée, le titre seul, sans icône ajouté
   assert.doesNotMatch(css, /editor-assessment-pill__icon/);
   assert.doesNotMatch(renderer, /editor-assessment-pill[^"]*rounded-full/);
   assert.doesNotMatch(renderer, /config\.icon/, 'pas d’icône de nature non plus');
-  assert.match(css, /\.editor-assessment-pill \{\n    --pill-tone: var\(--tone, hsl\(var\(--primary\)\)\);/);
-  assert.match(css, /border-radius: 9999px !important;/, 'capsule au trait, sans boîte');
-  assert.match(css, /\.editor-assessment-pill\) \{\n      transition: none !important;/, 'mouvement réduit respecté');
+  assert.match(css, /\.editor-assessment-pill \{\s*--pill-tone: var\(--tone, hsl\(var\(--primary\)\)\);/);
+  assert.match(css, /\.editor-assessment-pill \{[^}]*border-radius: 9999px;/, 'capsule au trait, sans boîte');
+  assert.doesNotMatch(css, /animation:/, 'la capsule ne bouge pas toute seule');
 });
 
 test('badges de nature (EXO, DÉF…) : lavis seul, ni liseré ni tranche épaisse à gauche', () => {
-  const badge = css.slice(css.indexOf('.editor-reading-table[data-editor-table] .editor-kind-badge {'), css.indexOf('/* ── Date'));
-  assert.doesNotMatch(badge, /inset -?[23]px 0 0/, 'plus de trait gras d’un côté');
-  assert.doesNotMatch(badge, /box-shadow: inset 0 0 0 1px/, 'plus de liseré autour');
+  const badge = readFileSync('src/features/editor/tableBadges.css', 'utf8');
+  assert.match(badge, /\.editor-kind-badge \{[^}]*border: 0;\s*border-radius: 0;/, 'aplat net');
+  assert.doesNotMatch(badge, /box-shadow/, 'ni liseré ni trait gras d’un côté');
 });

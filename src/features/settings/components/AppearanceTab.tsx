@@ -5,6 +5,7 @@ import { DEFAULT_THEME_PALETTE, normalizeThemePalette, paletteSelectionPatch } f
 import { DEFAULT_CONTENT_TYPOGRAPHY, normalizeContentTypography } from '@/constants/contentTypography';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { localeMetadata } from '@/i18n/messages';
+import { TEXT_SIZE_SCALE } from '@/hooks/useTheme';
 import { cn } from '@/lib/utils';
 import { SettingsPanel, SettingsSection, settingsChoiceClass } from './SettingsPrimitives';
 import { PalettePicker } from './PalettePicker';
@@ -17,14 +18,6 @@ interface AppearanceTabProps {
 
 /** Les quatre seuls crans de densité, du plus compact au plus lisible. */
 const TEXT_SIZES: AppTextSize[] = ['sm', 'md', 'lg', 'xl'];
-
-/** Exemple affiché dans chaque cran (le rendu suit la taille réelle du CSS). */
-const TEXT_SIZE_SAMPLE: Record<AppTextSize, string> = {
-  sm: '0.94rem',
-  md: '1.05rem',
-  lg: '1.18rem',
-  xl: '1.3rem',
-};
 
 const THEME_OPTIONS: { id: ThemeMode; icon: React.ComponentType<{ className?: string }>; labelKey: string }[] = [
   { id: 'light', icon: Sun, labelKey: 'settings.appearance.themeLight' },
@@ -117,7 +110,7 @@ export const AppearanceTab: React.FC<AppearanceTabProps> = ({ config, onConfigCh
               <span
                 aria-hidden="true"
                 className="flex flex-wrap justify-center gap-x-1.5 font-bold leading-relaxed text-foreground"
-                style={{ fontSize: TEXT_SIZE_SAMPLE[size] }}
+                style={{ fontSize: `${1.1 * TEXT_SIZE_SCALE[size]}rem` }}
               >
                 <bdi lang="ar">درس</bdi>
                 <bdi lang="fr">Leçon</bdi>

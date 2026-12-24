@@ -1,0 +1,116 @@
+/* ── Tableau du cahier (6/6) : survol, sélection, édition ────────────────────
+   Chaque ligne de contenu est une pastille arrondie posée en retrait sous le
+   texte (pseudo-élément : aucune géométrie ne change). Survolée, elle se teinte
+   d'encre ; sélectionnée, de vert avec sa coche ; en édition, d'accent. */
+
+@media not screen {
+  .editor-row-check { display: none; }
+}
+
+@media screen {
+  .editor-reading-table [data-row-content]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 2px 6px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-ctl);
+    pointer-events: none;
+    transition: background-color 180ms var(--ease), border-color 180ms var(--ease);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .editor-reading-table [data-row-content]:hover::before { background: color-mix(in oklab, var(--ink) 4%, transparent); }
+  }
+  .editor-reading-table [data-row-state~='editing'] > [data-row-content]::before {
+    border-color: color-mix(in oklab, var(--workspace-active-ink) 45%, transparent);
+    background: color-mix(in oklab, var(--workspace-active-ink) 12%, transparent);
+  }
+  .editor-reading-table [data-row-state~='selected'] > [data-row-content]::before {
+    border-color: hsl(var(--success) / .42);
+    background: hsl(var(--success) / .12);
+  }
+
+  /* ── Coche : toujours rendue (`aria-hidden`) pour animer l'arrivée comme le
+     départ ; l'état reste porté par `data-row-state`. ── */
+  .editor-row-check {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 10px;
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 9999px;
+    background: hsl(var(--success));
+    box-shadow: inset 0 0 0 0 transparent, 0 0 0 0 hsl(var(--success) / .35);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-50%) scale(.5);
+    transition: opacity 160ms ease-out, transform 220ms var(--ease), background-color 160ms ease-out, box-shadow 300ms var(--ease);
+  }
+  .editor-row-content--sortable > .editor-row-check { inset-inline-end: 40px; }
+  .editor-row-check > svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: hsl(var(--card));
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 200ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .editor-reading-table [data-row-content]:hover > .editor-row-check {
+      background: var(--sheet);
+      box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--ink) 38%, transparent), 0 0 0 0 hsl(var(--success) / .35);
+      opacity: 1;
+      transform: translateY(-50%);
+    }
+  }
+  .editor-reading-table [data-row-state~='selected'] > [data-row-content] > .editor-row-check {
+    background: hsl(var(--success));
+    /* Une onde s'élargit puis s'efface, une seule fois. */
+    box-shadow: inset 0 0 0 0 transparent, 0 0 0 7px hsl(var(--success) / 0);
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+  .editor-reading-table [data-row-state~='selected'] .editor-row-check > svg { stroke-dashoffset: 0; }
+
+  /* ── Poignée ⋮⋮ : au pointeur fin, elle se dévoile au survol de la ligne ; au
+     doigt, à la sélection (editorRowReorder.css). ── */
+  @media (hover: hover) and (pointer: fine) {
+    .editor-row-content--sortable > .editor-reorder-handle {
+      display: grid;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .editor-row-content--sortable:hover > .editor-reorder-handle,
+    .editor-row-content--sortable > .editor-reorder-handle:focus-visible,
+    .editor-reading-table :is([data-row-state~='selected'], [data-row-state~='editing'], [data-editor-dragging='true'], [data-editor-pressing='true']) .editor-reorder-handle {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    /* Pendant un déplacement, seule la ligne déplacée garde la sienne. */
+    .editor-reading-table [data-editor-sorting='true'] [data-editor-sort-row]:not([data-editor-dragging='true']) .editor-reorder-handle {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  /* Téléphone : la place de la coche et de la poignée ne s'ouvre qu'à la sélection. */
+  @media (max-width: 767px), (pointer: coarse) and (max-height: 540px) and (orientation: landscape) {
+    .editor-reading-table [data-row-content]::before { inset-inline: 3px; }
+    .editor-reading-table :is([data-row-state~='selected'], [data-row-state~='editing'], [data-editor-pressing='true'], [data-editor-dragging='true']) { --content-end: 64px; }
+    .editor-reading-table [data-row-state~='selected'] > [data-row-content]:not(.editor-row-content--sortable) { --content-end: 36px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .editor-reading-table :is(.editor-row-check, .editor-row-check > svg) { transition: opacity 150ms ease-out; }
+  }
+  @media (forced-colors: active) {
+    .editor-reading-table [data-row-state~='selected'] > [data-row-content] { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
+}

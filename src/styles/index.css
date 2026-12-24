@@ -5,7 +5,6 @@
 @import "./reset.css";
 @import "./fonts.css";
 @import "./typography.css";
-@import "../features/editor/editorTypography.css";
 @import "katex/dist/katex.min.css";
 
 /* Shared controls and modal surfaces. */
@@ -13,7 +12,6 @@
 @import "./view-transitions.css";
 @import "../components/ui/liquid-modal.css";
 @import "../components/ui/paper-controls.css";
-@import "../components/ui/switch.css";
 @import "../components/ui/AnimatedTrashButton.css";
 
 /* Feature surfaces. */
@@ -39,7 +37,6 @@
 @import "./settings-hub.css";
 @import "./class-tones.css";
 @import "./editor-surface.css";
-@import "../features/editor/editorSections.css";
 @import "./document-sheet.css";
 @import "./admin-workspace.css";
 

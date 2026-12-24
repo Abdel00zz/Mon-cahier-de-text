@@ -31,6 +31,16 @@
     --font-content: var(--content-font-latin);
     --font-feedback: var(--content-font-arabic);
 }
+/* Titres et lignes libres : voix et interligne propres au papier. */
+.print-document :is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection),
+.print-document :is(.editor-type-section, .editor-type-subsection, .editor-type-subsubsection) [dir]:not(bdi, .katex, .katex *) { font-family: var(--font-editor-title); }
+.print-document .editor-type-section > span { line-height: 1.32; }
+.print-document .editor-type-subsection > span { line-height: 1.35; }
+.print-document .editor-type-subsubsection > span { line-height: 1.38; }
+.print-document .editor-free-content { font-family: var(--font-content); }
+/* Impression en couleur : le titre d'un devoir en rouge profond (le mode encre
+   noire le remet en noir). Teinte fixe : le papier ne suit pas le mode sombre. */
+.print-document .editor-type-evaluation { color: #9f1239; font-family: var(--font-display); line-height: 1.45; }
 /* Le retrait hiérarchique survit aux remises à zéro du
    papier (raccourcis « margin: 0 0 2px 0 »). */
 .print-document .editor-indent-1 { margin-inline-start: var(--editor-indent-1) !important; }

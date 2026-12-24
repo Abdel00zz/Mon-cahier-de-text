@@ -61,12 +61,12 @@ test('the last row of a merged session owns the scroll anchor, not its entire gr
 test('Arabic item markers and prose begin on the right, including in a Latin notebook', () => {
   const html = render(React.createElement(ContentRenderer, { data: { type: 'cours', title: 'نص عربي', description: 'وصف عربي' },
     elementType: 'item', indices: { chapterIndex: 0, itemIndex: 0 }, showDescriptions: true }));
-  assert.match(html, /dir="rtl" class="editor-lesson-row[^\"]*text-start/);
-  assert.match(html, /dir="rtl" class="editor-type-item-title text-start/);
-  assert.match(html, /editor-type-description text-start/);
+  assert.match(html, /dir="rtl"[^>]* class="editor-lesson-row[^\"]*text-start/);
+  assert.match(html, /dir="rtl" class="editor-type-item-title/);
+  assert.match(html, /editor-type-description[^>]*dir="rtl"/);
   const latin = render(React.createElement(ContentRenderer, { data: { type: 'cours', title: 'Latin text' },
     elementType: 'item', indices: { chapterIndex: 0, itemIndex: 0 } }));
-  assert.match(latin, /dir="ltr" class="editor-lesson-row/);
+  assert.match(latin, /dir="ltr"[^>]* class="editor-lesson-row/);
 });
 
 test('toolbar and search direction comes from its locale before document effects run', () => {

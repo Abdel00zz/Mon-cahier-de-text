@@ -363,7 +363,7 @@ test('PWA : les fontes des styles facultatifs se chargent à la demande, interfa
   const { isPrecachedAsset } = await import('../../scripts/vite/pwa-offline-assets');
   assert.equal(isPrecachedAsset('assets/fira-sans-latin-400-normal-Ab12.woff2'), false);
   assert.equal(isPrecachedAsset('assets/cairo-arabic-wght-normal-Cd34.woff2'), false);
-  assert.equal(isPrecachedAsset('assets/source-serif-4-latin-wght-normal-Ef56.woff2'), false);
+  assert.equal(isPrecachedAsset('assets/source-serif-4-latin-wght-normal-Ef56.woff2'), true, 'police du style par défaut');
   assert.equal(isPrecachedAsset('assets/geist-latin-wght-normal-Gh78.woff2'), false);
   for (const file of ['dm-sans-latin-wght-normal', 'outfit-latin-wght-normal', 'manrope-latin-wght-normal', 'source-sans-3-latin-wght-normal', 'readex-pro-arabic-wght-normal']) {
     assert.equal(isPrecachedAsset(`assets/${file}-Zz99.woff2`), false, file);

@@ -71,7 +71,6 @@
 }
 
 /* Variante rangée (mode liste ou tableau filtré) : centrée. */
-.dashboard-class-create-row { margin-block-start: 14px; }
 .class-card--create[data-variant="row"] .class-create-card__content { justify-content: center; }
 
 @media (prefers-reduced-motion: reduce) {

@@ -12,10 +12,6 @@
   background: hsl(var(--background) / .94); backdrop-filter: blur(18px) saturate(140%);
   border-color: hsl(var(--border) / .65); box-shadow: inset 0 -1px 0 hsl(var(--card) / .6);
 }
-.onboarding-theme-control { position: relative; flex: 0 0 44px; width: 44px; height: 44px; }
-.onboarding-theme-control svg { position: absolute; top: 12px; inset-inline-start: 12px; pointer-events: none; }
-.onboarding-theme-select { width: 44px; height: 44px; appearance: none; color: transparent; cursor: pointer; border: 1px solid hsl(var(--border)); border-radius: 13px; background: hsl(var(--card)); }
-.onboarding-theme-select option { color: hsl(var(--foreground)); background: hsl(var(--card)); }
 .onboarding-studio main { position: relative; z-index: 1; padding-top: 12px; }
 .onboarding-layout { align-items: flex-start; }
 .onboarding-workspace { min-width: 0; }

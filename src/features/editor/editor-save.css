@@ -120,15 +120,6 @@
   z-index: var(--z-header);
   background: hsl(var(--background));
 }
-.editor-toolbar-row {
-  border: 1px solid var(--editor-bar-line);
-  background: var(--editor-bar-fill);
-}
-@media screen {
-  .editor-sticky-head + main {
-    padding-block-start: clamp(6px, 1vmin, 10px);
-  }
-}
 .editor-toolbar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -201,8 +192,7 @@
   color: hsl(var(--primary));
   background: color-mix(in srgb, hsl(var(--primary)) 10%, transparent);
 }
-.editor-toolbar__desktop-search,
-[data-editor-actions].paper-menu {
+.editor-toolbar__desktop-search {
   border: 1px solid var(--editor-bar-line);
   border-radius: 12px;
   background: var(--editor-paper);

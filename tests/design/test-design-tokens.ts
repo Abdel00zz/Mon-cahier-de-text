@@ -9,18 +9,6 @@ import test from 'node:test';
  */
 const TOKENISED = [
   'src/features/editor/editor-save.css',
-  'src/features/editor/editorSections.css',
-  'src/features/editor/editorAiry.css',
-  'src/features/editor/editorSelection.css',
-  'src/features/editor/editorColumns.css',
-  'src/features/editor/editorAtelier.css',
-  'src/features/editor/editorAtmosphere.css',
-  'src/features/editor/editorRegistre.css',
-  'src/features/editor/editorFolio.css',
-  'src/features/editor/editorFolioSurface.css',
-  'src/features/editor/editorFolioElements.css',
-  'src/features/editor/editorFolioBadges.css',
-  'src/features/editor/editorFolioLayout.css',
   'src/features/dashboard/addClassCard.css',
   'src/styles/codex-modal.css',
   'src/features/settings/settingsModal.css',
@@ -50,12 +38,9 @@ test('les feuilles refondues n’écrivent aucune couleur en dur', () => {
 });
 
 test('l’éditeur dérive son encre d’accent du thème', () => {
-  const sections = readFileSync('src/features/editor/editorSections.css', 'utf8');
-  assert.match(sections, /--editor-accent-ink: color-mix\(in srgb, hsl\(var\(--primary\)\) \d+%, hsl\(var\(--foreground\)\)\)/);
-  const reading = readFileSync('src/features/editor/editorReading.css', 'utf8');
-  assert.doesNotMatch(reading, /--reading-(teal|note|date):\s*#/, 'plus de sarcelle ni de cuivre en dur');
-  const surface = readFileSync('src/styles/editor-surface.css', 'utf8');
-  assert.match(surface, /\.editor-date-value:not\(\.text-alert-strong\) \{ color: var\(--editor-accent-ink\); \}/);
+  const tokens = readFileSync('src/features/editor/tableTokens.css', 'utf8');
+  assert.match(tokens, /--accent-ink: color-mix\(in oklab, hsl\(var\(--primary\)\) \d+%, hsl\(var\(--foreground\)\)\)/);
+  assert.match(readFileSync('src/features/editor/tableCells.css', 'utf8'), /\.editor-date-stamp \{[^}]*color: var\(--accent-ink\);/);
 });
 
 test('les formulaires refondus n’utilisent ni gris pierre ni couleur arbitraire', () => {
