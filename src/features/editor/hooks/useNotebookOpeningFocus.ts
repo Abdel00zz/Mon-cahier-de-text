@@ -1,6 +1,6 @@
 import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { LessonRow } from '@/domain/notebook/lessonRows';
-import { lastDatedContentKey } from '@/domain/notebook/notebookOpening';
+import { openingContentKey } from '@/domain/notebook/notebookOpening';
 
 /** One placement per mounted editor, after its table is ready. A new card
  * opening mounts another editor; an edit or settings overlay does not. */
@@ -11,7 +11,7 @@ export function useNotebookOpeningFocus(classId: string, rows: readonly LessonRo
   useEffect(() => {
     if (!ready || placed.current === classId) return;
     placed.current = classId;
-    const key = lastDatedContentKey(rows);
+    const key = openingContentKey(rows);
     if (!key) return;
     setFocusKey(key);
     clearTimer.current = window.setTimeout(() => {

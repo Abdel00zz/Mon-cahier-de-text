@@ -23,6 +23,7 @@ import { useHistoryState } from '@/features/editor/hooks/useHistoryState';
 import { useConfigManager } from '@/hooks/useConfigManager';
 import { indicesKey, resolveAddAfterTarget } from '@/domain/notebook/lessonRows';
 import { useNotebookOpeningFocus } from './hooks/useNotebookOpeningFocus';
+import { nextContentKey } from '@/domain/notebook/notebookOpening';
 import { buildContentDateOrder } from '@/domain/calendar/dateOrder';
 import { buildContentNumbers } from '@/domain/notebook/contentNumbering';
 import { useLessonSearch } from '@/features/editor/hooks/useLessonSearch';
@@ -648,6 +649,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
   useNotebookOpeningFocus(classInfo.id, allRows,
     !isClassLoading && !isConfigLoading,
     setSessionFocusKey);
+  const nextKey = useMemo(() => nextContentKey(allRows), [allRows]);
 
   useEffect(() => () => {
     if (placementTimerRef.current !== null) window.clearTimeout(placementTimerRef.current);
@@ -1155,6 +1157,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
               onOpenDocumentPreview={handleOpenDocumentPreview}
               searchQuery={displayedQuery}
               focusKey={sessionFocusKey}
+              nextKey={nextKey}
               predefinedProgramTitle={predefinedOffer?.titre}
               onLoadPredefined={predefinedOffer ? handleLoadPredefined : undefined}
             />

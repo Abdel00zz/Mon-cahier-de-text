@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { TeacherDetail } from '../../../src/admin/components/TeacherDetail';
 import { fetchTeacher } from '../../../src/admin/api';
 import { dashboardTitleStyle } from '../../../src/constants/classTitleTypography';
@@ -80,8 +80,7 @@ function PreviewTable() {
  const rows = useMemo(() => buildLessonRows(lessons), []);
  const annotations = useMemo(() => buildSessionActivityRemarks(config, classes[0].id, (key, values) => translateLocaleMessage(locale, key, values), ar ? '، ' : ', '), []);
  const [focusKey, setFocusKey] = useState<string | null>(null);
- const priorityFocus = useRef<string | null>(null);
- useNotebookOpeningFocus('showcase', rows, params.has('resume'), priorityFocus, setFocusKey);
+ useNotebookOpeningFocus('showcase', rows, params.has('resume'), setFocusKey);
  return <MainTable lessonsData={lessons} visibleRows={rows} absenceSessions={buildAbsenceSessions(config, classes[0].id, lessons)} contentDirection={ar?'rtl':'ltr'} onClearSearch={noop} onOpenAddContentModal={noop} showDescriptions={false} selectedKeys={new Set()} onToggleSelect={noop} onOpenContentEditor={noop} newlyAddedIds={[]} focusKey={focusKey} getSessionAnnotation={date => annotations.get(date ?? '')}/>;
 }
 const tabs = [{ id: 'classes', label: ar ? 'أقسامي الدراسية' : 'Mes classes', icon: LayoutGrid }, { id: 'editor', label: ar ? 'دفتر النصوص' : 'Mon cahier', icon: BookOpen }, { id: 'schedule', label: ar ? 'استعمال الزمن' : 'Emploi du temps', icon: CalendarDays } ];

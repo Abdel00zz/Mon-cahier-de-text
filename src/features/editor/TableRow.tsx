@@ -115,6 +115,7 @@ const TableRowComponent: FC<TableRowProps> = ({
       : 'border-e border-e-border';
   const contentDividerClass = layout === 'content-only' ? '' : dividerClass;
 
+  const isHeading = elementType === 'chapter' || elementType.endsWith('section');
   const isCorrection = elementType.startsWith('correction_');
   const isTopLevelBlock = (elementType in TOP_LEVEL_TYPE_CONFIG && elementType !== 'chapter') || isCorrection;
 
@@ -202,6 +203,7 @@ const TableRowComponent: FC<TableRowProps> = ({
       <button
         type="button"
         data-editor-cell="date"
+        data-add-label={!hasAssignedDate && !isHeading && onOpenDateModal ? t('editor.addDate') : undefined}
         className={`min-w-0 flex flex-col items-stretch justify-center self-stretch select-none touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary ${dividerClass} ${dateBottomBorder} cursor-pointer hover:bg-primary/5 active:bg-primary/10 transition-colors`}
         onClick={(event) => {
           event.stopPropagation();

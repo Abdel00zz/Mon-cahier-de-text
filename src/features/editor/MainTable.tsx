@@ -73,6 +73,8 @@ interface MainTableProps {
   searchQuery?: string;
   /** rangée à rejoindre automatiquement après une suggestion de séance */
   focusKey?: string | null;
+  /** premier contenu à traiter : sa cellule de date invite à dater la séance */
+  nextKey?: string | null;
   /** programme officiel proposé lorsque le cahier est encore vide */
   predefinedProgramTitle?: string;
   onLoadPredefined?: () => void;
@@ -143,6 +145,7 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
   onOpenDocumentPreview,
   searchQuery,
   focusKey,
+  nextKey,
   predefinedProgramTitle,
   onLoadPredefined,
   onReorder,
@@ -398,7 +401,7 @@ export const MainTable: React.FC<MainTableProps> = React.memo(({
 
                   return (
                       <VirtualListRow key={`single-${sortId}`} index={absoluteIndex} measurementKey={itemKeys[absoluteIndex]} start={virtualItem?.start} measureElement={measureElement} dataFocusKey={item.key === focusKey ? focusKey : undefined} className={item.key === focusKey ? 'action-source-highlight' : undefined}>
-                        <div {...sortAttributes(item, sortId)}>
+                        <div {...sortAttributes(item, sortId)} data-next-content={item.key === nextKey ? 'true' : undefined}>
                           <TableRow
                               data={item.data}
                               indices={item.indices}

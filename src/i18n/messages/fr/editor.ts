@@ -26,4 +26,5 @@ export const messages: Record<string, string> = {
   'editor.unknownContent': 'Type de contenu inconnu',
   'editor.chapterContinued': '(suite)',
   'editor.addNote': '+ Note',
+  'editor.addDate': '+ Date',
 };
