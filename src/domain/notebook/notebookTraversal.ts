@@ -23,6 +23,10 @@ import {
  * branchent des hooks et ne réimplémentent plus la marche.
  */
 
+/** Ordre affiché (lessonRows) : les contenus propres d'une section précèdent ses sous-sections. Dans
+ *  l'autre sens, un cahier bien daté paraissait « dans le désordre ». */
+const READING_ORDER: readonly NotebookContainerKey[] = [...NOTEBOOK_CONTAINERS].sort((a, b) => Number(b === 'items') - Number(a === 'items'));
+
 interface NotebookNodeContext {
   /** Le nœud brut (jamais recopié : la lecture ne mute pas). */
   readonly node: Record<string, unknown>;
@@ -128,7 +132,7 @@ export function walkNotebook(nodes: unknown, options: NotebookTraversalOptions =
     if (options.onNode && options.onNode(context) === false) return;
 
     let hasContainerList = false;
-    for (const key of NOTEBOOK_CONTAINERS) {
+    for (const key of READING_ORDER) {
       if (!Object.hasOwn(node, key)) continue;
       const list = node[key];
       const isArray = Array.isArray(list);

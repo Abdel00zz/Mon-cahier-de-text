@@ -36,10 +36,12 @@ test('placement : un seul calcul par image et aucun observateur actif après fer
   let reads = 0;
   let cleared = 0;
   let push = '';
-  const flow = { getBoundingClientRect: () => ({ top: 300 }), style: {
+  let tabs: { getBoundingClientRect: () => { top: number; height: number } } | null = null;
+  let card = { left: 0, right: 360 };
+  const flow = { querySelectorAll: () => [{ getBoundingClientRect: () => card }], getBoundingClientRect: () => ({ top: 300 }), style: {
     setProperty: (_: string, value: string) => { push = value; }, removeProperty: () => { push = ''; },
   } };
-  const anchor = { closest: () => ({ querySelector: () => flow }), ownerDocument: { defaultView: view }, dir: 'rtl', getBoundingClientRect: () => {
+  const anchor = { closest: () => ({ querySelector: () => flow }), ownerDocument: { defaultView: view, querySelector: () => tabs }, dir: 'rtl', getBoundingClientRect: () => {
     reads++; return { left: 16, top: 200, width: 44, height: 44 };
   } } as unknown as HTMLElement;
   const style = { setProperty: () => {}, left: '', top: '', maxWidth: '', maxHeight: '', removeProperty: () => { cleared++; } };
@@ -47,13 +49,22 @@ test('placement : un seul calcul par image et aucun observateur actif après fer
   const dispose = attachAssistantPlacement(anchor, panel);
   assert.equal(reads, 1);
   assert.equal(push, '164px', 'cards clear the actual bottom of the open panel');
+  card = { left: -400, right: 0 };
+  view.dispatchEvent(new Event('scroll'));
+  const beside = [...frames.values()][0]; frames.clear(); beside(8);
+  assert.equal(push, '0px', 'cards beside the panel stay where they are');
+  tabs = { getBoundingClientRect: () => ({ top: 576, height: 64 }) };
+  view.dispatchEvent(new Event('scroll'));
+  const covered = [...frames.values()][0]; frames.clear(); covered(12);
+  assert.equal(style.maxHeight, '312px', 'the panel stops above the phone tab bar (576 − 12 − 252)');
+  tabs = null;
   viewport.height = 300;
   viewport.dispatchEvent(new Event('resize'));
   view.dispatchEvent(new Event('resize'));
   view.dispatchEvent(new Event('scroll'));
   assert.equal(frames.size, 1);
   const callback = [...frames.values()][0]; frames.clear(); callback(16);
-  assert.equal(reads, 2);
+  assert.equal(reads, 4);
   assert.equal(panel.dataset.placement, 'above');
   assert.equal(push, '0px', 'no downward shift when the panel fits above the bot');
   view.dispatchEvent(new Event('scroll'));

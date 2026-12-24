@@ -1,6 +1,7 @@
 import type { AppLocale, ClassInfo } from '../../types';
 import type { GuideChapter, GuideReference } from '../../constants/guide/model';
-import { normalizeGuideSearch } from '../../constants/guide/searchText';
+import { QUERY_FILLER } from '../../domain/assistant/companionIntent';
+import { queryWords } from '../../domain/assistant/queryWords';
 import { guidanceAction, type GuidanceAction } from '../../domain/assistant/classGuidance';
 import type { PedagogicalTask } from '../../domain/assistant/pedagogicalTasks';
 import { companionClassName } from './companionClassName';
@@ -8,15 +9,12 @@ import { classGuidanceMessage } from './companionCopy';
 
 type Destination = { kind: 'class' | 'finding'; action: GuidanceAction } | { kind: 'guide'; reference: GuideReference };
 type Entry = { id: string; title: string; hint: string; destination: Destination; terms: string[]; titles: string[] };
-const words = (value: string) => normalizeGuideSearch(value)
-  .replace(/[٠-٩]/g, char => String(char.charCodeAt(0) - 0x660)).match(/[\p{L}\p{N}]+/gu) ?? [];
-const filler = new Set(words('comment puis je puis-je est ce que pour les des de la le mon ma mes un une du au aux quel quelle quels quelles how do i my the to for of a an in كيف هل من في عن ما هو هي'));
 
 /** Search identifiers are never inferred. Every result carries a current class ID or a real guide anchor. */
 export function indexCompanionResources(classes: readonly ClassInfo[], tasks: readonly PedagogicalTask[], chapters: readonly GuideChapter[], locale: AppLocale) {
   const entries: Entry[] = [];
   const add = (id: string, title: string, hint: string, keywords: string, destination: Destination) => {
-    entries.push({ id, title, hint, destination, titles: words(title), terms: words(`${title} ${hint} ${keywords}`) });
+    entries.push({ id, title, hint, destination, titles: queryWords(title), terms: queryWords(`${title} ${hint} ${keywords}`) });
   };
   const byId = new Map(classes.map(c => [c.id, c]));
   for (const { id, guidance } of tasks) {
@@ -37,7 +35,7 @@ export function indexCompanionResources(classes: readonly ClassInfo[], tasks: re
 
 /** Conjunctive matching: a missing class number never falls back to another group. */
 export function findCompanionResources(entries: readonly Entry[], query: string, limit = 5) {
-  const tokens = [...new Set(words(query).filter(word => !filler.has(word)))];
+  const tokens = [...new Set(queryWords(query).filter(word => !QUERY_FILLER.has(word)))];
   if (!tokens.length) return query.trim() ? [] : entries.slice(0, limit);
   const weight = (needle: string, hay: string) => hay === needle ? 3 : needle.length >= 3 && /^\p{L}+$/u.test(needle) && hay.startsWith(needle) ? 1 : 0;
   return entries.map(entry => {

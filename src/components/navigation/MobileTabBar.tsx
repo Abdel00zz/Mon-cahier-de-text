@@ -10,6 +10,7 @@ export function MobileTabBar({ activeTab, goTo, copy, isRtl, presentation = 'fix
   return (
     <>
       <nav
+        data-mobile-tab-bar
         {...swipe}
         aria-label={copy.mobileNav}
         dir={isRtl ? 'rtl' : 'ltr'}

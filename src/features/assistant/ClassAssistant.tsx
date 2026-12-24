@@ -1,7 +1,7 @@
 import type { SessionScheduleStatus } from '@/domain/calendar/sessionScheduleStatus';
 import { useTeacherMessaging } from '@/state/TeacherMessagingContext';
 import { conversationCopy } from '@/features/messages/conversationCopy';
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { AppConfig, AppLocale, ClassEvaluationEntry, ClassInfo, LessonsData } from '@/types';
 import type { GuidanceConfig } from '@/domain/assistant/classGuidance';
 import { isServiceDecision, resolveNotificationPrompt } from '@/domain/assistant/companionDecision';
@@ -34,7 +34,9 @@ import { readNotebookActivity } from '@/infrastructure/storage/companionActivity
 import { useCompanionGuide } from './useCompanionGuide';
 import { getBundledCalendar, loadHolidayCalendar } from '@/domain/calendar/calendar';
 import { createCompanionEvaluation, observeCompanionNotebooks, type CompanionAction } from '@/domain/assistant/companionBrain';
-import { companionLabels } from './companionCopy';
+import { classGuidanceMessage, companionLabels } from './companionCopy';
+import { requestNotebookTarget } from '@/state/notebookTarget';
+import { companionClassName } from './companionClassName';
 import { companionMessage } from './companionPresentation';
 import { useCompanionMemory } from './useCompanionMemory';
 
@@ -180,7 +182,15 @@ export function ClassAssistant({
     intent={proposal.evidence.empty ? 'create' : proposal.origin === 'predefined' ? 'adapt' : 'enrich'}
     onOpened={() => { setContactedClasses(current => new Set([...current, proposal.target.id])); memory.postpone(`offer:${proposal.target.id}`); }} /> : undefined;
   const hasMoreTasksAfterSkip = decision.kind === 'guidance' && Boolean(brain.selectedTask) && brain.tasks.length > 1;
-  const runAction = (action: CompanionAction) => {
+  // Toutes les autres remarques, y compris pendant une séance : la plus urgente est au-dessus.
+  const findings = useMemo(() => brain.tasks.filter(task => task.id !== brain.selectedTask?.id && task.guidance.step !== 'active-session')
+    .map(({ id, guidance }) => {
+      const { title, place } = classGuidanceMessage(guidance, locale);
+      const name = 'className' in guidance ? companionClassName(guidance.className, locale) : '';
+      return { id, title, hint: [name, place].filter(Boolean).join(' · ') };
+    }), [brain.tasks, brain.selectedTask, locale]);
+  const forgetSelection = useCallback(() => setSelectedTaskId(undefined), []);
+  const runAction = (action: CompanionAction, note?: string) => {
     if (action.type === 'install-app') { void triggerPwaInstall(); }
     else if (action.type === 'share-app') {
       // Annuler la feuille de partage n'est pas un refus : le message reste disponible.
@@ -211,6 +221,8 @@ export function ClassAssistant({
     else if (action.type === 'schedule') onOpenSchedule?.(action.classId);
     else if (action.type === 'open-class') {
       const target = classes.find(item => item.id === action.classId);
+      // Le cahier s'ouvre sur la ligne en cause, avec l'explication sous les yeux.
+      if (target && action.focusKey) requestNotebookTarget({ classId: target.id, key: action.focusKey, note });
       if (target) onOpenClass(target);
     } else if (action.type === 'open-evaluations') {
       const target = classes.find(item => item.id === action.classId);
@@ -231,7 +243,8 @@ export function ClassAssistant({
     <AssistantPopover
       key={messaging?.owner ?? 'local'}
       locale={locale}
-      workspace={{ classes, tasks: brain.tasks, navigate: runAction }}
+      workspace={{ classes, config, calendar, today, scheduleStatusByClassId, readLessons: observation.snapshot.read,
+        forecasts: brain.diagnosis.paceForecasts, tasks: brain.tasks, navigate: runAction }}
       message={message}
       tips={brain.showTips ? { day: today, initiallyOpen: false } : undefined}
       helpReference={brain.helpReference}
@@ -262,11 +275,8 @@ export function ClassAssistant({
       autoSleepMs={behavior.autoSleepMs}
       attentionKey={brain.skipKey && memory.seenToday(brain.skipKey) ? undefined : brain.attentionKey}
       onOpen={brain.skipKey ? () => memory.view(brain.skipKey!) : undefined}
-      pager={brain.taskPosition && brain.previousTaskId && brain.nextTaskId ? {
-        ...brain.taskPosition,
-        onPrevious: () => setSelectedTaskId(brain.previousTaskId),
-        onNext: () => setSelectedTaskId(brain.nextTaskId),
-      } : undefined}
+      onClose={forgetSelection}
+      findings={{ items: findings, onSelect: setSelectedTaskId }}
       actionBusy={
         recovering
         || (decision.kind === 'install-app' && pwaState.installing)
@@ -274,7 +284,8 @@ export function ClassAssistant({
       }
       keepOpenOnAction={serviceError}
       onAction={brain.action.type === 'none' || brain.action.type === 'request-content'
-        || (brain.action.type === 'schedule' && !onOpenSchedule) ? undefined : () => runAction(brain.action)}
+        || (brain.action.type === 'schedule' && !onOpenSchedule) ? undefined
+        : () => runAction(brain.action, message.detail)}
     />
     <PwaInstallModal
       open={pwaState.guideOpen}

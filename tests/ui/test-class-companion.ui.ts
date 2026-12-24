@@ -339,7 +339,7 @@ test('la classe ciblée et le conseil affiché restent cohérents après correct
   const initial = resolveClassGuidance(classes, config, 'b', { readLessons });
   assert.equal(initial.step, 'notebook-issue');
   assert.deepEqual(guidanceAction(initial), { type: 'open-class', classId: 'b' });
-  assert.match(classGuidanceMessage(initial, 'fr').detail, /formule semble incomplète/);
+  assert.match(classGuidanceMessage(initial, 'fr').detail, /formule est ouverte par \$ mais jamais refermée/);
   revised = true;
   const next = resolveClassGuidance(classes, config, 'b', { readLessons });
   assert.deepEqual(guidanceAction(next), { type: 'open-class', classId: 'a' });

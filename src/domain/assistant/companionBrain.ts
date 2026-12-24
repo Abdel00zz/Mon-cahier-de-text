@@ -12,6 +12,7 @@ import { companionHelpReference } from './companionHelp';
 import type { NotebookActivity } from './notebookActivity';
 import { createNotebookSnapshot } from './notebookSnapshot';
 import { recordedSessionDates } from './notebookFollowup';
+import { locateFinding } from '../notebook/notebookPlace';
 import { pedagogicalTasks } from './pedagogicalTasks';
 import { isShareMoment } from './shareMoment';
 
@@ -94,6 +95,15 @@ export function observeCompanionNotebooks(input: ObservationInput) {
         : recordedSessionDates(source.lessons).includes(input.today) ? 'dated-today' : 'has-content';
     }
   }
+  // Un défaut signalé sans dire où il est oblige à relire tout le cahier.
+  for (const { guidance, evidence } of rawTasks) {
+    const finding = guidance.step === 'notebook-issue' ? { path: evidence.samplePath }
+      : guidance.step === 'planning-conflict' && guidance.conflictKind === 'session-unavailable' ? { date: guidance.sampleDate } : undefined;
+    if (!finding || !('classId' in guidance)) continue;
+    const source = snapshot.reads.get(guidance.classId);
+    const at = source?.status === 'read' ? locateFinding(source.lessons, finding) : undefined;
+    if (at && (guidance.step === 'notebook-issue' || guidance.step === 'planning-conflict')) guidance.at = at;
+  }
   if (!loading && !snapshot.read && diagnosis.targetClass) rawTasks.push({
     id: '_global:reader-unavailable', priority: 55,
     guidance: { step: 'notebook-unavailable', classId: diagnosis.targetClass.id, className: diagnosis.targetClass.name, remaining: 1 },
@@ -116,9 +126,10 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
     .sort((a, b) => b.priority - a.priority || rank(a) - rank(b) || a.id.localeCompare(b.id));
   // Browsing findings only re-ranks this captured observation; it never re-reads local JSON.
   return (selectedTaskId?: string) => {
-    // Explicit browsing cannot displace an ongoing lesson; a corrected/deleted task drops out automatically.
-    const currentTask = tasks[0]?.guidance.step === 'active-session' ? tasks[0]
-      : tasks.find(task => task.id === selectedTaskId) ?? tasks[0];
+    // La séance en cours passe d'abord ; un point que l'enseignant touche s'explique quand même, sans attendre
+    // la sonnerie. Une tâche corrigée ou supprimée disparaît d'elle-même.
+    const chosenTask = tasks.find(task => task.id === selectedTaskId);
+    const currentTask = chosenTask ?? tasks[0];
     const allTasksSkipped = rawTasks.length > 0 && tasks.length === 0;
     const targetClass = diagnosis.targetClass ?? input.classes[0];
     const skippedFallback = targetClass
@@ -153,7 +164,7 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
     const effectiveNotificationPrompt = loading || input.skippedMessageKeys?.has('enable-notifications')
       ? undefined
       : input.notificationPrompt;
-    const decision = decideCompanion({
+    const decision: CompanionDecision = chosenTask ? { kind: 'guidance' } : decideCompanion({
       ...input.services,
       messages: filteredMessages,
       guidance,
@@ -203,7 +214,6 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
     const index = selectedTask ? tasks.indexOf(selectedTask) : -1;
     const browsable = !isDeviceSetup && decision.kind === 'guidance' && guidance.step !== 'active-session' && index >= 0 && tasks.length > 1;
     const nextTaskId = browsable ? tasks[(index + 1) % tasks.length].id : undefined;
-    const previousTaskId = browsable ? tasks[(index - 1 + tasks.length) % tasks.length].id : undefined;
     const pace = diagnosis.paceForecasts?.find(item => item.classInfo.id === (readyGuidance?.classId ?? input.preferredClassId))
       ?? diagnosis.paceForecasts?.[0];
     const briefing: CompanionBriefing | undefined = decision.kind === 'guidance' && (guidance.step === 'ready' || guidance.step === 'next-session') ? {
@@ -234,8 +244,7 @@ export function createCompanionEvaluation(input: Omit<CompanionBrainInput, 'sele
       canSkip,
       skipKey,
       action: selectAction(decision, guidanceAction(guidance), guidance.step === 'checking', guidance.step === 'standby'),
-      behavior: { ...behavior, problemCount: attentionCount }, nextTaskId, previousTaskId, briefing,
-      taskPosition: browsable ? { index: index + 1, total: tasks.length } : undefined,
+      behavior: { ...behavior, problemCount: attentionCount }, nextTaskId, briefing,
       attentionKey: isInstallApp ? 'install-app'
         : isEnableNotifications ? `enable-notifications:${decision.mode}`
         : service ? serviceError ? decision.kind : undefined : reply?.id

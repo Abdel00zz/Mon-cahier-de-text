@@ -7,6 +7,8 @@ export interface CompanionMessage {
   detailEmphasis?: string;
   detailHighlights?: readonly string[];
   subject?: string;
+  /** Endroit du cahier dont parle le message, pour la liste des points à vérifier. */
+  place?: string;
   /** Repères chiffrés affichés sous le message (point du jour). */
   facts?: readonly { label: string; value: string }[];
   action?: string;

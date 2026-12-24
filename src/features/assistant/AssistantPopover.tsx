@@ -11,8 +11,9 @@ import { companionHelpCopy } from './companionHelpCopy';
 import { companionEyebrow } from './companionEyebrow';
 import { CompanionText } from './CompanionText';
 import { AssistantTips } from './AssistantTips';
-import { ChevronLeft, ChevronRight, Clock3, X, BookOpen, Search } from 'lucide-react';
-import { AssistantExplorer, explorerLabels, type AssistantWorkspace } from './AssistantExplorer';
+import { ChevronRight, Clock3, X, BookOpen, Search } from 'lucide-react';
+import { AssistantAnswers, askLabels, type AssistantWorkspace } from './AssistantAnswers';
+import { QUICK_QUESTIONS } from './companionAnswers';
 import './companion.css';
 
 interface AssistantPopoverProps {
@@ -42,12 +43,16 @@ interface AssistantPopoverProps {
   tips?: { day: string; initiallyOpen: boolean };
   /** Appelé à chaque ouverture : le compagnon mémorise ce qu'il a déjà montré. */
   onOpen?: () => void;
-  /** Parcours des points relevés, sans les reporter. */
-  pager?: { index: number; total: number; onPrevious: () => void; onNext: () => void };
+  /** Rappelé à chaque fermeture : la prochaine ouverture repart de l'essentiel. */
+  onClose?: () => void;
+  /** Les autres points relevés, tous visibles : toucher une ligne l'explique au-dessus. */
+  findings?: { items: readonly { id: string; title: string; hint: string }[]; onSelect: (id: string) => void };
 }
 
+const FINDINGS_SHOWN = 3;
+
 /** Gestion autonome de l'ouverture et fermeture de la bulle avec focus accessible. */
-function useAssistantPopover() {
+function useAssistantPopover(onClose?: () => void) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -55,8 +60,9 @@ function useAssistantPopover() {
 
   const close = useCallback((restoreFocus = false) => {
     setOpen(false);
+    onClose?.();
     if (restoreFocus) trigger.current?.focus({ preventScroll: true });
-  }, []);
+  }, [onClose]);
 
   useLayoutEffect(() => {
     if (open && root.current && panel.current) return attachAssistantPlacement(root.current, panel.current);
@@ -82,9 +88,9 @@ export function AssistantPopover({
   autoSleepMs,
   onAction, actionBusy = false, keepOpenOnAction = false, contactLabel, onContact, primaryAction,
   secondaryActionLabel, onSecondaryAction,
-  dismissLabel, onDismiss, keepOpenOnDismiss = false, helpReference, onOpenGuide, tips, onOpen, pager,
+  dismissLabel, onDismiss, keepOpenOnDismiss = false, helpReference, onOpenGuide, tips, onOpen, onClose, findings,
 }: AssistantPopoverProps) {
-  const { root, trigger, panel, open, setOpen, close } = useAssistantPopover();
+  const { root, trigger, panel, open, setOpen, close } = useAssistantPopover(onClose);
   const { welcoming, dismissWelcome } = useCompanionWelcome();
   const [seen, setSeen] = useState<string | undefined>();
   const [hovered, setHovered] = useState(false);
@@ -93,10 +99,13 @@ export function AssistantPopover({
   const helpRequest = useRef<AbortController | null>(null);
   const id = useId();
   const labels = companionLabels(locale);
-  const [exploring, setExploring] = useState(false);
-  const explorerTrigger = useRef<HTMLButtonElement>(null);
-  const explore = explorerLabels(locale);
-  useEffect(() => { if (!open) setExploring(false); }, [open]);
+  const ask = askLabels(locale);
+  const help = companionHelpCopy(locale);
+  const [query, setQuery] = useState('');
+  const [allFindings, setAllFindings] = useState(false);
+  const body = useRef<HTMLDivElement>(null);
+  const asking = Boolean(workspace && query.trim());
+  useEffect(() => { if (!open) { setQuery(''); setAllFindings(false); } }, [open]);
   const highlights = [...(message.detailHighlights ?? []), ...(message.detailEmphasis ? [message.detailEmphasis] : [])];
 
   useEffect(() => {
@@ -141,7 +150,7 @@ export function AssistantPopover({
         aria-haspopup="dialog"
         aria-controls={`${id}-panel`}
         aria-describedby={!open ? `${id}-preview` : undefined}
-        aria-label={`${open ? labels.close : labels.open} · ${message.title}${unread ? ` · ${labels.attention}` : ''}`}
+        aria-label={`${open ? labels.close : labels.open} · ${message.title}${problemCount > 0 && message.id !== 'standby' ? ` · ${help.findings(new Intl.NumberFormat(locale).format(problemCount))}` : unread ? ` · ${labels.attention}` : ''}`}
         onPointerEnter={event => { if (event.pointerType !== 'touch') setHovered(true); }}
         onPointerLeave={() => setHovered(false)}
         onPointerCancel={() => setHovered(false)}
@@ -178,8 +187,9 @@ export function AssistantPopover({
         tabIndex={-1}
         role={open ? 'dialog' : undefined}
         aria-modal={open ? false : undefined}
-        aria-labelledby={open ? `${id}-title` : undefined}
-        aria-describedby={open && !exploring ? `${id}-detail` : undefined}
+        aria-label={open && asking ? ask.results : undefined}
+        aria-labelledby={open && !asking ? `${id}-title` : undefined}
+        aria-describedby={open && !asking ? `${id}-detail` : undefined}
         className="assistant-panel"
         data-codex-surface="inset"
         data-state={robotAction ?? mood}
@@ -187,26 +197,28 @@ export function AssistantPopover({
         {open && (
           <>
             <div className="assistant-panel__header">
-              <div className="assistant-panel__heading">
-                {!exploring && eyebrow && <span className="assistant-panel__eyebrow">{eyebrow}</span>}
-                <h2 id={`${id}-title`} className="assistant-panel__title">{exploring ? explore.open : message.title}</h2>
-              </div>
-              {pager && !exploring && <div className="assistant-pager" role="group" aria-label={labels.pager}>
-                <button type="button" className="assistant-pager__step" onClick={pager.onPrevious} aria-label={labels.previous}>
-                  <ChevronLeft size={15} aria-hidden="true" className="assistant-forward" />
-                </button>
-                <span className="assistant-pager__count" aria-live="polite">{new Intl.NumberFormat(locale).format(pager.index)}/{new Intl.NumberFormat(locale).format(pager.total)}</span>
-                <button type="button" className="assistant-pager__step" onClick={pager.onNext} aria-label={labels.next}>
-                  <ChevronRight size={15} aria-hidden="true" className="assistant-forward" />
-                </button>
-              </div>}
+              {workspace ? <form role="search" className="assistant-ask" onSubmit={event => {
+                // « Entrée » range le clavier et passe à la première réponse, sans l'ouvrir.
+                event.preventDefault();
+                (body.current?.querySelector<HTMLElement>('.assistant-list button') ?? panel.current)?.focus();
+              }}>
+                <Search size={16} aria-hidden="true" />
+                <input type="search" dir="auto" enterKeyHint="search" autoComplete="off" aria-label={ask.ask} placeholder={ask.ask}
+                  value={query} maxLength={120} onChange={event => setQuery(event.target.value)} />
+              </form> : <span />}
               <button type="button" className="assistant-panel__close" onClick={() => close(true)} aria-label={labels.close}>
-                <X size={15} aria-hidden="true" />
+                <X size={16} aria-hidden="true" />
               </button>
             </div>
-            <div className="assistant-panel__body">
-            {!exploring && <>
+            <div className="assistant-panel__body" ref={body}>
+            {workspace && !asking && workspace.classes.length > 0 && <div className="assistant-chips">
+              {QUICK_QUESTIONS[locale].map(question => <button key={question} type="button" onClick={() => setQuery(question)}>{question}</button>)}
+            </div>}
+            {asking && workspace ? <AssistantAnswers query={query} workspace={workspace} locale={locale} guideBusy={helpBusy}
+              onGuide={openReference} onNavigate={(action, note) => { close(); workspace.navigate(action, note); }} /> : <>
               <div className="assistant-panel__message">
+                {eyebrow && <span className="assistant-panel__eyebrow">{eyebrow}</span>}
+                <h2 id={`${id}-title`} className="assistant-panel__title">{message.title}</h2>
                 <p id={`${id}-detail`} className="assistant-panel__detail" aria-live="polite" aria-atomic="true">
                   <CompanionText text={message.detail} highlights={highlights} />
                 </p>
@@ -229,30 +241,29 @@ export function AssistantPopover({
                   onClick={() => { if (keepOpenOnDismiss) onDismiss(); else handleDismissAndClose(true); }}>
                   <Clock3 size={14} aria-hidden="true" />{dismissLabel}</button>}
               </div>}
+              {findings && findings.items.length > 0 && <section className="assistant-findings" aria-labelledby={`${id}-findings`}>
+                <h3 id={`${id}-findings`}>{help.others}</h3>
+                <ul className="assistant-list">
+                  {(allFindings ? findings.items : findings.items.slice(0, FINDINGS_SHOWN)).map(item => <li key={item.id}>
+                    <button type="button" onClick={() => { findings.onSelect(item.id); body.current?.scrollTo({ top: 0 }); panel.current?.focus({ preventScroll: true }); }}>
+                      <span><bdi>{item.title}</bdi><small>{item.hint}</small></span>
+                      <ChevronRight size={14} className="assistant-forward" aria-hidden="true" />
+                    </button></li>)}
+                </ul>
+                {!allFindings && findings.items.length > FINDINGS_SHOWN && <button type="button" className="assistant-panel__link"
+                  onClick={() => setAllFindings(true)}>{help.all(new Intl.NumberFormat(locale).format(findings.items.length))}</button>}
+              </section>}
               {tips && <AssistantTips key={`${tips.day}:${locale}`} locale={locale} {...tips} />}
+              {((helpReference && onOpenGuide) || (onContact && contactLabel)) && <div className="assistant-panel__tools">
+                {helpReference && onOpenGuide && <button type="button" className="assistant-panel__tool"
+                  disabled={helpBusy} aria-busy={helpBusy || undefined} onClick={() => openReference(helpReference)}>
+                  <BookOpen size={15} aria-hidden="true" />{helpBusy ? help.opening : helpError ? help.retry : help.open}
+                </button>}
+                {onContact && contactLabel && <button type="button" className="assistant-panel__tool"
+                  onClick={() => { close(); onContact(); }}>{contactLabel}</button>}
+              </div>}
             </>}
-            {exploring && workspace && <AssistantExplorer workspace={workspace} locale={locale} guideBusy={helpBusy}
-              onGuide={openReference} onNavigate={action => { close(); workspace.navigate(action); }} />}
-            {exploring && <div className="assistant-panel__tools">
-              <button ref={explorerTrigger} type="button" className="assistant-panel__tool" onClick={() => { setExploring(false); }}>
-                <Search size={15} aria-hidden="true" />{explore.back}</button>
-            </div>}
-            {!exploring && (workspace || (helpReference && onOpenGuide) || (onContact && contactLabel)) && (
-              <details className="assistant-panel__disclosure">
-                <summary className="assistant-panel__disclosure-summary">{companionHelpCopy(locale).more}</summary>
-                <div className="assistant-panel__tools">
-                  {workspace && <button type="button" className="assistant-panel__tool" onClick={() => setExploring(true)}>
-                    <Search size={15} aria-hidden="true" />{explore.open}</button>}
-                  {helpReference && onOpenGuide && <button type="button" className="assistant-panel__tool"
-                    disabled={helpBusy} aria-busy={helpBusy || undefined} onClick={() => openReference(helpReference)}>
-                    <BookOpen size={15} aria-hidden="true" />{helpBusy ? companionHelpCopy(locale).opening : helpError ? companionHelpCopy(locale).retry : companionHelpCopy(locale).open}
-                  </button>}
-                  {onContact && contactLabel && <button type="button" className="assistant-panel__tool"
-                    onClick={() => { close(); onContact(); }}>{contactLabel}</button>}
-                </div>
-              </details>
-            )}
-            {helpError && <p role="alert" className="assistant-panel__detail">{companionHelpCopy(locale).error}</p>}
+            {helpError && <p role="alert" className="assistant-panel__detail">{help.error}</p>}
             </div>
           </>
         )}

@@ -55,8 +55,8 @@ test('chaque conteneur d’un nœud est annoncé, et un conteneur malformé n’
     onContainer: (_context, key, _value, isArray) => { seen.push({ key, isArray }); },
   });
   assert.deepEqual(seen, [
-    { key: 'sections', isArray: false },
     { key: 'items', isArray: true },
+    { key: 'sections', isArray: false },
   ], 'un conteneur non-tableau est signalé, pas traversé');
 });
 

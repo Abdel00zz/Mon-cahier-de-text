@@ -121,7 +121,7 @@
   /* La page suit le titre, comme dans un cahier : jamais isolée sur sa ligne. */
   .editor-type-page {
     display: inline-block;
-    margin-inline-start: .45em;
+    margin-inline: .45em;
     color: var(--ink-mute);
     font: var(--w-item) var(--editor-fs-date)/1 var(--voice-label);
     letter-spacing: 0;

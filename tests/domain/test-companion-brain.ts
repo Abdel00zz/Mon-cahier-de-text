@@ -47,6 +47,9 @@ test('live sessions keep display priority while the other notebooks continue to 
   assert.equal(result.behavior.problemCount, 1);
   assert.equal(result.nextTaskId, undefined);
   assert.equal(result.behavior.robotAction, 'inspect');
+  const finding = result.tasks.find(task => task.evidence.rule === 'unclosedFormula')!;
+  const explained = evaluateCompanion(input({ activeSessionClassIds: ['1'], readLessons: id => id === '2' ? broken : valid, selectedTaskId: finding.id }));
+  assert.equal(explained.guidance.step, 'notebook-issue', 'un point touché s’explique sans attendre la fin de la séance');
 });
 
 test('an unreadable current notebook triggers recovery, and does not stop scanning the remaining classes', () => {
@@ -197,11 +200,11 @@ test('contextual help disappears when browsing a simple check or after resolutio
   const evaluate = createCompanionEvaluation(options);
   const formula = evaluate();
   assert.deepEqual(formula.helpReference, { chapterId: 'math', sectionId: 'formulas' });
-  assert.deepEqual(formula.action, { type: 'open-class', classId: '1' });
+  assert.deepEqual(formula.action, { type: 'open-class', classId: '1', focusKey: '0||||0' }, 'le cahier s’ouvre sur la formule en cause');
   const duplicate = evaluate(formula.nextTaskId);
   assert.equal(duplicate.trace.rule, 'duplicateBlocks');
   assert.equal(duplicate.helpReference, undefined);
-  assert.deepEqual(duplicate.action, { type: 'open-class', classId: '2' });
+  assert.deepEqual(duplicate.action, { type: 'open-class', classId: '2', focusKey: '1||||' }, 'la copie, pas l’original');
   const repaired = evaluateCompanion({ ...options, readLessons: () => valid, offersEnabled: false });
   assert.equal(repaired.guidance.step, 'ready');
   assert.equal(repaired.helpReference, undefined);

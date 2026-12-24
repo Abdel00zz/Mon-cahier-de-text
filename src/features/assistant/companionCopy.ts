@@ -4,6 +4,7 @@ import type { CompanionNotificationPrompt } from '@/domain/assistant/companionDe
 import type { CompanionMessage } from './companionMessage';
 import { companionClassName } from './companionClassName';
 import { notebookFollowupMessage } from './notebookFollowupCopy';
+import { notebookIssueMessage } from './notebookIssueCopy';
 import { planningConflictMessage } from './planningConflictCopy';
 import { progressionForecastMessage, readyPaceDetail } from './progressionForecastCopy';
 
@@ -15,7 +16,7 @@ const COPY = {
     'notebook-unavailable': { title: 'Cahier illisible', detail: 'Le cahier n’a pas pu être lu. Ouvrez-le pour vérifier.', context: 'Lecture impossible', action: 'Ouvrir le cahier' },
     open: 'Ouvrir le compagnon',
     close: 'Fermer le message',
-    skip: 'Plus tard', pager: 'Points relevés', previous: 'Point précédent', next: 'Point suivant',
+    skip: 'Plus tard',
     attention: 'Action requise',
     'install-app': {
       title: 'Votre cahier sur l’écran d’accueil',
@@ -49,12 +50,6 @@ const COPY = {
       detail: 'Sélectionnez le contenu abordé pour le dater.',
       action: 'Ouvrir le cahier',
       context: 'En cours',
-    },
-    'notebook-issue': {
-      title: 'À vérifier',
-      detail: 'Un point précis à corriger dans ce cahier.',
-      action: 'Vérifier',
-      context: 'À vérifier',
     },
     'notebook-empty': {
       title: 'À vous de jouer',
@@ -92,7 +87,7 @@ const COPY = {
     'notebook-unavailable': { title: 'دفتر غير مقروء', detail: 'تعذّرت قراءة الدفتر. افتحه للتحقق.', context: 'القراءة غير متاحة', action: 'فتح الدفتر' },
     open: 'فتح الرفيق',
     close: 'إغلاق الرسالة',
-    skip: 'لاحقاً', pager: 'النقاط المرصودة', previous: 'النقطة السابقة', next: 'النقطة التالية',
+    skip: 'لاحقاً',
     attention: 'تنبيه تربوي',
     'install-app': {
       title: 'دفترك على الشاشة الرئيسية',
@@ -126,12 +121,6 @@ const COPY = {
       detail: 'حدّد المحتوى المنجز لإسناد تاريخ اليوم إليه.',
       action: 'فتح الدفتر',
       context: 'الآن',
-    },
-    'notebook-issue': {
-      title: 'نقطة للمراجعة',
-      detail: 'توجد نقطة محددة تحتاج إلى تصحيح في هذا الدفتر.',
-      action: 'مراجعة',
-      context: 'للمعاينة',
     },
     'notebook-empty': {
       title: 'تجهيز أول درس',
@@ -169,7 +158,7 @@ const COPY = {
     'notebook-unavailable': { title: 'Notebook unreadable', detail: 'The notebook could not be read. Open it to check.', context: 'Reading unavailable', action: 'Open notebook' },
     open: 'Open companion',
     close: 'Close message',
-    skip: 'Later', pager: 'Findings', previous: 'Previous finding', next: 'Next finding',
+    skip: 'Later',
     attention: 'Action needed',
     'install-app': {
       title: 'Your notebook on the home screen',
@@ -203,12 +192,6 @@ const COPY = {
       detail: 'Select the content you covered to date it.',
       action: 'Open notebook',
       context: 'Live',
-    },
-    'notebook-issue': {
-      title: 'To check',
-      detail: 'One precise item needs fixing in this notebook.',
-      action: 'Check',
-      context: 'Review',
     },
     'notebook-empty': {
       title: 'Let’s get started',
@@ -272,6 +255,7 @@ export function companionEnableNotificationsMessage(
 
 export function classGuidanceMessage(guidance: ClassGuidance, locale: AppLocale): CompanionMessage {
   if (guidance.step === 'notebook-followup') return notebookFollowupMessage(guidance, locale);
+  if (guidance.step === 'notebook-issue') return notebookIssueMessage(guidance, locale);
   if (guidance.step === 'planning-conflict') return planningConflictMessage(guidance, locale);
   if (guidance.step === 'progression-forecast') return progressionForecastMessage(guidance, locale);
   const base = COPY[locale][guidance.step];
@@ -306,11 +290,6 @@ export function classGuidanceMessage(guidance: ClassGuidance, locale: AppLocale)
       context = emptyNotebooksLabel(guidance.remaining, locale);
       detail = tr(`Le cahier de ${name} n’a pas encore de cours. Ajoutez votre premier contenu.`,
         `لا يوجد درس بعد في دفتر قسم ${name}. أضف أول محتوى.`, `There are no lessons in the notebook for ${name} yet. Add the first item.`);
-      break;
-    case 'notebook-issue':
-      context = notebookIssuesLabel(guidance.remaining, locale);
-      detail = `${name} : ${ADVICE_COPY[locale][guidance.issueCode]}`;
-      if (guidance.count > 1) detail += tr(` Passages concernés : ${number(guidance.count)}.`, ` عدد المواضع: ${number(guidance.count)}.`, ` Affected passages: ${number(guidance.count)}.`);
       break;
     case 'evaluation-conflict': {
       const findings = {
@@ -356,15 +335,6 @@ function pendingClassesLabel(count: number, locale: AppLocale): string {
   return count >= 3 && count <= 10 ? `${number} أقسام بدون حصص` : `${number} قسماً بدون حصص`;
 }
 
-function notebookIssuesLabel(count: number, locale: AppLocale): string {
-  const number = new Intl.NumberFormat(locale).format(count);
-  if (locale === 'fr') return count === 1 ? '1 remarque à vérifier' : `${number} remarques à vérifier`;
-  if (locale === 'en') return `${number} ${count === 1 ? 'item to review' : 'items to review'}`;
-  if (count === 1) return 'ملاحظة للمراجعة';
-  if (count === 2) return 'ملاحظتان للمراجعة';
-  return count >= 3 && count <= 10 ? `${number} ملاحظات للمراجعة` : `${number} ملاحظة للمراجعة`;
-}
-
 function emptyNotebooksLabel(count: number, locale: AppLocale): string {
   const number = new Intl.NumberFormat(locale).format(count);
   if (locale === 'fr') return count === 1 ? '1 cahier à préparer' : `${number} cahiers à préparer`;
@@ -373,28 +343,3 @@ function emptyNotebooksLabel(count: number, locale: AppLocale): string {
   if (count === 2) return 'دفتران في انتظار المحتوى';
   return count >= 3 && count <= 10 ? `${number} دفاتر في انتظار المحتوى` : `${number} دفتراً بانتظار المحتوى`;
 }
-
-// Same diagnostic codes as notebookAdvisor; each suggestion explains the actual finding.
-const ADVICE_COPY = {
-  fr: {
-    unclosedFormula: 'Une formule semble incomplète : vérifiez ses délimiteurs.',
-    outOfOrderSessions: 'Dates hors ordre : vérifiez les séances concernées.',
-    duplicateBlocks: 'Blocs répétés : vérifiez s’ils sont voulus.',
-    emptyStructure: 'Ces rubriques attendent du contenu. Complétez-les à votre rythme.',
-    controlCharacters: 'Caractères invisibles dans le texte collé : vérifiez-le.',
-  },
-  ar: {
-    unclosedFormula: 'صيغة غير مكتملة: راجع علامات فتحها وإغلاقها.',
-    outOfOrderSessions: 'تواريخ لا تتبع ترتيب المحتوى: راجع الحصص المعنية.',
-    duplicateBlocks: 'عناصر مكررة: تحقق إن كان ذلك مقصوداً.',
-    emptyStructure: 'توجد بعض العناوين الفارغة في انتظار محتواها. يمكنك إكمالها حسب وتيرتك.',
-    controlCharacters: 'رموز غير مرئية في النص الملصق: راجعها ونظّفها.',
-  },
-  en: {
-    unclosedFormula: 'Incomplete formula: check its delimiters.',
-    outOfOrderSessions: 'Dates out of order: check those sessions.',
-    duplicateBlocks: 'Repeated blocks: check whether that’s intentional.',
-    emptyStructure: 'Some sections are still empty. Complete them as you progress.',
-    controlCharacters: 'Invisible characters in pasted text: check it.',
-  },
-} as const;

@@ -27,11 +27,12 @@ test('le compagnon parle d’abord de l’action, sans question rhétorique', ()
   }
 });
 
-test('une seule action principale, une seule divulgation pour les outils', () => {
+test('une seule action principale ; question, points et aide visibles sans menu à déplier', () => {
   const source = readFileSync('src/features/assistant/AssistantPopover.tsx', 'utf8');
   assert.equal((source.match(/className="assistant-panel__action"/gu) ?? []).length, 1, 'un seul CTA');
   assert.doesNotMatch(source, /alternateAction|nextTaskLabel|onNextTask/u, 'plus de boutons concurrents');
-  assert.match(source, /assistant-panel__disclosure/u, 'les outils sont derrière une divulgation');
+  assert.doesNotMatch(source, /<details|disclosure/u, 'rien n’est caché derrière un second niveau');
+  for (const part of ['assistant-ask', 'assistant-chips', 'assistant-findings', 'assistant-panel__tools']) assert.ok(source.includes(part), part);
   assert.match(source, /assistant-panel__link/u, 'l’action secondaire est un lien, pas un bouton');
 
   const tips = readFileSync('src/features/assistant/AssistantTips.tsx', 'utf8');

@@ -1,6 +1,7 @@
 import type { AppLocale } from '../../types';
 import type { ClassGuidance } from '../../domain/assistant/classGuidance';
 import type { CompanionMessage } from './companionMessage';
+import { bidiIsolate } from '../../lib/text/textDirection';
 import { companionClassName } from './companionClassName';
 
 /** Un chevauchement est signalé avec ce qu'il faut faire, jamais comme une faute. */
@@ -11,6 +12,7 @@ export function planningConflictMessage(guidance: Extract<ClassGuidance, { step:
   const date = guidance.sampleDate && new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })
     .format(new Date(`${guidance.sampleDate}T12:00:00Z`));
   const more = guidance.count > 1;
+  const seance = guidance.at?.title ? `« ${bidiIsolate(guidance.at.title)} » est daté` : 'une séance est datée';
   const copy = {
     'timetable-overlap': locale === 'ar' ? {
       title: 'حصتان في الخانة نفسها', action: 'مراجعة استعمال الزمن', context: 'استعمال الزمن',
@@ -39,9 +41,10 @@ export function planningConflictMessage(guidance: Extract<ClassGuidance, { step:
       title: 'A session dated on a day off', action: 'Review sessions', context: 'Notebook dates',
       detail: `${name}: a session is dated ${date}, a holiday or declared absence.${more ? ` (${count} in total)` : ''}`,
     } : {
-      title: 'Une séance datée un jour off', action: 'Vérifier les dates', context: 'Dates du cahier',
-      detail: `Dans le cahier de ${name}, une séance est datée du ${date} : jour férié, vacances ou absence déclarée.${more ? ` (${count} au total)` : ''}`,
+      title: 'Séance un jour sans cours', action: 'Vérifier les dates', context: 'Dates du cahier',
+      detail: `Dans le cahier de ${name}, ${seance} du ${date} : jour férié, vacances ou absence déclarée.${more ? ` (${count} au total)` : ''}`,
     },
   }[guidance.conflictKind];
-  return { id: `planning:${guidance.classId}:${guidance.conflictKind}`, ...copy, detailEmphasis: name };
+  return { id: `planning:${guidance.classId}:${guidance.conflictKind}`, ...copy, detailEmphasis: name,
+    ...(guidance.at?.title ? { place: guidance.at.title } : {}) };
 }

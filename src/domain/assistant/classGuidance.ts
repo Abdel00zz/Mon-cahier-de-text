@@ -6,11 +6,13 @@ import type { HolidayCalendar } from '../calendar/calendar';
 import type { FollowupClass, NotebookFollowup } from './notebookFollowup';
 import type { PlanningConflictKind } from '../intelligence/pedagogicalBrainTypes';
 import type { ProgressionForecast } from '../intelligence/progressionForecast';
+import type { NotebookPlace } from '../notebook/notebookPlace';
 
 export type GuidanceAction =
   | { type: 'create-class' }
   | { type: 'schedule'; classId: string }
-  | { type: 'open-class'; classId: string }
+  /** `focusKey` : la ligne exacte à montrer ; sans elle, le cahier s'ouvre sur la suite du cours. */
+  | { type: 'open-class'; classId: string; focusKey?: string }
   | { type: 'open-evaluations'; classId: string; entry?: ClassEvaluationEntry }
   | { type: 'configure-roster'; classId: string };
 
@@ -22,10 +24,10 @@ export type ClassGuidance =
   | { step: 'schedule'; classId: string; className: string; remaining: number }
   | { step: 'active-session'; classId: string; className: string; notebook?: 'empty' | 'dated-today' | 'has-content' }
   | { step: 'next-session'; classId: string; className: string; scheduleLabel: string }
-  | { step: 'notebook-issue'; classId: string; className: string; issueCode: NotebookAdvice['code']; count: number; remaining: number }
+  | { step: 'notebook-issue'; classId: string; className: string; issueCode: NotebookAdvice['code']; count: number; remaining: number; at?: NotebookPlace }
   | { step: 'evaluation-conflict'; classId: string; className: string; conflictKind: EvaluationConflict['kind']; count: number; remaining: number }
   | { step: 'planning-conflict'; classId: string; className: string; conflictKind: PlanningConflictKind; count: number; remaining: number;
-      sampleDate?: string; otherClassName?: string }
+      sampleDate?: string; otherClassName?: string; at?: NotebookPlace }
   | { step: 'progression-forecast'; classId: string; className: string; remaining: number; shortfall: number;
       neededSessions: number; availableSessions: number; remainingItems: number; teachingEnd: string; confidence: 'medium' | 'high' }
   | { step: 'roster-incomplete'; classId: string; className: string; reason: 'missing-roster' | 'unmerged-names'; count: number; remaining: number }
@@ -182,6 +184,9 @@ export function progressionGuidance(forecast: ProgressionForecast, remaining: nu
     remainingItems: forecast.remainingItems, teachingEnd: forecast.teachingEnd, confidence: forecast.confidence };
 }
 
+const openAt = (classId: string, at?: NotebookPlace): GuidanceAction =>
+  ({ type: 'open-class', classId, ...(at ? { focusKey: at.key } : {}) });
+
 export function guidanceAction(guidance: ClassGuidance): GuidanceAction {
   if (guidance.step === 'create') return { type: 'create-class' };
   if (guidance.step === 'schedule') return { type: 'schedule', classId: guidance.classId };
@@ -189,8 +194,8 @@ export function guidanceAction(guidance: ClassGuidance): GuidanceAction {
   if (guidance.step === 'roster-incomplete') return { type: 'configure-roster', classId: guidance.classId };
   if (guidance.step === 'planning-conflict') return guidance.conflictKind === 'timetable-overlap' ? { type: 'schedule', classId: guidance.classId }
     : guidance.conflictKind === 'assessment-unavailable' ? { type: 'open-evaluations', classId: guidance.classId, entry: 'all' }
-    : { type: 'open-class', classId: guidance.classId };
-  return { type: 'open-class', classId: guidance.classId };
+    : openAt(guidance.classId, guidance.at);
+  return openAt(guidance.classId, guidance.step === 'notebook-issue' ? guidance.at : undefined);
 }
 
 /** Une nouvelle classe ou un problème renouvelé rafraîchit le signal d'attention. */

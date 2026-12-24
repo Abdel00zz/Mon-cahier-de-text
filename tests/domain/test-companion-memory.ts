@@ -66,17 +66,14 @@ const input = (patch: Partial<CompanionBrainInput> = {}): CompanionBrainInput =>
   ...patch,
 });
 
-test('findings can be browsed back and forth with their position, without postponing them', () => {
+test('any finding can be opened directly, without postponing the others', () => {
   const first = evaluateCompanion(input());
-  assert.deepEqual(first.taskPosition, { index: 1, total: 3 });
-  const second = evaluateCompanion(input({ selectedTaskId: first.nextTaskId }));
-  assert.deepEqual(second.taskPosition, { index: 2, total: 3 });
-  assert.equal(second.previousTaskId, first.selectedTask?.id);
-  const back = evaluateCompanion(input({ selectedTaskId: second.previousTaskId }));
-  assert.equal(back.selectedTask?.id, first.selectedTask?.id);
-  // A single finding has nothing to browse.
-  const single = evaluateCompanion(input({ readLessons: id => (id === '1' ? broken : valid) }));
-  assert.equal(single.taskPosition, undefined);
+  assert.equal(first.tasks.length, 3);
+  for (const task of first.tasks) {
+    const chosen = evaluateCompanion(input({ selectedTaskId: task.id }));
+    assert.equal(chosen.selectedTask?.id, task.id);
+    assert.equal(chosen.tasks.length, 3);
+  }
 });
 
 test('a calm robot gives a briefing built from real data rather than a fixed sentence', () => {
