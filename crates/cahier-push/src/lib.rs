@@ -29,7 +29,11 @@ pub enum PushError {
 
 #[async_trait]
 pub trait PushSender: Send + Sync {
-    async fn send(&self, subscription: &PushSubscription, payload: &PushPayload) -> Result<(), PushError>;
+    async fn send(
+        &self,
+        subscription: &PushSubscription,
+        payload: &PushPayload,
+    ) -> Result<(), PushError>;
 }
 
 /// Implémentation neutre utilisée tant que la route `/api/notify` reste sur Node.
@@ -38,7 +42,11 @@ pub struct NoopPushSender;
 
 #[async_trait]
 impl PushSender for NoopPushSender {
-    async fn send(&self, _subscription: &PushSubscription, _payload: &PushPayload) -> Result<(), PushError> {
+    async fn send(
+        &self,
+        _subscription: &PushSubscription,
+        _payload: &PushPayload,
+    ) -> Result<(), PushError> {
         Ok(())
     }
 }

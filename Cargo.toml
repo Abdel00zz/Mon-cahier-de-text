@@ -32,3 +32,9 @@ tower-http = { version = "0.6", features = ["request-id", "trace"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 uuid = { version = "1", features = ["v4"] }
+
+# Binaire de production : plus petit et plus rapide à démarrer (démarrage à froid).
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = "symbols"

@@ -1,13 +1,12 @@
 use std::{net::SocketAddr, sync::Arc};
 
 use cahier_api::{build_router, AppState};
-use cahier_core::calendar::HolidayCalendar;
 use cahier_store::MemoryStore;
 use tokio::net::TcpListener;
 use tracing_subscriber::{fmt, EnvFilter};
 
 #[tokio::main]
-async fn main() {
+async fn main() -> std::io::Result<()> {
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| EnvFilter::new("info"));
     fmt().with_env_filter(filter).json().init();
 
@@ -19,22 +18,14 @@ async fn main() {
 
     let state = AppState {
         calendar_store: Arc::new(MemoryStore::default()),
-        fallback_calendar: HolidayCalendar {
-            school_year: "2026-2027".into(),
-            holidays: vec![],
-            updated_at: None,
-        },
     };
 
-    let listener = TcpListener::bind(address)
-        .await
-        .expect("impossible d'ouvrir le port HTTP");
+    let listener = TcpListener::bind(address).await?;
     tracing::info!(%address, "cahier-api prêt");
 
     axum::serve(listener, build_router(state))
         .with_graceful_shutdown(shutdown_signal())
         .await
-        .expect("arrêt inattendu du serveur HTTP");
 }
 
 async fn shutdown_signal() {
