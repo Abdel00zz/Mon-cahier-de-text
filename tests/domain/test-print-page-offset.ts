@@ -1,8 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { firstSelectedRow, pagesBeforeSelection, type PrintRowMarker } from '../../src/infrastructure/printing/pageOffset';
 import { printPageRule } from '../../src/features/editor/printViewModel';
 import { createPrintSelection, collectSessionDates, headingOwners, printDateKey } from '../../src/infrastructure/printing/printMeta';
+import { sessionSummaries } from '../../src/infrastructure/printing/sessionSummaries';
+import { visibleNotebookRows } from '../../src/domain/evaluations/homeworkPlacement';
 import type { LessonsData } from '../../src/types';
 
 const marker = (dates: string[], structural = false): PrintRowMarker => ({ dates, structural });
@@ -61,12 +64,53 @@ test('tirage partiel : seul le contenu des séances choisies, titres de contexte
   assert.equal(selection[0].sections[0].items[0]._printContext, undefined);
 });
 
-test('tirage partiel : le contenu non daté placé sous une séance choisie l’accompagne', () => {
+test('tirage partiel : le contenu non daté rangé sous une séance choisie reste hors du papier', () => {
   const selection = createPrintSelection(notebook, ['2026-09-14']) as any;
   const section = selection[0].sections[0];
   assert.equal(section.name, 'Section A');
-  assert.equal(section._printContext, undefined, 'la section datée choisie est imprimée entièrement');
-  assert.deepEqual(section.items.map((i: any) => i.title), ['Exo 1', 'Exo non daté de la séance']);
+  assert.equal(section._printContext, undefined, 'le titre daté appartient à la séance');
+  assert.deepEqual(section.items.map((i: any) => i.title), ['Exo 1'], 'seule la ligne datée est imprimée');
+});
+
+/* Le cas signalé : chapitre et paragraphe datés, une partie seulement est faite. */
+const underway: LessonsData = [{
+  type: 'chapter', title: 'Limites', date: '2026-09-14', items: [], sections: [
+    { name: 'Limite en un point', date: '2026-09-14', items: [
+      { type: 'définition', title: 'Définition', date: '2026-09-14' },
+      { type: 'exercice', title: 'À faire' },
+    ] },
+    { name: 'Opérations', items: [
+      { type: 'propriété', title: 'Somme', date: '2026-09-21' },
+      { type: 'propriété', title: 'Produit' },
+    ], subsections: [{ name: 'Formes indéterminées', items: [{ type: 'théorème', title: 'Règle' }] }] },
+  ],
+} as any];
+const printed = (lessons: LessonsData) => visibleNotebookRows(lessons)
+  .filter(row => !(row.data as any)._printHidden).map(row => (row.data as any).title ?? (row.data as any).name);
+
+test('tirage partiel : la date du chapitre n’emporte pas la suite du chapitre', () => {
+  const selection = createPrintSelection(underway, ['2026-09-14']);
+  assert.deepEqual(printed(selection), ['Limites', 'Limite en un point', 'Définition']);
+  const onScreen = visibleNotebookRows(underway).filter(row => row.data.date === '2026-09-14').length;
+  assert.equal(printed(selection).length, onScreen, 'autant de lignes sur le papier que de lignes datées à l’écran');
+});
+
+test('tirage partiel : le titre d’un paragraphe non daté sort avec la séance qui l’ouvre, pas avec le chapitre', () => {
+  assert.deepEqual(printed(createPrintSelection(underway, ['2026-09-21'])), ['Opérations', 'Somme'],
+    '« Limites » est déjà dans le classeur, « Opérations » s’ouvre ici');
+});
+
+test('choix des séances : chaque jour annonce les lignes qui seront imprimées', () => {
+  const summaries = sessionSummaries(underway, [{ date: '2026-09-28', reasons: ['Maladie'] }]);
+  assert.deepEqual(summaries['2026-09-14'], { titles: ['Définition', 'Limites'], more: 1 }, 'contenus d’abord, puis titres');
+  assert.deepEqual(summaries['2026-09-21'], { titles: ['Somme'], more: 0 });
+  assert.deepEqual(summaries['2026-09-28'], { titles: ['Maladie'], more: 0 });
+  assert.deepEqual(Object.keys(summaries).sort(), collectSessionDates(underway, [{ date: '2026-09-28', reasons: ['Maladie'] }]),
+    'mêmes séances que la liste à cocher');
+  for (const date of ['2026-09-14', '2026-09-21']) {
+    const own = visibleNotebookRows(createPrintSelection(underway, [date])).filter(row => !(row.data as any)._printContext).length;
+    assert.equal(summaries[date].titles.length + summaries[date].more, own, `${date} : l’annonce compte les lignes du tirage`);
+  }
 });
 
 test('clé de séance : plages et dates multiples utilisent la première date reconnue', () => {
@@ -138,4 +182,16 @@ test('classeur continu : un chapitre repris réimprime son titre avec la séance
   assert.equal(selection[0].title, 'Suites');
   assert.equal(selection[0]._printHidden, undefined, 'le retour au chapitre s’annonce sur la feuille');
   assert.equal(selection[0].sections[0]._printLabel, 'B', 'le paragraphe garde sa lettre dans le chapitre entier');
+});
+
+test('le papier ne reçoit aucune fenêtre, et le sélecteur n’emprunte pas ses classes au document', () => {
+  // Sur mobile, `window.print()` rend la main avant la fin : la question
+  // « Le document a-t-il été imprimé ? » pouvait s'imprimer par-dessus la page.
+  const rows = readFileSync('src/features/editor/printRows.css', 'utf8');
+  assert.match(rows, /\[role="dialog"\], \[role="alertdialog"\][^{]*\{ display: none !important; \}/);
+  const paper = readFileSync('src/features/editor/print.css', 'utf8') + rows;
+  const picker = readFileSync('src/features/editor/modals/PrintModalParts.tsx', 'utf8');
+  for (const [name] of picker.matchAll(/print-(?:pick|session)-[a-z]+/g)) {
+    assert.ok(!paper.includes(`.${name} `) && !paper.includes(`.${name}{`), `${name} est déjà une classe du papier`);
+  }
 });

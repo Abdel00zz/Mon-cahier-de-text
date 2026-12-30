@@ -1191,6 +1191,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
           totalDates: printStats.totalDates,
           newDates: printStats.newDates,
           allDates: printStats.allDates,
+          summaries: printStats.summaries,
           printedDates: printStats.printedDates,
           lastPrintedAt: printStats.lastPrintedAt,
           savedPrefs: printStats.prefs,

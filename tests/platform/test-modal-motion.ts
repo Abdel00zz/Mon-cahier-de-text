@@ -121,3 +121,20 @@ test('gabarit commun des fenêtres : mesures partagées, croix discrète, segmen
   assert.doesNotMatch(dialog, />Close</, 'plus de libellé anglais codé en dur');
   assert.doesNotMatch(dialog, /right-4/, 'croix positionnée en propriété logique (RTL)');
 });
+
+test('mouvement calme : un seul moteur de feuille, ni rebond ni halo qui pulse, moins de 300 ms', () => {
+  assert.doesNotMatch(readFileSync('package.json', 'utf8'), /"vaul"/);
+  const print = readFileSync('src/features/editor/modals/PrintModal.tsx', 'utf8');
+  assert.match(print, /<Modal\b/, 'l’impression passe par la fenêtre commune');
+  assert.match(print, /blockDismiss=\{isPrinting\}/, 'pas de fermeture pendant la préparation');
+  const motion = readFileSync('src/components/ui/modal-motion.css', 'utf8');
+  assert.doesNotMatch(motion, /infinite/, 'aucune animation sans fin');
+  const curves = [...readFileSync('src/styles/modal-premium-tokens.css', 'utf8').matchAll(/--modal-spring-smooth:\s*cubic-bezier\(([^)]+)\)/g)];
+  assert.ok(curves.length > 0);
+  for (const [, points] of curves) assert.ok(points.split(',').map(Number).every(value => value >= 0 && value <= 1), 'courbe sans dépassement');
+  const sheet = readFileSync('src/components/ui/modal-bottom-sheet.tsx', 'utf8');
+  const durations = [...sheet.matchAll(/const SHEET_(?:IN|OUT)\b[^\n]*duration: (\.?\d*\.?\d+)/g)].map(match => Number(match[1]));
+  assert.equal(durations.length, 2);
+  assert.ok(durations.every(value => value >= .15 && value <= .3), durations.join(', '));
+  assert.match(sheet, /\{swipeFromBody \? <Sheet\.Content/, 'la lecture du défilement au montage est réservée aux feuilles tirées par le corps');
+});

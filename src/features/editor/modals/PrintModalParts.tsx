@@ -4,7 +4,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Badge } from '@/components/ui/badge';
 import { useLocale } from '@/i18n/LocaleProvider';
-import type { PrintMode } from './printModalTypes';
+import { textDirectionAttribute } from '@/lib/text/textDirection';
+import type { PrintMode, PrintModalProps } from './printModalTypes';
 
 /**
  * Briques de la modale d'impression. Une seule grammaire : des rangées
@@ -70,12 +71,13 @@ export const PrintSettingRow: React.FC<{
 export const PrintSessionPicker: React.FC<{
   allDates: string[];
   newDates: string[];
+  summaries?: PrintModalProps['summaries'];
   selected: Set<string>;
   printedSet: Set<string>;
   historyKnown: boolean;
   format: (count: number) => string;
   onChange: (next: Set<string>) => void;
-}> = ({ allDates, newDates, selected, printedSet, historyKnown, format, onChange }) => {
+}> = ({ allDates, newDates, summaries, selected, printedSet, historyKnown, format, onChange }) => {
   const { t } = useLocale();
   const toggle = (date: string) => {
     const next = new Set(selected);
@@ -99,13 +101,22 @@ export const PrintSessionPicker: React.FC<{
         </span>
       </div>
       <div className="print-picker-list">
-        {allDates.map(date => (
-          <label key={date} className="print-session" data-checked={selected.has(date) || undefined}>
-            <Checkbox checked={selected.has(date)} onCheckedChange={() => toggle(date)} />
-            <bdi dir="ltr" className="print-session-date">{formatDateDDMMYYYY(date)}</bdi>
-            {historyKnown && !printedSet.has(date) && <span className="print-session-new">{t('print.newSingle')}</span>}
-          </label>
-        ))}
+        {allDates.map(date => {
+          const summary = summaries?.[date];
+          return (
+            <label key={date} className="print-session" data-checked={selected.has(date) || undefined}>
+              <Checkbox checked={selected.has(date)} onCheckedChange={() => toggle(date)} />
+              <bdi dir="ltr" className="print-session-date">{formatDateDDMMYYYY(date)}</bdi>
+              {summary && summary.titles.length > 0 && (
+                <span className="print-pick-content">
+                  <span className="print-pick-titles" dir={textDirectionAttribute(summary.titles[0])}>{summary.titles.join(' · ')}</span>
+                  {summary.more > 0 && <bdi dir="ltr" className="print-pick-more">+{format(summary.more)}</bdi>}
+                </span>
+              )}
+              {historyKnown && !printedSet.has(date) && <span className="print-session-new">{t('print.newSingle')}</span>}
+            </label>
+          );
+        })}
       </div>
     </div>
   );

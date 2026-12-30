@@ -8,6 +8,7 @@ import { logger } from '@/lib/logger';
 import { resolveVirtualPageStart } from '@/infrastructure/printing/pageOffset';
 import { printDocument, preparePrintContent } from '@/infrastructure/printing/printUtils';
 import { collectSessionDates, createPrintSelection, getNewDates, readPrintMeta, recordPrint, savePrintPrefs, sessionPrintSignatures, toSyncedPrintRecord, type PrintPrefs } from '@/infrastructure/printing/printMeta';
+import { sessionSummaries, type SessionSummary } from '@/infrastructure/printing/sessionSummaries';
 import type { PrintView } from '../PrintView';
 import type { PrintMode, PrintOptions } from '../modals/PrintModal';
 
@@ -17,6 +18,7 @@ const EMPTY_PRINT_STATS = {
     totalDates: 0,
     allDates: [] as string[],
     newDates: [] as string[],
+    summaries: {} as Record<string, SessionSummary>,
     printedDates: [] as string[],
     lastPrintedAt: null as string | null,
     prefs: null as PrintPrefs | null,
@@ -70,6 +72,7 @@ export function useEditorPrint({
           totalDates: allDates.length,
           allDates,
           newDates,
+          summaries: sessionSummaries(lessonsData, absenceSessions),
           printedDates: allDates.filter(date => !newDates.includes(date)),
           lastPrintedAt: meta.lastPrintedAt,
           prefs: meta.prefs ?? null,
@@ -148,7 +151,7 @@ export function useEditorPrint({
       // que l'en-tête « 1re page » ne sorte que sur la vraie première page.
       const needsPageOffset = selection !== null && (options.pageNumbers || options.headerMode === 'first');
       flushSync(() => {
-          setPrintSnapshot({ lessonsData: selection ?? lessonsData, sessionAnnotations: sessionAnnotationTexts, absenceSessions: absenceSessions.filter(session => datesToRecord.includes(session.date)), classInfo, config, contentDirection, newlyAddedIds: [], ...options });
+          setPrintSnapshot({ lessonsData: selection ?? lessonsData, annotationLessons: lessonsData, sessionAnnotations: sessionAnnotationTexts, absenceSessions: absenceSessions.filter(session => datesToRecord.includes(session.date)), classInfo, config, contentDirection, newlyAddedIds: [], ...options });
           setPrintMeasure(needsPageOffset ? { lessonsData, sessionAnnotations: sessionAnnotationTexts, absenceSessions, classInfo, config, contentDirection, newlyAddedIds: [], ...options, measure: true } : null);
           closeModal();
       });

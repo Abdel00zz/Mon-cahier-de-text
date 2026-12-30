@@ -1,16 +1,9 @@
 /* ── Modale d'impression ─────────────────────────────────────────────────────
    Surfaces et couleurs des variables du thème. Une seule couleur d'accent :
-   le bouton d'impression et le choix sélectionné. Rangées à filets fins. */
+   le bouton d'impression et le choix sélectionné. Rangées à filets fins. La
+   coquille (rayon, en-tête, croix, voile, mouvement) est celle de `Modal`. */
 .print-sheet { --pm-line: hsl(var(--border) / .8); --pm-ease: cubic-bezier(.22, 1, .36, 1); }
-/* Même gabarit que les autres fenêtres : rayon, en-tête, croix, voile et boutons partagés. */
-.print-sheet[data-slot='dialog-content'] { border-radius: var(--modal-radius, 16px); background: hsl(var(--card)); box-shadow: var(--modal-shadow-high); }
-.print-sheet[data-slot='dialog-content'][data-state='open'] { animation: modal-dialog-in var(--modal-timing-surface, 260ms) var(--modal-spring-smooth, cubic-bezier(.22, 1, .36, 1)) both; }
-.print-sheet[data-slot='drawer-content'] { border-radius: var(--modal-sheet-radius, 22px) var(--modal-sheet-radius, 22px) 0 0; background: hsl(var(--card)); }
-.print-sheet .print-head { min-height: var(--modal-header-h, 56px); justify-content: center; padding-block: 10px; padding-inline: var(--modal-pad, 20px) 60px; border-bottom: .5px solid var(--pm-line); text-align: start; gap: 2px; }
-.print-sheet .print-head [data-slot$='title'] { font-size: var(--modal-title-size, 1.0625rem); font-weight: 600; letter-spacing: -.01em; line-height: 1.35; }
-.print-sheet .print-head [data-slot$='description'] { font-size: .8125rem; }
-.print-sheet .print-scroll { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; }
-.print-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; min-width: 0; margin: 0; padding: 1rem var(--modal-pad, 20px) 1.25rem; border: 0; }
+.print-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; min-width: 0; margin: 0; padding: .25rem 0 .5rem; border: 0; }
 @media (min-width: 768px) { .print-body { grid-template-columns: minmax(0, 1fr) 11.5rem; align-items: start; } }
 .print-main { display: grid; gap: 1.1rem; min-width: 0; }
 .print-section-label { margin: 0 0 .5rem; font-family: var(--font-sans); color: hsl(var(--muted-foreground)); font-size: .75rem; font-weight: 500; letter-spacing: .01em; }
@@ -31,19 +24,23 @@
 .print-recommended { height: 1.15rem; padding-inline: .4rem; border: 0; background: hsl(var(--success, 142 50% 40%) / .12); color: hsl(var(--success, 142 50% 30%)); font-size: .6875rem; font-weight: 500; }
 .print-new-dates { margin: 0; padding: 0 .9rem .75rem calc(.9rem + 1rem + .75rem); color: hsl(var(--muted-foreground)); font-size: .78rem; font-variant-numeric: tabular-nums; }
 
-/* Séances au choix : grille de dates cochables, raccourcis en liens. */
+/* Séances au choix : un jour par ligne, avec ce qu'il contient. */
 .print-picker { padding: 0 .9rem .8rem; }
-.print-picker-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; margin-bottom: .45rem; }
+.print-picker-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .75rem; margin-bottom: .35rem; }
 .print-picker-count { color: hsl(var(--foreground)); font-size: .78rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.print-quick-actions { display: inline-flex; gap: .15rem; }
-.print-quick-btn { min-height: 32px; padding: 0 .45rem; border-radius: var(--radius-sm, .375rem); color: hsl(var(--primary)); font-size: .75rem; font-weight: 500; transition: background-color 150ms ease; }
+.print-quick-actions { display: inline-flex; gap: .15rem; margin-inline-end: -.45rem; }
+.print-quick-btn { min-height: 44px; padding: 0 .45rem; border-radius: var(--radius-sm, .375rem); color: hsl(var(--primary)); font-size: .78rem; font-weight: 500; transition: background-color 150ms ease; }
 .print-quick-btn:hover:not(:disabled) { background: hsl(var(--primary) / .08); }
 .print-quick-btn:disabled { color: hsl(var(--muted-foreground)); opacity: .5; }
-.print-picker-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .3rem; max-height: 13.5rem; overflow-y: auto; }
-.print-session { display: flex; align-items: center; gap: .5rem; min-height: 40px; padding: 0 .6rem; border: 1px solid var(--pm-line); border-radius: var(--radius-md, .5rem); background: hsl(var(--card)); cursor: pointer; transition: border-color 150ms ease, background-color 150ms ease; }
-.print-session[data-checked] { border-color: hsl(var(--primary) / .45); background: hsl(var(--primary) / .04); }
-.print-session-date { font-size: .8rem; font-variant-numeric: tabular-nums; }
-.print-session-new { margin-inline-start: auto; color: hsl(var(--primary)); font-size: .68rem; font-weight: 500; }
+.print-picker-list { max-height: 17rem; overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--pm-line); border-radius: var(--radius-md, .5rem); background: hsl(var(--card)); }
+.print-session { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; column-gap: .65rem; min-height: 44px; padding: .4rem .7rem; cursor: pointer; transition: background-color 150ms ease; }
+.print-session + .print-session { border-top: 1px solid var(--pm-line); }
+.print-session[data-checked] { background: hsl(var(--primary) / .05); }
+.print-session-date { font-size: .8rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.print-pick-content { display: flex; align-items: baseline; gap: .35rem; min-width: 0; color: hsl(var(--muted-foreground)); font-size: .78rem; line-height: 1.35; }
+.print-pick-titles { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.print-pick-more { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.print-session-new { grid-column: 4; color: hsl(var(--primary)); font-size: .7rem; font-weight: 500; }
 
 /* Mise en page : repliée derrière un résumé d'une ligne. */
 .print-layout { border: 1px solid var(--pm-line); border-radius: var(--radius-lg, .75rem); }
@@ -62,7 +59,7 @@ label.print-setting-row { cursor: pointer; }
 @media (pointer: coarse) { .print-sheet .paper-segments [role='radio'] { min-height: 44px; } }
 
 /* Pied : la phrase du moteur, puis Annuler et l'unique accent. */
-.print-sheet .print-foot { flex-direction: column; align-items: stretch; gap: .6rem; padding: 14px var(--modal-pad, 20px) max(14px, env(safe-area-inset-bottom, 0px)); border-top: .5px solid var(--pm-line); }
+.print-sheet .print-foot { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: .6rem; }
 .print-engine-note { margin: 0; color: hsl(var(--muted-foreground)); font-size: .75rem; line-height: 1.4; text-wrap: pretty; }
 .print-actions { display: flex; justify-content: flex-end; gap: var(--modal-footer-gap, 12px); }
 .print-cta { min-width: 11rem; }
@@ -70,11 +67,13 @@ label.print-setting-row { cursor: pointer; }
   .print-sheet .print-foot { flex-direction: row; align-items: center; justify-content: space-between; }
   .print-engine-note { max-width: 24rem; }
 }
-.print-sheet--drawer { margin-inline: auto; }
-.print-sheet--drawer .print-actions { flex-direction: column-reverse; }
-.print-sheet--drawer .print-actions > * { width: 100%; min-height: var(--modal-btn-h-compact, 50px); border-radius: var(--modal-btn-radius-compact, 14px); }
-/* Fermeture du côté logique de fin : à gauche en arabe. */
-.print-sheet > [data-slot='dialog-close'] { top: calc((var(--modal-header-h, 56px) - var(--touch-min, 44px)) / 2 + 4px); right: auto; inset-inline-end: 8px; }
+@media (max-width: 767px) {
+  .print-actions { flex-direction: column-reverse; gap: 8px; }
+  .print-actions > * { width: 100%; }
+  /* Le contenu passe sous la date : il garde toute la largeur de l'écran. */
+  .print-session { grid-template-columns: auto auto minmax(0, 1fr) auto; row-gap: .1rem; }
+  .print-session > .print-pick-content { grid-column: 2 / -1; grid-row: 2; }
+}
 @media (max-width: 639px) {
   /* Les sélecteurs passent sous leur libellé, pleine largeur ; les interrupteurs restent à côté. */
   .print-setting-row:has(.paper-segments) { flex-direction: column; align-items: stretch; gap: .45rem; }

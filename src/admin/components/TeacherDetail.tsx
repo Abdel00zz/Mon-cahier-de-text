@@ -28,6 +28,7 @@ import type { AbsencePeriod, AppConfig, ClassInfo, ClassSnapshot, ContentDirecti
 import { computeClassSessionSchedule } from '../../domain/calendar/sessionScheduleStatus';
 import { PrintModal, type PrintMode, type PrintOptions } from '../../features/editor/modals/PrintModal';
 import { collectSessionDates, createPrintSelection } from '../../infrastructure/printing/printMeta';
+import { sessionSummaries } from '../../infrastructure/printing/sessionSummaries';
 import { resolveVirtualPageStart } from '../../infrastructure/printing/pageOffset';
 import { AdminPrintDocument, type AdminPrintSnapshot } from './AdminPrintDocument';
 import { preparePrintContent, printDocument } from '../../infrastructure/printing/printUtils';
@@ -709,6 +710,10 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
         () => (printTarget ? collectSessionDates(printTarget.lessonsData, printTarget.absenceSessions) : []),
         [printTarget]
     );
+    const printSummaries = useMemo(
+        () => (printTarget ? sessionSummaries(printTarget.lessonsData, printTarget.absenceSessions) : undefined),
+        [printTarget]
+    );
 
     /** Réglages lus par la modale : ceux de l'enseignant, puis l'aperçu en cours. */
     const printModalConfig: AppConfig | null = printTarget
@@ -1284,6 +1289,7 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
                     // comme déjà tirée.
                     newDates={printDates}
                     allDates={printDates}
+                    summaries={printSummaries}
                     printedDates={[]}
                     lastPrintedAt={null}
                     historyKnown={false}

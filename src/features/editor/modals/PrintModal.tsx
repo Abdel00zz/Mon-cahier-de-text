@@ -1,8 +1,7 @@
 import React from 'react';
 import { Loader2, Printer } from 'lucide-react';
 import { formatDateDDMMYYYY } from '@/domain/notebook/dataUtils';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Modal } from '@/components/ui/modal';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -22,10 +21,11 @@ export type { PrintHeaderMode, PrintMode, PrintOptions } from './printModalTypes
  * Modale d'impression. Trois questions, dans l'ordre où l'enseignant se les
  * pose : quoi imprimer (avec le volume de chaque choix), à quoi ressemblera
  * la page (aperçu en direct, mise en page repliée derrière un résumé), puis
- * l'unique action. Boîte de dialogue sur ordinateur, tiroir sur téléphone.
+ * l'unique action. Même coquille que les autres fenêtres : dialogue sur ordinateur,
+ * feuille sur téléphone et tablette.
  */
 export const PrintModal: React.FC<PrintModalProps> = ({
-  classId, isOpen, onClose, totalDates, newDates, allDates, printedDates, lastPrintedAt, savedPrefs,
+  classId, isOpen, onClose, totalDates, newDates, allDates, summaries, printedDates, lastPrintedAt, savedPrefs,
   historyKnown = true, isPrinting = false, config, onConfigChange, onPrint,
 }) => {
   const { t, locale } = useLocale();
@@ -75,62 +75,6 @@ export const PrintModal: React.FC<PrintModalProps> = ({
   const descriptionMode = config.printDescriptionMode ?? 'all';
 
   const submit = () => onPrint(mode, options, mode === 'custom' ? Array.from(selectedDates) : undefined);
-  const close = (open: boolean) => { if (!open && !isPrinting) onClose(); };
-
-  const body = (
-    <fieldset disabled={isPrinting} aria-busy={isPrinting} className="print-body">
-      <div className="print-main">
-        {!historyKnown && <p className="print-history-note">{t('print.historyUnavailable')}</p>}
-        <section aria-labelledby="print-what">
-          <h3 id="print-what" className="print-section-label">{t('print.groupContent')}</h3>
-          <PrintChoiceList choices={choices} value={mode} onChange={setMode}>
-            {current => current === 'new' && newDates.length > 0 ? <NewDatesLine dates={newDates} format={number.format} />
-              : current === 'custom' && allDates.length > 0 ? (
-                <PrintSessionPicker allDates={allDates} newDates={newDates} selected={selectedDates} printedSet={printedSet}
-                  historyKnown={historyKnown} format={number.format} onChange={setSelectedDates} />
-              ) : null}
-          </PrintChoiceList>
-        </section>
-
-        <Accordion type="single" collapsible className="print-layout">
-          <AccordionItem value="layout" className="border-b-0">
-            <AccordionTrigger className="print-layout-trigger">
-              <span className="print-layout-head">
-                <span className="print-section-label">{t('print.groupLayout')}</span>
-                <span className="print-layout-summary">{layoutSummary}</span>
-              </span>
-            </AccordionTrigger>
-            <AccordionContent className="print-settings-list">
-              <PrintSettingRow label={t('print.textSize')} control={
-                <Segmented<PrintTextSize> value={options.textSize} ariaLabel={t('print.textSize')} onChange={value => setOption('textSize', value)} options={[
-                  { value: 's', label: t('print.small') }, { value: 'm', label: t('print.normal') }, { value: 'l', label: t('print.large') }, { value: 'xl', label: t('print.extraLarge') },
-                ]} />
-              } />
-              <PrintSettingRow label={t('print.lineSpacing')} hint={t('print.spacingHint')} control={
-                <Segmented<PrintLineSpacing> value={options.lineSpacing} ariaLabel={t('print.lineSpacing')} onChange={value => setOption('lineSpacing', value)} options={[
-                  { value: 'compact', label: t('print.compact') }, { value: 'normal', label: t('print.normal') }, { value: 'aere', label: t('print.airy') },
-                ]} />
-              } />
-              <PrintSettingRow label={t('print.header')} control={
-                <Segmented<PrintHeaderMode> value={options.headerMode} ariaLabel={t('print.header')} onChange={value => setOption('headerMode', value)} options={[
-                  { value: 'first', label: t('print.firstPage') }, { value: 'all', label: t('print.allPages') }, { value: 'none', label: t('print.noHeader') },
-                ]} />
-              } />
-              <DescriptionVisibilityControl context="print" inline mode={descriptionMode} types={config.printDescriptionTypes ?? []}
-                onChange={next => onConfigChange({ printDescriptionMode: next.mode, printDescriptionTypes: next.types })} />
-              <PrintSettingRow as="label" label={t('print.pageNumbers')} hint={t('print.pageNumbersHint')} control={
-                <Switch checked={options.pageNumbers} aria-label={t('print.pageNumbers')} onCheckedChange={value => setOption('pageNumbers', value)} />
-              } />
-              <PrintSettingRow as="label" label={t('print.colorContent')} hint={t('print.colorContentHint')} control={
-                <Switch checked={options.colorContent} aria-label={t('print.colorContent')} onCheckedChange={value => setOption('colorContent', value)} />
-              } />
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      </div>
-      {!isMobile && <PrintPaperPreview options={options} descriptions={descriptionMode !== 'none'} />}
-    </fieldset>
-  );
 
   const actions = (
     <>
@@ -145,35 +89,63 @@ export const PrintModal: React.FC<PrintModalProps> = ({
     </>
   );
 
-  if (isMobile) {
-    return (
-      <Drawer open={isOpen} onOpenChange={close} dismissible={!isPrinting}>
-        <DrawerContent className="print-sheet print-sheet--drawer max-h-[92dvh]">
-          <DrawerHeader className="print-head">
-            <DrawerTitle>{t('print.title')}</DrawerTitle>
-            <DrawerDescription>{subtitle}</DrawerDescription>
-          </DrawerHeader>
-          <div className="print-scroll">{body}</div>
-          <DrawerFooter className="print-foot">{actions}</DrawerFooter>
-        </DrawerContent>
-      </Drawer>
-    );
-  }
-
   return (
-    <Dialog open={isOpen} onOpenChange={close}>
-      <DialogContent className="print-sheet flex max-h-[min(88dvh,52rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[46rem]" showCloseButton={!isPrinting}
-        // Le focus va à l'action principale, pas au premier choix (anneau parasite).
-        onOpenAutoFocus={event => { if (ctaRef.current && !ctaRef.current.disabled) { event.preventDefault(); ctaRef.current.focus(); } }}
-        onEscapeKeyDown={event => { if (isPrinting) event.preventDefault(); }}
-        onInteractOutside={event => { if (isPrinting) event.preventDefault(); }}>
-        <DialogHeader className="print-head">
-          <DialogTitle>{t('print.title')}</DialogTitle>
-          <DialogDescription>{subtitle}</DialogDescription>
-        </DialogHeader>
-        <div className="print-scroll">{body}</div>
-        <DialogFooter className="print-foot">{actions}</DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <Modal isOpen={isOpen} onClose={onClose} blockDismiss={isPrinting} maxWidth="xl" className="print-sheet"
+      title={t('print.title')} description={subtitle} footerClassName="print-foot" footer={actions}
+      // Le focus va à l'action principale, pas au premier choix (anneau parasite).
+      initialFocus={ctaRef}>
+      <fieldset disabled={isPrinting} aria-busy={isPrinting} className="print-body">
+        <div className="print-main">
+          {!historyKnown && <p className="print-history-note">{t('print.historyUnavailable')}</p>}
+          <section aria-labelledby="print-what">
+            <h3 id="print-what" className="print-section-label">{t('print.groupContent')}</h3>
+            <PrintChoiceList choices={choices} value={mode} onChange={setMode}>
+              {current => current === 'new' && newDates.length > 0 ? <NewDatesLine dates={newDates} format={number.format} />
+                : current === 'custom' && allDates.length > 0 ? (
+                  <PrintSessionPicker allDates={allDates} newDates={newDates} summaries={summaries} selected={selectedDates} printedSet={printedSet}
+                    historyKnown={historyKnown} format={number.format} onChange={setSelectedDates} />
+                ) : null}
+            </PrintChoiceList>
+          </section>
+
+          <Accordion type="single" collapsible className="print-layout">
+            <AccordionItem value="layout" className="border-b-0">
+              <AccordionTrigger className="print-layout-trigger">
+                <span className="print-layout-head">
+                  <span className="print-section-label">{t('print.groupLayout')}</span>
+                  <span className="print-layout-summary">{layoutSummary}</span>
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="print-settings-list">
+                <PrintSettingRow label={t('print.textSize')} control={
+                  <Segmented<PrintTextSize> value={options.textSize} ariaLabel={t('print.textSize')} onChange={value => setOption('textSize', value)} options={[
+                    { value: 's', label: t('print.small') }, { value: 'm', label: t('print.normal') }, { value: 'l', label: t('print.large') }, { value: 'xl', label: t('print.extraLarge') },
+                  ]} />
+                } />
+                <PrintSettingRow label={t('print.lineSpacing')} hint={t('print.spacingHint')} control={
+                  <Segmented<PrintLineSpacing> value={options.lineSpacing} ariaLabel={t('print.lineSpacing')} onChange={value => setOption('lineSpacing', value)} options={[
+                    { value: 'compact', label: t('print.compact') }, { value: 'normal', label: t('print.normal') }, { value: 'aere', label: t('print.airy') },
+                  ]} />
+                } />
+                <PrintSettingRow label={t('print.header')} control={
+                  <Segmented<PrintHeaderMode> value={options.headerMode} ariaLabel={t('print.header')} onChange={value => setOption('headerMode', value)} options={[
+                    { value: 'first', label: t('print.firstPage') }, { value: 'all', label: t('print.allPages') }, { value: 'none', label: t('print.noHeader') },
+                  ]} />
+                } />
+                <DescriptionVisibilityControl context="print" inline mode={descriptionMode} types={config.printDescriptionTypes ?? []}
+                  onChange={next => onConfigChange({ printDescriptionMode: next.mode, printDescriptionTypes: next.types })} />
+                <PrintSettingRow as="label" label={t('print.pageNumbers')} hint={t('print.pageNumbersHint')} control={
+                  <Switch checked={options.pageNumbers} aria-label={t('print.pageNumbers')} onCheckedChange={value => setOption('pageNumbers', value)} />
+                } />
+                <PrintSettingRow as="label" label={t('print.colorContent')} hint={t('print.colorContentHint')} control={
+                  <Switch checked={options.colorContent} aria-label={t('print.colorContent')} onCheckedChange={value => setOption('colorContent', value)} />
+                } />
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+        {!isMobile && <PrintPaperPreview options={options} descriptions={descriptionMode !== 'none'} />}
+      </fieldset>
+    </Modal>
   );
 };

@@ -1,4 +1,5 @@
 import type { AppConfig } from '@/types';
+import type { SessionSummary } from '@/infrastructure/printing/sessionSummaries';
 
 export type PrintMode = 'new' | 'all' | 'custom';
 export type PrintHeaderMode = 'first' | 'all' | 'none';
@@ -26,6 +27,8 @@ export interface PrintModalProps {
   newDates: string[];
   /** toutes les dates de séances datées (triées), pour la sélection à la séance */
   allDates: string[];
+  /** contenu de chaque séance, pour choisir en connaissance de cause */
+  summaries?: Record<string, SessionSummary>;
   /** dates déjà imprimées (pour marquer la liste) */
   printedDates: string[];
   /** dernière impression enregistrée (ISO) ou null */

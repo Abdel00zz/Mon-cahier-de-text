@@ -204,26 +204,24 @@ const CHILD_KEYS = ['sections', 'subsections', 'subsubsections', 'items'] as con
 const ownDateOf = (node: any): string => printDateKey(node?.date);
 
 /**
- * Une branche est retenue si elle porte une séance choisie, ou si elle est un
- * contenu NON daté placé sous une séance choisie (même rangée de papier dans
- * le cahier complet : un exercice non daté sous une section datée l'accompagne).
+ * Règle unique d'un tirage partiel : une ligne n'est imprimée que si elle porte
+ * ELLE-MÊME une séance choisie, comme à l'écran. La date d'un titre ne vaut que
+ * pour ce titre : le contenu non daté rangé dessous reste à faire, il ne part
+ * pas avec la séance. Une branche est retenue si elle contient une telle ligne.
  */
-const nodeHasKeptContent = (node: any, keep: Set<string>, inherited = false): boolean => {
+const nodeHasKeptContent = (node: any, keep: Set<string>): boolean => {
     if (typeof node !== 'object' || node === null) return false;
-    const date = ownDateOf(node);
-    if (date && keep.has(date)) return true;
-    if (!date && inherited) return true;
-    const childInherited = !date && inherited;
-    return CHILD_KEYS.some(childKey => Array.isArray(node[childKey]) && node[childKey].some((child: any) => nodeHasKeptContent(child, keep, childInherited)));
+    if (keep.has(ownDateOf(node))) return true;
+    return CHILD_KEYS.some(childKey => Array.isArray(node[childKey]) && node[childKey].some((child: any) => nodeHasKeptContent(child, keep)));
 };
 
-const pruneNode = <T extends Record<string, any>>(node: T, keep: Set<string>, inherited = false): T => {
+const pruneNode = <T extends Record<string, any>>(node: T, keep: Set<string>): T => {
     const clone: any = { ...node };
     const ownDate = ownDateOf(clone);
-    const ownKept = ownDate ? keep.has(ownDate) : inherited;
+    const ownKept = keep.has(ownDate);
     // Un parent peut rester pour donner le contexte d'une séance retenue,
     // mais sa propre date ne doit jamais réapparaître dans un tirage filtré.
-    if (ownDate && !keep.has(ownDate)) delete clone.date;
+    if (ownDate && !ownKept) delete clone.date;
     // Gardé seulement pour ses descendants : il n'imprime que son titre,
     // ou rien du tout si ce titre est déjà dans le classeur (voir headingOwners).
     if (ownKept) delete clone._printContext;
@@ -235,8 +233,8 @@ const pruneNode = <T extends Record<string, any>>(node: T, keep: Set<string>, in
         const children = clone[childKey];
         if (Array.isArray(children)) {
             clone[childKey] = children
-                .filter((child: any) => nodeHasKeptContent(child, keep, ownKept))
-                .map((child: any) => pruneNode(child, keep, ownKept));
+                .filter((child: any) => nodeHasKeptContent(child, keep))
+                .map((child: any) => pruneNode(child, keep));
         }
     }
     if (clone.separatorAfter) {
@@ -268,24 +266,17 @@ const HEADING_TYPES = new Set(['chapter', 'section', 'subsection', 'subsubsectio
 
 /**
  * Séance « propriétaire » de chaque titre de plan, dans l'ordre de lecture du
- * cahier complet : sa propre date (ou celle héritée d'un parent daté), sinon
- * celle de la première ligne datée qui le suit — le titre tombe sur la même
- * feuille que cette séance et a été imprimé avec elle.
+ * cahier complet : sa propre date, sinon celle de la première ligne datée qui
+ * le suit. Un titre non daté s'imprime donc avec la séance qu'il ouvre, même
+ * quand le chapitre qui le contient a été commencé plus tôt.
  */
 export const headingOwners = (lessons: LessonsData): Map<object, string> => {
     const rows = buildLessonRows(lessons);
-    const effective = new Map<string, string>();
-    const dates = rows.map(row => {
-        const parent = row.ancestorKeys[row.ancestorKeys.length - 1];
-        const date = printDateKey((row.data as { date?: string }).date) || (parent ? effective.get(parent) ?? '' : '');
-        effective.set(row.key, date);
-        return date;
-    });
     const owners = new Map<object, string>();
     let next = '';
     for (let index = rows.length - 1; index >= 0; index -= 1) {
-        if (dates[index]) next = dates[index];
-        if (HEADING_TYPES.has(rows[index].elementType)) owners.set(rows[index].data, dates[index] || next);
+        next = printDateKey(rows[index].data.date) || next;
+        if (HEADING_TYPES.has(rows[index].elementType)) owners.set(rows[index].data, next);
     }
     return owners;
 };

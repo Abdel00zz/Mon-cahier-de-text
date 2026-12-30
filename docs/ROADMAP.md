@@ -68,7 +68,7 @@ Mesuré le 9 décembre 2026, après la réorganisation de la phase 0.
 - **Client :**
   - React 19.1, Vite 6.2, TypeScript 5.8, Tailwind 4.3 ;
   - `framer-motion` 12, et `motion` 12 installé en double ;
-  - Radix, `vaul`, `@tanstack/react-table`, zod 4, immer, KaTeX ;
+  - Radix, `react-modal-sheet`, `@tanstack/react-table`, zod 4, immer, KaTeX ;
   - polices Geist et Alexandria ;
   - PWA seule : Capacitor a été retiré.
 - **Serveur :**
@@ -201,7 +201,7 @@ Les seuils sont déclarés une seule fois sous forme de jetons, puis utilisés p
 - **Calques d'état** unifiés : survol +10 %, pression −10 % avec une compression de 0,97, focus visible.
 - **Onde de pression** sur les cibles principales.
 - **Haptique** : `navigator.vibrate` est réservé aux actions qui comptent (validation, glisser-déposer) et peut être désactivé. Sur iOS, il n'y a pas de vibration : le retour reste visuel.
-- **Feuilles en bas d'écran** déplaçables (`vaul`), avec poignée, points d'arrêt et fermeture par geste.
+- **Feuilles en bas d'écran** déplaçables (`react-modal-sheet`), avec poignée, points d'arrêt et fermeture par geste.
 - **Cibles** d'au moins 48 px sur tablette et 44 px sur téléphone.
 
 ### 2.4 Bord à bord et système

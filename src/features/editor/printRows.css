@@ -240,7 +240,7 @@
   html:has(.print-document.print-only), body:has(.print-document.print-only) { page: cahier; }
   /* Composition virtuelle du cahier complet : sert au calcul des pages, jamais au papier. */
   .print-document.print-measure { display: none !important; }
-  .print-hidden, [data-sonner-toaster], [role="dialog"], .modal-motion-overlay, .sync-strip { display: none !important; }
+  .print-hidden, [data-sonner-toaster], [role="dialog"], [role="alertdialog"], .modal-motion-overlay, .sync-strip { display: none !important; }
   /* La direction imprime depuis une autre page que l'éditeur : quand le gabarit
      A4 est monté directement dans <body> (portail), tout le reste de la page -
      l'écran d'administration compris - reste à l'écran. */
