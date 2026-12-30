@@ -55,6 +55,19 @@ test('the forecast flags a class whose pace cannot finish the programme, never a
   assert.equal(forecastProgression(klass('d'), dailyLessons('2026-12-03', 1, 200), [], {}, calendar, '2026-12-04'), undefined);
 });
 
+test('the forecast counts the lines of the table only: no free line, no hidden homework, no range left behind', () => {
+  const lessons = dailyLessons('2026-12-03', 2, 20);
+  const items = lessons[0].items as { type: string; title: string; date?: string }[];
+  const forecast = (extra: typeof items) => forecastProgression(klass('a'), [{ ...lessons[0], items: extra }] as LessonsData,
+    mondayThursday, {}, calendar, '2026-12-04')!;
+  const base = forecast(items);
+  const cluttered = forecast([...items, ...Array.from({ length: 40 }, () => ({ type: 'free', title: 'Note' })),
+    ...Array.from({ length: 8 }, () => ({ type: 'devoir_maison', title: 'Devoir maison' }))]);
+  assert.deepEqual(cluttered, base, 'des notes et des devoirs masqués ne créent aucun retard');
+  const ranged = forecast(items.map((item, index) => item.date && index % 3 === 0 ? { ...item, date: `Du ${item.date} au 2026-12-31` } : item));
+  assert.deepEqual(ranged, base, 'un contenu étalé sur plusieurs jours est traité dès le premier');
+});
+
 test('declared absences remove sessions from the remaining capacity', () => {
   const base = forecastProgression(klass('a'), dailyLessons('2026-12-03', 1, 200), mondayThursday, {}, calendar, '2026-12-04')!;
   const absent = forecastProgression(klass('a'), dailyLessons('2026-12-03', 1, 200), mondayThursday,

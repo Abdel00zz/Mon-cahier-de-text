@@ -3,7 +3,8 @@ import { TYPE_MAP } from '../../constants/type-keys';
 import { getEffectiveSchoolYear, type HolidayCalendar } from '../calendar/calendar';
 import { buildClassPlannedAssessments } from '../intelligence/pedagogicalBrainHelpers';
 import type { PedagogicalBrainConfig } from '../intelligence/pedagogicalBrainTypes';
-import { buildLessonRows, type LessonRow } from '../notebook/lessonRows';
+import { visibleNotebookRows } from '../evaluations/homeworkPlacement';
+import type { LessonRow } from '../notebook/lessonRows';
 import { lastDatedContentKey, nextContentKey } from '../notebook/notebookOpening';
 import { notebookPlace, rowTitle, type NotebookPlace } from '../notebook/notebookPlace';
 import { plainText } from './queryWords';
@@ -11,7 +12,8 @@ import { plainText } from './queryWords';
 /*
  * FAITS DU COMPAGNON — ce que le robot sait dire, lu dans les données de
  * l'enseignant et nulle part ailleurs. Chaque fait porte de quoi ouvrir le bon
- * endroit ; aucun n'est rédigé ici (voir companionAnswers).
+ * endroit ; aucun n'est rédigé ici (voir companionAnswers). Les lignes lues sont
+ * celles que le tableau affiche : le robot ne nomme jamais une ligne invisible.
  */
 type NamedClass = Pick<ClassInfo, 'id' | 'name'>;
 const HEADINGS = new Set<string>(['chapter', 'section', 'subsection', 'subsubsection']);
@@ -20,7 +22,7 @@ export interface ClassProgress { done: number; total: number; last?: NotebookPla
 
 /** Où en est le cahier : dernier contenu daté, contenu suivant, part du plan déjà datée. */
 export function classProgress(lessons: LessonsData): ClassProgress {
-  const rows = buildLessonRows(lessons);
+  const rows = visibleNotebookRows(lessons);
   const contents = rows.filter(row => row.elementType === 'item' && (row.data as { type?: string }).type !== 'free');
   const place = (key: string | null) => {
     const row = key === null ? undefined : rows.find(item => item.key === key);
@@ -60,7 +62,7 @@ const index = new WeakMap<LessonsData, IndexedRow[]>();
 function indexNotebook(lessons: LessonsData): IndexedRow[] {
   const cached = index.get(lessons);
   if (cached) return cached;
-  const entries = buildLessonRows(lessons).map(row => {
+  const entries = visibleNotebookRows(lessons).map(row => {
     const node = row.data as unknown as Record<string, unknown>;
     const type = typeof node.type === 'string' ? TYPE_MAP[node.type.toLowerCase()] ?? '' : '';
     return { row, title: plainText(`${type} ${rowTitle(row, 400)}`),
@@ -78,7 +80,7 @@ export function searchNotebooks(classes: readonly NamedClass[], read: ((classId:
     let lessons: LessonsData;
     // Un cahier illisible est déjà signalé par le diagnostic : la recherche continue dans les autres.
     try { lessons = read(classInfo.id); } catch { continue; }
-    const rows = buildLessonRows(lessons);
+    const rows = visibleNotebookRows(lessons);
     const matches = indexNotebook(lessons).flatMap(({ row, title, body }) => {
       let score = 0;
       for (const word of words) {

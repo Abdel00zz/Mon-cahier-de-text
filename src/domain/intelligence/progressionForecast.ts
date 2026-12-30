@@ -1,5 +1,5 @@
 import type { ClassInfo, LessonsData, ScheduleSlot } from '../../types';
-import { flattenLessons } from '../notebook/dataUtils';
+import { sessionDateKeys, visibleNotebookRows } from '../evaluations/homeworkPlacement';
 import { countExpectedSessions, getEffectiveSchoolYear, listExpectedSessionDates, type HolidayCalendar } from '../calendar/calendar';
 import { getClassTeachingEnd } from '../evaluations/officialStudentEvents';
 import type { FollowupConfig } from '../assistant/notebookFollowup';
@@ -81,11 +81,14 @@ export function forecastProgression(
 
   const perDate = new Map<string, number>();
   let remainingItems = 0;
-  for (const entry of flattenLessons(lessons)) {
-    const data = entry.data as { type?: string; date?: unknown } | undefined;
-    if (CONTAINERS.has(entry.elementType) || CONTAINERS.has(data?.type ?? '')) continue;
-    const date = typeof data?.date === 'string' ? data.date.slice(0, 10) : '';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(date) && date >= year.debut && date <= today) perDate.set(date, (perDate.get(date) ?? 0) + 1);
+  // Les lignes du tableau, sans les titres ni les lignes libres : ni l'un ni
+  // l'autre n'est un contenu à traiter, les compter inventerait un retard.
+  for (const { elementType, data } of visibleNotebookRows(lessons)) {
+    const type = (data as { type?: string }).type ?? '';
+    if (CONTAINERS.has(elementType) || CONTAINERS.has(type) || type === 'free') continue;
+    // « Du 14/09 au 21/09 » : le contenu est traité dès sa première séance.
+    const date = sessionDateKeys(data.date)[0] ?? '';
+    if (date >= year.debut && date <= today) perDate.set(date, (perDate.get(date) ?? 0) + 1);
     else remainingItems += 1;
   }
   const dates = [...perDate.keys()].sort();

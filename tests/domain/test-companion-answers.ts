@@ -3,7 +3,8 @@ import test from 'node:test';
 import type { AppLocale, ClassInfo, LessonsData } from '../../src/types';
 import { getBundledCalendar } from '../../src/domain/calendar/calendar';
 import { locateFinding, notebookPathKey, plainTitle } from '../../src/domain/notebook/notebookPlace';
-import { classProgress } from '../../src/domain/assistant/companionFacts';
+import { visibleNotebookRows } from '../../src/domain/evaluations/homeworkPlacement';
+import { classProgress, searchNotebooks } from '../../src/domain/assistant/companionFacts';
 import { readQuestion } from '../../src/domain/assistant/companionIntent';
 import { analyseNotebook } from '../../src/domain/intelligence/notebookAdvisor';
 import { answerQuestion, QUICK_QUESTIONS, type AnswerSources } from '../../src/features/assistant/companionAnswers';
@@ -31,6 +32,23 @@ test('un diagnostic désigne la ligne exacte et la nomme comme à l’écran', (
   assert.equal(advice.code, 'unclosedFormula');
   assert.deepEqual(locateFinding(notebook, { path: advice.samplePath }), { key: '0|0|0||1', title: 'Étudier √x', chapter: 'Dérivation', previousDate: '2026-10-08' });
   assert.equal(locateFinding(notebook, { date: '2026-10-08' })?.title, 'Inégalité');
+});
+
+test('le robot ne nomme et n’ouvre que des lignes affichées par le tableau', () => {
+  const lessons = [{ type: 'chapter', title: 'Suites', items: [
+    { type: 'cours', title: 'Récurrence', date: '2026-10-01' },
+    { type: 'devoir_maison', title: 'Devoir maison caché', date: '2026-10-05' },
+    { type: 'devoir_maison', title: 'Autre devoir caché' },
+    { type: 'exercice', title: 'Monotonie' },
+  ] }] as unknown as LessonsData;
+  const shown = new Set(visibleNotebookRows(lessons).map(row => row.key));
+  const progress = classProgress(lessons);
+  assert.equal(progress.next?.title, 'Monotonie');
+  assert.ok(shown.has(progress.next!.key));
+  assert.equal(progress.next?.previousDate, '2026-10-01', 'la date d’avant est celle d’une ligne visible');
+  assert.deepEqual([progress.done, progress.total], [1, 2]);
+  assert.deepEqual(searchNotebooks([classes[0]], () => lessons, ['cache']), []);
+  assert.equal(locateFinding(lessons, { date: '2026-10-05' }), undefined);
 });
 
 test('contenus propres puis sous-sections : un cahier bien daté n’est jamais dit « dans le désordre »', () => {

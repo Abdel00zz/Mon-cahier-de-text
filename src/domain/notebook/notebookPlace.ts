@@ -1,8 +1,8 @@
 import type { LessonsData } from '../../types';
 import { splitMathText } from '../../lib/text/math';
 import { stripHighlights } from '../../lib/text/highlightMarkers';
-import { sessionDateKeys } from '../evaluations/homeworkPlacement';
-import { buildLessonRows, type LessonRow } from './lessonRows';
+import { sessionDateKeys, visibleNotebookRows } from '../evaluations/homeworkPlacement';
+import type { LessonRow } from './lessonRows';
 
 /** Un endroit du cahier, dit comme le professeur le reconnaît, et la clé de sa ligne pour y aller. */
 export interface NotebookPlace {
@@ -49,12 +49,13 @@ export function rowTitle(row: LessonRow, max?: number): string {
   return plainTitle(node.title, max) || plainTitle(node.name, max) || plainTitle(node.description, max) || plainTitle(node.content, max);
 }
 
+/** `rows` : les lignes affichées. Leur rang peut différer de `position`, comptée sur le cahier entier. */
 export function notebookPlace(rows: readonly LessonRow[], row: LessonRow): NotebookPlace {
   const chapter = row.ancestorKeys.length ? rows.find(item => item.key === row.ancestorKeys[0]) : undefined;
   const chapterTitle = chapter && rowTitle(chapter, 40);
   const date = dayOf(row);
   let previousDate: string | undefined;
-  for (let i = row.position - 1; i >= 0 && !previousDate && rows[i].indices.chapterIndex === row.indices.chapterIndex; i -= 1) {
+  for (let i = rows.indexOf(row) - 1; i >= 0 && !previousDate && rows[i].indices.chapterIndex === row.indices.chapterIndex; i -= 1) {
     if (rows[i].elementType === 'item') previousDate = dayOf(rows[i]);
   }
   return { key: row.key, title: rowTitle(row), ...(chapterTitle ? { chapter: chapterTitle } : {}),
@@ -63,7 +64,7 @@ export function notebookPlace(rows: readonly LessonRow[], row: LessonRow): Noteb
 
 /** Endroit désigné par un diagnostic : son chemin technique, ou la date de la séance en cause. */
 export function locateFinding(lessons: LessonsData, finding: { path?: string; date?: string }): NotebookPlace | undefined {
-  const rows = buildLessonRows(lessons);
+  const rows = visibleNotebookRows(lessons);
   const key = finding.path ? notebookPathKey(finding.path) : undefined;
   const row = key !== undefined ? rows.find(item => item.key === key)
     : finding.date ? rows.find(item => item.elementType === 'item' && typeof item.data.date === 'string'
