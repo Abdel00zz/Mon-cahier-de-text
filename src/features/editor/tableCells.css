@@ -1,7 +1,7 @@
 /* ── Tableau du cahier (3/6) : rangées, dates, remarques ─────────────────────
    La rangée porte ses filets horizontaux ; ses trois cellules n'en portent
-   aucun. Trait plein entre deux séances, tirets à l'intérieur d'une séance :
-   même couleur et même épaisseur d'un bord à l'autre de la feuille. */
+   aucun. Trait noir entre deux séances, tirets plus légers à l'intérieur
+   d'une séance : 1 px d'un bord à l'autre de la feuille. */
 
 @media screen {
   .editor-table-grid {
@@ -97,7 +97,7 @@
     opacity: 0;
     transition: opacity 160ms ease-out;
   }
-  .editor-reading-table [data-editor-cell='date'][data-add-label]::after { border: 1px dashed var(--rule); }
+  .editor-reading-table [data-editor-cell='date'][data-add-label]::after { border: 1px dashed var(--hint-line); }
   .editor-reading-table [data-next-content] [data-editor-cell='date'][data-add-label]::after {
     border-color: color-mix(in oklab, hsl(var(--primary)) 55%, var(--sheet));
     color: var(--accent-ink);
@@ -154,7 +154,7 @@
     align-self: center;
     margin: 6px 10px;
     padding: calc(var(--row-pad) - 4px) 14px;
-    border: 1px dashed var(--rule);
+    border: 1px dashed var(--rule-soft);
     border-radius: var(--radius-ctl);
     background: var(--band);
     color: var(--ink);

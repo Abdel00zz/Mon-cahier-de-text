@@ -25,25 +25,26 @@
   .editor-heading__title { font-weight: 600; letter-spacing: -.02em; }
 
   /* ── Feuille : bande des dates et deux filets verticaux peints une seule fois.
-     Tracés par ligne, ils laissaient des coupures entre deux rangées. ── */
+     Tracés par ligne, ils laissaient des coupures entre deux rangées. Chacun
+     est posé dans la colonne latérale : les tirets du contenu s'arrêtent avant. ── */
   .editor-reading-table[data-editor-table] {
-    --edge-date: calc(var(--col-date) - 1px);
-    --edge-note: calc(100% - var(--col-note));
+    --edge-date: calc(var(--col-date) - var(--rule-v));
+    --edge-note: calc(100% - var(--col-note) + var(--rule-v));
     --band-at: 0;
     position: relative;
     overflow: clip;
     border: 1px solid var(--rule);
     border-radius: 14px;
     background:
-      linear-gradient(var(--rule) 0 0) var(--edge-date) 0 / 1px 100% no-repeat,
-      linear-gradient(var(--rule) 0 0) var(--edge-note) 0 / 1px 100% no-repeat,
+      linear-gradient(var(--rule) 0 0) var(--edge-date) 0 / var(--rule-v) 100% no-repeat,
+      linear-gradient(var(--rule) 0 0) var(--edge-note) 0 / var(--rule-v) 100% no-repeat,
       linear-gradient(var(--band) 0 0) var(--band-at) 0 / var(--col-date) 100% no-repeat,
       var(--sheet);
     box-shadow: 0 1px 2px hsl(var(--foreground) / .07), 0 24px 48px -36px hsl(var(--foreground) / .2);
   }
   .editor-reading-table[data-editor-table][dir='rtl'] {
-    --edge-date: calc(100% - var(--col-date) + 1px);
-    --edge-note: calc(var(--col-note) - 1px);
+    --edge-date: calc(100% - var(--col-date) + var(--rule-v));
+    --edge-note: calc(var(--col-note) - var(--rule-v));
     --band-at: 100%;
   }
   .dark .editor-reading-table[data-editor-table] {

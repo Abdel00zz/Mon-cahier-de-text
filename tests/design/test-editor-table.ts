@@ -105,7 +105,8 @@ test('pastilles : lisibles (AA) dans les sept thèmes, clair et sombre', () => {
 test('textes : dates, mentions et remarques lisibles, filets visibles dans chaque thème', () => {
   const mute = percent(tokens, /--ink-mute: color-mix\(in oklab, hsl\(var\(--foreground\)\) (\d+)%/);
   const accent = percent(tokens, /--accent-ink: color-mix\(in oklab, hsl\(var\(--primary\)\) (\d+)%/);
-  const rule = percent(tokens, /--rule: color-mix\(in oklab, hsl\(var\(--foreground\)\) (\d+)%/);
+  const lines = (dark: boolean) => { const css = block(dark ? '.dark .editor-reading-table' : '.editor-reading-table', '--rule:');
+    return ['rule', 'rule-soft'].map(name => percent(css, new RegExp(`--${name}: color-mix\\(in oklab, hsl\\(var\\(--foreground\\)\\) (\\d+)%`))); };
   const stamp = percent(sheet('tableCells'), /\.editor-date-stamp \{\s*background: color-mix\(in oklab, hsl\(var\(--primary\)\) (\d+)%/);
   for (const theme of themes) {
     const ink = triplet(theme.css, 'foreground');
@@ -114,7 +115,9 @@ test('textes : dates, mentions et remarques lisibles, filets visibles dans chaqu
     assert.ok(contrast(mix(primary, stamp, theme.card), accentInk) >= 4.5, `${theme.id}, date : ${contrast(mix(primary, stamp, theme.card), accentInk).toFixed(2)}`);
     assert.ok(contrast(theme.card, mix(ink, mute, triplet(theme.css, 'muted-foreground'))) >= 4.5, `${theme.id}, mentions`);
     assert.ok(contrast(theme.card, ink) >= 10, `${theme.id}, titres : ${contrast(theme.card, ink).toFixed(2)}`);
-    assert.ok(contrast(theme.card, mix(ink, rule, theme.card)) >= 1.45, `${theme.id}, filets : ${contrast(theme.card, mix(ink, rule, theme.card)).toFixed(2)}`);
+    const [rule, soft] = lines(theme.dark).map(share => contrast(theme.card, mix(ink, share, theme.card)));
+    assert.ok(rule >= (theme.dark ? 4 : 9), `${theme.id}, traits noirs : ${rule.toFixed(2)}`);
+    assert.ok(soft >= 1.8 && soft < rule / 1.8, `${theme.id}, tirets plus légers que les traits : ${soft.toFixed(2)}`);
   }
 });
 
@@ -153,13 +156,15 @@ test('polices : quatre graisses dessinées, voix du style choisi', () => {
   assert.match(sheet('tableText'), /\.dark \.editor-reading-table \{ -webkit-font-smoothing: antialiased;/, 'lissage fin en sombre seulement : il amaigrit le texte foncé');
 });
 
-test('traits : deux filets verticaux continus peints par la feuille, 1 px partout', () => {
+test('traits : deux verticaux épais et continus peints par la feuille, 1 px ailleurs', () => {
   const page = sheet('tablePage');
-  assert.equal((page.match(/linear-gradient\(var\(--rule\) 0 0\) var\(--edge-(?:date|note)\) 0 \/ 1px 100% no-repeat/g) ?? []).length, 2);
+  assert.equal((page.match(/linear-gradient\(var\(--rule\) 0 0\) var\(--edge-(?:date|note)\) 0 \/ var\(--rule-v\) 100% no-repeat/g) ?? []).length, 2);
   assert.doesNotMatch(sheet('tableCells'), /border-inline:|border-(?:inline-)?(?:start|end):/, 'aucun filet vertical par ligne : pas de coupure entre deux rangées');
-  assert.doesNotMatch(all, /border[^;:]*: (?:1\.\d|2|3)px/, 'une seule épaisseur');
+  assert.doesNotMatch(all, /border[^;:]*: (?:1\.\d|2|3)px/, 'cadre et séparations : 1 px');
+  assert.deepEqual([...tokens.matchAll(/--rule-v: ([\d.]+)px;/g)].map(match => Number(match[1])), [2, 1.5], 'verticaux : ordinateur, puis téléphone');
+  assert.doesNotMatch(tokens, /#000\b|hsl\(0 0% 0%\)/, 'noir du thème, jamais le noir pur');
   for (const file of ['TableRow.tsx', 'SessionGroupRow.tsx']) assert.doesNotMatch(read(`${DIR}/${file}`), /border-[tbse]\b/, `${file} : les traits viennent des feuilles`);
-  assert.match(page, /\[dir='rtl'\] \{\s*--edge-date: calc\(100% - var\(--col-date\) \+ 1px\);/, 'miroir en arabe');
+  assert.match(page, /\[dir='rtl'\] \{\s*--edge-date: calc\(100% - var\(--col-date\) \+ var\(--rule-v\)\);/, 'miroir en arabe');
 });
 
 test('effets : rien par-dessus le texte, mouvement court et facultatif', () => {

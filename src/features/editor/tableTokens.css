@@ -8,14 +8,21 @@
 
 @media screen {
   .editor-reading-table {
-    /* Couleurs : trois encres, une feuille, une bande, deux filets. */
+    /* Couleurs : trois encres, une feuille, une bande. */
     --sheet: hsl(var(--card));
     --ink: hsl(var(--foreground));
     --ink-mute: color-mix(in oklab, hsl(var(--foreground)) 34%, hsl(var(--muted-foreground)));
     --accent-ink: color-mix(in oklab, hsl(var(--primary)) 82%, hsl(var(--foreground)));
     --band: color-mix(in oklab, hsl(var(--foreground)) 4%, hsl(var(--card)));
-    --rule: color-mix(in oklab, hsl(var(--foreground)) 25%, hsl(var(--card)));
-    --rule-soft: color-mix(in oklab, hsl(var(--foreground)) 17%, hsl(var(--card)));
+
+    /* Traits : l'encre noire du thème (jamais #000), une seule couleur pour le
+       cadre, les colonnes et les séances. Les deux verticaux sont plus épais :
+       ils portent la page. Les tirets internes à une séance restent légers. */
+    --rule: color-mix(in oklab, hsl(var(--foreground)) 90%, hsl(var(--card)));
+    --rule-soft: color-mix(in oklab, hsl(var(--foreground)) 42%, hsl(var(--card)));
+    --rule-v: 2px;
+    /* Pointillés d'invite (« + Date ») : une action possible, pas un trait du tableau. */
+    --hint-line: color-mix(in oklab, hsl(var(--foreground)) 25%, hsl(var(--card)));
 
     /* Voix : titres, sous-titres, texte, repères. Toutes viennent du style
        typographique choisi dans Réglages › Apparence (typography.css). */
@@ -79,6 +86,9 @@
     --muted: var(--dark-raised-hsl);
     --ink: color-mix(in oklab, hsl(var(--foreground)) 95%, hsl(var(--card)));
     --band: color-mix(in oklab, hsl(var(--foreground)) 5%, hsl(var(--card)));
+    /* Encre claire adoucie : un trait blanc éblouirait plus qu'il ne guide. */
+    --rule: color-mix(in oklab, hsl(var(--foreground)) 58%, hsl(var(--card)));
+    --rule-soft: color-mix(in oklab, hsl(var(--foreground)) 34%, hsl(var(--card)));
   }
 
   /* ── Une couleur par nature de contenu ─────────────────────────────────────
@@ -154,7 +164,7 @@
     }
   }
   @media (max-width: 767px) {
-    .editor-reading-table { --col-date: 64px; --col-note: 96px; }
+    .editor-reading-table { --col-date: 64px; --col-note: 96px; --rule-v: 1.5px; }
   }
   @media (max-width: 639px) {
     .editor-reading-table { --col-date: clamp(46px, 12vw, 50px); --col-note: clamp(68px, 20.5vw, 84px); }

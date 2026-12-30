@@ -143,7 +143,7 @@
   /* ── Ligne libre : hors du plan du cours, d'où les tirets ── */
   .editor-reading-table .editor-free-content {
     padding: 8px 12px;
-    border: 1px dashed var(--rule);
+    border: 1px dashed var(--hint-line);
     border-radius: var(--radius-ctl);
     background: var(--band);
     font: var(--w-text) var(--editor-fs-item)/1.55 var(--voice-text);
