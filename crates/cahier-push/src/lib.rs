@@ -25,6 +25,8 @@ pub enum PushError {
     Gone,
     #[error("échec d'envoi push : {0}")]
     Transport(String),
+    #[error("envoi push non branché : la route Node s'en charge")]
+    Unavailable,
 }
 
 #[async_trait]
@@ -37,6 +39,9 @@ pub trait PushSender: Send + Sync {
 }
 
 /// Implémentation neutre utilisée tant que la route `/api/notify` reste sur Node.
+///
+/// Elle refuse l'envoi au lieu de répondre « envoyé » : un rappel jamais parti
+/// ne doit pas être compté comme livré.
 #[derive(Default, Clone, Copy)]
 pub struct NoopPushSender;
 
@@ -47,6 +52,27 @@ impl PushSender for NoopPushSender {
         _subscription: &PushSubscription,
         _payload: &PushPayload,
     ) -> Result<(), PushError> {
-        Ok(())
+        Err(PushError::Unavailable)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn l_expediteur_neutre_ne_pretend_jamais_avoir_envoye() {
+        let subscription = PushSubscription {
+            endpoint: "https://push.example/abonnement".into(),
+            p256dh: "cle".into(),
+            auth: "secret".into(),
+        };
+        let payload = PushPayload {
+            title: "Rappel".into(),
+            body: "Séance à remplir".into(),
+            url: None,
+        };
+        let outcome = NoopPushSender.send(&subscription, &payload).await;
+        assert!(matches!(outcome, Err(PushError::Unavailable)));
     }
 }

@@ -131,6 +131,7 @@ dependencies = [
  "async-trait",
  "serde",
  "thiserror",
+ "tokio",
 ]
 
 [[package]]
