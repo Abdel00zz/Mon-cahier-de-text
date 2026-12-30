@@ -35,6 +35,8 @@ export interface ModalBottomSheetProps {
   mobilePresentation?: 'sheet' | 'dialog';
   elevation?: 'low' | 'mid' | 'high';
   glow?: 'primary' | 'success' | 'warning' | 'danger';
+  /** Ordinateur : élément qui reçoit le focus à l'ouverture (sinon le premier contrôle). */
+  initialFocus?: React.RefObject<HTMLElement | null>;
 }
 
 const widthClasses: Record<string, string> = {
@@ -42,6 +44,10 @@ const widthClasses: Record<string, string> = {
   xl: 'sm:max-w-3xl', '2xl': 'sm:max-w-4xl', '3xl': 'sm:max-w-5xl',
   '4xl': 'sm:max-w-6xl', '5xl': 'sm:max-w-7xl', full: 'sm:max-w-[96vw]',
 };
+/* Mêmes temps que les dialogues (--modal-timing-surface, --modal-timing-content). */
+const SHEET_IN: NonNullable<React.ComponentProps<typeof Sheet>['tweenConfig']> = { duration: .26, ease: [.22, 1, .36, 1] };
+const SHEET_OUT: typeof SHEET_IN = { duration: .18, ease: [.4, 0, 1, 1] };
+
 const compactQuery = '(max-width: 1023px), ((pointer: coarse) and (max-width: 1180px))';
 
 /** Keep the presentation stable while editing: rotating a tablet must not remount a form. */
@@ -66,7 +72,7 @@ export function ModalBottomSheet({
   maxWidth = 'md', className, headerClassName, bodyClassName, footerClassName,
   dragHandle = true, hideClose = false, closeDisabled = false,
   swipeToDismiss = true, swipeFromBody = false, blockDismiss = false, dir,
-  mobileMaxHeight = .94, mobilePresentation = 'sheet', elevation = 'mid', glow,
+  mobileMaxHeight = .94, mobilePresentation = 'sheet', elevation = 'mid', glow, initialFocus,
 }: ModalBottomSheetProps) {
   const { isRtl, t, locale } = useLocale();
   const { onOpen: openHaptic, onClose: closeHaptic } = useModalHaptics();
@@ -100,7 +106,8 @@ export function ModalBottomSheet({
     onOpenAutoFocus(event) {
       const previous = document.activeElement;
       if (previous instanceof HTMLElement && !contentRef.current?.contains(previous)) returnFocus.current = previous;
-      if (compact) { event.preventDefault(); contentRef.current?.focus({ preventScroll: true }); }
+      const first = compact ? contentRef.current : initialFocus?.current;
+      if (first && !(first as HTMLButtonElement).disabled) { event.preventDefault(); first.focus({ preventScroll: true }); }
     },
     onCloseAutoFocus(event) {
       const topOpen = [...document.querySelectorAll<HTMLElement>('[role="dialog"][data-state="open"]')]
@@ -151,7 +158,7 @@ export function ModalBottomSheet({
       detent="content" unstyled disableScrollLocking avoidKeyboard={false}
       disableDrag={!swipeToDismiss || blockDismiss} disableDismiss={blockDismiss}
       prefersReducedMotion={Boolean(reducedMotion)}
-      tweenConfig={{ duration: .32, ease: [.16, 1, .3, 1] }}
+      tweenConfig={open ? SHEET_IN : SHEET_OUT}
       dragCloseThreshold={.38} dragVelocityThreshold={650}
       className="modal-sheet-viewport" style={{ zIndex: 100 + layer * 20, height: 'var(--app-viewport-height, 100dvh)', top: 'var(--app-viewport-offset-top, 0px)' }}>
       <Dialog.Overlay forceMount asChild>
@@ -164,10 +171,12 @@ export function ModalBottomSheet({
           } as React.CSSProperties}>
           <Sheet.Header className="modal-sheet-heading">{heading}</Sheet.Header>
           {close}
-          <Sheet.Content disableDrag={!swipeFromBody} scrollClassName={bodyClass}
+          {/* Sheet.Content lit le défilement au montage et force un second calcul de
+              style de toute la page : réservé aux feuilles que l'on tire par le corps. */}
+          {swipeFromBody ? <Sheet.Content scrollClassName={bodyClass}
             scrollStyle={{ height: 'auto', minHeight: 0, overflowY: undefined, overscrollBehaviorY: undefined }}>
             {children}
-          </Sheet.Content>
+          </Sheet.Content> : <div className={bodyClass}>{children}</div>}
           {actions}
         </Sheet.Container>
       </Dialog.Content>

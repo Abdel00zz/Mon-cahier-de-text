@@ -38,8 +38,29 @@
 
 /* Même discipline pour les modales paresseuses : aucun flash d'overlay sur un chunk rapide. */
 .modal-loading-fallback {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--modal-scrim-bg);
   opacity: 0;
   animation: page-transition-appear 150ms ease-out 180ms forwards;
+}
+
+.modal-loading-card {
+  display: grid;
+  gap: 1rem;
+  width: min(100%, 36rem);
+  padding: 1.25rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--modal-radius, 16px);
+  background: hsl(var(--card));
+}
+@media (max-width: 767px) {
+  .modal-loading-fallback { place-items: end center; padding: 0 10px; }
+  .modal-loading-card { border-radius: 1.65rem 1.65rem 0 0; }
 }
 
 @keyframes page-transition-appear {

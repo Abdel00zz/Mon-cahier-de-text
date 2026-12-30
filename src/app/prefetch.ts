@@ -24,6 +24,7 @@ const loaders: Record<PrefetchTarget, () => Promise<unknown>> = {
     editor: () => Promise.all([
         import('../features/editor/Editor'),
         import('../features/editor/editorFontLoading').then(module => module.preloadEditorFonts()),
+        import('../features/editor/editorModalLoading').then(module => module.preloadEditorModals()),
     ]),
     settings: () => import('../features/settings/SettingsPage'),
     evaluations: () => import('../features/evaluations/ClassEvaluationsSheet'),

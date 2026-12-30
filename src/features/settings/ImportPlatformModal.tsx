@@ -125,7 +125,7 @@ export const ImportPlatformModal: React.FC<ImportPlatformModalProps> = ({ isOpen
             }}
             disabled={!preview || !isConfirmed || isReading || isImporting}
             aria-busy={isImporting}
-            className={isConfirmed ? 'modal-actions__primary glow-pulse-danger' : 'modal-actions__primary'}
+            className={isConfirmed ? 'modal-actions__primary modal-attention-danger' : 'modal-actions__primary'}
           >
             {isImporting ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none"/> : <HardDriveUpload aria-hidden />}{t(isImporting ? 'common.loading' : 'settings.importModal.importAction')}
           </Button>

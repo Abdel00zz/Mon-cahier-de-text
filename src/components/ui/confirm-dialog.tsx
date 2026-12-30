@@ -225,7 +225,7 @@ export function ConfirmDialog({
                                     onAction={() => void handleConfirm()}
                                     disabled={!confirmationIsValid || pending}
                                     aria-busy={pending}
-                                    className="glow-pulse-danger h-auto min-h-11 w-full whitespace-normal rounded-[var(--modal-btn-radius,12px)] px-5 py-2 text-[15px] font-semibold"
+                                    className="modal-attention-danger h-auto min-h-11 w-full whitespace-normal rounded-[var(--modal-btn-radius,12px)] px-5 py-2 text-[15px] font-semibold"
                                 />
                             ) : (
                                 <AlertDialogPrimitive.Action asChild>
@@ -236,7 +236,7 @@ export function ConfirmDialog({
                                         onClick={handleConfirm}
                                         disabled={!confirmationIsValid || pending}
                                         aria-busy={pending}
-                                        className="glow-pulse-primary h-auto whitespace-normal py-2"
+                                        className="modal-attention-primary h-auto whitespace-normal py-2"
                                     >
                                         {pending ? t('common.loading') : confirmLabel ?? t('common.confirm')}
                                     </Button>

@@ -9,13 +9,14 @@ import type { ExportableChapterOption } from './modals/DataTransferModal';
 import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSync';
 import type { SessionRemarkEntry } from '@/domain/evaluations/sessionActivityRemarks';
 import { homeworkMoments } from '@/domain/evaluations/homeworkCycle';
+import { editorModals } from './editorModalLoading';
 
-const DataTransferModal = lazy(() => import('./modals/DataTransferModal').then(module => ({ default: module.DataTransferModal })));
-const ManageLessonsModal = lazy(() => import('./modals/ManageLessonsModal').then(module => ({ default: module.ManageLessonsModal })));
-const GuideModal = lazy(() => import('@/features/guide/GuideModal').then(module => ({ default: module.GuideModal })));
-const AssignDateModal = lazy(() => import('./modals/AssignDateModal').then(module => ({ default: module.AssignDateModal })));
-const ContentModal = lazy(() => import('./modals/ContentModal').then(module => ({ default: module.ContentModal })));
-const ClassEvaluationsSheet = lazy(() => import('@/features/evaluations/ClassEvaluationsSheet').then(module => ({ default: module.ClassEvaluationsSheet })));
+const DataTransferModal = lazy(() => editorModals.dataTransfer().then(module => ({ default: module.DataTransferModal })));
+const ManageLessonsModal = lazy(() => editorModals.manageLessons().then(module => ({ default: module.ManageLessonsModal })));
+const GuideModal = lazy(() => editorModals.guide().then(module => ({ default: module.GuideModal })));
+const AssignDateModal = lazy(() => editorModals.assignDate().then(module => ({ default: module.AssignDateModal })));
+const ContentModal = lazy(() => editorModals.content().then(module => ({ default: module.ContentModal })));
+const ClassEvaluationsSheet = lazy(() => editorModals.evaluations().then(module => ({ default: module.ClassEvaluationsSheet })));
 
 interface EditorModalsProps {
   activeModal: string | null;
@@ -52,29 +53,20 @@ interface EditorModalsProps {
 }
 
 /**
- * Chargement d'une modale : un squelette à la FORME de la feuille (titre, corps,
- * pied d'actions) au lieu d'un texte d'attente. La place occupée est déjà celle
- * du contenu, donc aucun décalage de mise en page à l'arrivée (CLS = 0).
+ * Chargement d'une modale : le voile et la carte de la fenêtre à venir, à la même
+ * place (en bas sur téléphone, au centre ailleurs). Rien ne s'affiche si le
+ * module arrive vite (page-loading.css).
  */
 const ModalFallback = () => {
   const { t } = useLocale();
   return (
-    <div role="status" aria-live="polite" className="modal-loading-fallback dialog-overlay fixed inset-0 z-[100] flex items-center justify-center bg-foreground/25 p-4 backdrop-blur-[3px]">
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-border/80 bg-card/98 shadow-[0_18px_48px_rgba(0,0,0,0.35)]">
+    <div role="status" aria-live="polite" className="modal-loading-fallback">
+      <div className="modal-loading-card">
         <span className="sr-only">{t('common.loading')}</span>
-        <div className="flex items-center gap-3 px-5 py-4 sm:px-7">
-          <Skeleton className="h-10 w-10 rounded-xl" />
-          <Skeleton className="h-4 w-40 rounded-full" />
-        </div>
-        <div className="space-y-3 px-5 pb-5 sm:px-7 sm:pb-6">
-          <Skeleton className="h-10 w-full rounded-xl" />
-          <Skeleton className="h-24 w-full rounded-xl" />
-          <Skeleton className="h-4 w-2/3 rounded-full" />
-        </div>
-        <div className="flex justify-end gap-3 border-t border-border/50 px-5 py-4 sm:px-7">
-          <Skeleton className="h-10 w-24 rounded-xl" />
-          <Skeleton className="h-10 w-32 rounded-xl" />
-        </div>
+        <Skeleton className="h-5 w-40 rounded-full" />
+        <Skeleton className="h-11 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="ms-auto h-11 w-32 rounded-xl" />
       </div>
     </div>
   );
@@ -124,7 +116,7 @@ export const EditorModals: React.FC<EditorModalsProps> = ({
       return;
     }
     if (!lastTypeRef.current) return;
-    const timer = window.setTimeout(() => setLastType(null), 380);
+    const timer = window.setTimeout(() => setLastType(null), 260);
     return () => window.clearTimeout(timer);
   }, [activeModal]);
 
