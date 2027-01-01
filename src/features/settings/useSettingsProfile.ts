@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { dequal } from 'dequal';
 import type { AppConfig, Cycle } from '@/types';
-import { registerWorkspaceWriter } from '@/infrastructure/storage/accountWorkspace';
+import { flushOnExit } from '@/hooks/useAutosave';
 
 /** Explicit saving in the desktop dialog; automatic, flushed saving in the mobile page. */
 export function useSettingsProfile(config: AppConfig, onChange: (patch: Partial<AppConfig>) => void, autoSave = false) {
@@ -33,20 +33,7 @@ export function useSettingsProfile(config: AppConfig, onChange: (patch: Partial<
   }, [autoSave, draft, hasChanges, save]);
   // A quick tab switch, browser back or account change must not cancel a pending edit.
   // The config owner still enforces its account lease before persisting.
-  useEffect(() => {
-    if (!autoSave) return;
-    const flush = () => persist();
-    const unregister = registerWorkspaceWriter(() => { persist(); return true; });
-    const onHidden = () => { if (document.visibilityState === 'hidden') flush(); };
-    window.addEventListener('pagehide', flush);
-    document.addEventListener('visibilitychange', onHidden);
-    return () => {
-      unregister();
-      window.removeEventListener('pagehide', flush);
-      document.removeEventListener('visibilitychange', onHidden);
-      flush();
-    };
-  }, [autoSave, persist]);
+  useEffect(() => autoSave ? flushOnExit(() => { persist(); return true; }) : undefined, [autoSave, persist]);
 
   const toggleSubject = useCallback((subject: string) => {
     const selected = draftRef.current.selectedSubjects ?? current.current.config.selectedSubjects ?? [];

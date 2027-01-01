@@ -28,6 +28,7 @@ import { messages as manageLessons } from './manageLessons';
 import { messages as notifications } from './notifications';
 import { messages as print } from './print';
 import { messages as remark } from './remark';
+import { messages as saving } from './saving';
 import { messages as schedule } from './schedule';
 import { messages as selection } from './selection';
 import { messages as sessionAlert } from './sessionAlert';
@@ -68,6 +69,7 @@ export const frMessages: Record<string, string> = {
   ...notifications,
   ...print,
   ...remark,
+  ...saving,
   ...schedule,
   ...selection,
   ...sessionAlert,

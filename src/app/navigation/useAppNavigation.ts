@@ -2,9 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ClassInfo } from '../../types';
 import { latestClassOpening } from '../../infrastructure/storage/classOpening';
 import { nameClassCardTitle, runViewTransition } from '../../platform/viewTransition';
+import { askBeforeLosingInput } from '../../platform/unsavedInput';
 import { classRoute, DASHBOARD_HASH, DASHBOARD_ROUTE, HELP_HASH, readAppRoute, scrollKey, SETTINGS_HASH } from './appRoutes';
 
 const isOverlayView = (view: string) => view === 'settings' || view === 'help';
+const hashOf = ({ view, activeClass }: { view: string; activeClass: ClassInfo | null }): string =>
+  view === 'settings' ? SETTINGS_HASH : view === 'help' ? HELP_HASH : activeClass ? classRoute(activeClass.id) : DASHBOARD_HASH;
 
 /** Page and desktop overlay navigation share their history and scroll ownership. */
 export function useAppNavigation(updateClass: (id: string, patch: Partial<ClassInfo>) => boolean,
@@ -94,6 +97,13 @@ export function useAppNavigation(updateClass: (id: string, patch: Partial<ClassI
   useEffect(() => {
     if (!enabled) return;
     const restoreRoute = () => {
+      // Saisie en cours : la page ne change pas et la fenêtre pose sa question. L'adresse revient
+      // aussitôt ; le second évènement (hashchange) la trouve donc déjà en place et ne redemande rien.
+      const here = hashOf(route);
+      if (window.location.hash !== here && askBeforeLosingInput()) {
+        window.history.pushState({ route: route.view, classId: route.activeClass?.id }, '', here);
+        return;
+      }
       saveScroll();
       const next = readAppRoute();
       if (isOverlayView(next.view) && !isOverlayView(route.view)) setSettingsOrigin(route);

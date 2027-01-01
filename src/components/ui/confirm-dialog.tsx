@@ -22,6 +22,8 @@ interface ConfirmDialogProps {
     /** When provided, the user must type this exact text before confirming. */
     confirmationPhrase?: string;
     confirmationHint?: string;
+    /** Troisième issue, destructrice, quand confirmer signifie « garder ». */
+    discard?: { label: string; onDiscard: () => void };
 }
 
 export function ConfirmDialog({
@@ -35,6 +37,7 @@ export function ConfirmDialog({
     variant = 'destructive',
     confirmationPhrase,
     confirmationHint,
+    discard,
 }: ConfirmDialogProps) {
     const { t, isRtl, locale } = useLocale();
     const haptics = useModalHaptics();
@@ -243,6 +246,13 @@ export function ConfirmDialog({
                                 </AlertDialogPrimitive.Action>
                             )}
                         </div>
+                        {discard && (
+                            <Button type="button" variant="ghost" size="modal" disabled={pending}
+                                onClick={() => { haptics.onDelete(); onOpenChange(false); discard.onDiscard(); }}
+                                className="h-auto whitespace-normal py-2 text-destructive hover:text-destructive">
+                                {discard.label}
+                            </Button>
+                        )}
                     </div>
                 </AlertDialogPrimitive.Content>
             </AlertDialogPrimitive.Portal>

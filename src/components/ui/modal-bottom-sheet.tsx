@@ -1,18 +1,22 @@
 import * as React from 'react';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { Sheet } from 'react-modal-sheet';
+import { Sheet, type SheetRef } from 'react-modal-sheet';
 import { useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { acquireModalLayer } from '@/platform/modalStack';
+import { guardUnsavedInput } from '@/platform/unsavedInput';
 import { useModalHaptics } from '@/hooks/useModalHaptics';
+import { UnsavedInputDialog, type UnsavedInput } from './unsaved-input-dialog';
 
 export interface ModalBottomSheetProps {
   isOpen?: boolean;
-  onDismissRequest?: () => void;
-  onClose?: () => void;
+  /** Renvoyer `false` : la fenêtre refuse de se fermer et reste utilisable. */
+  onClose?: () => void | boolean;
+  /** Saisie en cours : clic dehors, Échap, croix et « retour » demandent avant de fermer. */
+  unsaved?: UnsavedInput;
   title?: React.ReactNode;
   description?: React.ReactNode;
   children?: React.ReactNode;
@@ -48,6 +52,12 @@ const widthClasses: Record<string, string> = {
 const SHEET_IN: NonNullable<React.ComponentProps<typeof Sheet>['tweenConfig']> = { duration: .26, ease: [.22, 1, .36, 1] };
 const SHEET_OUT: typeof SHEET_IN = { duration: .18, ease: [.4, 0, 1, 1] };
 
+/** `instead` remplace `onClose` pour cette sortie-là : quitter vers une autre page, par exemple. */
+type Dismiss = (instead?: () => void | boolean) => void;
+const ModalDismissContext = createContext<Dismiss>(() => {});
+/** Fermeture par un bouton placé DANS la fenêtre : même chemin, donc même garde, que la croix. */
+export const useModalDismiss = () => useContext(ModalDismissContext);
+
 const compactQuery = '(max-width: 1023px), ((pointer: coarse) and (max-width: 1180px))';
 
 /** Keep the presentation stable while editing: rotating a tablet must not remount a form. */
@@ -68,7 +78,7 @@ function useCompactPresentation(open: boolean) {
  * gestures, velocity, drag cancellation and transforms; our viewport service
  * supplies the visible area above the Android/iOS keyboard. */
 export function ModalBottomSheet({
-  isOpen, onDismissRequest, onClose, title, description, children, footer, bottomNavigation,
+  isOpen, onClose, unsaved, title, description, children, footer, bottomNavigation,
   maxWidth = 'md', className, headerClassName, bodyClassName, footerClassName,
   dragHandle = true, hideClose = false, closeDisabled = false,
   swipeToDismiss = true, swipeFromBody = false, blockDismiss = false, dir,
@@ -83,15 +93,29 @@ export function ModalBottomSheet({
   const contentRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const dismissedForOpen = useRef(false);
+  const leave = useRef<(() => void | boolean) | undefined>(undefined);
+  const sheetRef = useRef<SheetRef>(null);
+  const [asking, setAsking] = useState(false);
+  const dirty = open && Boolean(unsaved?.dirty);
   const [layer, setLayer] = useState(0);
   const direction = dir ?? (isRtl ? 'rtl' : 'ltr');
   const closeLabel = t('common.close');
-  const dismiss = useCallback(() => {
+  const close = useCallback(() => {
     if (!open || blockDismiss || dismissedForOpen.current) return;
     dismissedForOpen.current = true;
     closeHaptic();
-    (onDismissRequest ?? onClose)?.();
-  }, [blockDismiss, closeHaptic, onDismissRequest, onClose, open]);
+    if ((leave.current ?? onClose)?.() !== false) return;
+    // Refus : la feuille déjà glissée vers le bas revient en place.
+    dismissedForOpen.current = false;
+    sheetRef.current?.y.stop();
+    sheetRef.current?.y.set(0);
+  }, [blockDismiss, closeHaptic, onClose, open]);
+  const dismiss = useCallback<Dismiss>(instead => {
+    leave.current = instead;
+    if (dirty) setAsking(true); else close();
+  }, [close, dirty]);
+  useEffect(() => dirty ? guardUnsavedInput(() => { leave.current = undefined; setAsking(true); }) : undefined, [dirty]);
+  useEffect(() => { if (!open) setAsking(false); }, [open]);
   useEffect(() => { if (open) openHaptic(); }, [open, openHaptic]);
   useLayoutEffect(() => {
     if (!open) return;
@@ -142,7 +166,7 @@ export function ModalBottomSheet({
     </div>}
     {!title && !description && <Dialog.Title className="sr-only">{closeLabel}</Dialog.Title>}
   </>;
-  const close = !hideClose && <Dialog.Close aria-label={closeLabel} disabled={closeDisabled || blockDismiss}
+  const closeButton = !hideClose && <Dialog.Close aria-label={closeLabel} disabled={closeDisabled || blockDismiss}
     className="dialog-close absolute z-30 inline-flex items-center justify-center touch-manipulation">
     <X className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
   </Dialog.Close>;
@@ -151,7 +175,8 @@ export function ModalBottomSheet({
   const actions = footer && <div className={cn('modal-footer modal-pro-footer', footerClassName)}>{footer}</div>;
 
   return <Dialog.Root open={open} onOpenChange={next => { if (!next) dismiss(); }}>
-    {useSheet ? <Sheet isOpen={open} onClose={() => { if (!blockDismiss) dismiss(); }}
+    <ModalDismissContext.Provider value={dismiss}>
+    {useSheet ? <Sheet ref={sheetRef} isOpen={open} onClose={() => { if (!blockDismiss) dismiss(); }}
       onOpenEnd={() => {
         if (open && !contentRef.current?.contains(document.activeElement)) contentRef.current?.focus({ preventScroll: true });
       }}
@@ -159,7 +184,8 @@ export function ModalBottomSheet({
       disableDrag={!swipeToDismiss || blockDismiss} disableDismiss={blockDismiss}
       prefersReducedMotion={Boolean(reducedMotion)}
       tweenConfig={open ? SHEET_IN : SHEET_OUT}
-      dragCloseThreshold={.38} dragVelocityThreshold={650}
+      // Avec une saisie en cours, aucun glissement ne ferme : la feuille revient en place.
+      dragCloseThreshold={dirty ? 2 : .38} dragVelocityThreshold={dirty ? Infinity : 650}
       className="modal-sheet-viewport" style={{ zIndex: 100 + layer * 20, height: 'var(--app-viewport-height, 100dvh)', top: 'var(--app-viewport-offset-top, 0px)' }}>
       <Dialog.Overlay forceMount asChild>
         <Sheet.Backdrop className="modal-motion-overlay modal-sheet-overlay" onTap={() => { if (!blockDismiss) dismiss(); }} />
@@ -170,7 +196,7 @@ export function ModalBottomSheet({
             left: 0, width: 'calc(100% - 2 * var(--modal-sheet-gutter))', right: 0, marginInline: 'auto',
           } as React.CSSProperties}>
           <Sheet.Header className="modal-sheet-heading">{heading}</Sheet.Header>
-          {close}
+          {closeButton}
           {/* Sheet.Content lit le défilement au montage et force un second calcul de
               style de toute la page : réservé aux feuilles que l'on tire par le corps. */}
           {swipeFromBody ? <Sheet.Content scrollClassName={bodyClass}
@@ -183,9 +209,11 @@ export function ModalBottomSheet({
     </Sheet> : <Dialog.Portal>
       <Dialog.Overlay className="modal-motion-overlay fixed inset-0" style={{ zIndex: 100 + layer * 20 }} />
       <Dialog.Content {...dialogProps} {...surfaceProps} ref={contentRef} style={{ zIndex: 110 + layer * 20 }}>
-        {heading}{close}<div className={bodyClass}>{children}</div>{actions}
+        {heading}{closeButton}<div className={bodyClass}>{children}</div>{actions}
         {bottomNavigation && <div className="modal-bottom-navigation">{bottomNavigation}</div>}
       </Dialog.Content>
     </Dialog.Portal>}
+    {unsaved && <UnsavedInputDialog open={asking && open} onOpenChange={setAsking} input={unsaved} onClose={close} />}
+    </ModalDismissContext.Provider>
   </Dialog.Root>;
 }

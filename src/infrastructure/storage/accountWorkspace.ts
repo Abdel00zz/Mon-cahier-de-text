@@ -41,6 +41,7 @@ const EXACT_KEYS = new Set([
 const PREFIXES = [
   'classData_v1_', 'classDataConflict_v1_', 'classDataQuarantine_v1_', 'editJournal_v1_', 'printMeta_v1_',
   'archive_', 'assessmentSnooze_', 'latenessSnooze_', 'editor_actions_ignored_v1_',
+  'formDraft_v1_',
 ];
 export const isWorkspaceKey = (key: string): boolean => EXACT_KEYS.has(key) || PREFIXES.some(prefix => key.startsWith(prefix));
 const validOwner = isAccountId;
