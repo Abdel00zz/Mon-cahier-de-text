@@ -20,6 +20,9 @@ import { SUPPORTED_HTML_TAGS } from '@/lib/text/htmlTags';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { resolveDocumentDirection, textDirectionAttribute } from '@/lib/text/textDirection';
 import { useTextHistory } from '@/hooks/useTextHistory';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { formDraftKey } from '@/infrastructure/storage/formDrafts';
+import { ResumedInputNotice } from '@/components/ui/input-notices';
 import type { ContentDocument } from '@/types';
 import './contentDocument.css';
 
@@ -40,13 +43,16 @@ import './contentDocument.css';
 interface ContentDocumentModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Identité du document, pour retrouver son brouillon après une coupure. */
+  draftPlace: string;
   /** Titre de l'élément (« Devoir surveillé 2 ») : l'en-tête de la feuille, aperçu comme impression. */
   title: string;
   /** Classe : portée à l'autre bord de l'en-tête. */
   subtitle?: string;
   heading?: string;
   document?: ContentDocument;
-  onSave: (source: string) => void;
+  /** `false` : l'activité n'existe plus, rien n'a été écrit ; la feuille reste ouverte avec le texte. */
+  onSave: (source: string) => boolean;
 }
 
 /** Rappel de syntaxe : les jetons sont universels, seul l'entourage est traduit. */
@@ -65,7 +71,8 @@ const SYNTAX_SAMPLES: ReadonlyArray<readonly [string, string]> = [  ['# Devoir s
 
 export const ContentDocumentModal: React.FC<ContentDocumentModalProps> = ({
   isOpen,
-  onClose,
+  onClose: leave,
+  draftPlace,
   title: sheetTitle,
   subtitle: sheetClass,
   heading,
@@ -85,6 +92,9 @@ export const ContentDocumentModal: React.FC<ContentDocumentModalProps> = ({
   // Annuler / rétablir au clavier (Ctrl/Cmd + Z, Maj + Z, Y) : une pile interne, aucun bouton.
   const history = useTextHistory({ value: source, setValue: setSource, textareaRef });
   const resetHistory = history.reset;
+  const isDirty = source !== seededSourceRef.current;
+  const draft = useFormDraft({ open: isOpen, dirty: isDirty, value: source });
+  const onClose = () => { draft.finish(); leave(); };
 
   // Le document est rechargé à chaque ouverture : l'en-tête et le nom de la classe
   // sont transmis dans la langue du contenu et inscrits en tête de l'éditeur (« Source »)
@@ -99,10 +109,12 @@ export const ContentDocumentModal: React.FC<ContentDocumentModalProps> = ({
     const initialParts = parseDocumentSheet(initialSource, sheetTitle, sheetClass, { seeded: true });
     prevBodyDirRef.current = initialParts.body.trim() ? detectDocumentContentDirection(initialParts.body) : undefined;
     resetHistory(initialSource);
-    setSource(initialSource);
-    setTab(saved?.source.trim() ? 'preview' : 'source');
+    const interrupted = draft.take(formDraftKey('document', draftPlace, { content: saved?.source ?? '' }));
+    setSource(interrupted ?? initialSource);
+    setTab(saved?.source.trim() && interrupted === null ? 'preview' : 'source');
     setShowHelp(false);
     setConflictOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une initialisation par ouverture.
   }, [isOpen, saved, sheetTitle, sheetClass, resetHistory]);
 
   const sheet = useMemo(
@@ -150,7 +162,7 @@ export const ContentDocumentModal: React.FC<ContentDocumentModalProps> = ({
     try {
       const isUntouchedEmptyTemplate = !saved?.source?.trim() && !sheet.body.trim() && source.trim() === seededSourceRef.current.trim();
       const valueToSave = !source.trim() || isUntouchedEmptyTemplate ? '' : harmonizeDocumentSheetSource(source);
-      onSave(valueToSave);
+      if (!onSave(valueToSave)) { toast.error(t('saving.failedBody')); return; }
       toast.success(valueToSave ? t('evaluations.doc.saved') : t('evaluations.doc.cleared'));
       onClose();
     } catch {
@@ -170,6 +182,7 @@ export const ContentDocumentModal: React.FC<ContentDocumentModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      unsaved={{ dirty: isDirty, save: isTooLong ? undefined : handleSave }}
       maxWidth="3xl"
       className="document-modal-frame evaluation-modal content-document-modal"
       bodyClassName="content-document-body"
@@ -192,6 +205,7 @@ export const ContentDocumentModal: React.FC<ContentDocumentModalProps> = ({
         <ConfirmDialog open={conflictOpen} onOpenChange={setConflictOpen} variant="default"
           title={t('evaluations.doc.concurrentTitle')} description={t('evaluations.doc.concurrentBody')}
           confirmLabel={t('evaluations.doc.keepDraft')} onConfirm={commit} />
+        {draft.resumed && <ResumedInputNotice onStartOver={() => setSource(seededSourceRef.current)} />}
         {/* Deux onglets plutôt que deux colonnes : sur téléphone, la feuille est
             haute et étroite — on commence par l'aperçu, puis on bascule sur la rédaction. */}
         <TabsList variant="segmented" aria-label={heading ?? t('documentPreview.heading')}

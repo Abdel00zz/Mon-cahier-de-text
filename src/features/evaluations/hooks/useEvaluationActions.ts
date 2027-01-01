@@ -5,6 +5,16 @@ import { schoolYearLabelFromDate } from '@/domain/calendar/calendar';
 import { withHomeworkSchedule, type HomeworkIdentity, type HomeworkSchedulePatch } from '@/domain/evaluations/homeworkCycle';
 import { homeworkCorrectionDocumentId } from '@/domain/evaluations/homeworkIds';
 
+type Participants = NonNullable<AppConfig['assessmentParticipants']>[string][string];
+type Absences = NonNullable<AppConfig['assessmentAbsences']>[string][string];
+
+/*
+ * Un suivi effacé reste écrit, vide et horodaté. Le supprimer laisserait la fusion
+ * avec le cloud (`latestRecord`) ramener l'ancienne version au prochain passage.
+ */
+const emptied = () => ({ names: [] as string[], updatedAt: new Date().toISOString() });
+const restamped = <T extends { updatedAt: string }>(record: T): T => ({ ...record, updatedAt: new Date().toISOString() });
+
 /** Every write is scoped to the active class and uses the normal config/sync bus. */
 export function useEvaluationActions(classId: string, config: AppConfig, onChange: (patch: Partial<AppConfig>) => void) {
     const events = config.pedagogicalEvents?.[classId] ?? [];
@@ -22,7 +32,13 @@ export function useEvaluationActions(classId: string, config: AppConfig, onChang
         },
         addEvent: (event: PedagogicalEvent) => { if (!events.some(item => item.id === event.id)) saveEvents([...events, event]); },
         deleteEvent: (id: string) => saveEvents(events.filter(event => event.id !== id)),
-        saveEventDocument: (id: string, source: string) => saveEvents(events.map(event => event.id === id ? { ...event, document: source.trim() ? { source: source.trim(), updatedAt: new Date().toISOString() } : { source: '', updatedAt: new Date().toISOString() } } : event)),
+        /** Renvoie `false` quand l'activité n'existe plus : rien n'a été écrit. */
+        saveEventDocument(id: string, source: string): boolean {
+            if (!events.some(event => event.id === id)) return false;
+            const document = { source: source.trim(), updatedAt: new Date().toISOString() };
+            saveEvents(events.map(event => event.id === id ? { ...event, document } : event));
+            return true;
+        },
         saveAssessmentDocument(id: string, source: string, legacyId?: string) {
             const documents = { ...config.assessmentDocuments?.[classId] };
             const updatedAt = new Date().toISOString();
@@ -34,12 +50,14 @@ export function useEvaluationActions(classId: string, config: AppConfig, onChang
          * Élèves consignés sur une activité. `conditions` (cahiers) et `review` (niveau, note) valent
          * « non suivi » quand ils sont absents : ce qui existait déjà est alors conservé pour les
          * élèves restants, jamais effacé par un simple changement de réglage de la direction.
+         * Renvoie `false` quand l'activité n'existe plus : rien n'a été écrit.
          */
         saveEventStudents(id: string, names: string[], conditions?: Record<string, NotebookCondition>,
-            review?: { oralOutcomes?: Record<string, OralOutcome>; oralGrades?: Record<string, string> }) {
+            review?: { oralOutcomes?: Record<string, OralOutcome>; oralGrades?: Record<string, string> }): boolean {
+            if (!events.some(event => event.id === id)) return false;
             saveEvents(events.map(event => {
                 if (event.id !== id) return event;
-                if (!names.length) return { ...event, students: undefined };
+                if (!names.length) return { ...event, students: emptied() };
                 const kept = <T,>(source?: Record<string, T>) => source
                     ? pickBy(source, (_val, name) => names.includes(name)) as Record<string, T>
                     : undefined;
@@ -51,13 +69,20 @@ export function useEvaluationActions(classId: string, config: AppConfig, onChang
                     ...(outcomes && Object.keys(outcomes).length ? { oralOutcomes: outcomes } : {}),
                     ...(grades && Object.keys(grades).length ? { oralGrades: grades } : {}) } };
             }));
+            return true;
+        },
+        /** « Annuler mes changements » : l'enregistrement d'ouverture revient tel quel, horodaté d'aujourd'hui. */
+        restoreEventStudents(id: string, record: PedagogicalEvent['students']): boolean {
+            if (!events.some(event => event.id === id)) return false;
+            saveEvents(events.map(event => event.id === id ? { ...event, students: record ? restamped(record) : emptied() } : event));
+            return true;
         },
         saveOral(id: string, names: string[], oralOutcomes: Record<string, OralOutcome>, oralGrades?: Record<string, string>, legacyId?: string) {
             const records = { ...config.assessmentParticipants?.[classId] };
             const existing = records[id] ?? (legacyId ? records[legacyId] : undefined);
             if (legacyId && legacyId !== id) delete records[legacyId];
             // Même règle que la remise d'un devoir : une liste vidée efface le suivi.
-            if (!names.length) delete records[id];
+            if (!names.length) records[id] = { ...emptied(), oralOutcomes: {} };
             else records[id] = { names, oralOutcomes, ...(oralGrades && Object.keys(oralGrades).length ? { oralGrades } : {}), ...(existing?.homeworkOutcomes ? { homeworkOutcomes: existing.homeworkOutcomes } : {}), updatedAt: new Date().toISOString() };
             onChange({ assessmentParticipants: { ...config.assessmentParticipants, [classId]: records } });
         },
@@ -66,11 +91,15 @@ export function useEvaluationActions(classId: string, config: AppConfig, onChang
             const records = { ...config.assessmentParticipants?.[classId] };
             const existing = records[id] ?? (legacyId ? records[legacyId] : undefined);
             if (legacyId && legacyId !== id) delete records[legacyId];
-            if (!names.length) delete records[id];
+            if (!names.length) records[id] = { ...emptied(), homeworkOutcomes: {} };
             else {
                 records[id] = { names, ...(existing?.oralOutcomes ? { oralOutcomes: existing.oralOutcomes } : {}), homeworkOutcomes, updatedAt: new Date().toISOString() };
             }
             onChange({ assessmentParticipants: { ...config.assessmentParticipants, [classId]: records } });
+        },
+        restoreParticipants(id: string, record: Participants | undefined) {
+            onChange({ assessmentParticipants: { ...config.assessmentParticipants, [classId]: { ...config.assessmentParticipants?.[classId],
+                [id]: record ? restamped(record) : { ...emptied(), oralOutcomes: {} } } } });
         },
         /** Date limite de rendu et/ou date de correction d'un devoir maison (chaîne vide = effacer). */
         setHomeworkSchedule(homework: HomeworkIdentity, givenDateISO: string, patch: HomeworkSchedulePatch) {
@@ -108,6 +137,11 @@ export function useEvaluationActions(classId: string, config: AppConfig, onChang
             records[id] = { names, updatedAt: new Date().toISOString() };
             if (legacyId && legacyId !== id) delete records[legacyId];
             onChange({ assessmentAbsences: { ...config.assessmentAbsences, [classId]: records } });
+        },
+        /** Sans relevé à l'ouverture, `cleared` dit « rien n'est constaté », jamais « aucun absent ». */
+        restoreAbsences(id: string, record: Absences | undefined) {
+            onChange({ assessmentAbsences: { ...config.assessmentAbsences, [classId]: { ...config.assessmentAbsences?.[classId],
+                [id]: record ? restamped(record) : { ...emptied(), cleared: true } } } });
         },
         saveAssessment(manual: ManualAssessment, editingId?: string) {
             const current = config.manualAssessments?.[classId] ?? [];

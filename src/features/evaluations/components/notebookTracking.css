@@ -96,6 +96,27 @@ html[lang='ar'] :is(.action-link, .notebook-text-action) {
     text-underline-offset: 2px;
 }
 
+/* État de l'enregistrement continu : neutre, et ambré seulement quand il a échoué. */
+.autosave-notice {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 44px;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+.autosave-notice svg { flex-shrink: 0; }
+.autosave-notice[data-status='saved'] svg { color: var(--tone-success, #3f7d5c); }
+.autosave-notice[data-status='error'] { color: #9a5b13; font-weight: 600; }
+.dark .autosave-notice[data-status='error'] { color: #e3b070; }
+.autosave-notice button {
+    min-height: 44px;
+    padding: 0 8px;
+    font-weight: 600;
+    color: var(--btn-save-bg);
+}
+
 /* Responsive & Breakpoints */
 @media (min-width: 640px) {
     .notebook-tracker__scroll {

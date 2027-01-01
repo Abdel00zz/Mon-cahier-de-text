@@ -1,22 +1,28 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
-import { X, Check, Copy, RotateCcw } from 'lucide-react';
+import { X, Check, Copy, RotateCcw, Undo2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { AnimatedTrashButton } from '@/components/ui/AnimatedTrashButton';
+import { useModalDismiss } from '@/components/ui/modal-bottom-sheet';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { numberFormat } from '@/lib/formatters';
-import type { ClassRoster, HomeworkOutcome, NotebookCondition, OralOutcome } from '@/types';
+import type { ClassRoster, HomeworkOutcome, NotebookCondition } from '@/types';
 import type { NotebookControlInsight } from '@/domain/evaluations/notebookControlIntelligence';
 import { retainNotebookConditions, notebookConditionReport } from '@/domain/evaluations/notebookConditions';
 import { countHomeworkOutcomes, retainHomeworkOutcomes } from '@/domain/evaluations/homeworkSubmissions';
-import { namesWithRoster, normalizeStudentNames, studentSearchKey, retainOralOutcomes, retainOralGrades } from '@/domain/evaluations/studentRoster';
+import { namesWithRoster, normalizeStudentNames, studentSearchKey, retainOralGrades } from '@/domain/evaluations/studentRoster';
+import { retainReview, useStudentReview, type ReviewCondition, type StudentReviewDraft, type StudentReviewRecord, type StudentReviewSession, type StudentReviewState } from '../hooks/useStudentReview';
+import { AutosaveNotice } from './AutosaveNotice';
 import { StudentReviewList, NOTEBOOK_REVIEW_CHOICES, ORAL_REVIEW_CHOICES, HOMEWORK_REVIEW_CHOICES } from './NotebookConditionList';
 import './notebookTrackingBase.css';
 import './notebookTrackingCore.css';
 import './notebookTracking.css';
 import './oralTracking.css';
 
-/** Session selections and observations use the shared roster; names are edited in class settings. */
+/**
+ * Session selections and observations use the shared roster; names are edited in class settings.
+ * Chaque geste est enregistré : fermer la fenêtre, de n'importe quelle façon, ne perd rien.
+ */
 
 type StudentNamesVariant = 'absent' | 'checked';
 
@@ -61,90 +67,70 @@ const VARIANT_COPY: Record<StudentNamesVariant, VariantCopy> = {
 };
 
 interface StudentNamesEditorProps {
-  initialNames: string[];
-  updatedAt?: string;
-  onCancel: () => void;
-  onSave: (names: string[], conditions?: Record<string, NotebookCondition>, oralOutcomes?: Record<string, OralOutcome>, homeworkOutcomes?: Record<string, HomeworkOutcome>, oralGrades?: Record<string, string>) => void;
+  /** L'enregistrement au moment de l'ouverture ; relu une seule fois. */
+  record?: StudentReviewRecord;
+  onSave: (draft: StudentReviewDraft) => boolean | void;
+  /** « Annuler mes changements » : rendre l'enregistrement d'ouverture. */
+  onRestore: (record: StudentReviewRecord | undefined) => boolean | void;
+  session?: StudentReviewSession;
   trackNotebookCondition?: boolean;
-  initialNotebookConditions?: Record<string, NotebookCondition>;
   reportContext?: string;
   roster?: ClassRoster;
   onManageStudents: () => void;
   trackOral?: boolean;
-  initialOralOutcomes?: Record<string, OralOutcome>;
-  /** Note /20 par élève, saisie depuis la modale élèves (oral, colle). */
-  initialOralGrades?: Record<string, string>;
   /** Titre du rapport copié (« Suivi de la colle », « Suivi de l'oral »…). */
   reportTitle?: string;
   /** Saisie de la note /20 sous chaque élève (suivi par niveaux). Désactivée : les notes déjà saisies sont conservées. */
   trackGrades?: boolean;
   /** Remise d'un devoir : rendu ou non rendu, un état par élève. */
   trackHomework?: boolean;
-  initialHomeworkOutcomes?: Record<string, HomeworkOutcome>;
   /** Habillage : absents d'un devoir, ou élèves consignés sur une activité. */
   variant?: StudentNamesVariant;
   notebookInsights?: Record<string, NotebookControlInsight>;
 }
 
 export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
-  initialNames,
-  onCancel,
+  record,
   onSave,
+  onRestore,
+  session,
   variant = 'absent',
   trackNotebookCondition = false,
-  initialNotebookConditions,
   reportContext,
   roster,
   onManageStudents,
-  initialOralGrades,
   reportTitle,
   trackGrades = true,
   trackOral = false,
-  initialOralOutcomes,
   trackHomework = false,
-  initialHomeworkOutcomes,
   notebookInsights,
 }) => {
   const { t, locale } = useLocale();
+  const done = useModalDismiss();
   const copy = VARIANT_COPY[variant];
   const trackReview = trackNotebookCondition || trackOral || trackHomework;
-  type ReviewCondition = NotebookCondition | OralOutcome | HomeworkOutcome;
-  const retainConditions = (next: string[], values: Record<string, ReviewCondition>) => trackOral
-    ? retainOralOutcomes(next, values as Record<string, OralOutcome>)
-    : trackHomework
-      ? retainHomeworkOutcomes(next, values as Record<string, HomeworkOutcome>)
-      : retainNotebookConditions(next, values as Record<string, NotebookCondition>);
-  const [names, setNames] = useState<string[]>(() => variant === 'checked' ? namesWithRoster(initialNames, roster) : normalizeStudentNames(initialNames));
-  const receivedRoster = useRef(new Set(roster?.names.map(name => name.toLowerCase()) ?? []));
-  useEffect(() => {
-    const added = roster?.names.filter(name => !receivedRoster.current.has(name.toLowerCase())) ?? [];
-    receivedRoster.current = new Set(roster?.names.map(name => name.toLowerCase()) ?? []);
-    // A publication received while editing adds newcomers without replacing the draft or its observations.
-    if (variant === 'checked' && roster && added.length) {
-      setNames(current => namesWithRoster(current, { ...roster, names: added }));
-    }
-  }, [roster, variant]);
+  const mode = trackOral ? 'oral' : trackHomework ? 'homework' : 'notebook';
+  const review = useStudentReview({ mode, tracked: trackReview, prefill: variant === 'checked', record, roster, onSave, onRestore, session });
+  const { names, conditions, grades, update } = review;
   const [query, setQuery] = useState('');
-  const [conditions, setConditions] = useState<Record<string, ReviewCondition>>(() => trackOral
-    ? retainOralOutcomes(initialNames, initialOralOutcomes)
-    : trackHomework ? retainHomeworkOutcomes(initialNames, initialHomeworkOutcomes)
-    : retainNotebookConditions(initialNames, initialNotebookConditions));
-  const [grades, setGrades] = useState<Record<string, string>>(() => trackOral
-    ? retainOralGrades(initialNames, initialOralGrades) : {});
-  const [removed, setRemoved] = useState<{ names: string[]; conditions: Record<string, ReviewCondition>; grades: Record<string, string> } | null>(null);
+  const [removed, setRemoved] = useState<StudentReviewState | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const manageStudents = <button type="button" onClick={onManageStudents}
+  const manageStudents = <button type="button" onClick={() => { review.flush(); onManageStudents(); }}
     className="min-h-11 rounded-lg px-3 text-start text-sm font-medium text-primary hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
     {t('classRoster.manage')}
+  </button>;
+  const notice = <AutosaveNotice status={review.status} onRetry={review.flush} />;
+  const revert = review.changed && <button type="button" className="action-link neutral notebook-text-action"
+    onClick={() => { setRemoved(null); review.revert(); }}>
+    <Undo2 size={14} aria-hidden="true" />
+    <span>{t('saving.revert')}</span>
   </button>;
 
   const removeName = (name: string) => {
     if (trackReview) setRemoved({ names, conditions, grades });
     const next = names.filter(value => value !== name);
-    setNames(next);
-    setConditions(previous => retainConditions(next, previous));
-    setGrades(previous => retainOralGrades(next, previous));
+    update({ names: next, conditions: retainReview(mode, next, conditions), grades: retainOralGrades(next, grades) });
   };
 
   const handleCopy = async () => {
@@ -171,28 +157,29 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
 
   const restoreRemoved = () => {
     if (!removed) return;
-    const restoredConditions = retainConditions(removed.names.filter(name => !names.includes(name)), removed.conditions);
-    const restoredNames = normalizeStudentNames([...names, ...removed.names]);
-    setNames(restoredNames);
-    setConditions({ ...conditions, ...restoredConditions });
-    setGrades({ ...retainOralGrades(removed.names.filter(name => !names.includes(name)), removed.grades), ...grades });
+    // L'ordre d'origine revient ; ce qui a été saisi depuis l'emporte sur l'état retiré.
+    update({
+      names: normalizeStudentNames([...removed.names, ...names]),
+      conditions: { ...retainReview(mode, removed.names, removed.conditions), ...conditions },
+      grades: { ...retainOralGrades(removed.names, removed.grades), ...grades },
+    });
     setRemoved(null);
   };
 
   if (trackReview) {
-    const reviewed = Object.keys(retainConditions(names, conditions)).length;
+    const reviewed = Object.keys(retainReview(mode, names, conditions)).length;
     const homeworkSummary = countHomeworkOutcomes(names, retainHomeworkOutcomes(names, conditions as Record<string, HomeworkOutcome>));
-    return <StudentReviewList<ReviewCondition> names={names} conditions={conditions} onChange={setConditions} onRemove={removeName}
-      mode={trackOral ? 'oral' : trackHomework ? 'homework' : 'notebook'}
+    return <StudentReviewList<ReviewCondition> names={names} conditions={conditions} onChange={next => update({ conditions: next })} onRemove={removeName}
+      mode={mode}
       choices={trackOral ? ORAL_REVIEW_CHOICES : trackHomework ? HOMEWORK_REVIEW_CHOICES : NOTEBOOK_REVIEW_CHOICES}
       grades={trackOral && trackGrades ? grades : undefined}
-      onGradesChange={trackOral && trackGrades ? setGrades : undefined}
+      onGradesChange={trackOral && trackGrades ? next => update({ grades: next }) : undefined}
       addField={manageStudents}
       historyInsights={notebookInsights}
       entry={<>
         {notebookInsights && Object.keys(notebookInsights).length > 0 && <div className="notebook-intelligence-hint" role="status">{t('evaluations.notebook.historyHint')}</div>}
         {roster && <p className="student-roster-source">{t('evaluations.students.rosterSource', { count: numberFormat(locale).format(roster.names.length) })}</p>}
-        {roster?.names.some(name => !names.includes(name)) && <div className="notebook-filter-info"><button type="button" onClick={() => { setNames(namesWithRoster(names, roster)); setRemoved(null); }}>{t('evaluations.students.restoreRoster')}</button></div>}
+        {roster?.names.some(name => !names.includes(name)) && <div className="notebook-filter-info"><button type="button" onClick={() => { update({ names: namesWithRoster(names, roster) }); setRemoved(null); }}>{t('evaluations.students.restoreRoster')}</button></div>}
         {/* Le professeur constate les exceptions : « tout rendu » en un geste, puis on décoche. */}
         {trackHomework && names.length > 0 && (
           <div className="status-summary-bar notebook-filter-info">
@@ -213,7 +200,7 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
             <button
               type="button"
               className="btn-mark-all"
-              onClick={() => setConditions(current => ({ ...current, ...Object.fromEntries(names.map(name => [name, 'given' as HomeworkOutcome])) }))}
+              onClick={() => update({ conditions: Object.fromEntries(names.map(name => [name, 'given' as HomeworkOutcome])) })}
             >
               {t('evaluations.homework.allGiven')}
             </button>
@@ -225,7 +212,7 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
           <span>{t('evaluations.notebook.removed')}</span>
           <button type="button" onClick={restoreRemoved}>{t('toolbar.undo')}</button>
         </div>}
-        <div className="notebook-footer modal-footer">
+        <div className="notebook-footer">
           <details className="notebook-footer__auxiliary">
           <summary>{t('selection.moreActions')}</summary>
           <div className="notebook-footer__tools footer-actions-left">
@@ -233,7 +220,7 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
               label={t(copy.clear)}
               variant="ghost"
               size="sm"
-              onClick={() => { setRemoved({ names, conditions, grades }); setNames([]); setConditions({}); setGrades({}); }}
+              onClick={() => { setRemoved({ names, conditions, grades }); update({ names: [], conditions: {}, grades: {} }); }}
               disabled={!names.length}
               aria-label={t(copy.clear)}
               title={t(copy.clear)}
@@ -243,20 +230,16 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
               {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
               <span>{copied ? t(copy.copied) : t('evaluations.notebook.copyReport')}</span>
             </button>
-            <button type="button" onClick={() => setConditions({})} disabled={!reviewed} className="action-link neutral notebook-text-action">
+            <button type="button" onClick={() => update({ conditions: {} })} disabled={!reviewed} className="action-link neutral notebook-text-action">
               <RotateCcw size={14} aria-hidden="true" />
               <span>{t('evaluations.notebook.reset')}</span>
             </button>
           </div>
           </details>
+          {notice}
           <div className="notebook-footer__commit footer-actions-right">
-            <button type="button" className="btn-cancel notebook-text-action notebook-footer__cancel" onClick={onCancel}>{t('common.cancel')}</button>
-            <button type="button" className="btn-save notebook-primary" onClick={() => { const next = names; onSave(next,
-              trackOral || trackHomework ? undefined : retainNotebookConditions(next, conditions as Record<string, NotebookCondition>),
-              trackOral ? retainOralOutcomes(next, conditions as Record<string, OralOutcome>) : undefined,
-              trackHomework ? retainHomeworkOutcomes(next, conditions as Record<string, HomeworkOutcome>) : undefined,
-              trackOral ? retainOralGrades(next, grades) : undefined);
-            }}>{t('common.save')}</button>
+            {revert}
+            <button type="button" className="btn-save notebook-primary" onClick={() => done()}>{t('saving.done')}</button>
           </div>
         </div>
       </>}/>;
@@ -288,7 +271,7 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
                   label={t(copy.clear)}
                   variant="ghost"
                   size="sm"
-                  onClick={() => { setNames([]); setConditions({}); }}
+                  onClick={() => update({ names: [] })}
                   className="action-link danger"
                   title={t(copy.clear)}
                 />
@@ -326,7 +309,7 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
             {roster.names.filter(name => studentSearchKey(name).includes(studentSearchKey(query))).map(name => <label key={name}
               className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 text-sm hover:bg-muted">
               <input type="checkbox" checked={names.includes(name)} onChange={event => {
-                if (event.target.checked) setNames(current => namesWithRoster(current, { ...roster, names: [name] }));
+                if (event.target.checked) update({ names: namesWithRoster(names, { ...roster, names: [name] }) });
                 else removeName(name);
               }} className="h-4 w-4 accent-primary" />
               <bdi className="min-w-0 break-words">{name}</bdi>
@@ -335,23 +318,17 @@ export const StudentNamesEditor: React.FC<StudentNamesEditorProps> = ({
         </div> : <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">{t('classRoster.empty')}</p>}
 
         <div className="modal-footer pt-3 border-t border-[var(--border-subtle)] flex items-center justify-end gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              onSave(names);
-            }}
-            className="btn-save truncate"
-          >
-            {names.length === 0
-              ? variant === 'absent'
-                ? (locale === 'ar' ? 'حفظ (لا يوجد غياب)' : locale === 'fr' ? 'Enregistrer (aucun absent)' : 'Save (0 absentees)')
-                : t('common.save')
-              : locale === 'ar'
-                ? (names.length === 1 ? 'حفظ اسم واحد' : names.length === 2 ? 'حفظ اسمين' : names.length <= 10 ? `حفظ ${numberFormat(locale).format(names.length)} أسماء` : `حفظ ${numberFormat(locale).format(names.length)} اسماً`)
-                : locale === 'fr'
-                  ? (names.length === 1 ? 'Enregistrer 1 nom' : `Enregistrer ${names.length} noms`)
-                  : (names.length === 1 ? 'Save 1 name' : `Save ${names.length} names`)}
-          </button>
+          {notice}
+          <div className="footer-actions-right">
+            {revert}
+            {/* « Personne » et « tout le monde » sont des constats : ils se valident, ils ne se devinent pas. */}
+            {!review.confirmed && (variant === 'absent' || names.length > 0) && (
+              <button type="button" className="btn-cancel" onClick={() => review.commit({ names, conditions, grades }, true)}>
+                {variant === 'absent' ? t('saving.absentNone') : t('saving.confirmList', { count: numberFormat(locale).format(names.length) })}
+              </button>
+            )}
+            <button type="button" className="btn-save" onClick={() => done()}>{t('saving.done')}</button>
+          </div>
         </div>
       </div>
     </div>

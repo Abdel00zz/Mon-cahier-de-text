@@ -87,8 +87,8 @@ test('un seul éditeur d’élèves pour les absents et les cahiers contrôlés'
   const html = renderToStaticMarkup(React.createElement(LocaleProvider, {
     locale: 'fr',
     children: React.createElement(StudentNamesEditor, { onManageStudents: () => {},
-      initialNames: ['Amine R.', 'Salma B.'],
-      onCancel: () => undefined,
+      record: { names: ['Amine R.', 'Salma B.'], updatedAt: '2026-10-01T08:00:00.000Z' },
+      onRestore: () => undefined,
       onSave: () => undefined,
       variant: 'checked',
     }),
@@ -109,8 +109,8 @@ test('documents et élèves sont branchés au devoir comme à l’activité', ()
   assert.match(view, /assessmentDocuments/, 'les documents de devoirs sont rangés par classe et par devoir');
   // L'activité : le document et les élèves vivent DANS l'événement.
   const actions = readFileSync('src/features/evaluations/hooks/useEvaluationActions.ts', 'utf8');
-  assert.match(actions, /document: source\.trim\(\)/, 'document d’activité enregistré');
-  assert.match(actions, /if \(!names\.length\) return \{ \.\.\.event, students: undefined \}/, 'liste vidée = rien conservé');
+  assert.match(actions, /const document = \{ source: source\.trim\(\), updatedAt/, 'document d’activité enregistré');
+  assert.match(actions, /if \(!names\.length\) return \{ \.\.\.event, students: emptied\(\) \}/, 'liste vidée = trace horodatée, le cloud ne ramène pas l’ancienne');
   assert.match(actions, /students: \{ names, updatedAt/, 'élèves consignés enregistrés');
   assert.match(view, /setDocumentFor\(\{ kind: 'assessment', link \}\)/, 'bouton « Contenu » sur un devoir');
   assert.match(view, /onOpenDocument=\{\(event\) => setDocumentFor\(\{ kind: 'event', event \}\)\}/, 'bouton « Contenu » sur une activité');

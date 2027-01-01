@@ -198,7 +198,7 @@ export const DevoirsView: React.FC<DevoirsViewProps> = ({
       ?? (a.legacyId ? effectiveConfig.assessmentAbsences?.[selectedClass!.id]?.[a.legacyId] : undefined)
     );
     const absents = absenceRecord?.names ?? [];
-    const hasVerifiedZeroAbsences = Boolean(absenceRecord) && absents.length === 0;
+    const hasVerifiedZeroAbsences = Boolean(absenceRecord) && !absenceRecord?.cleared && absents.length === 0;
     // Remise du devoir maison : ce que l'enseignant a constaté, élève par élève.
     const submissions = a.type === 'maison'
       ? effectiveConfig.assessmentParticipants?.[selectedClass!.id]?.[a.id]
@@ -253,7 +253,7 @@ export const DevoirsView: React.FC<DevoirsViewProps> = ({
     const correctionName = `${t('manageLessons.type.correction_devoir_maison')} ${number.format(a.num)}`;
     // Une correction déjà saisie reste visible même si la direction ne la transmet plus : rien n'est caché.
     const showCorrection = a.type === 'maison'
-      && (kindPolicy.correction || kindPolicy.students || !!correctionDateISO || correctionIndicator === 'attached' || !!submissions);
+      && (kindPolicy.correction || kindPolicy.students || !!correctionDateISO || correctionIndicator === 'attached' || !!submissions?.names.length);
 
     const assignedRow = (
       <div

@@ -2,7 +2,6 @@ import { CreateClassModal } from '@/features/dashboard/modals/CreateClassModal';
 import { useClassManager } from '@/hooks/useClassManager';
 import { classRosterPatch, historicalStudentNames } from '@/domain/evaluations/classRosterSync';
 import React, { useMemo, useState } from 'react';
-import { toast } from 'sonner';
 import type { AppLocale } from '@/types';
 import { REMARK_EVENT_TYPE } from '@/domain/evaluations/notebookCheckRemarks';
 import { resolveKindPolicy } from '@/domain/evaluations/evaluationPolicy';
@@ -72,6 +71,11 @@ export const DevoirsModals: React.FC<DevoirsModalsProps> = ({
         ?? (absencesFor.planned.legacyId ? config.assessmentAbsences?.[selectedClass.id]?.[absencesFor.planned.legacyId] : undefined)
       : undefined;
 
+  const oralRecord = oralFor
+    ? config.assessmentParticipants?.[classInfo.id]?.[oralFor.planned.id]
+      ?? (oralFor.planned.legacyId ? config.assessmentParticipants?.[classInfo.id]?.[oralFor.planned.legacyId] : undefined)
+    : undefined;
+
   const submissionsRecord = submissionsFor
     ? config.assessmentParticipants?.[classInfo.id]?.[submissionsFor.planned.id]
       ?? (submissionsFor.planned.legacyId ? config.assessmentParticipants?.[classInfo.id]?.[submissionsFor.planned.legacyId] : undefined)
@@ -108,6 +112,8 @@ export const DevoirsModals: React.FC<DevoirsModalsProps> = ({
   const docLocale: AppLocale = documentDir === 'ltr' ? 'fr' : documentDir === 'rtl' ? 'ar' : locale;
   const docNumber = numberFormat(docLocale);
 
+  const documentKey = documentFor?.kind === 'event' ? documentFor.event.id
+    : documentFor ? `${documentFor.link.planned.id}${documentFor.part ?? ''}` : 'closed';
   const documentTitle = documentFor === null
     ? ''
     : documentFor.kind === 'event'
@@ -120,6 +126,18 @@ export const DevoirsModals: React.FC<DevoirsModalsProps> = ({
     ? formatLocalizedClassDisplayName(selectedClass.name, docLocale)
     : undefined;
 
+  // Calculé à l'ouverture : l'historique ne change pas quand on note l'élève suivant, et ses fiches ne se refont pas.
+  const notebookInsights = useMemo(() => notebookCheck && studentsFor
+    ? buildNotebookControlInsights(config.pedagogicalEvents?.[classInfo.id], studentsFor.date, studentsFor.id) : undefined,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [studentsFor, notebookCheck, classInfo.id]);
+
+  const activityTitle = studentsFor ? localizedActivityTitle(studentsFor.title, studentsFor.type, locale) : '';
+  const savedOn = (activity: string) => (count: number) => count === 0 ? t('evaluations.students.cleared')
+    : t(count === 1 ? 'evaluations.students.savedOne' : 'evaluations.students.savedMany', { count: number.format(count), activity });
+  const savedAbsences = (count: number) => count === 0 ? t('saving.absentNone')
+    : t(count === 1 ? 'evaluations.absentOne' : 'evaluations.absentMany', { count: number.format(count) });
+
   /* « Classe · Devoir 2 » : chaque fragment isolé, l'arabe et le latin ne se réordonnent pas entre eux. */
   const contextOf = (...parts: string[]) => parts.filter(Boolean).map(bidiIsolate).join(' · ');
 
@@ -131,27 +149,26 @@ export const DevoirsModals: React.FC<DevoirsModalsProps> = ({
         onClose={() => setAbsencesFor(null)}
         title={t('evaluations.absentees')}
         context={absencesFor ? contextOf(selectedClassDisplayName, `${t(`evaluations.type.${absencesFor.planned.type}`)} ${number.format(absencesFor.planned.num)}`) : undefined}
+        savedMessage={savedAbsences}
       >
-        {absencesFor && selectedClass && (
+        {session => absencesFor && selectedClass && (
           <StudentNamesEditor
+            session={session}
             onManageStudents={openClassSettings}
             key={`${selectedClass.id}-${absencesFor.planned.id}`}
             variant="absent"
             roster={config.classRosters?.[selectedClass.id]}
-            initialNames={absencesRecord?.names ?? []}
-            updatedAt={absencesRecord?.updatedAt}
-            onCancel={() => setAbsencesFor(null)}
-            onSave={(names) => {
-              actions.saveAbsences(absencesFor.planned.id, names, absencesFor.planned.legacyId);
-              setAbsencesFor(null);
-            }}
+            record={absencesRecord}
+            onSave={({ names }) => actions.saveAbsences(absencesFor.planned.id, names, absencesFor.planned.legacyId)}
+            onRestore={record => actions.restoreAbsences(absencesFor.planned.id, record)}
           />
         )}
       </StudentReviewDialog>
 
       {/* 4. Modal Document Pédagogique */}
       <ContentDocumentModal
-        key={documentFor?.kind === 'event' ? documentFor.event.id : documentFor ? `${documentFor.link.planned.id}${documentFor.part ?? ''}` : 'closed'}
+        key={documentKey}
+        draftPlace={`${selectedClass?.id ?? ''}:${documentKey}`}
         isOpen={documentFor !== null}
         onClose={() => setDocumentFor(null)}
         title={documentTitle}
@@ -159,10 +176,11 @@ export const DevoirsModals: React.FC<DevoirsModalsProps> = ({
         subtitle={documentClassDisplayName}
         document={documentOf}
         onSave={(source) => {
-          if (documentFor?.kind === 'event') actions.saveEventDocument(documentFor.event.id, source);
-          else if (documentFor?.kind === 'assessment' && documentFor.part === 'correction') actions.saveAssessmentDocument(homeworkCorrectionDocumentId(documentFor.link.planned.id), source, documentFor.link.planned.legacyId ? homeworkCorrectionDocumentId(documentFor.link.planned.legacyId) : undefined);
+          if (documentFor?.kind === 'event' && !actions.saveEventDocument(documentFor.event.id, source)) return false;
+          if (documentFor?.kind === 'assessment' && documentFor.part === 'correction') actions.saveAssessmentDocument(homeworkCorrectionDocumentId(documentFor.link.planned.id), source, documentFor.link.planned.legacyId ? homeworkCorrectionDocumentId(documentFor.link.planned.legacyId) : undefined);
           else if (documentFor?.kind === 'assessment') actions.saveAssessmentDocument(documentFor.link.planned.id, source, documentFor.link.planned.legacyId);
           setDocumentFor(null);
+          return true;
         }}
       />
 
@@ -173,32 +191,25 @@ export const DevoirsModals: React.FC<DevoirsModalsProps> = ({
         tracking={Boolean(oralPolicy?.feedback)}
         title={oralTitle}
         context={oralFor ? contextOf(selectedClassDisplayName, `${t(`evaluations.type.${oralFor.planned.type}`)} ${number.format(oralFor.planned.num)}`) : undefined}
+        savedMessage={savedOn(oralTitle)}
       >
-        {oralFor && selectedClass && (
+        {session => oralFor && selectedClass && (
           <StudentNamesEditor
+            session={session}
             onManageStudents={openClassSettings}
             key={`oral-${selectedClass.id}-${oralFor.planned.id}`}
             variant="checked"
             trackOral={Boolean(oralPolicy?.feedback)}
             trackGrades={Boolean(oralPolicy?.grades)}
-            initialNames={(config.assessmentParticipants?.[selectedClass.id]?.[oralFor.planned.id] ?? (oralFor.planned.legacyId ? config.assessmentParticipants?.[selectedClass.id]?.[oralFor.planned.legacyId] : undefined))?.names ?? []}
-            initialOralOutcomes={(config.assessmentParticipants?.[selectedClass.id]?.[oralFor.planned.id] ?? (oralFor.planned.legacyId ? config.assessmentParticipants?.[selectedClass.id]?.[oralFor.planned.legacyId] : undefined))?.oralOutcomes}
-            initialOralGrades={(config.assessmentParticipants?.[selectedClass.id]?.[oralFor.planned.id] ?? (oralFor.planned.legacyId ? config.assessmentParticipants?.[selectedClass.id]?.[oralFor.planned.legacyId] : undefined))?.oralGrades}
+            record={oralRecord}
             roster={config.classRosters?.[selectedClass.id]}
             reportTitle={oralTitle}
             reportContext={`${selectedClassDisplayName} · ${t(`evaluations.type.${oralFor.planned.type}`)} ${number.format(oralFor.planned.num)} · ${formatLongDate(oralFor.planned.dateISO, locale)}`}
-            onCancel={() => setOralFor(null)}
-            onSave={(names, _notebook, oralOutcomes, _hw, oralGrades) => {
-              // Liste simple (retour désactivé) : les niveaux et notes déjà saisis sont conservés pour les élèves restants.
-              const previous = (config.assessmentParticipants?.[selectedClass.id]?.[oralFor.planned.id] ?? (oralFor.planned.legacyId ? config.assessmentParticipants?.[selectedClass.id]?.[oralFor.planned.legacyId] : undefined));
-              actions.saveOral(oralFor.planned.id, names,
-                oralOutcomes ?? retainOralOutcomes(names, previous?.oralOutcomes),
-                oralGrades ?? retainOralGrades(names, previous?.oralGrades), oralFor.planned.legacyId);
-              setOralFor(null);
-              toast.success(t(names.length ? 'evaluations.students.savedMany' : 'evaluations.students.cleared', {
-                count: number.format(names.length), activity: oralTitle,
-              }));
-            }}
+            // Liste simple (retour désactivé) : les niveaux et notes déjà saisis sont conservés pour les élèves restants.
+            onSave={({ names, oralOutcomes, oralGrades }) => actions.saveOral(oralFor.planned.id, names,
+              oralOutcomes ?? retainOralOutcomes(names, oralRecord?.oralOutcomes),
+              oralGrades ?? retainOralGrades(names, oralRecord?.oralGrades), oralFor.planned.legacyId)}
+            onRestore={record => actions.restoreParticipants(oralFor.planned.id, record)}
           />
         )}
       </StudentReviewDialog>
@@ -210,26 +221,21 @@ export const DevoirsModals: React.FC<DevoirsModalsProps> = ({
         tracking={Boolean(homeworkPolicy?.feedback)}
         title={t('evaluations.homework.notReturnedTitle')}
         context={submissionsFor ? contextOf(selectedClassDisplayName, submissionsLabel) : undefined}
+        savedMessage={savedOn(`${t('evaluations.homework.title')} · ${submissionsLabel}`)}
       >
-        {submissionsFor && selectedClass && (
+        {session => submissionsFor && selectedClass && (
           <StudentNamesEditor
+            session={session}
             onManageStudents={openClassSettings}
             key={`homework-${selectedClass.id}-${submissionsFor.planned.id}`}
             variant="checked"
             trackHomework={Boolean(homeworkPolicy?.feedback)}
-            initialNames={submissionsRecord?.names ?? []}
-            initialHomeworkOutcomes={submissionsRecord?.homeworkOutcomes}
+            record={submissionsRecord}
             roster={config.classRosters?.[selectedClass.id]}
             reportContext={`${selectedClassDisplayName} · ${submissionsLabel} · ${formatLongDate(submissionsFor.planned.dateISO, locale)}`}
-            onCancel={() => setSubmissionsFor(null)}
-            onSave={(names, _notebook, _oral, homeworkOutcomes) => {
-              const previous = submissionsRecord;
-              actions.saveHomework(submissionsFor.planned.id, names, homeworkOutcomes ?? retainHomeworkOutcomes(names, previous?.homeworkOutcomes), submissionsFor.planned.legacyId);
-              setSubmissionsFor(null);
-              toast.success(t(names.length ? 'evaluations.students.savedMany' : 'evaluations.students.cleared', {
-                count: number.format(names.length), activity: `${t('evaluations.homework.title')} · ${submissionsLabel}`,
-              }));
-            }}
+            onSave={({ names, homeworkOutcomes }) => actions.saveHomework(submissionsFor.planned.id, names,
+              homeworkOutcomes ?? retainHomeworkOutcomes(names, submissionsRecord?.homeworkOutcomes), submissionsFor.planned.legacyId)}
+            onRestore={record => actions.restoreParticipants(submissionsFor.planned.id, record)}
           />
         )}
       </StudentReviewDialog>
@@ -240,37 +246,26 @@ export const DevoirsModals: React.FC<DevoirsModalsProps> = ({
         onClose={() => setStudentsFor(null)}
         tracking={studentsReview}
         title={t(studentsReview ? (notebookCheck ? 'evaluations.notebook.title' : 'evaluations.track.title') : 'evaluations.students.open')}
-        context={studentsFor ? contextOf(selectedClassDisplayName, localizedActivityTitle(studentsFor.title, studentsFor.type, locale)) : undefined}
+        context={studentsFor ? contextOf(selectedClassDisplayName, activityTitle) : undefined}
+        savedMessage={savedOn(activityTitle)}
       >
-        {studentsFor && (
+        {session => studentsFor && (
           <StudentNamesEditor
+            session={session}
             onManageStudents={openClassSettings}
             key={`students-${studentsFor.id}`}
             variant="checked"
-            initialNames={studentsFor.students?.names ?? []}
+            record={studentsFor.students}
             trackNotebookCondition={studentsReview && notebookCheck}
-            initialNotebookConditions={studentsFor.students?.notebookConditions}
-            notebookInsights={notebookCheck ? buildNotebookControlInsights(config.pedagogicalEvents?.[selectedClass.id], studentsFor.date, studentsFor.id) : undefined}
+            notebookInsights={notebookInsights}
             trackOral={studentsReview && !notebookCheck}
             trackGrades={Boolean(studentsPolicy?.grades)}
-            initialOralOutcomes={studentsFor.students?.oralOutcomes}
-            initialOralGrades={studentsFor.students?.oralGrades}
-            reportTitle={localizedActivityTitle(studentsFor.title, studentsFor.type, locale)}
+            reportTitle={activityTitle}
             roster={config.classRosters?.[selectedClass.id]}
-            reportContext={`${selectedClassDisplayName} · ${localizedActivityTitle(studentsFor.title, studentsFor.type, locale)} · ${formatLongDate(studentsFor.date, locale)}`}
-            updatedAt={studentsFor.students?.updatedAt}
-            onCancel={() => setStudentsFor(null)}
-            onSave={(names, conditions, oralOutcomes, _hw, oralGrades) => {
-              const activity = localizedActivityTitle(studentsFor.title, studentsFor.type, locale);
-              actions.saveEventStudents(studentsFor.id, names, conditions, { oralOutcomes, oralGrades });
-              toast.success(names.length > 0
-                ? t(names.length === 1 ? 'evaluations.students.savedOne' : 'evaluations.students.savedMany', {
-                    count: number.format(names.length),
-                    activity,
-                  })
-                : t('evaluations.students.cleared'));
-              setStudentsFor(null);
-            }}
+            reportContext={`${selectedClassDisplayName} · ${activityTitle} · ${formatLongDate(studentsFor.date, locale)}`}
+            onSave={({ names, notebookConditions, oralOutcomes, oralGrades }) =>
+              actions.saveEventStudents(studentsFor.id, names, notebookConditions, { oralOutcomes, oralGrades })}
+            onRestore={record => actions.restoreEventStudents(studentsFor.id, record)}
           />
         )}
       </StudentReviewDialog>

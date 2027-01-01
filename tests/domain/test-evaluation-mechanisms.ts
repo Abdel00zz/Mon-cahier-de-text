@@ -58,7 +58,8 @@ test('fenêtres des éléments : la colle a son suivi, une liste vidée ne laiss
   const config = { assessmentParticipants: { c: { colle1: { names: ['Amine'], oralOutcomes: { Amine: 'mastered' }, oralGrades: { Amine: '15' }, updatedAt: 'x' } } } } as unknown as AppConfig;
   const actions = useEvaluationActions('c', config, next => { patch = next; });
   actions.saveOral('colle1', [], {}, {});
-  assert.deepEqual(patch.assessmentParticipants?.c, {}, 'vider la liste efface le suivi, comme pour la remise d’un devoir');
+  const { updatedAt: _stamp, ...emptied } = patch.assessmentParticipants!.c.colle1;
+  assert.deepEqual(emptied, { names: [], oralOutcomes: {} }, 'vider la liste efface le suivi, comme pour la remise d’un devoir');
   actions.saveOral('colle1', ['Amine'], { Amine: 'developing' }, { Amine: '12' });
   assert.equal(patch.assessmentParticipants?.c?.colle1?.oralGrades?.Amine, '12');
 
@@ -98,14 +99,16 @@ test('legacy student records migrate on save and cannot reappear after clearing'
   assert.equal(state.assessmentParticipants?.c[legacyId], undefined);
   assert.deepEqual(state.assessmentParticipants?.other[legacyId], original);
   useEvaluationActions('c', state, apply).saveOral(id, [], {}, {}, legacyId);
-  assert.deepEqual(state.assessmentParticipants?.c, {});
+  assert.deepEqual(state.assessmentParticipants?.c[id]?.names, []);
+  assert.deepEqual(Object.keys(state.assessmentParticipants!.c), [id]);
 
   state = { assessmentParticipants: { c: { [legacyId]: { names: ['Amine'], homeworkOutcomes: { Amine: 'missing' }, updatedAt: 'old' } } } } as unknown as AppConfig;
   useEvaluationActions('c', state, apply).saveHomework(id, ['Amine'], { Amine: 'given' }, legacyId);
   assert.equal(state.assessmentParticipants?.c[id]?.homeworkOutcomes?.Amine, 'given');
   assert.equal(state.assessmentParticipants?.c[legacyId], undefined);
   useEvaluationActions('c', state, apply).saveHomework(id, [], {}, legacyId);
-  assert.deepEqual(state.assessmentParticipants?.c, {});
+  assert.deepEqual(state.assessmentParticipants?.c[id]?.names, []);
+  assert.deepEqual(Object.keys(state.assessmentParticipants!.c), [id]);
 });
 
 test('clearing an official assessment date also clears its legacy manual date and remark', () => {

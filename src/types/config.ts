@@ -129,6 +129,8 @@ interface StudentNamesRecord {
     /** noms des élèves (un nom par entrée) */
     names: string[];
     updatedAt: string;
+    /** Relevé annulé : aucune constatation, à ne pas lire comme « aucun absent ». */
+    cleared?: boolean;
     /** Suivi des cahiers : un état choisi par nom. Un nom sans état reste à contrôler. */
     notebookConditions?: Record<string, NotebookCondition>;
     /** Retour par élève sur une activité (niveau atteint), quand la direction l'active. */

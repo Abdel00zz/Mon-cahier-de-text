@@ -235,7 +235,8 @@ test('niveaux et notes d’une activité sont enregistrés, puis conservés quan
   run(saved).saveEventStudents('e1', ['Salma']);
   assert.equal(saved[0].students?.oralOutcomes, undefined, 'plus aucun niveau pour un élève retiré');
   run(saved).saveEventStudents('e1', []);
-  assert.equal(saved[0].students, undefined, 'liste vidée : rien ne reste');
+  assert.deepEqual(Object.keys(saved[0].students ?? {}).sort(), ['names', 'updatedAt'], 'liste vidée : aucun retour ne reste');
+  assert.deepEqual(saved[0].students?.names, []);
 });
 
 // ── 7. Validation serveur ─────────────────────────────────────────────────────
