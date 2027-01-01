@@ -43,6 +43,7 @@ import { extractHomeworkNumber, getChronologicalHomeworkNumber } from '@/domain/
 import { useClassAssessments } from '@/hooks/useAssessments';
 import { produce, type Draft } from 'immer';
 import { applySessionEdit } from '@/domain/notebook/sessionEditing';
+import { relocateTargets } from '@/domain/notebook/relocateTargets';
 import { evaluationSlots, newEvaluationWarnings } from '@/domain/evaluations/evaluationConflicts';
 import { syncNotebookToEvaluations, formatPedagogicalDateCell } from '@/domain/evaluations/notebookSyncBridge';
 import { materializeContentAssessments } from '@/domain/evaluations/homeworkCorrectionContent';
@@ -365,7 +366,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
   });
 
   const sessionAssignment = useSessionAssignment({
-    lessonsData, locale, setState, getDateWarnings, revision: config, isActive: workspaceIsActive,
+    lessonsData, locale, setState, getDateWarnings, isActive: workspaceIsActive,
     getSelectionWarnings: (source, targets, patch) => {
       const events = config.pedagogicalEvents?.[classInfo.id] ?? [];
       const next = produce(source, draft => { applySessionEdit(draft, targets, patch); });
@@ -415,12 +416,17 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
     }, 2500);
   }, [setEditorState]);
 
-  const loadData = useCallback(() => {
+  /** Écriture en cours depuis cette page : ses propres annonces ne relancent pas une lecture du cahier. */
+  const isSelfPersistingRef = useRef(false);
+  const loadData = useCallback((): LessonsData | null => {
     if (initialNotebookRef.current?.classId === classInfo.id) {
       initialNotebookRef.current = null;
-      return;
+      return null;
     }
+    let loaded: LessonsData | null = null;
     setEditorState(draft => { draft.isClassLoading = true; });
+    const nested = isSelfPersistingRef.current;
+    isSelfPersistingRef.current = true;
     try {
       const raw = localStorage.getItem(getStorageKey());
       const savedData = raw ? JSON.parse(raw) : [];
@@ -432,6 +438,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
       const nextDirection = storedDirection ?? detectedDirection;
       const normalizedLessons = materializeContentAssessments(migratedLessons, evaluationContext.current.config, classInfo.id, locale);
       resetState(normalizedLessons, 'initial-load');
+      loaded = normalizedLessons;
       evaluationsBaseline.current = normalizedLessons;
       setEditorState(draft => { draft.contentDirection = nextDirection; });
 
@@ -457,11 +464,12 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
       logger.error("Failed to load data from localStorage", error);
       showNotification(t('editorNotice.loadError'), "error");
     } finally {
+      isSelfPersistingRef.current = nested;
       setEditorState(draft => { draft.isClassLoading = false; });
     }
+    return loaded;
   }, [resetState, getStorageKey, showNotification, setEditorState, t, locale, workspaceIsActive, classInfo.id, updateConfig]);
 
-  const isSelfPersistingRef = useRef(false);
   const persistCurrentData = useCallback((withVisualStatus: boolean): boolean => {
     if (!workspaceIsActive()) return false;
     if (saveStatusRef.current === 'saved') return true;
@@ -624,17 +632,21 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
     loadData();
   }, [loadData]);
 
+  const openForm = useRef<{ editing: Indices | null; addingAfter?: Indices }>({ editing: null });
+  openForm.current = { editing: editingIndices, addingAfter: activeModal === 'addContent' ? selectedIndices.at(-1) : undefined };
   const reloadStoredNotebook = useCallback(() => {
     if (isSelfPersistingRef.current || !workspaceIsActive() || saveStatusRef.current !== 'saved') return;
     try {
       const raw = localStorage.getItem(getStorageKey());
       if (!storedNotebookChanged(raw, { lessons: lessonsDataRef.current, direction: contentDirectionRef.current })) return;
-      loadData();
-      setSelectionState(createSelectionState());
-      setEditorState(draft => {
-        draft.editingIndices = null;
-        if (draft.activeModal === 'editContent') draft.activeModal = null;
-      });
+      const before = lessonsDataRef.current;
+      const { editing, addingAfter } = openForm.current;
+      const received = loadData();
+      const follow = (indices: Indices | null | undefined) => (indices && received && relocateTargets(before, received, [indices])?.[0]) || undefined;
+      // Une fenêtre ouverte reste ouverte : sa ligne est suivie dans la version reçue. Introuvable,
+      // elle est détachée et la fenêtre garde le texte.
+      setSelectionState(createSelectionState(follow(addingAfter)));
+      if (editing) setEditorState(draft => { draft.editingIndices = follow(editing) ?? null; });
     } catch (error) { logger.error('Failed to refresh the notebook from storage', error); }
   }, [getStorageKey, loadData, setEditorState, workspaceIsActive, setSelectionState]);
 
@@ -1221,6 +1233,7 @@ export const Editor: React.FC<EditorProps> = ({ classInfo: initialClassInfo, onO
           editingItem,
           editingTitleOnly,
           editingTitleField,
+          editingKey: editingIndices ? indicesKey(editingIndices) : undefined,
           editingCount: editingIndices ? contentEditTargets.get(indicesKey(editingIndices))?.length ?? 1 : 1,
           handleConfirmContentEdit: value => {
             if (editingIndices) handleConfirmContentEdit(editingIndices, value);

@@ -15,7 +15,11 @@ import { isKindOffered } from '@/domain/evaluations/kindAvailability';
 
 import { ContentFields } from './ContentFields';
 import { ContentTypePicker } from './ContentTypePicker';
-import { createContentDraft, contentDraftChanged, type ContentDraft, type EditableContent } from '@/domain/notebook/contentDraft';
+import { contentChanges, contentDraftChanged, contentFields, contentInput, createContentDraft, splitContentInput,
+  type ContentDraft, type EditableContent } from '@/domain/notebook/contentDraft';
+import { MovedRowNotice, ResumedInputNotice } from '@/components/ui/input-notices';
+import { formDraftKey } from '@/infrastructure/storage/formDrafts';
+import { useFormDraft } from '@/hooks/useFormDraft';
 import { formatPedagogicalDateCell } from '@/domain/evaluations/notebookSyncBridge';
 import { resolveClassSessionDatesInRange } from '@/domain/notebook/classSessionDates';
 import type { TimetableEntry, TimetableClockPolicy } from '@/types';
@@ -25,7 +29,10 @@ import './paperFormModal.css';
 interface EditContentModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** `null` pendant que la fenêtre est ouverte : la ligne a disparu du cahier reçu. */
   item: EditableContent | null;
+  /** Place de la ligne, pour retrouver son brouillon après une coupure. */
+  rowKey?: string;
   onSave: (value: ContentDraft) => void;
   subject?: string;
   contentDirection?: ContentDirection;
@@ -59,6 +66,10 @@ interface AddContentModalProps {
   classLevel?: string;
 }
 
+const isStructure = (type: string | null) => type === 'section' || type === 'subsection' || type === 'subsubsection';
+const isBlock = (type: string | null) => Boolean(type && TOP_LEVEL_TYPE_CONFIG[type as TopLevelType]);
+const NOTHING: ContentDraft = {};
+
 const getElementTypeFromIndices = (data: LessonsData, indices: Indices): string | null => {
   if (indices.itemIndex !== undefined) return 'item';
   if (indices.subsubsectionIndex !== undefined) return 'subsubsection';
@@ -83,23 +94,27 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
   const { t } = useLocale();
   const tc = (key: string, values?: Record<string, string | number>): string =>
     translateLocaleMessage(contentDirection === 'rtl' ? 'ar' : 'fr', key, values);
-  const original = useMemo(() => edit?.item
-    ? createContentDraft(edit.item, edit.titleOnly, edit.titleField) : null,
-    [edit?.item, edit?.titleOnly, edit?.titleField]);
   const isEditing = edit !== null;
+  /** Version de départ, figée à l'ouverture : une synchronisation ne remet jamais la saisie à zéro. */
+  const [original, setOriginal] = useState<ContentDraft>(() => edit?.item ? createContentDraft(edit.item, edit.titleOnly, edit.titleField) : NOTHING);
   const [stage, setStage] = useState<'select' | 'form'>(isEditing ? 'form' : 'select');
-  const [selectedType, setSelectedType] = useState<string | null>(isEditing ? (original?.type === 'free' ? 'free' : 'item') : null);
-  const [formData, setFormData] = useState<ContentDraft>(original ?? {});
+  const [selectedType, setSelectedType] = useState<string | null>(isEditing ? (original.type === 'free' ? 'free' : 'item') : null);
+  const [formData, setFormData] = useState<ContentDraft>(original);
+  /** Texte déjà écrit que le type choisi n'affiche pas : il revient avec un type qui le montre. */
+  const [waiting, setWaiting] = useState<ContentDraft>(NOTHING);
   const initialFocusRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const formId = useId();
-  const isDirty = original !== null && contentDraftChanged(formData, original);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    setStage(isEditing ? 'form' : 'select');
-    setSelectedType(isEditing ? (original?.type === 'free' ? 'free' : 'item') : null);
-    setFormData(original ?? {});
-  }, [isOpen, isEditing, original]);
+  // Titre numéroté automatiquement : il suit la date choisie (numérotation du
+  // plan par semestre) tant que l'enseignant ne l'a pas réécrit lui-même.
+  const autoTitle = useRef<string | null>(null);
+  const typed = contentInput(formData, isEditing || autoTitle.current === null ? original : { ...original, title: autoTitle.current });
+  const isDirty = isEditing ? contentDraftChanged(formData, original) : Object.keys(typed).length + Object.keys(waiting).length > 0;
+  const draftValue = useMemo(() => ({ type: selectedType, form: isEditing ? formData : { ...waiting, ...typed } }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `typed` découle de `formData`.
+    [selectedType, isEditing, formData, waiting]);
+  const draft = useFormDraft({ open: isOpen, dirty: isDirty, value: draftValue });
+  const lost = isOpen && edit !== null && !edit.item;
 
   useEffect(() => {
     if (!isOpen || stage !== 'form') return;
@@ -152,9 +167,6 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
     }
   }
 
-  // Titre numéroté automatiquement : il suit la date choisie (numérotation du
-  // plan par semestre) tant que l'enseignant ne l'a pas réécrit lui-même.
-  const autoTitle = useRef<string | null>(null);
   const autoNumbered = (type: string | null): type is string =>
     Boolean(type && TOP_LEVEL_TYPE_CONFIG[type as TopLevelType]?.autoNumber && type !== 'devoir_maison');
   const numberedTitle = (type: string, referenceDate: string) =>
@@ -170,28 +182,31 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [formData.date]);
 
-  const handleSelectType = (type: string) => {
-    setSelectedType(type);
-    const config = TOP_LEVEL_TYPE_CONFIG[type as TopLevelType];
-    let initialData: ContentDraft = {};
+  /** Formulaire proposé pour ce type, avec ce qui a déjà été écrit. */
+  const openForm = (type: string, written: ContentDraft) => {
+    let proposed: ContentDraft = {};
     autoTitle.current = null;
-
-    if (config) {
+    if (isBlock(type)) {
       // Référence : la séance après laquelle on insère, sinon aujourd'hui.
       const anchorDate = extractDateRange((selectedItem as { date?: string } | null)?.date).startDate;
-      initialData.title = autoNumbered(type) ? numberedTitle(type, anchorDate ?? todayInMorocco()) : typeName(type);
-      if (autoNumbered(type)) autoTitle.current = initialData.title;
+      proposed.title = autoNumbered(type) ? numberedTitle(type, anchorDate ?? todayInMorocco()) : typeName(type);
+      if (autoNumbered(type)) autoTitle.current = proposed.title;
     } else if (type === 'item') {
       // Contexte : si l'on ajoute après un élément, on hérite de son type pour aller plus vite.
       const anchorType = selectedElementType === 'item' && selectedItem && (selectedItem as any).type;
-      initialData.type = anchorType && anchorType !== 'free' && Object.values(TYPE_MAP).includes(anchorType) ? anchorType : 'exercice';
+      proposed.type = anchorType && anchorType !== 'free' && Object.values(TYPE_MAP).includes(anchorType) ? anchorType : 'exercice';
     } else if (type === 'free') {
-      initialData = { type: 'free', title: '', description: '' };
+      proposed = { type: 'free', title: '', description: '' };
     }
-
-    setFormData(initialData);
+    const { shown, waiting: rest } = splitContentInput(written,
+      contentFields(type, isBlock(type) || isStructure(type), isStructure(type) ? 'name' : 'title', isBlock(type)));
+    setSelectedType(type);
+    setOriginal(proposed);
+    setFormData({ ...proposed, ...shown });
+    setWaiting(rest);
     setStage('form');
   };
+  const handleSelectType = (type: string) => openForm(type, { ...waiting, ...typed });
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -211,16 +226,17 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
       finalData.date = formatPedagogicalDateCell(finalData.date, finalData.endDate, localeCode, intersecting);
     }
     if (edit) {
-      if (edit.item && isDirty) edit.onSave(finalData);
+      const changes = contentChanges(formData, original);
+      if (edit.item && isDirty) edit.onSave('date' in changes ? { ...changes, date: finalData.date } : changes);
     } else if (selectedType && 'onConfirm' in props) {
       props.onConfirm(selectedType, finalData);
     }
   };
 
-  const structure = selectedType === 'section' || selectedType === 'subsection' || selectedType === 'subsubsection';
-  const titleOnly = edit ? Boolean(edit.titleOnly) : Boolean(structure || (selectedType && TOP_LEVEL_TYPE_CONFIG[selectedType as TopLevelType]));
+  const structure = isStructure(selectedType);
+  const titleOnly = edit ? Boolean(edit.titleOnly) : structure || isBlock(selectedType);
   const titleField = edit ? (edit.titleField ?? 'title') : structure ? 'name' : 'title';
-  const canEditDate = edit ? !titleOnly : Boolean(selectedType === 'evaluation_diagnostic' || (selectedType && TOP_LEVEL_TYPE_CONFIG[selectedType as TopLevelType]));
+  const canEditDate = edit ? !titleOnly : isBlock(selectedType);
   const renderForm = () => <ContentFields value={formData} onChange={setFormData} subject={subject}
     contentDirection={contentDirection} titleOnly={titleOnly} titleField={titleField}
     titleRequired={!edit && titleOnly} titleRef={initialFocusRef} canEditDate={canEditDate} />;
@@ -255,6 +271,35 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
     return selectedElementType === 'chapter';
   }, [selectedItem, selectedElementType, selectedIndices]);
 
+  /** Un formulaire interrompu se rouvre tel quel ; si son type n'a pas sa place ici, le texte attend un autre type. */
+  const available = (type: string) => type === 'item' ? canAddItem : type === 'section' ? Boolean(canAddSection)
+    : type === 'subsection' ? canAddSubsection : type === 'subsubsection' ? canAddSubsubsection : type === 'free' || offered(type);
+  const restart = (start: ContentDraft) => {
+    autoTitle.current = null;
+    setStage(isEditing ? 'form' : 'select');
+    setSelectedType(isEditing ? (start.type === 'free' ? 'free' : 'item') : null);
+    setOriginal(start);
+    setFormData(start);
+    setWaiting(NOTHING);
+  };
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (!isOpen) { seeded.current = false; return; }
+    if (seeded.current) return;
+    seeded.current = true;
+    const start = edit?.item ? createContentDraft(edit.item, edit.titleOnly, edit.titleField) : NOTHING;
+    restart(start);
+    const saved = draft.take(formDraftKey('content', `${props.classId ?? ''}:${edit ? edit.rowKey ?? '' : 'new'}`, edit ? start : undefined));
+    if (!saved) return;
+    if (isEditing) setFormData(saved.form);
+    else if (saved.type && available(saved.type)) openForm(saved.type, saved.form);
+    else setWaiting(saved.form);
+  });
+
+  const titleRequired = !edit && titleOnly;
+  const complete = stage === 'form' && !lost && !(titleRequired && !String(formData[titleField] ?? '').trim())
+    && !(formData.date && formData.endDate && formData.endDate < formData.date);
+
   const titleNode = (
     <div className="flex items-center gap-3">
       {stage === 'form' && !edit && (
@@ -277,6 +322,7 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      unsaved={{ dirty: isDirty, save: complete ? () => formRef.current?.requestSubmit() : undefined }}
       title={edit ? t(titleOnly ? 'editContent.titleOnlyTitle' : 'editContent.title') : titleNode}
       description={edit
         ? (edit.affectedCount && edit.affectedCount > 1 ? t('editContent.sharedDescription', { count: edit.affectedCount }) : undefined)
@@ -293,7 +339,7 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
                 size="modal"
                 className="modal-actions__lead"
                 disabled={!isDirty}
-                onClick={() => setFormData(original ?? {})}
+                onClick={() => setFormData(original)}
               >
                 {t('editContent.reset')}
               </Button>
@@ -302,7 +348,7 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
               type="submit"
               form={formId}
               size="modal"
-              disabled={isEditing && !isDirty}
+              disabled={lost || (isEditing && !isDirty)}
               className="btn-submit modal-actions__primary"
             >
               {t(edit ? 'common.save' : 'addContent.insert')}
@@ -311,6 +357,8 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
         ) : undefined
       }
     >
+      {lost ? <MovedRowNotice text={[formData.title ?? formData.name, formData.description].filter(Boolean).join('\n')} />
+        : draft.resumed && <ResumedInputNotice fresh={!edit} onStartOver={() => restart(edit ? original : NOTHING)} />}
       {/* Context Target Banner */}
       {!edit && (
         <div className="insertion-point-box mb-5 flex items-center gap-3.5 rounded-[18px] bg-muted/50 border border-border p-3 sm:px-4.5 sm:py-3.5 text-xs shadow-2xs">
@@ -341,7 +389,7 @@ export const ContentModal: React.FC<ContentModalProps> = (props) => {
           onSelect={handleSelectType}
         />
       ) : (
-        <form id={formId} onSubmit={handleSubmit} className="space-y-4 pb-2">
+        <form ref={formRef} id={formId} onSubmit={handleSubmit} className="space-y-4 pb-2">
           {renderForm()}
         </form>
       )}

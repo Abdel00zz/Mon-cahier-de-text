@@ -12,6 +12,7 @@ import { DescriptionVisibilityControl, DescriptionMode } from '@/features/settin
 import { Switch } from '@/components/ui/switch';
 import { AnimatedTrashButton } from '@/components/ui/AnimatedTrashButton';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { rebaseOutline } from '@/domain/notebook/relocateTargets';
 
 interface ManageLessonsModalProps {
   isOpen: boolean;
@@ -38,6 +39,12 @@ const countNestedContents = (value: unknown): number => {
   });
 };
 
+const openingState = (lessons: TopLevelItem[], config: AppConfig) => ({
+  lessons,
+  desc: { mode: config.screenDescriptionMode ?? 'all' as DescriptionMode, types: config.screenDescriptionTypes ?? [] },
+  numbering: config.contentNumbering ?? { enabled: true } as ContentNumbering,
+});
+
 export const ManageLessonsModal: React.FC<ManageLessonsModalProps> = ({
   isOpen,
   onClose,
@@ -47,30 +54,30 @@ export const ManageLessonsModal: React.FC<ManageLessonsModalProps> = ({
   onConfigChange,
 }) => {
   const { t } = useLocale();
-  const [localLessons, setLocalLessons] = useState<TopLevelItem[]>([]);
-  const [localDesc, setLocalDesc] = useState<{ mode: DescriptionMode; types: string[] }>({ mode: 'all', types: [] });
-  const [localNumbering, setLocalNumbering] = useState<ContentNumbering>({ enabled: true });
+  /** Version de départ, figée à l'ouverture : une synchronisation ne remet pas l'ordre choisi à zéro. */
+  const [opened, setOpened] = useState(() => openingState(lessons, config));
+  const [localLessons, setLocalLessons] = useState<TopLevelItem[]>(opened.lessons);
+  const [localDesc, setLocalDesc] = useState(opened.desc);
+  const [localNumbering, setLocalNumbering] = useState<ContentNumbering>(opened.numbering);
   const [pendingDelete, setPendingDelete] = useState<PendingDelete | null>(null);
   const stableKeys = useRef(new WeakMap<TopLevelItem, string>());
-
+  const seeded = useRef(false);
   useEffect(() => {
-    if (!isOpen) return;
-    setLocalLessons([...lessons]);
-    setLocalDesc({
-      mode: config.screenDescriptionMode ?? 'all',
-      types: config.screenDescriptionTypes ?? [],
-    });
-    setLocalNumbering(config.contentNumbering ?? { enabled: true });
+    if (!isOpen) { seeded.current = false; return; }
+    if (seeded.current) return;
+    seeded.current = true;
+    const start = openingState(lessons, config);
+    setOpened(start);
+    setLocalLessons(start.lessons);
+    setLocalDesc(start.desc);
+    setLocalNumbering(start.numbering);
     setPendingDelete(null);
-  }, [isOpen, lessons, config.screenDescriptionMode, config.screenDescriptionTypes, config.contentNumbering]);
+  }, [isOpen, lessons, config]);
 
-  const lessonsChanged = localLessons.length !== lessons.length
-    || localLessons.some((item, index) => item !== lessons[index]);
-  const descriptionsChanged = !dequal(localDesc, {
-    mode: config.screenDescriptionMode ?? 'all',
-    types: config.screenDescriptionTypes ?? [],
-  });
-  const numberingChanged = !dequal(localNumbering, config.contentNumbering ?? { enabled: true });
+  const lessonsChanged = localLessons.length !== opened.lessons.length
+    || localLessons.some((item, index) => item !== opened.lessons[index]);
+  const descriptionsChanged = !dequal(localDesc, opened.desc);
+  const numberingChanged = !dequal(localNumbering, opened.numbering);
   const hasChanges = lessonsChanged || descriptionsChanged || numberingChanged;
 
   const itemKey = (item: TopLevelItem): string => {
@@ -120,7 +127,7 @@ export const ManageLessonsModal: React.FC<ManageLessonsModalProps> = ({
       onConfigChange({ contentNumbering: localNumbering });
     }
     if (lessonsChanged) {
-      onUpdate(localLessons);
+      onUpdate(rebaseOutline(opened.lessons, localLessons, lessons));
       return;
     }
     onClose();
@@ -131,6 +138,7 @@ export const ManageLessonsModal: React.FC<ManageLessonsModalProps> = ({
       <Modal
         isOpen={isOpen}
         onClose={onClose}
+        unsaved={{ dirty: hasChanges, save: handleSubmit }}
         title={
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary border border-primary/20 shadow-2xs">

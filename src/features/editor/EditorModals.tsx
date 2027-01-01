@@ -44,6 +44,7 @@ interface EditorModalsProps {
   editingTitleOnly: boolean;
   editingTitleField: 'title' | 'name';
   editingCount: number;
+  editingKey?: string;
   handleConfirmContentEdit: (value: Partial<LessonItem> & { name?: string }) => void;
   /** remarque de la séance : valeur courante, nombre de lignes combinées, écriture */
   getSessionAnnotation?: (date?: string) => string | undefined;
@@ -94,6 +95,7 @@ export const EditorModals: React.FC<EditorModalsProps> = ({
   editingTitleOnly,
   editingTitleField,
   editingCount,
+  editingKey,
   handleConfirmContentEdit,
   getSessionAnnotation,
   getSessionRemarkEntries,
@@ -106,6 +108,9 @@ export const EditorModals: React.FC<EditorModalsProps> = ({
   const [lastType, setLastType] = useState<string | null>(null);
   const lastTypeRef = useRef<string | null>(null);
   lastTypeRef.current = lastType;
+  // Une fermeture vide la séance éditée : sa fenêtre garde la dernière le temps de sortir.
+  const lastSession = useRef(sessionEditor);
+  if (sessionEditor) lastSession.current = sessionEditor;
   // État du cycle donné → corrigé de chaque devoir maison de la classe :
   // la modale de séance n'offre la correction que des devoirs qui l'attendent.
   const homeworkMomentList = useMemo(() => homeworkMoments(config, classInfo.id), [config, classInfo.id]);
@@ -128,14 +133,15 @@ export const EditorModals: React.FC<EditorModalsProps> = ({
         return <ManageLessonsModal isOpen={isOpen} onClose={handleModalClose} lessons={lessonsData} onUpdate={handleUpdateLessons} config={config} onConfigChange={onConfigChange} />;
       case 'guide':
         return <GuideModal isOpen={isOpen} onClose={handleModalClose} />;
-      case 'assignDate':
-        if (!sessionEditor) return null;
+      case 'assignDate': {
+        const session = sessionEditor ?? lastSession.current;
+        if (!session) return null;
         return (
           <AssignDateModal
             isOpen={isOpen}
             onClose={handleModalClose}
             onApply={onApplySession}
-            session={sessionEditor}
+            session={session}
             getDateWarnings={getDateWarnings}
             classId={classInfo.id}
             cycle={classInfo.cycle}
@@ -143,15 +149,16 @@ export const EditorModals: React.FC<EditorModalsProps> = ({
             timetable={config.timetable}
             timetableClock={config.timetableClock}
             lessonsData={lessonsData}
-            sessionAnnotation={getSessionAnnotation?.(sessionEditor.selection.date)}
+            sessionAnnotation={getSessionAnnotation?.(session.selection.date)}
             getSessionAnnotation={getSessionAnnotation}
             getSessionRemarkEntries={getSessionRemarkEntries}
             homeworkMoments={homeworkMomentList}
-            sessionDocuments={sessionEditor.selection.date ? getSessionDocuments?.(sessionEditor.selection.date) : undefined}
+            sessionDocuments={session.selection.date ? getSessionDocuments?.(session.selection.date) : undefined}
             getSessionDocuments={getSessionDocuments}
             onOpenDocumentPreview={onOpenDocumentPreview}
           />
         );
+      }
       case 'addContent':
         return (
           <ContentModal key="create"
@@ -175,6 +182,7 @@ export const EditorModals: React.FC<EditorModalsProps> = ({
             isOpen={isOpen}
             onClose={handleModalClose}
             item={editingItem}
+            rowKey={editingKey}
             onSave={handleConfirmContentEdit}
             subject={classInfo.subject}
             contentDirection={contentDirection}

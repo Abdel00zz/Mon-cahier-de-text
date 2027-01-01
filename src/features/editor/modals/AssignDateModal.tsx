@@ -3,34 +3,20 @@ import {
   extractHomeworkAssignmentNumber,
   hasHomeworkAssignmentMention,
   getChronologicalHomeworkNumber,
-  replaceOrInsertHomeworkInRemark,
-  removeHomeworkFromRemark,
 } from '@/domain/evaluations/homeworkNumbering';
 import { type HomeworkMoment } from '@/domain/evaluations/homeworkCycle';
 import { findItem } from '@/domain/notebook/dataUtils';
 import { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from '@/components/ui/modal';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { hapticFeedback } from '@/hooks/useHapticFeedback';
-import {
-  CalendarDays,
-  CalendarX,
-  FileText,
-  CheckSquare,
-  Lightbulb,
-  Users,
-  CalendarCheck,
-  X,
-  Plus,
-  Eye,
-  AlertTriangle,
-} from 'lucide-react';
+import { CalendarDays, CalendarX, X, Plus, AlertTriangle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Segmented } from '@/components/ui/segmented';
 import type { SessionPatch } from '@/domain/notebook/sessionEditing';
 import type { SessionEditorState } from '../hooks/useSessionAssignment';
-import type { TimetableEntry, TimetableClockPolicy, LessonsData, AppLocale, Cycle } from '@/types';
+import type { TimetableEntry, TimetableClockPolicy, LessonsData, Cycle } from '@/types';
 import type { NotebookDocumentPreview } from '@/domain/evaluations/assessmentSync';
 import type { SessionRemarkEntry } from '@/domain/evaluations/sessionActivityRemarks';
 import {
@@ -38,24 +24,19 @@ import {
   stripVirtualRemarkCopies,
   syncRemovedActivityRemarks,
 } from '@/domain/evaluations/sessionRemarkChanges';
-import { isKindOffered } from '@/domain/evaluations/kindAvailability';
-import {
-  PEDAGOGICAL_ACTIVITIES,
-  activityShortLabel,
-  addActivityLine,
-  remarkHasActivity,
-  removeActivityLines,
-  type SessionActivityType,
-} from '@/domain/evaluations/pedagogicalActivities';
+import { PEDAGOGICAL_ACTIVITIES, remarkHasActivity } from '@/domain/evaluations/pedagogicalActivities';
 import { todayInMorocco } from '@/domain/calendar/calendar';
 import { addDaysIso } from '@/domain/notebook/dataUtils';
 import { extractDateRange, formatPedagogicalDateCell } from '@/domain/evaluations/notebookSyncBridge';
 import { resolveClassSessionDatesInRange } from '@/domain/notebook/classSessionDates';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { cn } from '@/lib/utils';
-import { ContextualDescriptionEditor } from './ContextualDescriptionEditor';
-import { renderDescriptionWithBold } from '@/components/typography/textFormat';
-import { MathText } from '@/components/ui/math-text';
+import { MovedRowNotice, ResumedInputNotice } from '@/components/ui/input-notices';
+import { useModalDismiss } from '@/components/ui/modal-bottom-sheet';
+import { indicesKey } from '@/domain/notebook/lessonRows';
+import { formDraftKey } from '@/infrastructure/storage/formDrafts';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { RemarqueSimplifiee } from './SessionRemarkField';
 import './AssignDateModal.premium.css';
 import './paperFormModal.css';
 
@@ -86,201 +67,22 @@ interface AssignDateModalProps {
 
 const isoFromOffset = (offset: number) => addDaysIso(todayInMorocco(), offset);
 
-const triggerHaptic = () => hapticFeedback.impact('light');
-
-/**
- * Pictogrammes des activités : la seule part « écran » du catalogue.
- * Les libellés et les synonymes vivent dans le domaine
- * (`domain/evaluations/pedagogicalActivities`), partagés et testables.
- */
-const ACTIVITY_ICONS: Record<SessionActivityType, React.ComponentType<{ className?: string }>> = {
-  controle_cahiers: CheckSquare,
-  remediation: Lightbulb,
-  soutien: Users,
-  rattrapage: CalendarCheck,
-};
-
-interface RemarqueSimplifieeProps {
-  remark: string;
-  onRemarkChange: (newRemark: string) => void;
-  textareaRef: React.RefObject<HTMLTextAreaElement | null>;
-  fieldDir: 'auto' | 'rtl' | 'ltr';
-  placeholder: string;
-  hasHomework: boolean;
-  activeHomeworkNum: number;
-  detectedHomeworkNum: number | null;
-  chronologicalNumForDate: number;
-  resolvedDocs?: readonly NotebookDocumentPreview[];
-  onOpenDocumentPreview?: (preview: NotebookDocumentPreview) => void;
-  locale: string;
-  isRtl: boolean;
-  cycle?: Cycle;
-  classLevel?: string;
-  t: (key: string, values?: Record<string, string | number>) => string;
+/** La croix de l'en-tête passe par la même garde que le clic dehors. */
+function CloseButton() {
+  const { t } = useLocale();
+  const dismiss = useModalDismiss();
+  return (
+    <button type="button" onClick={() => dismiss()} className="remark-close-btn" title={t('common.close')} aria-label={t('common.close')}>
+      <X className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
+    </button>
+  );
 }
 
-const RemarqueSimplifiee: FC<RemarqueSimplifieeProps> = ({
-  remark,
-  onRemarkChange,
-  textareaRef,
-  fieldDir,
-  placeholder,
-  hasHomework,
-  activeHomeworkNum,
-  resolvedDocs,
-  onOpenDocumentPreview,
-  locale,
-  isRtl,
-  cycle,
-  classLevel,
-  t,
-}) => {
-  const charCount = remark.length;
-
-  const handleClear = () => {
-    triggerHaptic();
-    onRemarkChange('');
-  };
-
-  return (
-    <div className="space-y-3.5">
-      {/* Section des activités pédagogiques & prévisualisation */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/75 ps-0.5 font-sans">
-            {t('remark.pedagogicalActivities')}
-          </span>
-          <div className="flex items-center gap-3">
-            {resolvedDocs && resolvedDocs.length > 0 && onOpenDocumentPreview && (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {resolvedDocs.map(preview => (
-                  <motion.button
-                    key={preview.assessmentId}
-                    type="button"
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => { triggerHaptic(); onOpenDocumentPreview(preview); }}
-                    className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg border border-border/80 bg-muted/40 hover:bg-muted text-xs font-semibold text-foreground transition-all cursor-pointer shadow-2xs"
-                    title={t('documentPreview.openAria', { title: preview.title })}
-                  >
-                    <Eye className="size-3 text-muted-foreground" />
-                    <span dir="auto" className="truncate max-w-[130px]">{preview.title}</span>
-                    <span className="text-[10px] text-muted-foreground">
-                      ({isRtl ? 'معاينة' : 'Aperçu'})
-                    </span>
-                  </motion.button>
-                ))}
-              </div>
-            )}
-            <AnimatePresence>
-              {remark ? (
-                <motion.button
-                  type="button"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  onClick={handleClear}
-                  className="remark-clear-btn"
-                  title={t('common.delete')}
-                >
-                  <span>{locale === 'ar' ? 'مسح' : locale === 'en' ? 'Clear' : 'Effacer'}</span>
-                </motion.button>
-              ) : null}
-            </AnimatePresence>
-          </div>
-        </div>
-
-        {/* Action Dock : Puces sans bordures agressives, beige doux par défaut, sans icône de validation */}
-        <div className="remark-chips-grid">
-          {/* Devoir maison avec numérotation chronologique (toggle simple) */}
-          <motion.button
-            type="button"
-            data-selected={hasHomework}
-            whileTap={{ scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-            onClick={() => {
-              triggerHaptic();
-              if (hasHomework) {
-                onRemarkChange(removeHomeworkFromRemark(remark));
-              } else {
-                const dmText = t('remark.devoirMaisonGiven', { num: activeHomeworkNum });
-                onRemarkChange(replaceOrInsertHomeworkInRemark(remark, dmText));
-              }
-            }}
-            className="remark-chip"
-            title={t('remark.devoirMaisonGivenSimple')}
-          >
-            <FileText className="remark-chip-icon" />
-            <span>{t('remark.devoirMaisonGivenSimple')}</span>
-          </motion.button>
-
-          {/* Les activités pédagogiques filtrées selon le cycle (isKindOffered) : une activité déjà présente reste visible */}
-          {PEDAGOGICAL_ACTIVITIES.filter(act => isKindOffered(act.type, { cycle, level: classLevel }) || remarkHasActivity(remark, act)).map(act => {
-            const fullText = t(act.labelKey);
-            const chipLabel = activityShortLabel(act, locale as AppLocale);
-            const active = remarkHasActivity(remark, act);
-            const Icon = ACTIVITY_ICONS[act.type];
-
-            return (
-              <motion.button
-                key={act.type}
-                type="button"
-                data-selected={active}
-                whileTap={{ scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-                onClick={() => {
-                  triggerHaptic();
-                  if (active) {
-                    onRemarkChange(removeActivityLines(remark, act));
-                  } else {
-                    onRemarkChange(addActivityLine(remark, fullText));
-                  }
-                }}
-                className="remark-chip"
-                title={fullText}
-              >
-                <Icon className="remark-chip-icon" />
-                <span>{chipLabel}</span>
-              </motion.button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Zone de saisie enrichie avec menu contextuel de sélection identique à la création de contenu */}
-      <div className="space-y-2">
-        <div className="remark-textarea-wrapper">
-          <ContextualDescriptionEditor
-            id="assign-date-remark"
-            externalRef={textareaRef}
-            value={remark}
-            onChange={onRemarkChange}
-            dir={fieldDir}
-            rows={4}
-            placeholder={placeholder}
-            className="!min-h-[125px]"
-          />
-        </div>
-        <div className="flex justify-end pe-1">
-          <span className="text-xs text-muted-foreground/75 font-sans font-medium">
-            {charCount} {locale === 'ar' ? 'حرف' : locale === 'en' ? 'characters' : 'caractères'}
-          </span>
-        </div>
-        {remark.trim() && (
-          <div className="rounded-2xl border border-border/70 bg-muted/25 p-3 text-sm text-foreground shadow-2xs">
-            <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">
-              {t('editContent.preview')}
-            </p>
-            <MathText source={remark} cacheKey={`remark-preview-${remark}`}>
-              <div dir="auto" className="editor-type-remark space-y-1 text-start text-xs sm:text-sm leading-relaxed">
-                {renderDescriptionWithBold(remark)}
-              </div>
-            </MathText>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
+/** Les champs tels qu'ils étaient à l'ouverture, pour savoir si quelque chose a été saisi. */
+interface SessionForm {
+  actionType: 'associate' | 'dissociate'; selectedDate: string; endDate: string; isRangeOpen: boolean;
+  remark: string; dateChanged: boolean; remarkChanged: boolean;
+}
 
 export const AssignDateModal: FC<AssignDateModalProps> = ({
   isOpen,
@@ -322,7 +124,8 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
    * règle que les champs de contenu, voir ContentFields).
    */
   const fieldDir = remark ? 'auto' : isRtl ? 'rtl' : 'ltr';
-  const { selection, intent, patch } = session;
+  const { selection, intent, patch, lost } = session;
+  const savedMark = isSuccessSaved && !lost;
   const selectedCount = selection.targets.length;
   const activityEntries = useMemo(() => [...new Map(selection.targets.flatMap(indices =>
     sessionDateKeys(findItem(session.source, indices).item?.date).flatMap(date => getSessionRemarkEntries?.(date) ?? []),
@@ -342,32 +145,50 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
     }
   }, [isOpen, intent]);
 
+  const form = useMemo<SessionForm>(() => ({ actionType, selectedDate, endDate, isRangeOpen, remark, dateChanged, remarkChanged }),
+    [actionType, selectedDate, endDate, isRangeOpen, remark, dateChanged, remarkChanged]);
+  const [opening, setOpening] = useState<SessionForm | null>(null);
+  const isDirty = opening !== null && (patch !== undefined
+    || (['actionType', 'selectedDate', 'endDate', 'isRangeOpen', 'remark'] as const).some(field => form[field] !== opening[field]));
+  const draft = useFormDraft({ open: isOpen, dirty: isDirty, value: form });
+  const fill = (next: SessionForm) => {
+    setActionType(next.actionType);
+    setSelectedDate(next.selectedDate);
+    setEndDate(next.endDate);
+    setIsRangeOpen(next.isRangeOpen);
+    setRemark(next.remark);
+    setDateChanged(next.dateChanged);
+    setRemarkChanged(next.remarkChanged);
+  };
+
+  // Une initialisation par ouverture : un réglage ou une annotation reçus d'un autre appareil
+  // pendant la frappe ne remettent jamais les champs à zéro.
+  const seeded = useRef(false);
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) { seeded.current = false; return; }
+    if (seeded.current) return;
+    seeded.current = true;
     setIsSuccessSaved(false);
-    setActionType(patch?.date === '' ? 'dissociate' : 'associate');
-    const rawDate = patch?.date ?? selection.date;
-    const { startDate, endDate: extractedEnd } = extractDateRange(rawDate);
-    const initialStart = startDate || (selection.mixedDates ? '' : isoFromOffset(0));
-    setSelectedDate(initialStart);
-    setEndDate(extractedEnd || '');
-    setIsRangeOpen(Boolean(extractedEnd));
-
+    const { startDate, endDate: extractedEnd } = extractDateRange(patch?.date ?? selection.date);
     const rawRemark = (patch?.remark ?? selection.remark ?? '').trim();
-    let computedRemark = rawRemark;
-    if (intent === 'remark' && startDate) {
-      const activeAnnotation = ((getSessionAnnotation?.(startDate))
-        ?? sessionAnnotation
-        ?? activityEntries.filter(entry => !entry.hidden).map(entry => entry.text).join('\n')
-      ).trim();
-      computedRemark = mergeAnnotationIntoRemark(rawRemark, activeAnnotation);
-    }
-
-    setRemark(computedRemark);
+    const annotation = intent === 'remark' && startDate ? (getSessionAnnotation?.(startDate)
+      ?? sessionAnnotation
+      ?? activityEntries.filter(entry => !entry.hidden).map(entry => entry.text).join('\n')).trim() : null;
+    const start: SessionForm = {
+      actionType: patch?.date === '' ? 'dissociate' : 'associate',
+      selectedDate: startDate || (selection.mixedDates ? '' : isoFromOffset(0)),
+      endDate: extractedEnd || '',
+      isRangeOpen: Boolean(extractedEnd),
+      remark: annotation === null ? rawRemark : mergeAnnotationIntoRemark(rawRemark, annotation),
+      dateChanged: patch?.date !== undefined,
+      remarkChanged: patch?.remark !== undefined,
+    };
+    setOpening(start);
     setActivityRemarks(patch?.activityRemarks ?? {});
-    setDateChanged(patch?.date !== undefined);
-    setRemarkChanged(patch?.remark !== undefined);
-  }, [selection, intent, patch, isOpen, sessionAnnotation, getSessionAnnotation, activityEntries]);
+    const place = session.absenceDate ?? selection.targets.map(indicesKey).join(',');
+    const saved = draft.take(formDraftKey('session', `${classId ?? ''}:${intent}:${place}`, { date: selection.date, remark: selection.remark }));
+    fill(patch || !saved ? start : saved);
+  });
 
   const activeDate = selectedDate || (selection.date ? extractDateRange(selection.date).startDate : '');
   const resolvedDocs = sessionDocuments ?? (activeDate ? getSessionDocuments?.(activeDate) : undefined);
@@ -467,7 +288,7 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
   const handleApplyWithFeedback = () => {
     if (isSuccessSaved) return;
     setIsSuccessSaved(true);
-    triggerHaptic();
+    hapticFeedback.impact('light');
     window.setTimeout(() => {
       handleApply();
     }, 280);
@@ -501,6 +322,7 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      unsaved={{ dirty: isDirty, save: invalidDate || lost ? undefined : handleApply }}
       hideClose={true}
       title={
         <div className="flex items-center justify-between gap-3 w-full">
@@ -551,15 +373,7 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
                 />
               </div>
             )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="remark-close-btn"
-              title={t('common.close')}
-              aria-label={t('common.close')}
-            >
-              <X className="size-3.5" strokeWidth={2.25} aria-hidden="true" />
-            </button>
+            <CloseButton />
           </div>
         </div>
       }
@@ -574,10 +388,10 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
               whileTap={{ scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 500, damping: 28 }}
               onClick={handleApplyWithFeedback}
-              disabled={isSuccessSaved}
+              disabled={lost || isSuccessSaved}
               className="modal-actions__primary bg-primary hover:brightness-110 text-primary-foreground min-w-[120px] inline-flex items-center justify-center gap-2 cursor-pointer transition-[filter,background-color] disabled:opacity-50"
             >
-              {isSuccessSaved ? (
+              {savedMark ? (
                 <span className="inline-flex items-center gap-1.5 animate-in fade-in duration-150">
                   <svg className="w-4 h-4 stroke-current shrink-0" viewBox="0 0 24 24" fill="none" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" className="animate-draw-check" />
@@ -596,14 +410,14 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
               whileTap={{ scale: 0.94 }}
               transition={{ type: 'spring', stiffness: 500, damping: 28 }}
               onClick={handleApplyWithFeedback}
-              disabled={invalidDate || isSuccessSaved}
+              disabled={lost || invalidDate || isSuccessSaved}
               className={`modal-actions__primary flex-1 inline-flex items-center justify-center gap-2 cursor-pointer transition-[filter,background-color] duration-150 hover:brightness-110 disabled:opacity-50 ${
                 actionType === 'associate'
                   ? 'bg-primary hover:bg-primary/90 text-primary-foreground'
                   : 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'
               }`}
             >
-              {isSuccessSaved ? (
+              {savedMark ? (
                 <span className="inline-flex items-center gap-1.5 animate-in fade-in duration-150">
                   <svg className="w-4 h-4 stroke-current shrink-0" viewBox="0 0 24 24" fill="none" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="20 6 9 17 4 12" className="animate-draw-check" />
@@ -620,6 +434,8 @@ export const AssignDateModal: FC<AssignDateModalProps> = ({
         )
       }
     >
+      {lost ? <MovedRowNotice text={remark} />
+        : draft.resumed && opening && <ResumedInputNotice onStartOver={() => fill(opening)} />}
       {intent === 'remark' ? (
         <div className="space-y-4 animate-fade-in duration-200">
           {renderRemarque()}

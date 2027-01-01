@@ -74,7 +74,8 @@ test('chaque activité porte ses trois langues et son type d’événement', () 
 });
 
 test('la modale de séance consomme le catalogue au lieu d’en garder une copie', () => {
-  const modal = readFileSync('src/features/editor/modals/AssignDateModal.tsx', 'utf8');
+  const modal = readFileSync('src/features/editor/modals/AssignDateModal.tsx', 'utf8')
+    + readFileSync('src/features/editor/modals/SessionRemarkField.tsx', 'utf8');
   assert.match(modal, /from '@\/domain\/evaluations\/pedagogicalActivities'/);
   assert.doesNotMatch(modal, /const PEDAGOGICAL_ACTIVITIES/, 'aucune seconde table de libellés dans l’écran');
   assert.doesNotMatch(modal, /getShortLabel/, 'les libellés viennent du domaine');

@@ -175,12 +175,15 @@ export const DataTransferModal: React.FC<DataTransferModalProps> = ({ isOpen, on
 
   const allPicked = chapters.length > 0 && picked.length === chapters.length;
   const exportChapters = scope === 'all' ? null : picked;
+  const canImport = Boolean(preview) && (importMode === 'append' || replacementConfirmed) && !isReading && !isImporting;
   const exportDisabled = scope === 'chapters' && picked.length === 0;
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={() => { if (!importingRef.current) onClose(); }}
+      // Un fichier choisi se rechoisit d'un geste ; un texte collé, lui, serait perdu.
+      unsaved={{ dirty: Boolean(jsonText.trim()) && !fileName && !isImporting, save: canImport ? handleImport : undefined, saveLabel: t('transfer.import') }}
       blockDismiss={isImporting}
       closeDisabled={isImporting}
       title={
@@ -202,7 +205,7 @@ export const DataTransferModal: React.FC<DataTransferModalProps> = ({ isOpen, on
                 <HardDriveDownload aria-hidden />
                 {scope === 'all' ? t('transfer.export') : t('transfer.exportSelected')}
               </Button>
-            : <Button size="modal" className="modal-actions__primary" onClick={() => void handleImport()} disabled={!preview || (importMode === 'replace' && !replacementConfirmed) || isReading || isImporting} aria-busy={isImporting}>
+            : <Button size="modal" className="modal-actions__primary" onClick={() => void handleImport()} disabled={!canImport} aria-busy={isImporting}>
                 {isImporting ? <Loader2 aria-hidden className="animate-spin motion-reduce:animate-none" /> : <HardDriveUpload aria-hidden />}
                 {isImporting ? t('common.loading') : t('transfer.import')}
               </Button>}

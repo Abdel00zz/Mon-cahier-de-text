@@ -47,3 +47,29 @@ export function contentDraftChanged(draft: ContentDraft, original: ContentDraft)
   if (fieldChanged) return true;
   return String(draft.endDate ?? '') !== String(original.endDate ?? '');
 }
+
+const INPUT_FIELDS = ['title', 'name', 'description', 'number', 'page', 'date', 'endDate'] as const;
+const text = (draft: ContentDraft, field: keyof ContentDraft) => String(draft[field] ?? '');
+
+/** Ce qui a réellement été écrit par rapport au formulaire proposé. Le type choisi, seul, n'est pas une saisie. */
+export const contentInput = (draft: ContentDraft, proposed: ContentDraft): ContentDraft =>
+  Object.fromEntries(INPUT_FIELDS.filter(field => text(draft, field) !== text(proposed, field)).map(field => [field, draft[field] ?? '']));
+
+/** Changer de type en cours de route : le nouveau formulaire reprend ce qu'il sait montrer, le reste attend. */
+export function splitContentInput(typed: ContentDraft, fields: readonly ContentField[]): { shown: ContentDraft; waiting: ContentDraft } {
+  const { name, title = name, ...rest } = typed;
+  const titleField = fields.includes('name') ? 'name' : 'title';
+  const entries = Object.entries({ ...rest, [titleField]: title }).filter(([, value]) => value);
+  const visible = (field: string) => fields.includes((field === 'endDate' ? 'date' : field) as ContentField);
+  return {
+    shown: Object.fromEntries(entries.filter(([field]) => visible(field))),
+    waiting: Object.fromEntries(entries.filter(([field]) => !visible(field))),
+  };
+}
+
+/** Seuls les champs modifiés partent à l'enregistrement : les autres gardent la valeur la plus récente du cahier. */
+export function contentChanges(draft: ContentDraft, original: ContentDraft): ContentDraft {
+  const datesChanged = text(draft, 'date') !== text(original, 'date') || text(draft, 'endDate') !== text(original, 'endDate');
+  return Object.fromEntries(Object.entries(draft).filter(([field, value]) => field === 'date' || field === 'endDate'
+    ? datesChanged : String(value ?? '') !== text(original, field as keyof ContentDraft)));
+}

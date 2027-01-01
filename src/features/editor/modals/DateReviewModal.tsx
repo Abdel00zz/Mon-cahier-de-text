@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Modal } from '@/components/ui/modal';
 import { Button } from '@/components/ui/button';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { guardUnsavedInput } from '@/platform/unsavedInput';
 import { TriangleAlert } from 'lucide-react';
 
 interface DateReviewModalProps {
@@ -16,6 +17,8 @@ interface DateReviewModalProps {
 /** Étape unique avant toute écriture d'une date qui mérite une vérification. */
 export const DateReviewModal: React.FC<DateReviewModalProps> = ({ isOpen, date, warnings, onModify, onConfirm }) => {
   const { t, locale } = useLocale();
+  // La saisie attend derrière cette étape : « retour » y revient au lieu de quitter le cahier.
+  useEffect(() => isOpen ? guardUnsavedInput(onModify) : undefined, [isOpen, onModify]);
   const selectedDate = new Date(`${date}T12:00:00Z`);
   const validDate = Number.isFinite(selectedDate.getTime());
   const blocked = warnings.some(warning => warning.blocking);

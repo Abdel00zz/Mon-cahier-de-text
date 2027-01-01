@@ -221,7 +221,7 @@ test('l’API valide correctionDateISO', () => {
 // ── 6. L’écran branche bien le cycle ─────────────────────────────────────────
 
 test('la puce de la remarque ne porte pas le numéro : la cellule du tableau s’en charge', () => {
-  const modal = readFileSync('src/features/editor/modals/AssignDateModal.tsx', 'utf8');
+  const modal = readFileSync('src/features/editor/modals/SessionRemarkField.tsx', 'utf8');
   assert.match(modal, /title=\{t\('remark\.devoirMaisonGivenSimple'\)\}/, 'l’infobulle de la puce est sans numéro');
   assert.match(modal, /<span>\{t\('remark\.devoirMaisonGivenSimple'\)\}<\/span>/, 'et son libellé aussi');
   // …mais la LIGNE écrite dans la remarque, elle, porte le numéro : c’est elle

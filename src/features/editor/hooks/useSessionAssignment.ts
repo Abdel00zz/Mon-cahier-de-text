@@ -4,6 +4,7 @@ import type { AppLocale, Indices, LessonsData } from '@/types';
 import { applySessionEdit, readSessionSelection, type SessionPatch } from '@/domain/notebook/sessionEditing';
 import { dateOrderWarnings, selectionDateOrder } from '@/domain/calendar/dateOrder';
 import type { DateWarning } from '@/domain/calendar/dateValidation';
+import { relocateTargets } from '@/domain/notebook/relocateTargets';
 import type { HistoryEffects } from './useHistoryState';
 
 export interface SessionEditorState {
@@ -12,6 +13,8 @@ export interface SessionEditorState {
   patch?: SessionPatch;
   source: LessonsData;
   absenceDate?: string;
+  /** La ligne a changé sur un autre appareil : le texte reste affiché, sans pouvoir écraser l'autre. */
+  lost?: boolean;
 }
 
 interface Options {
@@ -20,7 +23,6 @@ interface Options {
   setState: (recipe: (draft: Draft<LessonsData>) => void, action: string, effects?: HistoryEffects) => void;
   getDateWarnings: (date: string) => DateWarning[];
   getSelectionWarnings?: (source: LessonsData, targets: readonly Indices[], patch: SessionPatch) => DateWarning[];
-  revision?: unknown;
   isActive: () => boolean;
   onOpen: () => void;
   onClose: () => void;
@@ -28,6 +30,18 @@ interface Options {
   onActivityRemarks?: (patch: SessionPatch, session: SessionEditorState) => HistoryEffects | undefined;
   onAbsenceRemark?: (date: string, remark: string) => void;
   onStale: () => void;
+}
+
+/**
+ * Un cahier reçu pendant la saisie remplace `source`. La même séance est retrouvée dans la
+ * version reçue ; `null` si elle a disparu ou si sa remarque a été réécrite ailleurs.
+ */
+function rebase(session: SessionEditorState, lessons: LessonsData, patch: SessionPatch): SessionEditorState | null {
+  if (lessons === session.source) return session;
+  const targets = relocateTargets(session.source, lessons, session.selection.targets);
+  const received = targets && readSessionSelection(lessons, targets);
+  if (!received || (patch.remark !== undefined && received.remark !== readSessionSelection(session.source, session.selection.targets)?.remark)) return null;
+  return { ...session, source: lessons, selection: { ...session.selection, targets } };
 }
 
 /** One transaction for a session; review never writes a partial draft. */
@@ -68,7 +82,7 @@ export function useSessionAssignment(options: Options) {
   }, []);
 
   const request = useCallback((session: SessionEditorState, patch: SessionPatch) => {
-    const { getDateWarnings, locale, revision } = latest.current;
+    const { getDateWarnings, locale } = latest.current;
     setEditor({ ...session, patch });
     const commit = () => {
       const current = latest.current;
@@ -85,14 +99,21 @@ export function useSessionAssignment(options: Options) {
         current.onClose();
         return;
       }
-      if (current.lessonsData !== session.source || current.revision !== revision) {
+      const live = rebase(session, current.lessonsData, patch);
+      if (!live) {
+        setReview(null);
+        if (patch.remark !== undefined) {
+          setEditor({ ...session, patch, lost: true });
+          current.onOpen();
+          return;
+        }
         cancel();
         current.onClose();
         current.onStale();
         return;
       }
-      const effects = current.onActivityRemarks?.(patch, session);
-      current.setState(draft => { applySessionEdit(draft, session.selection.targets, patch); }, 'assign-date', effects);
+      const effects = current.onActivityRemarks?.(patch, live);
+      current.setState(draft => { applySessionEdit(draft, live.selection.targets, patch); }, 'assign-date', effects);
       cancel();
       current.onSaved();
       current.onClose();

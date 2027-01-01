@@ -71,7 +71,7 @@ test('M8 : deleteAssessment dans DevoirsView résout la cible via links (y compr
 
 // ── m10 : AssignDateModal filtre ses pastilles avec isKindOffered (pas de contrôle des cahiers en Prépa)
 test('m10 : AssignDateModal filtre les activités proposées selon le cycle (isKindOffered)', () => {
-  const modal = readFileSync('src/features/editor/modals/AssignDateModal.tsx', 'utf8');
+  const modal = readFileSync('src/features/editor/modals/SessionRemarkField.tsx', 'utf8');
   assert.match(modal, /isKindOffered/, 'AssignDateModal doit filtrer ses pastilles via isKindOffered');
 });
 
