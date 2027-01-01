@@ -3,6 +3,7 @@ import { HttpError, getQueryParam, parseBody, sendError } from './_lib/http.js';
 import { getRedis } from './_lib/redis.js';
 import { assertBodySize } from './_lib/validate.js';
 import { enforceAdminActionLimit } from './_lib/adminLoginLimit.js';
+import { replayOnConflict } from './_lib/atomicWrite.js';
 import { recordAdminAudit } from './_lib/adminAudit.js';
 import { ADMIN_COOKIE, clearCookie, requireAdmin } from './_lib/auth.js';
 import { handleAdminLogin, handleAudit, handleOverview } from './_admin/overview.js';
@@ -67,10 +68,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
             const redis = await getRedis();
             // Débit borné par famille d'action (notifications, suppressions, imports, autres écritures).
             await enforceAdminActionLimit(redis, req, res, body.action);
-            await write(body, res);
+            await replayOnConflict(async () => { await write(body, res); });
             // Journal : une ligne par écriture réussie, au mieux, sans jamais bloquer ni annuler l'action.
             await recordAdminAudit(redis, body.action!, body as Record<string, unknown>);
-            return;        }
+            return;
+        }
 
         if (req.method === 'GET') {
             await requireAdmin(req);

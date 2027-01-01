@@ -3,7 +3,7 @@ import { clamp, delay } from 'es-toolkit';
 import { conversationSignature, pendingAdminMessages, pendingTeacherRequests } from '../src/domain/messages/conversation.js';
 import { recordWhatsAppContact, sendTeacherRequest } from './_lib/teacherMessages.js';
 import { ApiRequest, ApiResponse, HttpError, getQueryParam, parseBody, sendError } from './_lib/http.js';
-import { beginAccountWrite } from './_lib/atomicWrite.js';
+import { beginAccountWrite, replayOnConflict } from './_lib/atomicWrite.js';
 import { normalizeAdminMessages, readInboxSnapshot } from './_lib/adminMessages.js';
 import { requireUser } from './_lib/auth.js';
 import { getRedis, isFirestoreStore, KEYS } from './_lib/redis.js';
@@ -111,14 +111,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         if (req.method === 'POST') {
             const body = parseBody<MessageBody>(req.body);
             if (body.action === 'whatsapp-contact') {
-                const message = await recordWhatsAppContact(await getRedis(), phone, body);
+                const message = await replayOnConflict(async () => recordWhatsAppContact(await getRedis(), phone, body));
                 return res.status(200).json({ ok: true, message });
             }
             if (body.action === 'send') {
-                const message = await sendTeacherRequest(await getRedis(), phone, body);
+                const message = await replayOnConflict(async () => sendTeacherRequest(await getRedis(), phone, body));
                 return res.status(200).json({ ok: true, message });
             }
-            if (body.action === 'acknowledge') return await handleAcknowledge(body, res, phone);
+            if (body.action === 'acknowledge') return await replayOnConflict(() => handleAcknowledge(body, res, phone));
             throw new HttpError(400, 'Action inconnue.');
         }
         throw new HttpError(405, 'Méthode non autorisée.');

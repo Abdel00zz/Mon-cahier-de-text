@@ -53,7 +53,7 @@ test('la file de push ne s’arrête plus sur un cahier insynchronisable', () =>
   // …sinon on retombe sur le nettoyage partiel (seuls les lots acceptés sont oubliés)
   // et l'état reste « en attente », jamais « erreur ».
   assert.match(source, /dirtyClassIds: pushedIds/, 'nettoyage partiel');
-  assert.match(source, /setSyncStatus\(!failure \? 'pending' : failure\.status === 0 \? 'offline' : 'error'\)/);
+  assert.match(source, /setSyncStatus\(!failure \|\| failure\.code === 'WRITE_CONFLICT' \? 'pending' : failure\.status === 0 \? 'offline' : 'error'\)/);
 });
 
 test('sync batching: Arabic notebooks and emoji are budgeted in transmitted UTF-8 bytes', () => {

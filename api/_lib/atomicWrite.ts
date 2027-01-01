@@ -63,6 +63,25 @@ return 1`, [revisionKey, KEYS.user(phone)], [revision, nextRevision, JSON.string
     };
 };
 
+const REPLAY_DELAYS_MS = [60, 200];
+
+/**
+ * Deux écritures du même compte qui se croisent (fin d'accueil et synchronisation, message lu et
+ * synchronisation, direction et professeur) : la seconde est rejouée sur l'état à jour, au lieu de
+ * renvoyer un conflit à l'écran. `run` relit donc tout et n'agit qu'après `exec()` : un refus
+ * n'a rien écrit. Les contrôles de version propres à l'action sont refaits à chaque passage.
+ */
+export const replayOnConflict = async <T>(run: () => Promise<T>): Promise<T> => {
+    for (const delay of REPLAY_DELAYS_MS) {
+        try { return await run(); }
+        catch (error) {
+            if (!(error instanceof HttpError) || error.code !== 'WRITE_CONFLICT') throw error;
+            await new Promise(resolve => setTimeout(resolve, delay + Math.random() * delay));
+        }
+    }
+    return run();
+};
+
 /** Bundled documents have a nonzero initial version even before the first SET. */
 export const saveVersionedDocument = async (
     redis: RedisClient, key: string, expectedVersion: number,

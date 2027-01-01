@@ -465,7 +465,7 @@ test('large imported notebook crosses the HTTP contract and is restored intact f
   assert.deepEqual((pushed.body as { acceptedClassIds: string[] }).acceptedClassIds, [classInfo.id]);
   const pulled = await call(syncHandler, { method: 'GET', headers, query: { classId: classInfo.id } });
   assert.equal(pulled.status, 200);
-  assert.deepEqual(pulled.body, { lessonsData, contentDirection: 'rtl', updatedAt });
+  assert.deepEqual(pulled.body, { lessonsData, contentDirection: 'rtl', updatedAt, rev: 1 }, 'premier envoi : révision 1');
   const restoredLessons = (pulled.body as { lessonsData: LessonsData }).lessonsData;
   assert.equal(lastDatedContentKey(buildLessonRows(restoredLessons)), '0||||489', 'Firestore preserves the dated progress before the undated tail');
   const oldDevice = await call(syncHandler, { method: 'POST', headers, body: {
@@ -479,6 +479,22 @@ test('large imported notebook crosses the HTTP contract and is restored intact f
   const invalid = await encodeSyncPayload({ ...body, lessons: [{ ...body.lessons[0], classId: 'another-class' }] });
   assert.equal((await call(syncHandler, { method: 'POST', headers, body: invalid })).status, 400);
   assert.deepEqual((await call(syncHandler, { method: 'GET', headers, query: { classId: classInfo.id } })).body, pulled.body);
+});
+
+test('crossing writes of one account are replayed instead of surfacing a conflict', async () => {
+  const number = '0617779966';
+  const registered = await call(authHandler, { method: 'POST', headers: {}, body: { action: 'register', phone: number, nom: 'Croise', prenom: 'QA', password: 'Test-password-123' } });
+  const headers = { cookie: String(registered.headers['Set-Cookie']).split(';')[0], 'x-workspace-owner': number };
+  const classInfo = { id: 'crossing', name: '1AC1', cycle: 'college', subject: 'Mathématiques', teacherName: 'QA', establishment: 'Test', color: 'sky' };
+  const results = await Promise.all([
+    call(authHandler, { method: 'POST', headers, body: { action: 'completeWelcome' } }),
+    call(syncHandler, { method: 'POST', headers, body: { classes: [classInfo], schedules: [], timetable: [], lessons: [] } }),
+  ]);
+  assert.deepEqual(results.map(result => result.status), [200, 200], JSON.stringify(results.map(result => result.body)));
+  const me = await call(authHandler, { method: 'GET', headers, query: { action: 'me' } });
+  assert.equal((me.body as { user: { hasCompletedWelcome?: boolean } }).user.hasCompletedWelcome, true);
+  const pulled = await call(syncHandler, { method: 'GET', headers, query: {} });
+  assert.deepEqual((pulled.body as { classes: { id: string }[] }).classes.map(item => item.id), ['crossing']);
 });
 
 test('Firestore backup restores an encrypted consistent snapshot to an empty isolated emulator', async () => {

@@ -11,7 +11,7 @@ import {
 } from './_lib/auth.js';
 import { getRedis, KEYS, isFirestoreStore } from './_lib/redis.js';
 import { importFirebaseTeacher, verifyFirebasePassword } from './_lib/firebaseIdentity.js';
-import { beginAccountWrite } from './_lib/atomicWrite.js';
+import { beginAccountWrite, replayOnConflict } from './_lib/atomicWrite.js';
 import { firebaseAuth, teacherUid } from './_lib/firebaseAdmin.js';
 import { assertBodySize, assertName, assertPassword, normalizePhone } from './_lib/validate.js';
 import { accountKey, firebaseAccountId, normalizeEmail, type StoredAccount as StoredUser } from './_lib/authAccounts.js';
@@ -364,7 +364,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         clearCookie(res, SESSION_COOKIE);
         return res.status(200).json({ ok: true });
       case 'completeWelcome':
-        return await handleCompleteWelcome(req, res);
+        return await replayOnConflict(() => handleCompleteWelcome(req, res));
       default:
         throw new HttpError(400, 'Action inconnue.');
     }

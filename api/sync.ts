@@ -2,7 +2,7 @@ import { acceptRosterEdits } from '../src/domain/evaluations/classRosterSync.js'
 import type { ClassRoster } from '../src/types/index.js';
 import { ApiRequest, ApiResponse, HttpError, getQueryParam, sendError } from './_lib/http.js';
 import { getRedis, KEYS } from './_lib/redis.js';
-import { beginAccountWrite, readAccountRevision } from './_lib/atomicWrite.js';
+import { beginAccountWrite, readAccountRevision, replayOnConflict } from './_lib/atomicWrite.js';
 import { acceptsWrite, baseRevisionOf, revisionOf } from '../src/domain/sync/revisions.js';
 import { assertValidClasses, assertValidLessonsPayload, assertValidSyncSettings, assertValidTeacherSnapshot, assertValidTimetable } from './_lib/validate.js';
 import { decodeSyncPayload } from './_lib/syncPayload.js';
@@ -335,7 +335,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
             return await handlePull(req, res, phone);
         }
         if (req.method === 'POST') {
-            return await handlePush(req, res, phone);
+            return await replayOnConflict(() => handlePush(req, res, phone));
         }
         throw new HttpError(405, 'Méthode non autorisée.');
     } catch (error) {
