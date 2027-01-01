@@ -41,7 +41,7 @@ export interface RosterClassIssue {
 
 export type PedagogicalBrainConfig = Pick<AppConfig, 'timetable' | 'schedules'> &
   FollowupConfig &
-  Partial<Pick<AppConfig, 'assessmentDates' | 'manualAssessments' | 'removedAssessments' | 'pedagogicalEvents' | 'assessmentParticipants' | 'assessmentAbsences' | 'classRosters' | 'evaluationPolicy'>>;
+  Partial<Pick<AppConfig, 'assessmentDates' | 'manualAssessments' | 'removedAssessments' | 'pedagogicalEvents' | 'assessmentParticipants' | 'assessmentAbsences' | 'classRosters' | 'evaluationPolicy' | 'timetableClock'>>;
 
 export interface PedagogicalDiagnosis {
   /** Le type de besoin ou d'état pédagogique prioritaire */

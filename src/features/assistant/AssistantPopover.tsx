@@ -14,7 +14,7 @@ import { CompanionText } from './CompanionText';
 import { AssistantTips } from './AssistantTips';
 import { ArrowLeft, BookOpen, ChevronRight, Search, X } from 'lucide-react';
 import { AssistantAnswers, askLabels, type AssistantWorkspace } from './AssistantAnswers';
-import { QUICK_QUESTIONS } from './companionAnswers';
+import { QUICK_QUESTIONS } from './companionAnswerCopy';
 import './companion.css';
 
 interface AssistantPopoverProps {

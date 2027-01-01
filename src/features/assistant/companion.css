@@ -173,6 +173,7 @@
 .assistant-findings h3 { margin: 0 0 8px; padding-inline-start: 2px; color: hsl(var(--muted-foreground)); font: 600 .8125rem/1.4 var(--font-sans); }
 .assistant-list { inline-size: 100%; list-style: none; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--assistant-rule); border-radius: 16px; }
 .assistant-list:empty { display: none; }
+.assistant-answers__near { margin: 0 0 8px; }
 .assistant-list > li + li { border-block-start: 1px solid hsl(var(--border) / .55); }
 .assistant-list :is(button, .assistant-list__fact) {
   display: flex; align-items: center; gap: 12px; inline-size: 100%; min-block-size: 56px; padding: 9px 12px;

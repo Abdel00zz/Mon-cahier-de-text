@@ -7,7 +7,11 @@ import { visibleNotebookRows } from '../../src/domain/evaluations/homeworkPlacem
 import { classProgress, searchNotebooks } from '../../src/domain/assistant/companionFacts';
 import { readQuestion } from '../../src/domain/assistant/companionIntent';
 import { analyseNotebook } from '../../src/domain/intelligence/notebookAdvisor';
-import { answerQuestion, QUICK_QUESTIONS, type AnswerSources } from '../../src/features/assistant/companionAnswers';
+import { answerQuestion, knownWords } from '../../src/features/assistant/companionAnswers';
+import { QUICK_QUESTIONS } from '../../src/features/assistant/companionAnswerCopy';
+import type { AnswerSources } from '../../src/features/assistant/companionProgress';
+import { readWhen } from '../../src/domain/assistant/companionWhen';
+import { correctQuery, typoDistance } from '../../src/domain/assistant/queryCorrection';
 import { classGuidanceMessage } from '../../src/features/assistant/companionCopy';
 import { requestNotebookTarget, takeNotebookTarget } from '../../src/state/notebookTarget';
 
@@ -77,8 +81,8 @@ test('avancement : dernier contenu daté, contenu suivant, part du plan', () => 
 
 test('les questions proposées sont comprises dans les trois langues', () => {
   for (const locale of ['fr', 'ar', 'en'] as const) {
-    assert.deepEqual(QUICK_QUESTIONS[locale].map(question => readQuestion(question)),
-      ['today', 'progress', 'assessments', 'breaks'].map(intent => ({ intent, rest: [] })), locale);
+    assert.deepEqual(QUICK_QUESTIONS[locale].map(question => readQuestion(question, '2026-10-12')).map(({ intent, rest }) => ({ intent, rest })),
+      ['today', 'today', 'progress', 'assessments', 'breaks'].map(intent => ({ intent, rest: [] })), locale);
     for (const question of QUICK_QUESTIONS[locale]) assert.ok(answerQuestion(question, sources(), locale).rows.length, `${locale} : ${question}`);
   }
 });
@@ -112,4 +116,95 @@ test('la ligne demandée est montrée une seule fois, pour ce cahier, tout de su
   assert.equal(takeNotebookTarget('a', 2001), null);
   requestNotebookTarget({ classId: 'a', key: '0||||' }, 1000);
   assert.equal(takeNotebookTarget('a', 60_000), null);
+});
+
+test('le jour demandé est compris dans les trois langues, jamais inventé', () => {
+  // Lundi 12 octobre 2026.
+  const day = (question: string, today = '2026-10-12') => { const found = readWhen(question, today)?.period; return found && (found.from === found.to ? found.from : `${found.from}→${found.to}`); };
+  for (const [question, expected] of [
+    ['demain', '2026-10-13'], ['demain après-midi', '2026-10-13'], ['après-demain', '2026-10-14'], ['hier', '2026-10-11'], ['aujourd’hui', '2026-10-12'],
+    ['jeudi', '2026-10-15'], ['lundi', '2026-10-12'], ['lundi prochain', '2026-10-19'], ['vendredi de la semaine prochaine', '2026-10-23'],
+    ['cette semaine', '2026-10-12→2026-10-17'], ['la semaine prochaine', '2026-10-19→2026-10-24'],
+    ['15 janvier', '2027-01-15'], ['le 1er octobre', '2026-10-01'], ['15/01', '2027-01-15'], ['03/11/2026', '2026-11-03'],
+    ['غداً', '2026-10-13'], ['الغد', '2026-10-13'], ['بعد غد', '2026-10-14'], ['يوم الخميس', '2026-10-15'], ['الأربعاء', '2026-10-14'], ['الأسبوع القادم', '2026-10-19→2026-10-24'], ['١٥ يناير', '2027-01-15'],
+    ['tomorrow', '2026-10-13'], ['day after tomorrow', '2026-10-14'], ['next week', '2026-10-19→2026-10-24'], ['January 15', '2027-01-15'],
+  ] as const) assert.equal(day(question), expected, question);
+  for (const question of ['31/02', '32 janvier', 'mars', 'Rolle', 'physiques 2', '']) assert.equal(day(question), undefined, question);
+  assert.equal(day('cette semaine', '2026-10-18'), '2026-10-19→2026-10-24', 'le dimanche, la semaine qui vient');
+  assert.equal(day('la semaine prochaine', '2026-10-18'), '2026-10-19→2026-10-24');
+  assert.equal(day('15 septembre', '2026-08-20'), '2026-09-15');
+});
+
+const timetable = [{ day: 1, slot: 0, classId: 'a' }, { day: 2, slot: 0, classId: 'a' }, { day: 2, slot: 1, classId: 'a' }, { day: 2, slot: 3, classId: 'b' }, { day: 4, slot: 0, classId: 'b' }];
+const open = { ...getBundledCalendar(), joursFeries: [], vacances: [] };
+const planned = (patch: Partial<AnswerSources> = {}) => { const base = sources({ calendar: open, ...patch }); return { ...base, config: { ...base.config, timetable } as AnswerSources['config'] }; };
+const ask = (question: string, from = planned(), locale: AppLocale = 'fr') => answerQuestion(question, from, locale).rows;
+
+test('« demain » répond demain : séances, suite du cours, devoir du jour', () => {
+  const rows = ask('demain');
+  assert.match(rows[0].title, /^Mardi 13 octobre · 2 séances$/u);
+  assert.equal(rows[0].action, undefined, 'la ligne de tête informe');
+  assert.match(rows[1].title, /08h00\u00a0–\u00a010h00.* · .*Physiques 1$/u, 'deux heures qui se suivent font une séance');
+  assert.match(rows[1].hint, /Étudier √x/);
+  assert.deepEqual(rows[1].action, { type: 'open-class', classId: 'a', focusKey: '0|0|0||1' });
+  assert.match(ask('mardi 20 octobre')[2].hint, /^Contrôle 2 · /u, 'mardi 20 : un devoir est prévu');
+  assert.deepEqual(ask('demain physiques 2').slice(1).map(row => row.action), [{ type: 'open-class', classId: 'b' }]);
+  for (const locale of ['ar', 'en'] as const) assert.ok(ask(locale === 'ar' ? 'غداً' : 'tomorrow', planned(), locale).length >= 3, locale);
+});
+
+test('un jour sans cours dit pourquoi et quand les cours reprennent ; un jour passé dit ce qui a été fait', () => {
+  const [sunday] = ask('dimanche');
+  assert.match(`${sunday.title} ${sunday.hint}`, /pas de cours.*Jour de repos · Prochain cours : lun\. 19 oct/u);
+  const [absent] = ask('demain', { ...planned(), config: { ...planned().config, absences: [{ debut: '2026-10-13', fin: '2026-10-13' }] } });
+  assert.match(absent.hint, /Absence déclarée · Prochain cours : jeu\. 15 oct/u);
+  const past = ask('8 octobre');
+  assert.match(past[0].title, /Jeudi 8 octobre · 1 contenu daté/u);
+  assert.match(past[1].hint, /Inégalité/);
+  assert.match(ask('mercredi', sources({ calendar: open }))[0].hint, /emploi du temps/u, 'sans emploi du temps, le robot dit quoi compléter');
+});
+
+test('la semaine se lit jour par jour, les vacances en une ligne', () => {
+  const week = ask('semaine prochaine');
+  assert.match(week[0].title, /4 séances/);
+  assert.deepEqual(week.slice(1).map(row => row.title.split(' · ')[1]), ['1 séance', '2 séances', '1 séance']);
+  assert.match(week[2].hint, /^Contrôle 2 \(/u);
+  const calendar = { ...open, vacances: [{ nom: 'Vacances test', debut: '2026-10-19', fin: '2026-10-24' }] };
+  assert.deepEqual(ask('semaine prochaine physiques 1', planned({ calendar })).map(row => [row.title, row.hint]).slice(1), [['Du lun. 19 oct. au sam. 24 oct. · pas de cours', 'Vacances test']]);
+  assert.deepEqual(ask('semaine prochaine physiques 2', planned({ calendar }))[2], { id: 'answer:day:2026-10-20', kind: 'answer', title: 'Mar. 20 oct. · pas de cours',
+    hint: 'Vacances test · Contrôle 2 (2ème Bac Sciences Physiques 2)' }, 'un devoir posé pendant les vacances se voit');
+});
+
+test('devoirs et vacances disent combien de séances il reste avant', () => {
+  const calendar = { ...open, vacances: [{ nom: 'Vacances test', debut: '2026-10-26', fin: '2026-11-01' }] };
+  assert.match(ask('devoirs', planned({ calendar }))[0].hint, /dans 8 jours · 2 séances avant/u, 'mardi 13 et jeudi 15');
+  assert.deepEqual(ask('devoirs demain').map(row => row.title), ['Aucun devoir daté sur cette période']);
+  assert.deepEqual(ask('devoirs semaine prochaine').length, 1);
+  assert.equal(ask('vacances', sources())[0].title, '1re pause interstitielle', 'une seule langue à la fois');
+  const counted = ask('combien de séances avant les vacances', planned({ calendar }));
+  assert.deepEqual(counted.map(row => row.title.split(' · ')[1]), ['4 séances', '4 séances']);
+  assert.match(counted[0].hint, /Vacances test/);
+  const over = new Map([['a', { state: 'upcoming', label: '', shortLabel: '', dayOffset: 1 }]]) as AnswerSources['scheduleStatusByClassId'];
+  assert.match(ask('combien de séances avant les vacances physiques 1', planned({ calendar, scheduleStatusByClassId: over }))[0].title, /3 séances/, 'la séance terminée aujourd’hui ne compte plus');
+});
+
+test('un élève : seulement ce qui a été consigné, et jamais un autre', () => {
+  const config = { ...planned().config, classRosters: { a: { names: ['Salma Alaoui', 'Youssef Benali'], updatedAt: '', version: 1 } },
+    assessmentAbsences: { b: { m1: { names: ['salma alaoui'], updatedAt: '' } } },
+    pedagogicalEvents: { a: [{ id: 'e', type: 'controle_cahiers', title: '', date: '2026-10-05', status: 'done', createdAt: '', students: { names: ['Salma Alaoui'], updatedAt: '', notebookConditions: { 'Salma Alaoui': 'good' } } }] },
+    assessmentParticipants: { a: { 'o:1': { names: ['Salma Alaoui'], updatedAt: '2026-10-06', oralGrades: { 'Salma Alaoui': '15' } } } } } as AnswerSources['config'];
+  const rows = ask('Salma', { ...planned(), config });
+  assert.deepEqual(rows.map(row => [row.kind, row.action]), [['student', { type: 'open-evaluations', classId: 'a', entry: 'all' }], ['student', { type: 'open-evaluations', classId: 'b', entry: 'all' }]]);
+  assert.match(rows[0].hint, /Cahier : Bon \(lun\. 5 oct\.\) · Oral : .*15\/20/u);
+  assert.match(rows[1].hint, /Absent\(e\) à un devoir : mar\. 20 oct/u);
+  assert.match(ask('absences benali', { ...planned(), config })[0].hint, /Rien de consigné/);
+  assert.deepEqual(ask('Salma Benali', { ...planned(), config }), []);
+});
+
+test('une faute de frappe trouve la réponse voisine, un groupe absent n’est jamais remplacé', () => {
+  assert.deepEqual([typoDistance('devior', 'devoir', 1), typoDistance('controle', 'control', 1), typoDistance('suite', 'serie', 1)], [1, 1, 2]);
+  const known = knownWords(planned(), 'fr');
+  for (const [typed, expected] of [['devior', 'devoir'], ['vacanses', 'vacances'], ['mardy', 'mardi'], ['semiane prochaine', 'semaine prochaine'], ['Accroisements', 'accroissements'], ['devo physiques 2', 'devoir physiques 2']] as const)
+    assert.equal(correctQuery(typed, known), expected, typed);
+  for (const typed of ['physiques 7', 'devoirs', 'xyz', 'zzzzzz', '15/01']) assert.equal(correctQuery(typed, known), undefined, typed);
+  assert.equal(ask(correctQuery('Dérivasion', known)!)[0].title, 'Dérivation');
 });

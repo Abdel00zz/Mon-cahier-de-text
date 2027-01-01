@@ -51,7 +51,8 @@ export const isVacation = (date: string | Date, cal: HolidayCalendar): boolean =
     return cal.vacances.some(v => iso >= v.debut && iso <= v.fin);
 };
 
-const getWeekday = (iso: string): number => {
+/** Jour de la semaine (0 = dimanche), sans décalage de fuseau. */
+export const getWeekday = (iso: string): number => {
     // parse en UTC pour éviter tout décalage de fuseau
     const [y, m, d] = iso.split('-').map(Number);
     return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
@@ -142,7 +143,7 @@ export const getSchoolYearStart = (cal: HolidayCalendar, today?: string): string
     return year.debut;
 };
 
-const addDaysISO = (iso: string, days: number): string => {
+export const addDaysISO = (iso: string, days: number): string => {
     const [y, m, d] = iso.split('-').map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d));
     dt.setUTCDate(dt.getUTCDate() + days);

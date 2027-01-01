@@ -34,7 +34,7 @@ export interface SessionScheduleStatus {
     date?: string;
 }
 
-const formatHourMinute = (minutes: number, locale = 'fr'): string => {
+export const formatHourMinute = (minutes: number, locale = 'fr'): string => {
     const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
     const pad = (n: number) => String(n).padStart(2, '0');

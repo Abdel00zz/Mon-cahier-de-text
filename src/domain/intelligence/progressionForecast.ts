@@ -3,6 +3,7 @@ import { sessionDateKeys, visibleNotebookRows } from '../evaluations/homeworkPla
 import { countExpectedSessions, getEffectiveSchoolYear, listExpectedSessionDates, type HolidayCalendar } from '../calendar/calendar';
 import { getClassTeachingEnd } from '../evaluations/officialStudentEvents';
 import type { FollowupConfig } from '../assistant/notebookFollowup';
+import { teachingCalendar } from '../calendar/teachingDays';
 
 /**
  * Prévision de fin de programme, calculée sur l'appareil (aucune donnée ne sort).
@@ -74,10 +75,7 @@ export function forecastProgression(
   if (today < year.debut || today > year.fin) return undefined;
   const teachingEnd = getClassTeachingEnd({ name: classInfo.name, cycle: classInfo.cycle, subject: classInfo.subject ?? '' }, year) ?? year.fin;
   if (today >= teachingEnd) return undefined;
-  // Les absences déclarées retirent des séances, comme des vacances.
-  const absences = (config.absences ?? []).filter(item => item.debut && item.fin && item.debut <= item.fin)
-    .map(item => ({ nom: item.motif ?? 'Absence', debut: item.debut, fin: item.fin }));
-  const workCalendar: HolidayCalendar = { ...calendar, vacances: [...calendar.vacances, ...absences] };
+  const workCalendar = teachingCalendar(calendar, config.absences);
 
   const perDate = new Map<string, number>();
   let remainingItems = 0;

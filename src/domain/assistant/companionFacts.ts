@@ -3,7 +3,7 @@ import { TYPE_MAP } from '../../constants/type-keys';
 import { getEffectiveSchoolYear, type HolidayCalendar } from '../calendar/calendar';
 import { buildClassPlannedAssessments } from '../intelligence/pedagogicalBrainHelpers';
 import type { PedagogicalBrainConfig } from '../intelligence/pedagogicalBrainTypes';
-import { visibleNotebookRows } from '../evaluations/homeworkPlacement';
+import { sessionDateKeys, visibleNotebookRows } from '../evaluations/homeworkPlacement';
 import type { LessonRow } from '../notebook/lessonRows';
 import { lastDatedContentKey, nextContentKey } from '../notebook/notebookOpening';
 import { notebookPlace, rowTitle, type NotebookPlace } from '../notebook/notebookPlace';
@@ -32,6 +32,12 @@ export function classProgress(lessons: LessonsData): ClassProgress {
   const next = place(nextContentKey(rows));
   return { done: contents.filter(row => Boolean(row.data.date)).length, total: contents.length, ...(last ? { last } : {}), ...(next ? { next } : {}) };
 }
+
+/** Ce qui a été fait ce jour-là, dans l'ordre du cahier. */
+export const contentsOn = (lessons: LessonsData, date: string): NotebookPlace[] => {
+  const rows = visibleNotebookRows(lessons);
+  return rows.filter(row => !HEADINGS.has(row.elementType) && sessionDateKeys(row.data.date).includes(date)).map(row => notebookPlace(rows, row));
+};
 
 export interface UpcomingAssessment { classInfo: NamedClass; type: DevoirType; num: number; date: string }
 
@@ -98,3 +104,11 @@ export function searchNotebooks(classes: readonly NamedClass[], read: ((classId:
   return found.sort((a, b) => b.score - a.score).slice(0, limit).map(({ score: _score, ...match }) => match);
 }
 
+/** Les mots des cahiers, pour rapprocher une faute de frappe d'un titre réel. */
+export function notebookWords(classes: readonly NamedClass[], read: ((classId: string) => LessonsData) | undefined): Set<string> {
+  const found = new Set<string>();
+  for (const { id } of classes) {
+    try { for (const { title } of read ? indexNotebook(read(id)) : []) for (const word of title.split(' ')) found.add(word); } catch { /* Cahier illisible : déjà signalé. */ }
+  }
+  return found;
+}
