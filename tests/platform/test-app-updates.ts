@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { buildVersion } from '../../scripts/vite/version-file';
 import { createWebUpdateControl, readPublishedWebVersion, startAppUpdateChecks } from '../../src/platform/appUpdates';
 
 function fixture(options: { published?: string | null; current?: string; fail?: boolean } = {}) {
@@ -91,6 +92,17 @@ test('mise à jour web : le délai couvre un corps de réponse bloqué après le
   await assert.rejects(readPublishedWebVersion(fetcher, 10), { name: 'AbortError' });
   assert.equal(await readPublishedWebVersion(async (_input, options) => {
     assert.equal(options?.cache, 'no-store');
-    return Response.json({ version: '1.2.17' });
-  }), '1.2.17');
+    return Response.json({ version: '1.3.0+abc' });
+  }), '1.3.0+abc');
+});
+
+test('mise à jour web : chaque publication a sa propre identité, même sans changer de numéro', async () => {
+  const published = (sha: string) => buildVersion('1.3.0', { VERCEL_GIT_COMMIT_SHA: sha } as NodeJS.ProcessEnv);
+  const first = published('1111111111111111'); const second = published('2222222222222222');
+  assert.equal(first, '1.3.0+111111111111');
+  assert.equal(first, published('1111111111111111'), 'republier le même commit ne recharge personne');
+  const open = fixture({ current: first, published: second });
+  await open.control.check(); assert.equal(open.control.getSnapshot(), 'downloaded');
+  // Hors de la chaîne de publication, l'heure du build sert d'identité.
+  assert.notEqual(buildVersion('1.3.0', {} as NodeJS.ProcessEnv, () => 1), buildVersion('1.3.0', {} as NodeJS.ProcessEnv, () => 2));
 });

@@ -13,9 +13,6 @@ import { DashboardActions } from './DashboardActions';
 import { isClassDisplayMode, type ClassDisplayMode } from './classDisplayMode';
 import { buildUnifiedClassPaletteMap } from './departmentPalette';
 import { groupDashboardClasses } from './dashboardClassGroups';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { CreateClassModal } from './modals/CreateClassModal';
-import { OnboardingPage } from './OnboardingPage';
 import { hasCompletedOnboarding } from '../../domain/auth/onboardingCompletion';
 import { ClassInfo, ClassIdentityDraft, ClassEvaluationEntry, Cycle } from '@/types';
 import { formatLocalizedClassDisplayName } from '@/constants';
@@ -32,8 +29,14 @@ import { computeClassSessionSchedule, type SessionScheduleStatus } from '@/domai
 import { subscribe as subscribeSyncBus } from '@/infrastructure/sync/syncBus';
 import { readStoredNotebook } from '@/infrastructure/storage/notebookStorage';
 import { useDeferredReady } from '@/hooks/useDeferredReady';
+import { instantLazy } from '@/lib/instantLazy';
 
-const ClassEvaluationsSheet = lazy(() => import('@/features/evaluations/ClassEvaluationsSheet').then(module => ({ default: module.ClassEvaluationsSheet })));
+/* Fenêtres et accueil guidé : l'ouverture de l'application n'attend que les classes.
+   Ils se chargent au premier temps mort, donc avant qu'un doigt ne les demande. */
+const ClassEvaluationsSheet = instantLazy(() => import('@/features/evaluations/ClassEvaluationsSheet').then(module => module.ClassEvaluationsSheet));
+const CreateClassModal = instantLazy(() => import('./modals/CreateClassModal').then(module => module.CreateClassModal));
+const ConfirmDialog = instantLazy(() => import('@/components/ui/confirm-dialog').then(module => module.ConfirmDialog));
+const OnboardingPage = instantLazy(() => import('./OnboardingPage').then(module => module.OnboardingPage));
 /* Le compagnon est un confort : son moteur ne bloque jamais l'affichage des classes. */
 const ClassAssistant = lazy(() => import('@/features/assistant/ClassAssistant').then(module => ({ default: module.ClassAssistant })));
 
@@ -87,6 +90,10 @@ export const Dashboard: React.FC<DashboardProps> = ({
     const { isPhone, isMobileOS } = useDevice();
     const isMobile = isPhone || isMobileOS;
     const assistantReady = useDeferredReady();
+    useEffect(() => {
+        // Un chargement manqué sera retenté à l'ouverture de la fenêtre.
+        if (assistantReady) void Promise.allSettled([CreateClassModal.preload(), ConfirmDialog.preload()]);
+    }, [assistantReady]);
     const defaultDisplayMode: ClassDisplayMode = isMobile ? 'double' : 'triple';
     const { value: selectedCycle, setValue: setSelectedCycle } = useOptimizedLocalStorage<Cycle>('selected_cycle_v1', 'college', 100);
     const { value: classDisplayMode, setValue: setClassDisplayMode } = useOptimizedLocalStorage<ClassDisplayMode>('dashboard_class_display_v1', defaultDisplayMode, 100);
@@ -375,34 +382,25 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
     // Page de démarrage immersive (première connexion, aucun cahier ou prévisualisation via ?onboarding)
     if ((isOnboardingOpen && !welcomeCompleted) || isPreviewOnboarding) {
+        const leaveOnboarding = () => {
+            if (!isPreviewOnboarding) { void closeOnboarding(); return; }
+            const url = new URL(window.location.href);
+            url.searchParams.delete('onboarding');
+            window.history.replaceState({}, '', url.pathname + url.search);
+            window.location.reload();
+        };
         return (
-            <OnboardingPage
-                config={config}
-                onConfigChange={updateConfig}
-                classes={classes}
-                onCreateClass={createOnboardingClass}
-                onDeleteClass={handleDeleteClass}
-                onComplete={() => {
-                    if (isPreviewOnboarding) {
-                        const url = new URL(window.location.href);
-                        url.searchParams.delete('onboarding');
-                        window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''));
-                        window.location.reload();
-                        return;
-                    }
-                    closeOnboarding();
-                }}
-                onSkip={() => {
-                    if (isPreviewOnboarding) {
-                        const url = new URL(window.location.href);
-                        url.searchParams.delete('onboarding');
-                        window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''));
-                        window.location.reload();
-                        return;
-                    }
-                    closeOnboarding();
-                }}
-            />
+            <Suspense fallback={<div className="min-h-dvh bg-background" role="status" aria-label={t('common.loading')} />}>
+                <OnboardingPage
+                    config={config}
+                    onConfigChange={updateConfig}
+                    classes={classes}
+                    onCreateClass={createOnboardingClass}
+                    onDeleteClass={handleDeleteClass}
+                    onComplete={leaveOnboarding}
+                    onSkip={leaveOnboarding}
+                />
+            </Suspense>
         );
     }
 
@@ -570,20 +568,24 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 </div>
             </div>
 
-            <ConfirmDialog
-                open={Boolean(classPendingDelete)}
-                onOpenChange={(open) => { if (!open) setClassPendingDelete(null); }}
-                title={t('dashboard.deleteNotebookTitle', { name: pendingDeleteName })}
-                description={t('dashboard.deleteNotebookDescription')}
-                confirmLabel={t('dashboard.delete')}
-                confirmationPhrase={pendingDeleteName || undefined}
-                confirmationHint={t('dashboard.deleteNotebookConfirmHint', { name: pendingDeleteName })}
-                onConfirm={() => {
-                    if (!classPendingDelete) return;
-                    handleDeleteClass(classPendingDelete.id);
-                    setClassPendingDelete(null);
-                }}
-            />
+            <DeferredMount active={Boolean(classPendingDelete)}>
+                <Suspense fallback={null}>
+                    <ConfirmDialog
+                        open={Boolean(classPendingDelete)}
+                        onOpenChange={(open) => { if (!open) setClassPendingDelete(null); }}
+                        title={t('dashboard.deleteNotebookTitle', { name: pendingDeleteName })}
+                        description={t('dashboard.deleteNotebookDescription')}
+                        confirmLabel={t('dashboard.delete')}
+                        confirmationPhrase={pendingDeleteName || undefined}
+                        confirmationHint={t('dashboard.deleteNotebookConfirmHint', { name: pendingDeleteName })}
+                        onConfirm={() => {
+                            if (!classPendingDelete) return;
+                            handleDeleteClass(classPendingDelete.id);
+                            setClassPendingDelete(null);
+                        }}
+                    />
+                </Suspense>
+            </DeferredMount>
 
             <DeferredMount active={evaluationOpen}>
                 {evaluationClass && evaluationTarget && <Suspense fallback={<div className="py-4 text-center text-sm text-muted-foreground" role="status">{t('common.loading')}</div>}>
@@ -592,30 +594,34 @@ export const Dashboard: React.FC<DashboardProps> = ({
                         classInfo={evaluationClass} entry={evaluationTarget.entry} config={config} onConfigChange={updateConfig}/>
                 </Suspense>}
             </DeferredMount>
-            <CreateClassModal
-                isOpen={isCreateModalOpen || !!editingClass}
-                onClose={() => {
-                    setCreateModalOpen(false);
-                    setEditingClass(null);
-                }}
-                onCreate={handleCreateClass}
-                defaultCycle={selectedCycle}
-                teacherSubjects={config.selectedSubjects}
-                teacherCycles={config.selectedCycles}
-                existingClasses={classes}
-                editingClass={editingClass}
-                roster={editingClass ? config.classRosters?.[editingClass.id] : undefined}
-                suggestedStudentNames={editingClass ? historicalStudentNames(config, editingClass.id) : undefined}
-                onRosterSave={editingClass ? (base, names) => updateConfig(classRosterPatch(config, editingClass.id, base, names)) : undefined}
-                onUpdate={(classId, updates) => {
-                    if (!updateClass(classId, updates)) throw new Error(t('common.error'));
-                    setEditingClass(null);
-                }}
-                onDelete={editingClass ? () => {
-                    handleDeleteClass(editingClass.id);
-                    setEditingClass(null);
-                } : undefined}
-            />
+            <DeferredMount active={isCreateModalOpen || !!editingClass}>
+                <Suspense fallback={null}>
+                    <CreateClassModal
+                        isOpen={isCreateModalOpen || !!editingClass}
+                        onClose={() => {
+                            setCreateModalOpen(false);
+                            setEditingClass(null);
+                        }}
+                        onCreate={handleCreateClass}
+                        defaultCycle={selectedCycle}
+                        teacherSubjects={config.selectedSubjects}
+                        teacherCycles={config.selectedCycles}
+                        existingClasses={classes}
+                        editingClass={editingClass}
+                        roster={editingClass ? config.classRosters?.[editingClass.id] : undefined}
+                        suggestedStudentNames={editingClass ? historicalStudentNames(config, editingClass.id) : undefined}
+                        onRosterSave={editingClass ? (base, names) => updateConfig(classRosterPatch(config, editingClass.id, base, names)) : undefined}
+                        onUpdate={(classId, updates) => {
+                            if (!updateClass(classId, updates)) throw new Error(t('common.error'));
+                            setEditingClass(null);
+                        }}
+                        onDelete={editingClass ? () => {
+                            handleDeleteClass(editingClass.id);
+                            setEditingClass(null);
+                        } : undefined}
+                    />
+                </Suspense>
+            </DeferredMount>
         </div>
     );
 };

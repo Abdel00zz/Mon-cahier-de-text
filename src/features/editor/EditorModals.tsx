@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AppConfig, ClassInfo, LessonsData, Indices, ContentDirection, LessonItem, TopLevelItem, Section, SubSection, SubSubSection } from '@/types';
 import { useLocale } from '@/i18n/LocaleProvider';
 import type { ContentDraft } from '@/domain/notebook/contentDraft';
@@ -11,12 +11,10 @@ import type { SessionRemarkEntry } from '@/domain/evaluations/sessionActivityRem
 import { homeworkMoments } from '@/domain/evaluations/homeworkCycle';
 import { editorModals } from './editorModalLoading';
 
-const DataTransferModal = lazy(() => editorModals.dataTransfer().then(module => ({ default: module.DataTransferModal })));
-const ManageLessonsModal = lazy(() => editorModals.manageLessons().then(module => ({ default: module.ManageLessonsModal })));
-const GuideModal = lazy(() => editorModals.guide().then(module => ({ default: module.GuideModal })));
-const AssignDateModal = lazy(() => editorModals.assignDate().then(module => ({ default: module.AssignDateModal })));
-const ContentModal = lazy(() => editorModals.content().then(module => ({ default: module.ContentModal })));
-const ClassEvaluationsSheet = lazy(() => editorModals.evaluations().then(module => ({ default: module.ClassEvaluationsSheet })));
+const {
+  dataTransfer: DataTransferModal, manageLessons: ManageLessonsModal, guide: GuideModal,
+  assignDate: AssignDateModal, content: ContentModal, evaluations: ClassEvaluationsSheet,
+} = editorModals;
 
 interface EditorModalsProps {
   activeModal: string | null;

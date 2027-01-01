@@ -1,3 +1,5 @@
+import { SettingsPage } from './screens';
+
 /** A failed speculative load must remain retryable and never reject an event handler. */
 const preload = (load: () => Promise<unknown>) => {
   let pending: Promise<unknown> | null = null;
@@ -8,11 +10,8 @@ const preload = (load: () => Promise<unknown>) => {
   };
 };
 
-
-/**
- * Préchargement de la page de paramètres pour éliminer la latence au clic.
- */
+/** Page de paramètres et emploi du temps, dès que le doigt ou la souris s'en approche. */
 export const preloadSettingsPage = preload(() => Promise.all([
-  import('@/features/settings/SettingsPage'),
-  import('@/features/settings/components/ScheduleTab'),
+  SettingsPage.preload(),
+  import('@/features/settings/SettingsContent').then(module => module.preloadSettingsSection('emploi')),
 ]));

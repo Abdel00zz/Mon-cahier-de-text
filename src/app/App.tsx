@@ -15,6 +15,7 @@ import { useBootstrapProgress } from '../hooks/useBootstrapProgress';
 import { useSyncProgress } from '../hooks/useSyncProgress';
 import { shouldShowBootScreen } from '../domain/sync/bootScreen';
 import { startIdlePrefetch } from './prefetch';
+import { AuthPage, Dashboard, Editor, GuidePage, SettingsPage } from './screens';
 import { accountOwner } from '../domain/auth/accountIdentity';
 import { useAuth } from '../state/AuthContext';
 import { useSync } from '../state/SyncContext';
@@ -40,11 +41,6 @@ import { SubjectScopeProvider } from '../state/SubjectScopeContext';
 import { useAppNavigation } from './navigation/useAppNavigation';
 import { useCommandPaletteStore } from '../state/useCommandPaletteStore';
 
-const Dashboard = lazy(() => import('../features/dashboard/Dashboard').then(module => ({ default: module.Dashboard })));
-const Editor = lazy(() => import('../features/editor/Editor').then(module => ({ default: module.Editor })));
-const SettingsPage = lazy(() => import('../features/settings/SettingsPage').then(module => ({ default: module.SettingsPage })));
-const GuidePage = lazy(() => import('../features/guide/GuidePage').then(module => ({ default: module.GuidePage })));
-const AuthPage = lazy(() => import('../features/auth/AuthPage').then(module => ({ default: module.AuthPage })));
 const CommandPalette = lazy(() => import('../components/ui/CommandPalette').then(module => ({ default: module.CommandPalette })));
 const TeacherConversation = lazy(() => import('../features/messages/TeacherConversation').then(module => ({ default: module.TeacherConversation })));
 const AdminMessageModal = lazy(() => import('../features/messages/AdminMessageModal').then(module => ({ default: module.AdminMessageModal })));
@@ -420,7 +416,7 @@ const App: React.FC = () => {
           visibleToasts={3}
           duration={3000}
           offset={24}
-          mobileOffset={{ bottom: 'calc(env(safe-area-inset-bottom, 0px) + 76px)', left: 16, right: 16 }}
+          mobileOffset={{ top: 'calc(env(safe-area-inset-top, 0px) + 12px)', bottom: 'calc(env(safe-area-inset-bottom, 0px) + 76px)', left: 16, right: 16 }}
           className="print:hidden"
         />
         </SubjectScopeProvider>

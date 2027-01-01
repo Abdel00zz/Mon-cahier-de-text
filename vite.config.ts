@@ -7,11 +7,14 @@ import tailwindcss from '@tailwindcss/vite';
 import { BUNDLE_OPTIMIZATION } from './scripts/vite/optimization';
 import { premiumPerformancePlugin } from './scripts/vite/performance-plugin';
 import { pwaOfflineAssets } from './scripts/vite/pwa-offline-assets';
-import { versionFile } from './scripts/vite/version-file';
+import { startupPreload } from './scripts/vite/startup-preload';
+import { buildVersion, versionFile } from './scripts/vite/version-file';
 import { modernMathFonts, pruneLegacyMathFonts } from './scripts/vite/modern-math-fonts';
 
 const PROJECT_ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE_VERSION = (JSON.parse(readFileSync(path.join(PROJECT_ROOT, 'package.json'), 'utf8')) as { version: string }).version;
+// Une identité par publication : la page et `/version.json` portent la même.
+const BUILD_VERSION = buildVersion(PACKAGE_VERSION);
 
 export default defineConfig(({ mode }) => {
     const entries: Record<string, string> = {
@@ -23,7 +26,7 @@ export default defineConfig(({ mode }) => {
     return {
         define: {
             // Version de la page utilisée par le contrôle de mise à jour.
-            __APP_VERSION__: JSON.stringify(PACKAGE_VERSION),
+            __APP_VERSION__: JSON.stringify(BUILD_VERSION),
         },
         server: {
             port,
@@ -38,7 +41,8 @@ export default defineConfig(({ mode }) => {
             tailwindcss(),
             pruneLegacyMathFonts(),
             pwaOfflineAssets(),
-            versionFile(),
+            startupPreload('index.html', '/src/features/dashboard/Dashboard.tsx'),
+            versionFile(BUILD_VERSION),
             premiumPerformancePlugin({ report: mode === 'analyze', strict: mode === 'analyze' }),
         ],
         resolve: {

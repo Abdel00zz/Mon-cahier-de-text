@@ -1,4 +1,6 @@
 import { isNetworkOnline } from '../platform/networkStatus';
+import { Dashboard, Editor, GuidePage, SettingsPage } from './screens';
+
 /**
  * Préchargement des écrans pendant l'inactivité.
  *
@@ -20,15 +22,15 @@ export const PREFETCH_ORDER: readonly PrefetchTarget[] = [
 ];
 
 const loaders: Record<PrefetchTarget, () => Promise<unknown>> = {
-    dashboard: () => import('../features/dashboard/Dashboard'),
+    dashboard: Dashboard.preload,
     editor: () => Promise.all([
-        import('../features/editor/Editor'),
+        Editor.preload(),
         import('../features/editor/editorFontLoading').then(module => module.preloadEditorFonts()),
         import('../features/editor/editorModalLoading').then(module => module.preloadEditorModals()),
     ]),
-    settings: () => import('../features/settings/SettingsPage'),
+    settings: SettingsPage.preload,
     evaluations: () => import('../features/evaluations/ClassEvaluationsSheet'),
-    guide: () => Promise.all([import('../features/guide/GuidePage'), import('../features/guide/GuideModal')]),
+    guide: () => Promise.all([GuidePage.preload(), import('../features/guide/GuideModal')]),
 };
 
 /** Charge un écran ; un module indisponible ne doit jamais casser la préparation. */

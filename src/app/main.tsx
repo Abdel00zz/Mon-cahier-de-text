@@ -31,6 +31,7 @@ try {
 }
 
 import App from './App';
+import { firstScreen } from './screens';
 import { AuthProvider } from '../state/AuthContext';
 import { SyncProvider } from '../state/SyncContext';
 import { startAppUpdateChecks } from '../platform/appUpdates';
@@ -94,7 +95,7 @@ if (!rootElement) {
 }
 
 const root = ReactDOM.createRoot(rootElement);
-root.render(
+const render = () => root.render(
   <React.StrictMode>
     <AuthProvider>
       <SyncProvider>
@@ -106,3 +107,11 @@ root.render(
     </AuthProvider>
   </React.StrictMode>
 );
+
+// Le premier écran arrive avec le cœur de l'application (index.html l'annonce) :
+// lui laisser un instant évite d'afficher, puis de retirer, un écran d'attente.
+const FIRST_SCREEN_GRACE_MS = 250;
+void Promise.race([
+  firstScreen(window.location.hash).preload().catch(() => {}),
+  new Promise(resolve => { setTimeout(resolve, FIRST_SCREEN_GRACE_MS); }),
+]).then(render);

@@ -1,27 +1,21 @@
-import React, { lazy, Suspense } from 'react';
+import React, { Suspense } from 'react';
 import type { AppConfig, ClassInfo, Cycle } from '@/types';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { instantLazy } from '@/lib/instantLazy';
 import { SettingsPanel } from './components/SettingsPrimitives';
 import { ProfileTab } from './components/ProfileTab';
 import type { SettingsCategory } from './settingsSections';
 import type { useSettingsProfile } from './useSettingsProfile';
 
-const loaders = {
-  emploi: () => import('./components/ScheduleTab'),
-  absences: () => import('./components/AbsencesTab'),
-  apparence: () => import('./components/AppearanceTab'),
-  notifications: () => import('./components/NotificationsTab'),
-  compte: () => import('./components/AccountDataTab'),
-  services: () => import('./components/ServicesSection'),
-};
-const ScheduleTab = lazy(() => loaders.emploi().then(m => ({ default: m.ScheduleTab })));
-const AbsencesTab = lazy(() => loaders.absences().then(m => ({ default: m.AbsencesTab })));
-const AppearanceTab = lazy(() => loaders.apparence().then(m => ({ default: m.AppearanceTab })));
-const NotificationsTab = lazy(() => loaders.notifications().then(m => ({ default: m.NotificationsTab })));
-const AccountDataTab = lazy(() => loaders.compte().then(m => ({ default: m.AccountDataTab })));
-const ServicesSection = lazy(() => loaders.services().then(m => ({ default: m.ServicesSection })));
+const ScheduleTab = instantLazy(() => import('./components/ScheduleTab').then(m => m.ScheduleTab));
+const AbsencesTab = instantLazy(() => import('./components/AbsencesTab').then(m => m.AbsencesTab));
+const AppearanceTab = instantLazy(() => import('./components/AppearanceTab').then(m => m.AppearanceTab));
+const NotificationsTab = instantLazy(() => import('./components/NotificationsTab').then(m => m.NotificationsTab));
+const AccountDataTab = instantLazy(() => import('./components/AccountDataTab').then(m => m.AccountDataTab));
+const ServicesSection = instantLazy(() => import('./components/ServicesSection').then(m => m.ServicesSection));
+const sections = { emploi: ScheduleTab, absences: AbsencesTab, apparence: AppearanceTab, notifications: NotificationsTab, compte: AccountDataTab, services: ServicesSection };
 export function preloadSettingsSection(category: SettingsCategory) {
-  return category === 'profil' ? Promise.resolve() : loaders[category]().then(() => undefined);
+  return category === 'profil' ? Promise.resolve() : sections[category].preload().then(() => undefined);
 }
 interface SettingsContentProps {
   category: SettingsCategory;

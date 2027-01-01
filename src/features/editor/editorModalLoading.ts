@@ -1,18 +1,20 @@
+import { instantLazy } from '@/lib/instantLazy';
+
 /**
- * Un chargeur par fenêtre de l'éditeur : `lazy` l'appelle à l'ouverture, le
- * préchargement au repos (app/prefetch) l'appelle avant. L'import est mis en
- * cache : le module n'est demandé qu'une fois.
+ * Un chargeur par fenêtre de l'éditeur : demandé à l'ouverture, ou avant
+ * par le préchargement au repos (app/prefetch). Une fenêtre préparée s'ouvre
+ * sans écran d'attente.
  */
 export const editorModals = {
-  dataTransfer: () => import('./modals/DataTransferModal'),
-  manageLessons: () => import('./modals/ManageLessonsModal'),
-  guide: () => import('@/features/guide/GuideModal'),
-  assignDate: () => import('./modals/AssignDateModal'),
-  content: () => import('./modals/ContentModal'),
-  evaluations: () => import('@/features/evaluations/ClassEvaluationsSheet'),
+  dataTransfer: instantLazy(() => import('./modals/DataTransferModal').then(module => module.DataTransferModal)),
+  manageLessons: instantLazy(() => import('./modals/ManageLessonsModal').then(module => module.ManageLessonsModal)),
+  guide: instantLazy(() => import('@/features/guide/GuideModal').then(module => module.GuideModal)),
+  assignDate: instantLazy(() => import('./modals/AssignDateModal').then(module => module.AssignDateModal)),
+  content: instantLazy(() => import('./modals/ContentModal').then(module => module.ContentModal)),
+  evaluations: instantLazy(() => import('@/features/evaluations/ClassEvaluationsSheet').then(module => module.ClassEvaluationsSheet)),
 };
 
 /** Les fenêtres du quotidien : dater, ajouter, gérer, échanger. Les autres ont déjà leur écran. */
 export const preloadEditorModals = () => Promise.all([
-  editorModals.assignDate(), editorModals.content(), editorModals.manageLessons(), editorModals.dataTransfer(),
+  editorModals.assignDate.preload(), editorModals.content.preload(), editorModals.manageLessons.preload(), editorModals.dataTransfer.preload(),
 ]);
