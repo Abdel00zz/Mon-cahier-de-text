@@ -1,4 +1,4 @@
-import type * as React from "react"
+import * as React from "react"
 import {
   CircleCheckIcon,
   InfoIcon,
@@ -8,10 +8,15 @@ import {
 } from "lucide-react"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 
+import { useMediaQuery } from "@/hooks/useMediaQuery"
+import { isModalOpen, subscribeModalStack } from "@/platform/modalStack"
+
 /*
- * Composant shadcn « sonner ». Deux écarts au registre :
+ * Composant shadcn « sonner ». Trois écarts au registre :
  * - le thème vient de l'application (prop `theme`) au lieu de next-themes ;
- * - les variables du projet sont des canaux HSL, d'où `hsl(var(--x))`.
+ * - les variables du projet sont des canaux HSL, d'où `hsl(var(--x))` ;
+ * - sur téléphone, une notification passe en haut tant qu'une fenêtre est
+ *   ouverte : en bas, elle cachait les choix et le bouton principal.
  */
 
 function releaseToastGesture(event: React.PointerEvent<HTMLDivElement>) {
@@ -25,11 +30,14 @@ function releaseToastGesture(event: React.PointerEvent<HTMLDivElement>) {
   list.dispatchEvent(new Event("pointerup", { bubbles: true }))
 }
 
-const Toaster = ({ theme = "system", ...props }: ToasterProps) => {
+const Toaster = ({ theme = "system", position, ...props }: ToasterProps) => {
+  const phone = useMediaQuery("(max-width: 600px)")
+  const modalOpen = React.useSyncExternalStore(subscribeModalStack, isModalOpen, () => false)
   return (
     <div onPointerCancel={releaseToastGesture}>
       <Sonner
         theme={theme}
+        position={phone && modalOpen ? "top-center" : position}
         className="toaster group"
         icons={{
           success: <CircleCheckIcon className="size-4" />,

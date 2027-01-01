@@ -138,3 +138,13 @@ test('mouvement calme : un seul moteur de feuille, ni rebond ni halo qui pulse, 
   assert.ok(durations.every(value => value >= .15 && value <= .3), durations.join(', '));
   assert.match(sheet, /\{swipeFromBody \? <Sheet\.Content/, 'la lecture du défilement au montage est réservée aux feuilles tirées par le corps');
 });
+
+test('une feuille refermée aussitôt ouverte ne reste jamais bloquée à l’écran', () => {
+  const sheet = readFileSync('src/components/ui/modal-bottom-sheet.tsx', 'utf8');
+  // La bibliothèque attend 50 ms (`waitForElement`) avant d'animer l'ouverture : la fermeture doit passer après.
+  const library = readFileSync('node_modules/react-modal-sheet/dist/index.mjs', 'utf8');
+  const poll = Number(library.match(/waitForElement\(className, interval = (\d+)/)?.[1]);
+  const wait = Number(sheet.match(/const OPENING_START = (\d+);/)?.[1]);
+  assert.ok(poll > 0 && wait > poll, `délai ${wait} ms, attente de la bibliothèque ${poll} ms`);
+  assert.match(sheet, /isOpen=\{present\} onOpenStart=\{onOpenStart\}/);
+});

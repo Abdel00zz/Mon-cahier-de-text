@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { acquireModalLayer } from '../../src/platform/modalStack';
+import { acquireModalLayer, isModalOpen, subscribeModalStack } from '../../src/platform/modalStack';
 
 test('nested and sibling confirmations place their scrim above the previous surface', () => {
   const parent = acquireModalLayer();
@@ -15,4 +15,15 @@ test('nested and sibling confirmations place their scrim above the previous surf
   const reopened = acquireModalLayer();
   assert.equal(reopened.layer, 0);
   reopened.release(); reopened.release();
+});
+
+test('les notifications savent quand une fenêtre s’ouvre et se ferme', () => {
+  const seen: boolean[] = [];
+  const stop = subscribeModalStack(() => seen.push(isModalOpen()));
+  const first = acquireModalLayer(), second = acquireModalLayer();
+  first.release(); first.release(); second.release();
+  assert.deepEqual(seen, [true, true, true, false], 'une fermeture répétée ne dit rien de plus');
+  stop();
+  acquireModalLayer().release();
+  assert.equal(seen.length, 4);
 });

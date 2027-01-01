@@ -74,6 +74,22 @@ function useCompactPresentation(open: boolean) {
   return compact;
 }
 
+/* react-modal-sheet n'anime l'ouverture que 50 ms après son départ. Une fermeture
+   demandée avant était écrasée par cette animation : la feuille, pourtant fermée,
+   restait à l'écran et bloquait la page. On laisse donc partir l'ouverture. */
+const OPENING_START = 80;
+function useSheetPresence(open: boolean, useSheet: boolean) {
+  const [opening, setOpening] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useLayoutEffect(() => { if (open && useSheet) setOpening(true); }, [open, useSheet]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const onOpenStart = useCallback(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpening(false), OPENING_START);
+  }, []);
+  return { present: open || opening, onOpenStart };
+}
+
 /** Radix handles focus, nested dialogs and scroll lock. React Modal Sheet owns
  * gestures, velocity, drag cancellation and transforms; our viewport service
  * supplies the visible area above the Android/iOS keyboard. */
@@ -89,6 +105,7 @@ export function ModalBottomSheet({
   const open = Boolean(isOpen);
   const compact = useCompactPresentation(open);
   const useSheet = compact && mobilePresentation === 'sheet';
+  const { present, onOpenStart } = useSheetPresence(open, useSheet);
   const reducedMotion = useReducedMotion();
   const contentRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -176,7 +193,7 @@ export function ModalBottomSheet({
 
   return <Dialog.Root open={open} onOpenChange={next => { if (!next) dismiss(); }}>
     <ModalDismissContext.Provider value={dismiss}>
-    {useSheet ? <Sheet ref={sheetRef} isOpen={open} onClose={() => { if (!blockDismiss) dismiss(); }}
+    {useSheet ? <Sheet ref={sheetRef} isOpen={present} onOpenStart={onOpenStart} onClose={() => { if (!blockDismiss) dismiss(); }}
       onOpenEnd={() => {
         if (open && !contentRef.current?.contains(document.activeElement)) contentRef.current?.focus({ preventScroll: true });
       }}
