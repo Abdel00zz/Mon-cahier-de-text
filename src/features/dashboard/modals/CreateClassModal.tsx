@@ -12,7 +12,6 @@ import { ClassCreationProgress } from './ClassCreationProgress';
 import type { ClassRoster } from '@/types';
 import type { ClassInfo, Cycle } from '@/types';
 import { Modal } from '@/components/ui/modal';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Check } from 'lucide-react';
@@ -154,7 +153,8 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
       customSubject: initial.customSubject,
     },
   });
-  const { cycle, level, levelGroupKey, group, subject, customMode, customLevel, customSubject } = watch();
+  const values = watch();
+  const { cycle, level, levelGroupKey, group, subject, customMode, customLevel, customSubject } = values;
   const setCycle = (val: Cycle) => setValue('cycle', val, { shouldDirty: true });
   const setLevel = (val: string) => setValue('level', val, { shouldDirty: true });
   const setLevelGroupKey = (val: ClassLevelGroupKey | '') => setValue('levelGroupKey', val, { shouldDirty: true });
@@ -175,28 +175,28 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
     const available = CLASS_COLOR_OPTIONS.find(opt => !usedTones.has(opt.value));
     return available ? available.value : CLASS_COLOR_OPTIONS[existingClasses.length % CLASS_COLOR_OPTIONS.length].value;
   }, [editingClass, existingClasses]);
-  const [classColor, setClassColor] = useState(defaultTone);
+  const [openingColor] = useState(defaultTone);
+  const [classColor, setClassColor] = useState(openingColor);
   const [groupTouched, setGroupTouched] = useState(false);
   const [currentStep, setStep] = useState<WizardStep>(initial.step);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const submittingRef = useRef(false);
   const [section, setSection] = useState(initialSection);
   const [rosterBase] = useState(() => roster?.names ?? []);
   const [rosterText, setRosterText] = useState(() => rosterBase.join(' ؛ '));
-  const [discardRoster, setDiscardRoster] = useState(false);
   const parsedRoster = useMemo(() => {
     try { return { names: parseStudentNames(rosterText), invalid: false }; }
     catch { return { names: [], invalid: true }; }
   }, [rosterText]);
   const rosterDirty = parsedRoster.invalid || !dequal(parsedRoster.names, rosterBase);
   const rosterSection = Boolean(editingClass && onRosterSave && section === 'students');
-  const requestClose = () => {
-    if (submittingRef.current) return;
-    if (rosterDirty) setDiscardRoster(true); else onClose();
-  };
+  const identityDirty = classColor !== openingColor
+    || (['level', 'group', 'subject', 'customLevel', 'customSubject'] as const).some(field => values[field] !== initial[field]);
+  /** Seule la liste a changé : rien d'autre à vérifier. Sinon l'identité et la liste partent ensemble. */
+  const rosterOnly = rosterSection && !identityDirty;
   const formId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const stepContentRef = useRef<HTMLDivElement>(null);
 
   const configuredSubjects = useMemo(() => uniqueValues(teacherSubjects), [teacherSubjects]);
@@ -240,6 +240,8 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
   const groupError = groupTouched && !normalizedGroup ? copy.invalidGroup : duplicateGroup ? copy.duplicateGroup : null;
   const isFormValid = Boolean(effectiveLevel && effectiveSubject && isTeachingSubject(effectiveSubject) && normalizedGroup && !duplicateGroup && (editingClass || cycleOptions.includes(cycle)));
 
+  const canSubmit = !submitting && (Boolean(editingClass) || step === 'details')
+    && (rosterOnly ? rosterDirty && !parsedRoster.invalid : isFormValid && !(rosterDirty && parsedRoster.invalid));
   const adjacentFreeGroup = (direction: -1 | 1): string | null => {
     const start = normalizedGroup ? Number(normalizedGroup) : direction === 1 ? 0 : 100;
     for (let next = start + direction; next >= 1 && next <= 99; next += direction) {
@@ -318,7 +320,7 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setSaveError(null);
-    if (rosterSection) {
+    if (rosterOnly) {
       if (submittingRef.current || parsedRoster.invalid || !rosterDirty || !onRosterSave) return;
       submittingRef.current = true; setSubmitting(true);
       try {
@@ -497,10 +499,10 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
   );
 
   return (
-    <>
       <Modal
         isOpen={isOpen}
-        onClose={requestClose}
+        onClose={onClose}
+        unsaved={{ dirty: identityDirty || rosterDirty, save: canSubmit ? () => formRef.current?.requestSubmit() : undefined }}
         blockDismiss={submitting}
         hideClose={submitting}
         maxWidth="sm"
@@ -567,7 +569,7 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
               <button
                 type="submit"
                 form={formId}
-                disabled={submitting || (rosterSection ? !rosterDirty || parsedRoster.invalid : !isFormValid || (rosterDirty && parsedRoster.invalid))}
+                disabled={!canSubmit}
                 className="claude-btn-primary flex-1"
               >
                 {submitting ? copy.saving : editingClass ? copy.save : copy.create}
@@ -602,7 +604,7 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
           </div>
         )}
 
-        <form id={formId} onSubmit={handleSubmit} aria-busy={submitting} dir={locale === 'ar' ? 'rtl' : 'ltr'} className="space-y-4 text-start font-sans">
+        <form ref={formRef} id={formId} onSubmit={handleSubmit} aria-busy={submitting} dir={locale === 'ar' ? 'rtl' : 'ltr'} className="space-y-4 text-start font-sans">
           {saveError && <p role="alert" className="text-xs font-semibold text-destructive">{saveError}</p>}
           <fieldset disabled={submitting} className="min-w-0 space-y-4 border-0 p-0 m-0">
           {!editingClass && (
@@ -781,10 +783,5 @@ const ClassFormSession: React.FC<CreateClassModalProps> = ({
           </fieldset>
         </form>
       </Modal>
-
-      <ConfirmDialog open={discardRoster} onOpenChange={setDiscardRoster} title={t('classRoster.discard')}
-        description={t('classRoster.discardBody')} confirmLabel={t('classRoster.leave')} onConfirm={onClose} />
-      {editingClass && onDelete && <ConfirmDialog open={confirmDelete} onOpenChange={setConfirmDelete} title={t('dashboard.deleteNotebookTitle', { name: formatLocalizedClassDisplayName(editingClass.name, locale) })} description={t('dashboard.deleteNotebookDescription')} confirmLabel={t('dashboard.delete')} confirmationPhrase={formatLocalizedClassDisplayName(editingClass.name, locale)} confirmationHint={t('dashboard.deleteNotebookConfirmHint', { name: formatLocalizedClassDisplayName(editingClass.name, locale) })} onConfirm={onDelete} />}
-    </>
   );
 };

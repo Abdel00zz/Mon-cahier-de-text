@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { AppLocale, ClassInfo } from '../../types';
 import { Button } from '../../components/ui/button';
 import { Modal } from '../../components/ui/modal';
@@ -6,6 +6,10 @@ import { Textarea } from '../../components/ui/textarea';
 import { useTeacherMessaging } from '../../state/TeacherMessagingContext';
 import { SyncRequestError } from '../../infrastructure/sync/syncTransport';
 import { isNetworkOnline } from '../../platform/networkStatus';
+import { useLocale } from '../../i18n/LocaleProvider';
+import { useFormDraft } from '../../hooks/useFormDraft';
+import { formDraftKey } from '../../infrastructure/storage/formDrafts';
+import { ResumedInputNotice } from '../../components/ui/input-notices';
 import { conversationCopy } from './conversationCopy';
 import './conversation.css';
 
@@ -23,7 +27,9 @@ export function TeacherConversation({ open, onClose, locale, target, context, in
     const inbox = useTeacherMessaging();
     const copy = conversationCopy(locale);
     const id = useId();
-    const [body, setBody] = useState(() => [copy.helpTemplate, context].filter(Boolean).join('\n'));
+    const { t } = useLocale();
+    const [template] = useState(() => [copy.helpTemplate, context].filter(Boolean).join('\n'));
+    const [body, setBody] = useState(template);
     const [replyTo, setReplyTo] = useState<string | undefined>(initialReplyTo);
     const replyMessage = replyTo ? inbox?.history.find(message => message.id === replyTo) : undefined;
     const [classId, setClassId] = useState(target?.id ?? '');
@@ -38,11 +44,20 @@ export function TeacherConversation({ open, onClose, locale, target, context, in
     const field = useRef<HTMLTextAreaElement>(null);
     const [acknowledging, setAcknowledging] = useState<string>();
     useEffect(() => () => { controller.current?.abort(); }, []);
-    const close = () => { controller.current?.abort(); controller.current = null; setBusy(false); onClose(); };
-    const send = async () => {
-        if (controller.current || !body.trim() || !inbox?.enabled) return;
-        if (!replyTo && classId && !selectedTarget) { setError(copy.classUnavailable); return; }
-        if (!isNetworkOnline()) { setError(copy.offline); return; }
+    const written = Boolean(inbox?.enabled && body.trim() && body !== template);
+    const message = useMemo(() => ({ body, classId }), [body, classId]);
+    const draft = useFormDraft({ open, dirty: written, value: message });
+    const { take } = draft;
+    useEffect(() => {
+        const saved = open ? take(formDraftKey('message', `${target?.id ?? ''}:${initialReplyTo ?? ''}`)) : null;
+        if (saved) { setBody(saved.body); setClassId(saved.classId); }
+    }, [open, take, target?.id, initialReplyTo]);
+    const close = () => { controller.current?.abort(); controller.current = null; setBusy(false); draft.finish(); onClose(); };
+    /** `true` seulement quand le message est parti. */
+    const send = async (): Promise<boolean> => {
+        if (controller.current || !body.trim() || !inbox?.enabled) return false;
+        if (!replyTo && classId && !selectedTarget) { setError(copy.classUnavailable); return false; }
+        if (!isNetworkOnline()) { setError(copy.offline); return false; }
         const active = new AbortController();
         controller.current = active;
         setBusy(true); setError(''); setSentId(undefined);
@@ -50,12 +65,14 @@ export function TeacherConversation({ open, onClose, locale, target, context, in
             requestId.current ??= `teacher-${crypto.randomUUID()}`;
             const message = await inbox.sendRequest({ requestId: requestId.current, body: body.trim(), kind: 'help',
                 ...(selectedTarget ? { classId: selectedTarget.id } : {}), ...(replyTo ? { replyTo } : {}) }, active.signal);
-            if (controller.current !== active) return;
+            if (controller.current !== active) return false;
             setSentId(message.id); setBody(''); setReplyTo(undefined); requestId.current = undefined;
+            return true;
         } catch (failure) {
-            if (controller.current !== active) return;
+            if (controller.current !== active) return false;
             setError(!isNetworkOnline() ? copy.offline : failure instanceof SyncRequestError && failure.code === 'CLASS_NOT_SYNCED' ? copy.sync
                 : failure instanceof SyncRequestError && failure.status === 429 ? copy.limit : copy.error);
+            return false;
         } finally {
             if (controller.current === active) { controller.current = null; setBusy(false); }
         }
@@ -67,8 +84,10 @@ export function TeacherConversation({ open, onClose, locale, target, context, in
         catch { setError(copy.unavailable); }
         finally { setAcknowledging(undefined); }
     };
-    return <Modal isOpen={open} onClose={close} title={copy.title} maxWidth="lg">
+    return <Modal isOpen={open} onClose={close} title={copy.title} maxWidth="lg"
+        unsaved={{ dirty: written, save: busy ? undefined : send, saveLabel: t('saving.sendAndClose'), discard: () => setBody(template) }}>
         <div className="teacher-conversation" dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale}>
+            {draft.resumed && <ResumedInputNotice fresh onStartOver={() => setBody(template)} />}
             {inbox?.enabled ? <form onSubmit={event => { event.preventDefault(); void send(); }} className="teacher-conversation__form">
                 <label htmlFor={`${id}-class`} className="teacher-conversation__label">{copy.classLabel}</label>
                 <select id={`${id}-class`} className="teacher-conversation__class-select"

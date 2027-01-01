@@ -163,6 +163,8 @@ export const ClassJsonImportModal: React.FC<ClassJsonImportModalProps> = ({
         <Modal
             isOpen={isOpen}
             onClose={safeClose}
+            // Un fichier choisi se rechoisit d'un geste ; un texte collé, lui, serait perdu.
+            unsaved={{ dirty: Boolean(jsonText.trim()) && !fileName && !isImporting, save: preview && !isLoadingVersion ? confirmImport : undefined, saveLabel: 'Importer' }}
             blockDismiss={isImporting}
             maxWidth="3xl"
             className="sm:max-w-3xl"

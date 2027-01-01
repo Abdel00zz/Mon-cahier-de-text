@@ -1,11 +1,7 @@
 // Traductions ar — settings.
 export const messages: Record<string, string> = {
   'settings.resetDraft': 'إلغاء التعديلات',
-  'settings.discardProfile': 'تجاهل تعديلات الملف',
   'settings.saveProfile': 'حفظ الملف',
-  'settings.discardProfileTitle': 'هل تريد تجاهل تعديلات الملف؟',
-  'settings.discardProfileDescription': 'ستفقد تعديلات الملف غير المحفوظة. الإعدادات الأخرى مطبّقة بالفعل.',
-  'settings.keepEditing': 'متابعة التعديل',
   'settings.title': 'الإعدادات',
   'settings.item.account': 'الحساب والبيانات',
   'settings.item.profile': 'الملف الشخصي',

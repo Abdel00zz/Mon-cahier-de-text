@@ -1,11 +1,7 @@
 // Traductions en — settings.
 export const messages: Record<string, string> = {
   'settings.resetDraft': 'Undo changes',
-  'settings.discardProfile': 'Discard profile changes',
   'settings.saveProfile': 'Save profile',
-  'settings.discardProfileTitle': 'Discard profile changes?',
-  'settings.discardProfileDescription': 'Unsaved profile changes will be lost. Other settings are already applied.',
-  'settings.keepEditing': 'Keep editing',
   'settings.title': 'Settings',
   'settings.item.account': 'Account & data',
   'settings.item.profile': 'Profile',

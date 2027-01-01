@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { startForegroundPolling } from '../platform/mobileScheduling';
+import { askBeforeLosingInput } from '../platform/unsavedInput';
 import { StatusNotice } from '../components/ui/status-notice';
 import { Skeleton } from '../components/ui/skeleton';
 import { Button } from '../components/ui/button';
@@ -35,6 +36,8 @@ const AdminViewFallback: React.FC = () => (
 
 export const AdminApp: React.FC = () => {
     const [view, setView] = useState<AdminView>({ name: 'locked' });
+    const shown = useRef(view);
+    shown.current = view;
     const [teachers, setTeachers] = useState<AdminTeacherSummary[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [bootChecked, setBootChecked] = useState(false);
@@ -93,6 +96,12 @@ export const AdminApp: React.FC = () => {
 
     useEffect(() => {
         const onHashChange = () => {
+            const here = viewToHash(shown.current);
+            // Saisie en cours : l'écran ne change pas et la fenêtre pose sa question.
+            if (window.location.hash !== here && askBeforeLosingInput()) {
+                window.history.pushState(null, '', here);
+                return;
+            }
             const target = hashToView(window.location.hash);
             setView(current => (current.name === 'locked' || sameView(current, target) ? current : target));
         };

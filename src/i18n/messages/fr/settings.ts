@@ -1,11 +1,7 @@
 // Traductions fr — settings.
 export const messages: Record<string, string> = {
   'settings.resetDraft': 'Annuler',
-  'settings.discardProfile': 'Abandonner les modifications',
   'settings.saveProfile': 'Enregistrer le profil',
-  'settings.discardProfileTitle': 'Abandonner les modifications du profil ?',
-  'settings.discardProfileDescription': 'Les modifications du profil non enregistrées seront perdues. Les autres réglages sont déjà appliqués.',
-  'settings.keepEditing': 'Continuer à modifier',
   'settings.title': 'Paramètres',
   'settings.item.account': 'Compte et données',
   'settings.item.profile': 'Profil',

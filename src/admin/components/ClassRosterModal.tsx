@@ -11,7 +11,8 @@ import { saveClassRoster } from '../api';
 export function ClassRosterModal({ phone, classInfo, roster, onClose, onPublished }: {
     phone: string; classInfo: ClassInfo; roster?: ClassRoster; onClose: () => void; onPublished: (roster: ClassRoster) => void;
 }) {
-    const [draft, setDraft] = useState(roster?.names.join(' ؛ ') ?? '');
+    const [opening] = useState(() => roster?.names.join(' ؛ ') ?? '');
+    const [draft, setDraft] = useState(opening);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState('');
     const parsed = useMemo(() => {
@@ -25,7 +26,9 @@ export function ClassRosterModal({ phone, classInfo, roster, onClose, onPublishe
         catch (failure) { setError(failure instanceof Error ? failure.message : 'Transmission impossible.'); }
         finally { setBusy(false); }
     };
-    return <Modal isOpen dir="ltr" onClose={() => { if (!busy) onClose(); }} maxWidth="xl" title={<span className="flex items-center gap-2"><Users className="h-5 w-5"/>Liste des élèves · <bdi>{classInfo.name}</bdi></span>}>
+    return <Modal isOpen dir="ltr" onClose={() => !busy && onClose()} maxWidth="xl"
+        unsaved={{ dirty: draft !== opening, save: busy || parsed.error ? undefined : publish, saveLabel: 'Transmettre au professeur' }}
+        title={<span className="flex items-center gap-2"><Users className="h-5 w-5"/>Liste des élèves · <bdi>{classInfo.name}</bdi></span>}>
         <div className="space-y-4">
             <p className="text-sm text-muted-foreground">La liste sera transmise à cette classe pour le suivi des élèves, les remises de devoirs et le contrôle continu. Les observations déjà enregistrées par le professeur sont conservées.</p>
             <label className="block space-y-2"><span className="text-sm font-semibold">Noms complets séparés par « ؛ »</span>

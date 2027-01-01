@@ -20,6 +20,7 @@ import { Input } from '../../components/ui/input';
 import { Textarea } from '../../components/ui/textarea';
 import { ArrowLeft, Clock, SlidersHorizontal, Bell, Lock, Unlock, Plus, Printer, FileCode2, Users, Pencil, Eye, BookOpen, CalendarCheck, FileText, ChevronDown, Loader2, Trash2 } from 'lucide-react';
 import { Modal } from '../../components/ui/modal';
+import { guardUnsavedInput } from '../../platform/unsavedInput';
 import { ConfirmDialog } from '../../components/ui/confirm-dialog';
 import { MathText } from '../../components/ui/math-text';
 import { MathTitle } from '../../components/ui/math-title';
@@ -510,6 +511,8 @@ export const TeacherDetail: React.FC<{ phone: string; onBack: () => void; onMana
     const [messageTitle, setMessageTitle] = useState('Message de la direction');
     const [messageBody, setMessageBody] = useState('');
     const [replyTo, setReplyTo] = useState<string>();
+    // Un message commencé reste dans la page ; « retour » rouvre sa fenêtre au lieu de le perdre.
+    useEffect(() => messageBody.trim() ? guardUnsavedInput(() => setMessageModalOpen(true)) : undefined, [messageBody]);
     const [isClassModalOpen, setClassModalOpen] = useState(false);
     const activeTeacherRef = useRef(phone);
     activeTeacherRef.current = phone;

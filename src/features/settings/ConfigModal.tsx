@@ -5,7 +5,7 @@ import { AppConfig, ClassInfo, Cycle } from '@/types';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { Modal } from '@/components/ui/modal';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { useModalDismiss } from '@/components/ui/modal-bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { BookOpen, Save, Undo2, ChevronLeft } from 'lucide-react';
 import { SETTINGS_SECTIONS, consumeSettingsTarget, type SettingsCategory } from './settingsSections';
@@ -27,6 +27,12 @@ interface ConfigModalProps {
   onCreateClass?: (details: { name: string; subject: string; cycle?: Cycle }) => ClassInfo;
 }
 
+/** Partir vers l'aide passe par la même garde que la fermeture : un profil modifié n'est jamais perdu. */
+function GuideButton({ onOpenGuide, ...props }: React.ComponentPropsWithoutRef<'button'> & { onOpenGuide: () => void }) {
+  const dismiss = useModalDismiss();
+  return <button type="button" {...props} onClick={() => dismiss(onOpenGuide)} />;
+}
+
 export const ConfigModal: React.FC<ConfigModalProps> = ({
   isOpen = true,
   onClose,
@@ -43,15 +49,6 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
 }) => {
   const { t } = useLocale();
   const profile = useSettingsProfile(config, onConfigChange);
-  const [pendingExit, setPendingExit] = useState<'close' | 'guide' | null>(null);
-  const finishExit = (destination: 'close' | 'guide') => {
-    profile.reset();
-    setPendingExit(null);
-    if (destination === 'guide') onOpenGuide(); else onClose();
-  };
-  const requestExit = (destination: 'close' | 'guide' = 'close') => {
-    if (profile.hasChanges) setPendingExit(destination); else finishExit(destination);
-  };
   const [activeCategory, setActiveCategory] = useState<SettingsCategory>(initialSection ?? 'emploi');
   // Téléphone et tablette : l'accueil est une grille de cartes, une rubrique s'ouvre en plein cadre.
   // Sur grand écran (lg), le menu latéral reste affiché et cet état n'a aucun effet visuel.
@@ -131,13 +128,13 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
             );
           })}
           <li className="contents">
-            <button type="button" data-tone={"teal"} onClick={() => requestExit('guide')} className="hub-card">
+            <GuideButton data-tone="teal" onOpenGuide={onOpenGuide} className="hub-card">
               <span className="hub-card__icon" aria-hidden="true"><BookOpen /></span>
               <span className="hub-card__body">
                 <span className="hub-card__title line-clamp-2">{t('settings.item.support')}</span>
                 <span className="hub-card__hint line-clamp-2">{t('settings.card.support')}</span>
               </span>
-            </button>
+            </GuideButton>
           </li>
         </ul>
       </div>
@@ -165,10 +162,10 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
           })}
         </ul>
         <div className="settings-nav-footer mt-auto">
-          <button type="button" onClick={() => requestExit('guide')} className="settings-nav__link">
+          <GuideButton onOpenGuide={onOpenGuide} className="settings-nav__link">
             <BookOpen aria-hidden />
             <span>{t('settings.item.support')}</span>
-          </button>
+          </GuideButton>
         </div>
       </nav>
 
@@ -188,10 +185,10 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
 
 
   return (
-    <>
     <Modal
       isOpen={isOpen}
-      onClose={() => requestExit()}
+      onClose={onClose}
+      unsaved={{ dirty: profile.hasChanges, save: () => { profile.save(); return true; }, discard: profile.reset }}
       title={inSection ? (
         <span className="hub-titlebar">
           <button type="button" onClick={() => setSectionOpen(false)} className="hub-back" aria-label={t('settings.back')}>
@@ -210,16 +207,5 @@ export const ConfigModal: React.FC<ConfigModalProps> = ({
     >
       {settingsShell}
     </Modal>
-    <ConfirmDialog
-      open={pendingExit !== null}
-      onOpenChange={open => { if (!open) setPendingExit(null); }}
-      title={t('settings.discardProfileTitle')}
-      description={t('settings.discardProfileDescription')}
-      confirmLabel={t('settings.discardProfile')}
-      cancelLabel={t('settings.keepEditing')}
-      onConfirm={() => { if (pendingExit) finishExit(pendingExit); }}
-      variant="destructive"
-    />
-    </>
   );
 };

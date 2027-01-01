@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import type { AppConfig } from '@/types';
 import { formatDateDDMMYYYY } from '@/domain/notebook/dataUtils';
@@ -7,6 +7,9 @@ import { X, FileSignature } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StatusNotice } from '@/components/ui/status-notice';
+import { ResumedInputNotice } from '@/components/ui/input-notices';
+import { useFormDraft } from '@/hooks/useFormDraft';
+import { formDraftKey } from '@/infrastructure/storage/formDrafts';
 import { SettingsSection } from './SettingsPrimitives';
 import { useLocale } from '@/i18n/LocaleProvider';
 
@@ -29,6 +32,14 @@ export const AbsencesTab: React.FC<AbsencesTabProps> = ({ config, onConfigChange
     const fin = watch('fin');
     const motif = watch('motif');
     const invalidRange = Boolean(debut && fin && fin < debut);
+
+    // Une période commencée mais pas encore ajoutée attend le retour dans cette rubrique.
+    const entry = useMemo(() => ({ debut, fin, motif }), [debut, fin, motif]);
+    const { take, resumed } = useFormDraft({ open: true, dirty: Boolean(debut || fin || motif.trim()), value: entry });
+    useEffect(() => {
+        const saved = take(formDraftKey('absence', 'new'));
+        if (saved) reset(saved);
+    }, [take, reset]);
 
     const addAbsence = () => {
         if (!debut || invalidRange) return;
@@ -77,6 +88,7 @@ export const AbsencesTab: React.FC<AbsencesTabProps> = ({ config, onConfigChange
                 </ul>
             )}
 
+            {resumed && <ResumedInputNotice fresh onStartOver={() => reset({ debut: '', fin: '', motif: '' })} />}
             <form onSubmit={event => { event.preventDefault(); addAbsence(); }} className="absence-form grid items-end">
                 <label className="absence-form__field min-w-0 text-sm text-muted-foreground">
                     <span>{t('notifications.absenceStart')}</span>
