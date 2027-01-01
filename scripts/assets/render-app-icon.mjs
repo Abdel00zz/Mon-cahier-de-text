@@ -1,80 +1,135 @@
-/** Génère toutes les icônes de l'application à partir d'un seul dessin vectoriel.
- * Usage : node scripts/assets/render-app-icon.mjs
+/** Génère toutes les icônes de l'application à partir de « public/icons/Spiral Notebook App Icon.png ».
+ * Usage : node scripts/assets/render-app-icon.mjs <chemin-vers-sharp>
  *
- * Le dessin : le cahier à spirale, son tableau (pastille de date, contenu) et un
- * signet, sur le bleu encre de l'interface. Trois cadrages :
- *  - `round`  : coins arrondis transparents (navigateur, ordinateur, interface) ;
- *  - `plain`  : plein cadre, l'appareil découpe lui-même la forme (iPhone) ;
- *  - `safe`   : plein cadre, dessin tenu dans le disque de 80 % (Android).
- * Les petites tailles (16 et 32 px) ont leur propre dessin, sans détail perdu.
+ * 1. Le fond blanc est retiré par remplissage depuis les bords (l'étiquette crème du cahier,
+ *    enfermée dans le dessin, reste intacte) et le liseré blanc des pixels de contour est nettoyé.
+ * 2. Le cahier détouré est recadré, puis posé au centre d'un fond ivoire (#FAF9F5).
+ * 3. Les couleurs orange-rouge du dessin ne sont jamais modifiées.
  */
 import fs from 'node:fs';
-import sharp from 'sharp';
+import { createRequire } from 'node:module';
 
-const DEFS = `<defs>
-<linearGradient id="encre" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f69b8"/><stop offset=".55" stop-color="#2a4b90"/><stop offset="1" stop-color="#1b3466"/></linearGradient>
-<radialGradient id="lumiere" cx=".26" cy=".08" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-<linearGradient id="papier" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffdf9"/><stop offset="1" stop-color="#f2ede3"/></linearGradient>
-<linearGradient id="signet" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5764a"/><stop offset="1" stop-color="#c9542c"/></linearGradient>
-<filter id="ombre" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="14" stdDeviation="15" flood-color="#0d1c3d" flood-opacity=".4"/></filter></defs>`;
+const USAGE = 'Usage : node scripts/assets/render-app-icon.mjs <chemin-vers-sharp>';
+const SOURCE = 'public/icons/Spiral Notebook App Icon.png';
+const GROUND = '#FAF9F5', GROUND_RGBA = { r: 250, g: 249, b: 245, alpha: 1 };
 
-/** Cahier complet, centré sur (256, 256) ; tient dans un disque de rayon 204. */
-function notebook() {
-  const rows = [[222, 112, 1, .38], [276, 92, 1, .38], [330, 104, .36, .38]]
-    .map(([y, width, date, text]) => `<rect x="192" y="${y}" width="42" height="24" rx="8" fill="#2a4b90" opacity="${date}"/><rect x="250" y="${y}" width="${width}" height="24" rx="12" fill="#2a4b90" opacity="${text}"/>`).join('');
-  const rings = [140, 190, 240, 290, 340]
-    .map(y => `<rect x="112" y="${y}" width="54" height="18" rx="9" fill="#eaf0fb"/><path d="M112 ${y + 9}h54a9 9 0 0 1-9 9h-36a9 9 0 0 1-9-9z" fill="#9fb4dd"/>`).join('');
-  return `<g filter="url(#ombre)"><rect x="136" y="92" width="256" height="328" rx="32" fill="url(#papier)"/></g>`
-    + `<path d="M318 92h46v98l-23-19-23 19z" fill="url(#signet)"/>${rows}${rings}`;
+let sharp;
+try {
+  sharp = createRequire(import.meta.url)(process.argv[2] || 'sharp');
+} catch {
+  console.error(`Le paquet « sharp » est introuvable. ${USAGE}`);
+  process.exit(1);
+}
+if (!fs.existsSync(SOURCE)) {
+  console.error(`Image source introuvable : ${SOURCE}`);
+  process.exit(1);
 }
 
-/** Cahier simplifié pour 16 et 32 px : des masses franches, alignées sur la grille. */
-function smallNotebook() {
-  const rings = [144, 224, 304].map(y => `<rect x="80" y="${y}" width="80" height="32" rx="16" fill="#dfe8f8"/>`).join('');
-  return `<rect x="120" y="64" width="312" height="384" rx="48" fill="#fffdf9"/>`
-    + `<path d="M320 64h64v144l-32-28-32 28z" fill="#dd6a3d"/>`
-    + `<rect x="192" y="256" width="176" height="36" rx="18" fill="#2a4b90"/><rect x="192" y="336" width="128" height="36" rx="18" fill="#2a4b90" opacity=".55"/>${rings}`;
+/** Retire le fond blanc connecté aux bords et nettoie le contour. */
+async function cutout() {
+  const { data, info } = await sharp(SOURCE).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: W, height: H } = info;
+  const N = W * H;
+  const near = i => data[i * 4] >= 238 && data[i * 4 + 1] >= 238 && data[i * 4 + 2] >= 238;
+  const bg = new Uint8Array(N);
+  const stack = [];
+  const push = i => { if (!bg[i] && near(i)) { bg[i] = 1; stack.push(i); } };
+  for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  while (stack.length) {
+    const i = stack.pop(), x = i % W, y = (i / W) | 0;
+    if (x > 0) push(i - 1);
+    if (x < W - 1) push(i + 1);
+    if (y > 0) push(i - W);
+    if (y < H - 1) push(i + W);
+  }
+  const touches = (i, mask) => {
+    const x = i % W, y = (i / W) | 0;
+    return (x > 0 && mask[i - 1]) || (x < W - 1 && mask[i + 1]) || (y > 0 && mask[i - W]) || (y < H - 1 && mask[i + W]);
+  };
+  // Deux anneaux de contour : pixels mélangés au blanc, dont on retrouve couleur et opacité.
+  const ring1 = new Uint8Array(N), ring2 = new Uint8Array(N);
+  for (let i = 0; i < N; i++) if (!bg[i] && touches(i, bg)) ring1[i] = 1;
+  for (let i = 0; i < N; i++) if (!bg[i] && !ring1[i] && touches(i, ring1)) ring2[i] = 1;
+  for (let i = 0; i < N; i++) {
+    const o = i * 4;
+    if (bg[i]) { data[o + 3] = 0; continue; }
+    if (!ring1[i] && !ring2[i]) continue;
+    const alpha = Math.min(1, Math.max(0, (255 - Math.min(data[o], data[o + 1], data[o + 2])) / 235));
+    if (alpha < 0.04) { data[o + 3] = 0; continue; }
+    for (let c = 0; c < 3; c++) data[o + c] = Math.min(255, Math.max(0, Math.round((data[o + c] - (1 - alpha) * 255) / alpha)));
+    data[o + 3] = Math.round(alpha * 255);
+  }
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let i = 0; i < N; i++) {
+    if (data[i * 4 + 3] <= 8) continue;
+    const x = i % W, y = (i / W) | 0;
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  const width = x1 - x0 + 1, height = y1 - y0 + 1;
+  const buffer = await sharp(data, { raw: { width: W, height: H, channels: 4 } })
+    .extract({ left: x0, top: y0, width, height }).png().toBuffer();
+  // Rayon du pixel opaque le plus éloigné du centre : sert à tenir dans la zone sûre des icônes masquables.
+  const cx = (width - 1) / 2, cy = (height - 1) / 2;
+  let radius = 0;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    if (data[(y * W + x) * 4 + 3] <= 8) continue;
+    radius = Math.max(radius, Math.hypot(x - x0 - cx, y - y0 - cy));
+  }
+  return { buffer, width, height, radius };
 }
 
-const svg = (kind, drawing, scale = 1) => {
-  const radius = kind === 'round' ? 116 : 0;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">${DEFS}`
-    + `<rect width="512" height="512" rx="${radius}" fill="url(#encre)"/><rect width="512" height="512" rx="${radius}" fill="url(#lumiere)"/>`
-    + `<g transform="translate(256 256) scale(${scale}) translate(-256 -256)">${drawing}</g></svg>\n`;
-};
+const book = await cutout();
+
+/** Place le cahier au centre d'un canevas carré. `fraction` : part du côté occupée par le plus grand côté du cahier ;
+ * `safe` : tenir dans le disque de 66 % du canevas (icônes masquables et adaptatives). */
+async function layer(size, { fraction = 0.72, safe = false } = {}) {
+  const scale = safe ? (0.33 * size * 0.99) / book.radius : (fraction * size) / Math.max(book.width, book.height);
+  const w = Math.max(1, Math.round(book.width * scale)), h = Math.max(1, Math.round(book.height * scale));
+  const input = await sharp(book.buffer).resize(w, h, { kernel: 'lanczos3' }).png().toBuffer();
+  return { input, left: Math.round((size - w) / 2), top: Math.round((size - h) / 2), w, h };
+}
+const roundedGround = size => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${(size * 112) / 512}" fill="${GROUND}"/></svg>`);
+
+/** `round` : coins arrondis transparents ; `plain` : fond ivoire plein cadre ; `transparent` : cahier seul. */
+async function icon(size, kind, options) {
+  const { input, left, top } = await layer(size, options);
+  if (kind === 'transparent') {
+    return sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([{ input, left, top }]).png();
+  }
+  if (kind === 'plain') {
+    return sharp({ create: { width: size, height: size, channels: 4, background: GROUND_RGBA } }).composite([{ input, left, top }]).png();
+  }
+  return sharp({ create: { width: size, height: size, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite([{ input: roundedGround(size), left: 0, top: 0 }, { input, left, top }]).png();
+}
 
 const written = [];
-const write = (file, content) => { fs.writeFileSync(file, content); written.push(`${file} (${(content.length / 1024).toFixed(1)} ko)`); };
-/** Le dessin est d'abord peint en grand, puis réduit : bords nets à toutes les tailles. */
-async function png(source, size, { opaque = false } = {}) {
-  const large = await sharp(Buffer.from(source), { density: 72 * Math.max(2, (size * 2) / 512) }).png().toBuffer();
-  let image = sharp(large).resize(size, size, { kernel: 'lanczos3' });
-  // L'écran d'accueil d'iOS peint en noir la transparence : aucune couche alpha.
-  if (opaque) image = image.flatten({ background: '#2a4b90' });
-  return image.png({ palette: size >= 180, quality: 96, colours: 256, dither: 1, effort: 10, compressionLevel: 9 }).toBuffer();
+const save = async (image, file) => { await image.toFile(file); written.push(file); };
+const write = (file, content) => { fs.writeFileSync(file, content); written.push(file); };
+
+for (const [file, size] of Object.entries({ 'icon-192.png': 192, 'icon-512.png': 512 })) {
+  await save(await icon(size, 'round', { fraction: 0.74 }), 'public/icons/' + file);
 }
+for (const [file, size] of Object.entries({ 'favicon-32.png': 32, 'favicon-16.png': 16 })) {
+  await save(await icon(size, 'round', { fraction: 0.9 }), 'public/icons/' + file);
+}
+await save(await icon(180, 'plain', { fraction: 0.7 }), 'public/icons/apple-touch-icon-180.png');
+await save(await icon(512, 'plain', { safe: true }), 'public/icons/icon-maskable-512.png');
+await save(await icon(1024, 'round', { fraction: 0.74 }), 'assets/branding/app-icon-source.png');
 
-const full = svg('round', notebook(), 1.1);
-write('public/icons/icon-192.png', await png(full, 192));
-write('public/icons/icon-512.png', await png(full, 512));
-write('public/icons/icon-maskable-512.png', await png(svg('safe', notebook()), 512, { opaque: true }));
-write('public/icons/apple-touch-icon-180.png', await png(svg('plain', notebook(), 1.08), 180, { opaque: true }));
-
-const small = svg('round', smallNotebook());
-const favicon = await png(small, 32);
-write('public/icons/favicon-32.png', favicon);
-write('public/icons/favicon.png', favicon);
-write('public/icons/favicon-16.png', await png(small, 16));
+const faviconPng = await (await icon(32, 'round', { fraction: 0.9 })).toBuffer();
 const head = Buffer.alloc(22);
 head.writeUInt16LE(1, 2); head.writeUInt16LE(1, 4); head[6] = 32; head[7] = 32; head.writeUInt16LE(1, 10);
-head.writeUInt16LE(32, 12); head.writeUInt32LE(favicon.length, 14); head.writeUInt32LE(22, 18);
-for (const file of ['public/icons/favicon.ico', 'public/favicon.ico']) write(file, Buffer.concat([head, favicon]));
+head.writeUInt16LE(32, 12); head.writeUInt32LE(faviconPng.length, 14); head.writeUInt32LE(22, 18);
+write('public/icons/favicon.ico', Buffer.concat([head, faviconPng]));
 
-write('assets/branding/app-icon.svg', full);
-write('assets/branding/app-icon-source.png', await png(full, 1024));
+// SVG de référence : fond ivoire vectoriel + cahier détouré (512 × 512).
+const svgLayer = await layer(512, { fraction: 0.74 });
+write('assets/branding/app-icon.svg', `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="${GROUND}"/><image x="${svgLayer.left}" y="${svgLayer.top}" width="${svgLayer.w}" height="${svgLayer.h}" href="data:image/png;base64,${svgLayer.input.toString('base64')}"/></svg>\n`);
 
-// Pictogramme blanc des notifications (barre d'état d'Android) : même cahier, en silhouette.
-const badge = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h9.5A2.5 2.5 0 0 1 20 5.5v13a2.5 2.5 0 0 1-2.5 2.5H8a2.5 2.5 0 0 1-2.5-2.5v-13A2.5 2.5 0 0 1 8 3z"/><path d="M3.5 7.5h4M3.5 12h4M3.5 16.5h4M11.5 10H16M11.5 14.5H14.5"/></svg>';
-write('public/icons/notification-badge-96.png', await sharp(Buffer.from(badge), { density: 600 }).resize(96, 96).png().toBuffer());
+// Pictogramme blanc des notifications (badge Android de la PWA).
+const symbol = 'M6 3.5H18Q20 3.5 20 5.5V18.5Q20 20.5 18 20.5H6Q4 20.5 4 18.5V5.5Q4 3.5 6 3.5ZM8 3.5V20.5M11 8H17M11 12H17M11 16H15';
+await save(sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="${symbol}" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`)).resize(96).png(), 'public/icons/notification-badge-96.png');
 
 console.log('Fichiers régénérés :\n' + written.map(file => ' - ' + file).join('\n'));

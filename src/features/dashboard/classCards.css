@@ -58,16 +58,14 @@
 }
 
 .dark .class-card {
-  /* Surface étagée teintée par la classe, pas un pastel délavé : la couleur
-     vient de son ton franc, posé en faible part sur la carte sombre. */
-  --card-bg: color-mix(in oklab, var(--class-palette-secondary, hsl(var(--primary))) 20%, hsl(var(--card)));
-  --card-bg2: color-mix(in oklab, var(--class-palette-secondary, hsl(var(--primary))) 32%, hsl(var(--card)));
-  --card-border: color-mix(in oklab, var(--class-palette-secondary, hsl(var(--border))) 42%, hsl(var(--border)));
-  --card-title: color-mix(in oklab, var(--class-palette-bg2, hsl(var(--foreground))) 62%, hsl(var(--foreground)));
-  --card-secondary: color-mix(in oklab, var(--class-palette-bg2, hsl(var(--foreground))) 78%, hsl(var(--muted-foreground)));
-  --card-spine: color-mix(in oklab, var(--class-palette-bg2, hsl(var(--foreground))) 58%, var(--class-palette-secondary, hsl(var(--primary))));
+  --card-bg: color-mix(in srgb, var(--class-palette-bg, hsl(var(--card))) 20%, hsl(var(--card)));
+  --card-bg2: color-mix(in srgb, var(--class-palette-bg2, hsl(var(--card))) 26%, hsl(var(--card)));
+  --card-border: color-mix(in srgb, var(--class-palette-border, hsl(var(--border))) 48%, hsl(var(--border)));
+  --card-title: color-mix(in srgb, var(--class-palette-title, hsl(var(--foreground))) 18%, hsl(var(--foreground)));
+  --card-secondary: color-mix(in srgb, var(--class-palette-secondary, hsl(var(--foreground))) 36%, hsl(var(--foreground)));
   --class-paper: color-mix(in srgb, hsl(var(--card)) 88%, var(--class-surface));
   --class-ink: hsl(var(--foreground));
+  box-shadow: 0 4px 12px hsl(var(--background) / 0.28);
 }
 
 /* Forme System UI : rayon unique, hauteur minimale 4.8rem, ombre de carte. */

@@ -7,7 +7,7 @@ Les huit illustrations et le symbole de marque sont des créations SVG propres a
 Les surfaces d'icônes des cartes d'action ont un reflet au survol et une légère compression au clic. Les petits pictogrammes ne portent aucun flou.
 
 - Aperçu interactif : lancer Vite puis ouvrir `/scripts/previews/visual-review/index.html` (page de développement exclue des entrées de production).
-- Marque web et Android : `node scripts/assets/render-app-icon.mjs`. Une seule source, dessinée dans le script; une version simplifiée sert aux tailles 16 et 32 px.
+- Marque web et Android : `node scripts/assets/render-app-icon.mjs <chemin-vers-sharp>`.
 - Les PNG natifs reprennent exactement le dessin SVG, y compris sur les versions Android anciennes. La variante de notification et la variante monochrome restent vectorielles.
 
 Références de conception : [Apple — Liquid Glass](https://developer.apple.com/documentation/TechnologyOverviews/liquid-glass), [Ionicons](https://github.com/ionic-team/ionicons).
