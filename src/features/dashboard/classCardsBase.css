@@ -1,5 +1,5 @@
 /* Course sheets: serene workspace pastel cards (.cl) with asymmetric bottom-start radius */
-.dashboard-class-slot { container-type: inline-size; display: flex; min-width: 0; }
+.dashboard-class-slot { container-type: inline-size; display: flex; min-width: 0; height: 100%; }
 .class-card {
   --class-surface: var(--class-palette-bg, var(--keep-light, #fcfaf6));
   --class-accent: var(--class-palette-secondary, var(--keep-accent, #754c04));
@@ -12,6 +12,8 @@
   --card-border: var(--class-palette-border, hsl(var(--border)));
   --card-title: var(--class-palette-title, hsl(var(--foreground)));
   --card-secondary: var(--class-palette-secondary, hsl(var(--muted-foreground)));
+  /* Dos du cahier : la même couleur, plus franche. */
+  --card-spine: color-mix(in oklab, var(--card-secondary) 62%, var(--card-bg));
   --class-paper: hsl(42 46% 96%);
   --class-pill-bg: color-mix(in srgb, var(--class-vivid) 13%, var(--class-paper));
   --class-radius: 1.3rem;
@@ -46,20 +48,32 @@
     box-shadow 220ms ease;
 }
 
+/* Dos relié, du côté où s'ouvre le cahier : il dit la classe d'un coup d'œil et
+   répond à l'icône de l'application. */
+.class-card:not(.class-card--create)::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 6px;
+  background: var(--card-spine);
+  pointer-events: none;
+}
+
 [dir="rtl"] .class-card {
-  padding: 0.85rem 1.1rem 0.85rem 0.5rem;
+  padding: 0.85rem 1.35rem 0.85rem 0.5rem;
 }
 
 [dir="ltr"] .class-card {
-  padding: 0.85rem 0.5rem 0.85rem 1.1rem;
+  padding: 0.85rem 0.5rem 0.85rem 1.35rem;
 }
 
 @media (max-width: 380px) {
   [dir="rtl"] .class-card {
-    padding: 0.75rem 0.95rem 0.75rem 0.4rem;
+    padding: 0.75rem 1.2rem 0.75rem 0.4rem;
   }
   [dir="ltr"] .class-card {
-    padding: 0.75rem 0.4rem 0.75rem 0.95rem;
+    padding: 0.75rem 0.4rem 0.75rem 1.2rem;
   }
 }
 

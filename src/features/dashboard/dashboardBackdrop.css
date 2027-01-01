@@ -1,90 +1,114 @@
-/* ── Fond du tableau de bord : dégradé maillé lent ─────────────────────────
-   Neutre teinté (AGENTS.md §9.2) : chaque halo ne dépasse pas quelques pour cent
-   de la couleur du thème en son centre et s'éteint vers le bord. Seul
-   `transform` est animé (compositeur), sur des cycles de 28 à 40 s. */
+/* ── Fond du tableau de bord : lumière du jour sur une page de cahier ──────
+   Neutre teinté (AGENTS.md §9.2) : chaque nappe ne dépasse pas quelques pour
+   cent d'une couleur du thème. Tout est peint sur un seul calque opaque : les
+   dégradés se fondent dans le fond au lieu de s'empiler en transparence, ce qui
+   dessinait des anneaux. Seule la lueur bouge, et seulement à la souris. */
 .dashboard-backdrop {
-  --mesh-a: color-mix(in oklab, hsl(var(--primary)) 11%, transparent);
-  --mesh-b: color-mix(in oklab, hsl(var(--chart-4)) 8%, transparent);
-  --mesh-c: color-mix(in oklab, hsl(var(--chart-2)) 6%, transparent);
+  /* Journée : lumière franche du ciel, en haut. */
+  --light-a: color-mix(in oklab, hsl(var(--primary)) 9%, hsl(var(--background)));
+  --light-b: color-mix(in oklab, hsl(var(--chart-4)) 7%, hsl(var(--background)));
+  --light-at: 50% -18%;
+  --shade-at: 104% 112%;
+  --ruling: color-mix(in oklab, hsl(var(--primary)) 12%, transparent);
+  --ruling-soft: color-mix(in oklab, hsl(var(--primary)) 5%, transparent);
+  --ruling-margin: color-mix(in oklab, hsl(var(--chart-5)) 12%, transparent);
   position: fixed;
   inset: 0;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
   contain: strict;
+  background-color: hsl(var(--background));
+  background-image:
+    radial-gradient(90% 62% at var(--light-at), var(--light-a), color-mix(in oklab, var(--light-a) 45%, hsl(var(--background))) 46%, transparent),
+    radial-gradient(78% 64% at var(--shade-at), var(--light-b), color-mix(in oklab, var(--light-b) 42%, hsl(var(--background))) 48%, transparent);
 }
-/* Grain statique très léger : il diffuse les derniers paliers du dégradé (tramage). */
+/* Matin : lumière rasante, légèrement dorée, du côté où commence la lecture. */
+.dashboard-backdrop[data-light='matin'] {
+  --light-a: color-mix(in oklab, hsl(var(--chart-2)) 8%, hsl(var(--background)));
+  --light-at: 6% -14%;
+}
+/* Soir : la lumière descend, plus chaude en bas, plus calme en haut. */
+.dashboard-backdrop[data-light='soir'] {
+  --light-a: color-mix(in oklab, hsl(var(--primary)) 8%, hsl(var(--background)));
+  --light-b: color-mix(in oklab, hsl(var(--chart-2)) 7%, hsl(var(--background)));
+  --light-at: 92% -16%;
+  --shade-at: 2% 114%;
+}
+/* Mode sombre : nappes froides et désaturées ; l'ambre y virerait au brun. */
+.dark .dashboard-backdrop {
+  --light-a: color-mix(in oklab, hsl(var(--primary)) 11%, hsl(var(--background)));
+  --light-b: color-mix(in oklab, hsl(var(--chart-4)) 7%, hsl(var(--background)));
+  --ruling: color-mix(in oklab, hsl(var(--primary)) 11%, transparent);
+  --ruling-soft: color-mix(in oklab, hsl(var(--primary)) 4%, transparent);
+  --ruling-margin: color-mix(in oklab, hsl(var(--chart-5)) 11%, transparent);
+}
+.dark .dashboard-backdrop[data-light='soir'] { --light-a: color-mix(in oklab, hsl(var(--primary)) 8%, hsl(var(--background))); }
+
+/* Grain statique très léger : il tramera les derniers paliers du dégradé. */
 .dashboard-backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
-  z-index: 1;
   opacity: .045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 160px 160px;
 }
 .dark .dashboard-backdrop::after { opacity: .06; }
-.dark .dashboard-backdrop {
-  /* Mode sombre : intensité réduite et désaturée vers le fond. */
-  /* L'ambre virerait au brun sur un fond sombre : le troisième halo reste froid. */
-  --mesh-a: color-mix(in oklab, color-mix(in oklab, hsl(var(--primary)) 75%, hsl(var(--background))) 12%, transparent);
-  --mesh-b: color-mix(in oklab, color-mix(in oklab, hsl(var(--chart-4)) 75%, hsl(var(--background))) 9%, transparent);
-  --mesh-c: color-mix(in oklab, color-mix(in oklab, hsl(var(--primary)) 60%, hsl(var(--chart-4))) 6%, transparent);
-}
-/* Épure est monochrome : la nuance vient de l'accent froid du thème. */
-:root[data-palette='epure'] .dashboard-backdrop {
-  --mesh-a: color-mix(in oklab, hsl(var(--chart-4)) 9%, transparent);
-}
-.dashboard-backdrop__halo {
+
+/* Réglure Seyès : grands carreaux, trois interlignes, une marge. Elle occupe le
+   coin bas de la page, là où il n'y a pas de classe, et s'efface vers le texte. */
+.dashboard-backdrop__ruling {
+  --carreau: 36px;
   position: absolute;
-  width: 64vmax;
-  height: 64vmax;
-  border-radius: 9999px;
-  /* Atténuation douce (plusieurs paliers) : pas d'anneaux visibles sur un écran 8 bits. */
-  background: radial-gradient(closest-side,
-    var(--halo) 0%,
-    color-mix(in oklab, var(--halo) 70%, transparent) 30%,
-    color-mix(in oklab, var(--halo) 38%, transparent) 58%,
-    color-mix(in oklab, var(--halo) 12%, transparent) 82%,
-    transparent 100%);
-  will-change: transform;
-  animation: dashboard-mesh-a 34s ease-in-out infinite alternate;
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  width: min(100%, 60rem);
+  height: 74%;
+  background-image:
+    linear-gradient(to bottom, var(--ruling) 1px, transparent 1px),
+    linear-gradient(to right, var(--ruling) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ruling-soft) 1px, transparent 1px);
+  background-size: 100% var(--carreau), var(--carreau) 100%, 100% calc(var(--carreau) / 4);
+  background-position: 0 100%;
+  mask-image: radial-gradient(92% 96% at 100% 100%, black, color-mix(in srgb, black 50%, transparent) 42%, transparent 78%);
 }
-.dashboard-backdrop__halo--a { --halo: var(--mesh-a); top: -24vmax; inset-inline-start: -16vmax; }
-.dashboard-backdrop__halo--b {
-  --halo: var(--mesh-b);
-  bottom: -28vmax;
-  inset-inline-end: -20vmax;
-  animation-name: dashboard-mesh-b;
-  animation-duration: 40s;
+[dir='rtl'] .dashboard-backdrop__ruling { mask-image: radial-gradient(92% 96% at 0% 100%, black, color-mix(in srgb, black 50%, transparent) 42%, transparent 78%); }
+.dashboard-backdrop__ruling::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--carreau) * 4);
+  width: 1.5px;
+  background: var(--ruling-margin);
 }
-.dashboard-backdrop__halo--c {
-  --halo: var(--mesh-c);
-  top: 28%;
-  inset-inline-start: 38%;
-  width: 46vmax;
-  height: 46vmax;
-  animation-name: dashboard-mesh-c;
-  animation-duration: 28s;
+
+/* Une lueur lente, à la souris seulement : petite texture agrandie par le
+   compositeur, donc quatre fois moins de mémoire qu'un halo à sa taille réelle. */
+.dashboard-backdrop__glow { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .dashboard-backdrop__glow {
+    display: block;
+    position: absolute;
+    top: -14vmax;
+    inset-inline-start: 18%;
+    width: 30vmax;
+    height: 30vmax;
+    border-radius: 9999px;
+    background: radial-gradient(closest-side, color-mix(in oklab, hsl(var(--primary)) 7%, transparent), color-mix(in oklab, hsl(var(--primary)) 3%, transparent) 50%, transparent);
+    will-change: transform;
+    animation: dashboard-glow 36s ease-in-out infinite alternate;
+  }
 }
-@keyframes dashboard-mesh-a {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(9vmax, 6vmax, 0) scale(1.12); }
-}
-@keyframes dashboard-mesh-b {
-  from { transform: translate3d(0, 0, 0) scale(1.06); }
-  to { transform: translate3d(-8vmax, -7vmax, 0) scale(.94); }
-}
-@keyframes dashboard-mesh-c {
-  from { transform: translate3d(-6vmax, 4vmax, 0) scale(.92); }
-  to { transform: translate3d(5vmax, -5vmax, 0) scale(1.1); }
+@keyframes dashboard-glow {
+  from { transform: translate3d(-6vmax, 0, 0) scale(1.9); }
+  to { transform: translate3d(10vmax, 7vmax, 0) scale(2.2); }
 }
 @media (max-width: 639px) {
-  .dashboard-backdrop__halo { width: 82vmax; height: 82vmax; }
-  .dashboard-backdrop__halo--c { display: none; }
+  .dashboard-backdrop__ruling { --carreau: 32px; height: 62%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-backdrop__halo { animation: none; will-change: auto; }
+  .dashboard-backdrop__glow { animation: none; will-change: auto; }
 }
 @media print {
   .dashboard-backdrop { display: none; }
