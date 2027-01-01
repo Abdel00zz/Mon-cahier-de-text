@@ -6,14 +6,17 @@ import { runInNewContext } from 'node:vm';
 function worker(fail = false, options = {}) {
   const listeners = new Map();
   const stores = new Map();
+  const precached = new Map();
   let skipped = false;
   const cacheApi = {
     async open(name) {
       if (!stores.has(name)) stores.set(name, new Map());
       const values = stores.get(name);
       return {
-        async addAll(urls) {
-          for (const url of urls) {
+        async addAll(requests) {
+          for (const request of requests) {
+            const url = typeof request === 'string' ? request : new URL(request.url).pathname;
+            precached.set(url, typeof request === 'string' ? 'default' : request.cache);
             if (fail && url === '/assets/editor.js') throw new Error('offline');
             values.set(url, `cached:${url}`);
           }
@@ -43,7 +46,7 @@ function worker(fail = false, options = {}) {
     skipWaiting: async () => { skipped = true; }, clients: { claim: async () => {}, ...options.clients },
     registration: options.registration, navigator: options.navigator };
   const source = readFileSync('public/sw.js', 'utf8').replace('const BUILD_ASSETS = [];', "const BUILD_ASSETS = ['/assets/editor.js', '/fonts/ibm-plex-sans-arabic-400.woff2'];");
-  runInNewContext(source, { self, caches: cacheApi, URL, Response, fetch: options.fetch ?? (async () => { throw new Error('offline'); }), Set });
+  runInNewContext(source, { self, caches: cacheApi, URL, Request, Response, fetch: options.fetch ?? (async () => { throw new Error('offline'); }), Set });
   const install = () => { let result; listeners.get('install')({ waitUntil: promise => { result = promise; } }); return result; };
   let pending = Promise.resolve();
   const request = (url, mode = 'cors') => {
@@ -63,7 +66,7 @@ function worker(fail = false, options = {}) {
   };
   const push = payload => extendable('push', { data: payload === undefined ? null : { json: () => (typeof payload === 'string' ? JSON.parse(payload) : payload) } });
   const message = data => extendable('message', { data });
-  return { install, request, click, push, message, stores, pending: () => pending, skipped: () => skipped };
+  return { install, request, click, push, message, stores, precached, pending: () => pending, skipped: () => skipped };
 }
 
 test('offline shell and editor are available after installation without a network', async () => {
@@ -73,6 +76,13 @@ test('offline shell and editor are available after installation without a networ
   assert.equal(await sw.request('/', 'navigate'), 'cached:/index.html');
   assert.equal(await sw.request('/assets/editor.js'), 'cached:/assets/editor.js');
   assert.equal(await sw.request('/fonts/ibm-plex-sans-arabic-400.woff2'), 'cached:/fonts/ibm-plex-sans-arabic-400.woff2');
+});
+
+test('une nouvelle version revalide la page et les icônes, jamais les fichiers à nom unique', async () => {
+  const sw = worker();
+  await sw.install();
+  for (const path of ['/index.html', '/icons/icon-192.png', '/manifest.webmanifest']) assert.equal(sw.precached.get(path), 'no-cache', path);
+  assert.equal(sw.precached.get('/assets/editor.js'), 'default');
 });
 
 test('la navigation préfère la version en ligne et retombe sur la coque en cache', async () => {

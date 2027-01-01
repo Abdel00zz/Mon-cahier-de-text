@@ -21,12 +21,18 @@ const PRECACHE_URLS = [
   ...BUILD_ASSETS,
 ];
 
+// Seuls les fichiers de /assets/ changent de nom à chaque version. Les autres (page,
+// icônes, calendrier) gardent le leur : ils sont revalidés, sinon la nouvelle version
+// garderait pour elle l'ancienne icône tant que le cache du navigateur la retient.
+const precacheRequest = path => path.startsWith('/assets/') ? path
+  : new Request(new URL(path, self.location.origin), { cache: 'no-cache' });
+
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     // A partial download must never replace a working offline version.
     try {
       const cache = await caches.open(SHELL_CACHE);
-      await cache.addAll([...new Set(PRECACHE_URLS)]);
+      await cache.addAll([...new Set(PRECACHE_URLS)].map(precacheRequest));
     } catch (error) {
       await caches.delete(SHELL_CACHE);
       throw error;

@@ -69,6 +69,10 @@
 .workspace-nav-button--mobile:focus-visible { outline-offset: -2px; }
 .mobile-tab-bar .mobile-tab-label { max-width: 100%; text-align: center; overflow-wrap: anywhere; font-size: 11px; font-weight: 500; line-height: 1.2; letter-spacing: .01em; }
 .workspace-nav-active { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+/* Icône active : la même forme, pleine d'une teinte légère. L'onglet se lit d'un
+   coup d'œil sans dépendre de la seule couleur du trait. */
+.workspace-nav-icon { fill: currentColor; fill-opacity: 0; transition: fill-opacity 220ms ease; }
+.workspace-nav-button[aria-current='page'] .workspace-nav-icon { fill-opacity: .18; }
 /* Barre du bas : même grammaire que le rail — pastille de 64 × 32 autour de
    l'icône, libellé dessous, calque d'état sur la pastille. */
 .workspace-nav-button--mobile { justify-content: flex-start; gap: 7px; padding: 8px 4px 6px; }
@@ -89,7 +93,6 @@
 .workspace-nav-button--mobile[aria-current='page'] svg,
 .workspace-nav-button--mobile[aria-current='page'] .mobile-tab-label { color: var(--mobile-tab-accent); }
 .workspace-nav-button--mobile:not([aria-current='page']) { background: transparent; }
-.workspace-nav-button--mobile:not([aria-current='page']) svg { fill: none; }
 .workspace-nav-button--desktop { border-radius: .875rem; }
 .workspace-nav-button--desktop .workspace-nav-active {
   background: var(--serenite-glass, hsl(var(--card)));
@@ -163,6 +166,6 @@ html[lang='ar'] .workspace-rail-label { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) {
   .workspace-sidebar, .workspace-nav-button, .workspace-nav-button--mobile svg, .workspace-nav-button--compact::before { transition: none; }
   .workspace-nav-button--mobile:active { transform: none; }
-  .workspace-nav-button--mobile::before { transition: none; }
+  .workspace-nav-button--mobile::before, .workspace-nav-icon { transition: none; }
 }
 @media print { .workspace-sidebar, .mobile-tab-bar, .workspace-shell[data-phone-navigation='true'] .mobile-tab-bar { display: none !important; } }
