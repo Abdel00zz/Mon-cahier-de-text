@@ -8,6 +8,7 @@ import { Badge } from '../components/ui/badge';
 import type { AdminOverview, AdminTeacherSummary } from './api';
 import { AdminApiError, adminLogout, fetchOverview } from './api';
 import { AdminLogin } from './components/AdminLogin';
+import { AdminReconnect } from './components/AdminReconnect';
 import { TeacherList } from './components/TeacherList';
 import { hashToView, sameView, viewToHash, type AdminView } from './route';
 import { ArrowUpRight, BookOpen, CalendarDays, Clock, FileText, History, ShieldCheck, SlidersHorizontal } from 'lucide-react';
@@ -163,30 +164,27 @@ export const AdminApp: React.FC = () => {
     const toOverview = () => go({ name: 'overview' });
     const backToTeacherOr = (phone?: string) => go(phone ? { name: 'teacher', phone } : { name: 'overview' });
 
+    /** Un écran de travail : chargé à la demande, avec reconnexion sur place si la session se termine. */
+    const screen = (content: React.ReactNode) => <><Suspense fallback={<AdminViewFallback />}>{content}</Suspense><AdminReconnect /></>;
+
     if (view.name === 'teacher') {
-        return (
-            <Suspense fallback={<AdminViewFallback />}>
-                <TeacherDetail
-                    phone={view.phone}
-                    onManageTimetable={() => go({ name: 'timetableClock', phone: view.phone })}
-                    onManageEvaluationPolicy={() => go({ name: 'evaluationPolicy', phone: view.phone })}
-                    onBack={() => {
-                        toOverview();
-                        void loadOverview();
-                    }}
-                />
-            </Suspense>
+        return screen(
+            <TeacherDetail
+                phone={view.phone}
+                onManageTimetable={() => go({ name: 'timetableClock', phone: view.phone })}
+                onManageEvaluationPolicy={() => go({ name: 'evaluationPolicy', phone: view.phone })}
+                onBack={() => {
+                    toOverview();
+                    void loadOverview();
+                }}
+            />
         );
     }
-    if (view.name === 'calendar') return <Suspense fallback={<AdminViewFallback />}><CalendarManager onBack={toOverview} /></Suspense>;
-    if (view.name === 'timetableClock') {
-        return <Suspense fallback={<AdminViewFallback />}><TimetableClockManager phone={view.phone} onBack={() => backToTeacherOr(view.phone)} /></Suspense>;
-    }
-    if (view.name === 'evaluationPolicy') {
-        return <Suspense fallback={<AdminViewFallback />}><EvaluationPolicyManager phone={view.phone} onBack={() => backToTeacherOr(view.phone)} /></Suspense>;
-    }
-    if (view.name === 'bulletin') return <Suspense fallback={<AdminViewFallback />}><OfficialBulletinManager onBack={toOverview} /></Suspense>;
-    if (view.name === 'journal') return <Suspense fallback={<AdminViewFallback />}><AuditLog onBack={toOverview} onOpenTeacher={openTeacher} /></Suspense>;
+    if (view.name === 'calendar') return screen(<CalendarManager onBack={toOverview} />);
+    if (view.name === 'timetableClock') return screen(<TimetableClockManager phone={view.phone} onBack={() => backToTeacherOr(view.phone)} />);
+    if (view.name === 'evaluationPolicy') return screen(<EvaluationPolicyManager phone={view.phone} onBack={() => backToTeacherOr(view.phone)} />);
+    if (view.name === 'bulletin') return screen(<OfficialBulletinManager onBack={toOverview} />);
+    if (view.name === 'journal') return screen(<AuditLog onBack={toOverview} onOpenTeacher={openTeacher} />);
 
     return (
         <div className="admin-shell min-h-dvh" style={{ backgroundColor: 'var(--clr-bg)' }}>

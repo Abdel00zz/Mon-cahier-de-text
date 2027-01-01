@@ -55,10 +55,20 @@ export class AdminApiError extends Error {
     constructor(message: string, public status: number) { super(message); }
 }
 
-const request = async (input: string, init?: RequestInit) => {
+const expiryListeners = new Set<() => void>();
+/** Une action a été refusée faute de session : l'écran ouvert propose de se reconnecter sur place. */
+export const onAdminSessionExpired = (listener: () => void): (() => void) => {
+    expiryListeners.add(listener);
+    return () => { expiryListeners.delete(listener); };
+};
+
+const request = async (input: string, init?: RequestInit, isLogin = false) => {
     try { return await requestSyncJson<any>(input, { credentials: 'same-origin', ...init }, 15_000); }
     catch (error) {
-        if (error instanceof SyncRequestError) throw new AdminApiError(error.message, error.status);
+        if (error instanceof SyncRequestError) {
+            if (error.status === 401 && !isLogin) expiryListeners.forEach(listener => listener());
+            throw new AdminApiError(error.message, error.status);
+        }
         throw error;
     }
 };
@@ -68,7 +78,7 @@ export const adminLogin = (code: string): Promise<void> =>
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'login', code }),
-    }).then(() => undefined);
+    }, true).then(() => undefined);
 
 export const adminLogout = (): Promise<void> =>
     request('/api/admin', {

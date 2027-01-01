@@ -114,7 +114,7 @@ test('« retour » : seule la fenêtre du dessus pose sa question', () => {
  * ne peut s'y perdre. Une nouvelle fenêtre ne peut donc pas réintroduire la perte de saisie.
  */
 const NOTHING_TO_LOSE: Record<string, string> = {
-  'src/admin/components/TeacherDetail.tsx': 'le message commencé reste dans la page, et « retour » rouvre sa fenêtre',
+  'src/admin/components/AdminReconnect.tsx': 'un code d’accès se retape, et la saisie protégée est celle de l’écran dessous',
   'src/features/evaluations/ClassEvaluationsSheet.tsx': 'les listes d’élèves s’enregistrent en continu dans StudentReviewDialog',
   'src/features/guide/GuideModal.tsx': 'un champ de recherche',
   'src/features/settings/ImportPlatformModal.tsx': 'un fichier choisi se rechoisit d’un geste',
@@ -156,7 +156,6 @@ test('garde-fou : les raisons écrites restent vraies', () => {
     assert.doesNotMatch(read(file), /\bunsaved=/, `${file} a maintenant sa garde : retirez sa raison`);
   }
   assert.match(read('src/features/evaluations/hooks/useStudentReview.ts'), /useAutosave[<(]/, 'les listes d’élèves s’enregistrent en continu');
-  assert.match(read('src/admin/components/TeacherDetail.tsx'), /guardUnsavedInput\(/);
 });
 
 test('garde-fou : une croix faite à la main passe par la garde commune', () => {
